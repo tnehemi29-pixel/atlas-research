@@ -49,6 +49,22 @@ describe('workspaceService', () => {
     await expect(createWorkspace(user.id, { name: 'Another Name', slug: 'dup-test' })).rejects.toThrow(InvalidWorkspaceInputError);
   });
 
+  it('five genuinely concurrent createWorkspace calls for the same slug: exactly one succeeds, the rest get InvalidWorkspaceInputError, never a raw Prisma error', async () => {
+    const users = await Promise.all(Array.from({ length: 5 }, (_, i) => makeUser(`concurrent-slug-${i}`)));
+
+    const results = await Promise.allSettled(
+      users.map((u) => createWorkspace(u.id, { name: 'Race Test Workspace', slug: 'race-test-workspace' })),
+    );
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected.every((r) => r.reason instanceof InvalidWorkspaceInputError)).toBe(true);
+
+    const count = await db.workspace.count({ where: { slug: 'race-test-workspace' } });
+    expect(count).toBe(1);
+  });
+
   it('requireWorkspaceMember throws WorkspaceNotFoundError for a non-member - never leaks existence', async () => {
     const owner = await makeUser('owner-a');
     const outsider = await makeUser('outsider-a');
@@ -86,6 +102,24 @@ describe('workspaceService', () => {
 
     await expect(addWorkspaceMember(owner.id, workspace.id, { email: 'nobody-real@example.com' })).rejects.toThrow(InvalidWorkspaceInputError);
     await expect(addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email })).rejects.toThrow(InvalidWorkspaceInputError);
+  });
+
+  it('five genuinely concurrent addWorkspaceMember calls adding the same user: exactly one succeeds, the rest get InvalidWorkspaceInputError, never a raw Prisma error', async () => {
+    const owner = await makeUser('concurrent-member-owner');
+    const newcomer = await makeUser('concurrent-member-newcomer');
+    const workspace = await createWorkspace(owner.id, { name: 'Concurrent Member Test' });
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email })),
+    );
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected.every((r) => r.reason instanceof InvalidWorkspaceInputError)).toBe(true);
+
+    const memberCount = await db.workspaceMember.count({ where: { workspaceId: workspace.id, userId: newcomer.id } });
+    expect(memberCount).toBe(1);
   });
 
   it('cannot remove or demote the last owner', async () => {

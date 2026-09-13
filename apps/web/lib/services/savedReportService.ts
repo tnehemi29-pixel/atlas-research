@@ -1,4 +1,9 @@
+import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
 
 /**
  * A user's private bookmarks onto Milestone 9's shared, global
@@ -25,7 +30,13 @@ export async function listSavedReports(userId: string) {
   });
 }
 
-/** Idempotent — saving an already-saved report just returns the existing bookmark. */
+/** Idempotent — saving an already-saved report just returns the existing
+ * bookmark. Two genuinely concurrent calls (e.g. a double-submitted "Save")
+ * can both pass the findUnique check before either create() runs; the
+ * loser's create() then collides on the `(userId, researchReportId)`
+ * unique constraint. That's not a real conflict — it should stay
+ * idempotent under a race exactly like it already is sequentially — so the
+ * loser transparently gets the winner's row rather than a raw Prisma error. */
 export async function saveReport(userId: string, researchReportId: string) {
   const report = await db.researchReport.findUnique({ where: { id: researchReportId } });
   if (!report) throw new SavedReportTargetNotFoundError();
@@ -33,7 +44,15 @@ export async function saveReport(userId: string, researchReportId: string) {
   const existing = await db.savedReport.findUnique({ where: { userId_researchReportId: { userId, researchReportId } } });
   if (existing) return existing;
 
-  return db.savedReport.create({ data: { userId, researchReportId } });
+  try {
+    return await db.savedReport.create({ data: { userId, researchReportId } });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const winner = await db.savedReport.findUnique({ where: { userId_researchReportId: { userId, researchReportId } } });
+      if (winner) return winner;
+    }
+    throw error;
+  }
 }
 
 export async function unsaveReport(userId: string, researchReportId: string): Promise<void> {

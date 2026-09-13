@@ -1,4 +1,4 @@
-import type { Company } from '@prisma/client';
+import { Prisma, type Company } from '@prisma/client';
 import type { CompanyOverview, CompanySearchResult } from '@erp/types';
 import { db } from '@/lib/db';
 import { TtlCache } from '@/lib/cache/ttlCache';
@@ -149,5 +149,20 @@ export async function ensureCompanyByTicker(
   const existing = await db.company.findUnique({ where: { ticker } });
   if (existing) return existing;
 
-  return db.company.create({ data: { ticker, name: fallbackName ?? ticker } });
+  try {
+    return await db.company.create({ data: { ticker, name: fallbackName ?? ticker } });
+  } catch (error) {
+    // Two concurrent callers for the same not-yet-seen ticker (a realistic
+    // case: this is called from watchlist/portfolio/financial-ingestion
+    // paths that can all be triggered by the same page load) can both pass
+    // the findUnique before either create() runs. The loser should
+    // transparently get the winner's row, matching this function's own
+    // "creating a bare-identity one if it doesn't exist yet" contract,
+    // rather than surface a raw Prisma unique-constraint error.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const winner = await db.company.findUnique({ where: { ticker } });
+      if (winner) return winner;
+    }
+    throw error;
+  }
 }

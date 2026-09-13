@@ -448,6 +448,16 @@ export async function getOrCreateFilingComparison(
   if (current.filing.companyId !== prior.filing.companyId) {
     throw new FilingNotFoundError('Cannot compare filings from two different companies.');
   }
+  // Same content-readiness guard getOrCreateFilingAnalysis already applies —
+  // without it, a filing that failed to process (e.g. SEC EDGAR was
+  // unreachable) silently compares against zero sections and still gets
+  // stored as a "SUCCESS" comparison instead of surfacing the real problem.
+  if (current.filing.processingStatus !== 'COMPLETE' || current.sections.length === 0) {
+    throw new FilingNotFoundError('This filing has no processed sections to analyze yet.');
+  }
+  if (prior.filing.processingStatus !== 'COMPLETE' || prior.sections.length === 0) {
+    throw new FilingNotFoundError('This filing has no processed sections to analyze yet.');
+  }
 
   const company = await db.company.findUniqueOrThrow({ where: { id: current.filing.companyId } });
 

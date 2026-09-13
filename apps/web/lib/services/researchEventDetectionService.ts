@@ -1,4 +1,4 @@
-import type { ConfidenceLevel, MaterialityLevel, ResearchEventCategory, ResearchEventType } from '@prisma/client';
+import { Prisma, type ConfidenceLevel, type MaterialityLevel, type ResearchEventCategory, type ResearchEventType } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { listFilings } from '@/lib/services/secFilingService';
@@ -443,6 +443,16 @@ function sourcesMatch(a: SourceRow, b: { type: string; secFilingId: string | nul
   return a.type === b.type && (a.secFilingId ?? null) === b.secFilingId && (a.earningsCallId ?? null) === b.earningsCallId && (a.researchReportId ?? null) === b.researchReportId;
 }
 
+async function mergeNewSourcesIntoExistingEvent(
+  existing: { id: string; sources: Array<{ type: string; secFilingId: string | null; earningsCallId: string | null; researchReportId: string | null }> },
+  candidateSources: SourceRow[],
+): Promise<'updated' | 'unchanged'> {
+  const newSources = candidateSources.filter((s) => !existing.sources.some((es) => sourcesMatch(s, es)));
+  if (newSources.length === 0) return 'unchanged';
+  await db.researchEventSource.createMany({ data: newSources.map((s) => ({ eventId: existing.id, ...s })) });
+  return 'updated';
+}
+
 async function runAiExplanation(eventId: string, companyName: string, ticker: string, candidate: DetectedEventCandidate, impacts: { area: string; note: string }[]) {
   try {
     const result = await explainResearchEvent({
@@ -477,37 +487,60 @@ async function runAiExplanation(eventId: string, companyName: string, ticker: st
   }
 }
 
-async function persistCandidate(companyId: string, companyName: string, ticker: string, candidate: DetectedEventCandidate): Promise<'created' | 'updated' | 'unchanged'> {
+// Exported for direct testing of its dedupe/concurrency behavior (see
+// researchEventDetectionService.test.ts) without needing to fabricate
+// realistic fixture data for every one of the 8 detectors above just to get
+// one down to a specific DetectedEventCandidate — not part of this module's
+// public API for any other caller.
+export async function persistCandidate(companyId: string, companyName: string, ticker: string, candidate: DetectedEventCandidate): Promise<'created' | 'updated' | 'unchanged'> {
   const existing = await db.researchEvent.findUnique({
     where: { companyId_dedupeKey: { companyId, dedupeKey: candidate.dedupeKey } },
     include: { sources: true },
   });
 
-  if (existing) {
-    const newSources = candidate.sources.filter((s) => !existing.sources.some((es) => sourcesMatch(s, es)));
-    if (newSources.length === 0) return 'unchanged';
-    await db.researchEventSource.createMany({ data: newSources.map((s) => ({ eventId: existing.id, ...s })) });
-    return 'updated';
-  }
+  if (existing) return mergeNewSourcesIntoExistingEvent(existing, candidate.sources);
 
   const impacts = getImpactedResearchAreas(candidate.type, { eightKCategory: candidate.eightKCategory });
 
-  const event = await db.researchEvent.create({
-    data: {
-      companyId,
-      category: candidate.category,
-      type: candidate.type,
-      title: candidate.title,
-      description: candidate.description,
-      materiality: candidate.materiality,
-      confidence: candidate.confidence,
-      dedupeKey: candidate.dedupeKey,
-      eventDate: candidate.eventDate,
-      sources: { create: candidate.sources },
-      changes: { create: candidate.changes },
-      impacts: { create: impacts },
-    },
-  });
+  let event;
+  try {
+    event = await db.researchEvent.create({
+      data: {
+        companyId,
+        category: candidate.category,
+        type: candidate.type,
+        title: candidate.title,
+        description: candidate.description,
+        materiality: candidate.materiality,
+        confidence: candidate.confidence,
+        dedupeKey: candidate.dedupeKey,
+        eventDate: candidate.eventDate,
+        sources: { create: candidate.sources },
+        changes: { create: candidate.changes },
+        impacts: { create: impacts },
+      },
+    });
+  } catch (error) {
+    // Two concurrent detection runs for the same company (e.g. two
+    // overlapping page views both finding the feed stale — see
+    // researchEventFeedService.ts's ensureFreshResearchEvents) can both
+    // pass the findUnique above before either create() runs. Per this
+    // model's own doc comment a few dozen lines up ("the same underlying
+    // event... resolves to the SAME event row"), the loser should merge
+    // into the winner's row exactly like the sequential `existing` branch
+    // above — not propagate a raw Prisma error, which would otherwise abort
+    // every remaining candidate in this run's loop (see
+    // runResearchEventDetection) and leave them unpersisted until the next
+    // 24h TTL cycle.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const winner = await db.researchEvent.findUnique({
+        where: { companyId_dedupeKey: { companyId, dedupeKey: candidate.dedupeKey } },
+        include: { sources: true },
+      });
+      if (winner) return mergeNewSourcesIntoExistingEvent(winner, candidate.sources);
+    }
+    throw error;
+  }
 
   if (shouldRunAiAnalysis(candidate.materiality) && isAiConfigured()) {
     await runAiExplanation(event.id, companyName, ticker, candidate, impacts);

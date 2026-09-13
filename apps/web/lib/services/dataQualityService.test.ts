@@ -167,6 +167,53 @@ describe('dataQualityService', () => {
     expect(marketCapCheck?.passed).toBe(false);
   });
 
+  /**
+   * Covers the diagnostic instrumentation added for the still-unresolved
+   * AAPL basic/diluted market-cap anomaly investigation: the metadata
+   * persisted alongside every market-cap finding now also records the raw
+   * basic and diluted values and which one was actually selected, so a
+   * future recurrence is conclusive instead of unobservable. This must
+   * never change `passed`/`actual`/`expected` — the diagnostic fields are
+   * purely additive.
+   */
+  it('records diagnostic basic/diluted/selected shares metadata on every market-cap finding without altering the check result', async () => {
+    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000, quoteUpdatedAt: new Date('2026-02-10') });
+    const period = await makePeriod(company.id, 2025, { basicSharesOutstanding: 10_000_000, dilutedSharesOutstanding: 10_800_000 });
+
+    const outcomes = await runDataQualityChecks(company.id);
+    const marketCapCheck = outcomes.find((o) => o.detail.includes('Market cap'));
+
+    expect(marketCapCheck?.passed).toBe(true); // unchanged from the equivalent test above
+    expect(marketCapCheck?.metadata?.actual).toBe(1_000_000_000);
+    expect(marketCapCheck?.metadata?.expected).toBe(1_000_000_000);
+    expect(marketCapCheck?.metadata?.diagPeriodId).toBe(period.id);
+    expect(marketCapCheck?.metadata?.diagFiscalYear).toBe(2025);
+    expect(marketCapCheck?.metadata?.diagBasicSharesOutstanding).toBe(10_000_000);
+    expect(marketCapCheck?.metadata?.diagDilutedSharesOutstanding).toBe(10_800_000);
+    expect(marketCapCheck?.metadata?.diagSelectedSharesOutstanding).toBe(10_000_000); // must equal basic, never diluted
+  });
+
+  it('omits the market-cap finding entirely (including its diagnostics) when the filing is too stale to reconcile against — never a false failure, never a crash', async () => {
+    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000, quoteUpdatedAt: new Date('2026-02-10') });
+    // Filing date > 45 days before quoteUpdatedAt — trips checkMarketCapReconciliation's own staleness gate (checkable: false).
+    await makePeriod(company.id, 2025, { filingDate: new Date('2025-11-01') });
+
+    const outcomes = await runDataQualityChecks(company.id);
+    const marketCapCheck = outcomes.find((o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY');
+
+    expect(marketCapCheck).toBeUndefined(); // not checkable -> not pushed at all, diagnostics never run
+  });
+
+  it('omits the market-cap finding entirely when there is no financial period at all, without throwing', async () => {
+    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000 });
+    // No makePeriod() call — `latest` is undefined, basicSharesOutstanding resolves to null.
+
+    const outcomes = await runDataQualityChecks(company.id);
+    const marketCapCheck = outcomes.find((o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY');
+
+    expect(marketCapCheck).toBeUndefined();
+  });
+
   it('reports data unavailable for completeness when no financial period exists', async () => {
     const company = await makeCompany();
     const outcomes = await runDataQualityChecks(company.id);

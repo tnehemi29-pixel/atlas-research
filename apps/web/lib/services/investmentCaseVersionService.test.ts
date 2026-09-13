@@ -64,6 +64,26 @@ describe('investmentCaseVersionService', () => {
     expect(versions.map((v) => v.version)).toEqual([2, 1]);
   });
 
+  it('five genuinely concurrent createVersion calls for the same case each get their own distinct version, never a raw Prisma error', async () => {
+    const user = await makeUser('concurrent');
+    mockLiveValuation(120);
+    const investmentCase = await createInvestmentCase(user.id, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'A thesis.' });
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => createVersion(user.id, investmentCase.id)),
+    );
+
+    expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
+    const versionNumbers = results
+      .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof createVersion>>> => r.status === 'fulfilled')
+      .map((r) => r.value.version)
+      .sort((a, b) => a - b);
+    expect(versionNumbers).toEqual([1, 2, 3, 4, 5]);
+
+    const stored = await listVersions(user.id, investmentCase.id);
+    expect(stored).toHaveLength(5);
+  });
+
   it('freezes the live valuation at snapshot time — the snapshot never changes even if the live DCF later moves', async () => {
     const user = await makeUser('freeze');
     mockLiveValuation(120);

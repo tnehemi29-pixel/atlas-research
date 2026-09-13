@@ -27,6 +27,7 @@ import { generateResearchReport } from '@/lib/ai/generateResearchReport';
 import { createReport, getLatestReport, getReport, listReports, ResearchReportNotFoundError } from './researchReportService';
 
 const TEST_TICKER = 'ZZREPORTTEST';
+const CONCURRENT_TICKER = 'ZZREPORTRACE';
 
 function makeContext(): ResearchContext {
   return {
@@ -85,7 +86,7 @@ function makePayload(): ResearchReportAiPayload {
 }
 
 async function cleanup() {
-  await db.company.deleteMany({ where: { ticker: TEST_TICKER } });
+  await db.company.deleteMany({ where: { ticker: { in: [TEST_TICKER, CONCURRENT_TICKER] } } });
 }
 
 describe('researchReportService', () => {
@@ -171,5 +172,29 @@ describe('researchReportService', () => {
 
   it('getReport throws ResearchReportNotFoundError for an unknown id', async () => {
     await expect(getReport('does-not-exist')).rejects.toBeInstanceOf(ResearchReportNotFoundError);
+  });
+
+  it('five genuinely concurrent createReport calls for the same new company each get their own distinct version, never a raw Prisma error', async () => {
+    vi.mocked(aggregateResearchContext).mockResolvedValue(makeContext());
+    vi.mocked(generateResearchReport).mockResolvedValue({
+      payload: makePayload(),
+      model: 'claude-sonnet-4-5',
+      inputTokens: 100,
+      outputTokens: 50,
+    });
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => createReport(CONCURRENT_TICKER)),
+    );
+
+    expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
+    const versionNumbers = results
+      .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof createReport>>> => r.status === 'fulfilled')
+      .map((r) => r.value.version)
+      .sort((a, b) => a - b);
+    expect(versionNumbers).toEqual([1, 2, 3, 4, 5]);
+
+    const all = await listReports(CONCURRENT_TICKER);
+    expect(all).toHaveLength(5);
   });
 });

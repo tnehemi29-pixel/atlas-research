@@ -153,20 +153,42 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
   // company's dilution — a real, individually-correct number on both sides,
   // just the wrong one for this comparison. Basic shares outstanding is the
   // actual share count and the correct basis for this check.
+  const marketCapSharesOutstanding = latest?.incomeStatement?.basicSharesOutstanding ?? null;
   const marketCapCheck = checkMarketCapReconciliation({
     sharePrice: company.price,
-    sharesOutstanding: latest?.incomeStatement?.basicSharesOutstanding ?? null,
+    sharesOutstanding: marketCapSharesOutstanding,
     marketCap: company.marketCap,
     quoteUpdatedAt: company.quoteUpdatedAt,
     filingDate: latest?.filingDate ?? null,
   });
   if (marketCapCheck.checkable) {
+    // Diagnostic-only fields for the still-unresolved basic/diluted
+    // substitution investigation (never observed a runtime value at the
+    // moment of calculation — see the investigation history for why).
+    // Purely additive to the metadata object already persisted for this
+    // check; does not participate in `checkMarketCapReconciliation`'s
+    // inputs or in `expected`/`actual` above in any way, and is wrapped so
+    // a failure here can never prevent the real check from persisting.
+    // Remove once the anomaly either recurs (giving a definitive answer)
+    // or enough time passes with no recurrence to conclude it's resolved.
+    let diagnostics: Record<string, unknown> = {};
+    try {
+      diagnostics = {
+        diagPeriodId: latest?.id ?? null,
+        diagFiscalYear: latest?.fiscalYear ?? null,
+        diagBasicSharesOutstanding: latest?.incomeStatement?.basicSharesOutstanding ?? null,
+        diagDilutedSharesOutstanding: latest?.incomeStatement?.dilutedSharesOutstanding ?? null,
+        diagSelectedSharesOutstanding: marketCapSharesOutstanding,
+      };
+    } catch {
+      diagnostics = {};
+    }
     outcomes.push({
       datasetType: 'MARKET_DATA',
       dimension: 'CALCULATION_INTEGRITY',
       passed: marketCapCheck.passed,
       detail: marketCapCheck.detail,
-      metadata: { checkName: marketCapCheck.check, actual: marketCapCheck.actual, expected: marketCapCheck.expected },
+      metadata: { checkName: marketCapCheck.check, actual: marketCapCheck.actual, expected: marketCapCheck.expected, ...diagnostics },
     });
   }
 

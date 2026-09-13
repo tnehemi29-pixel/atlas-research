@@ -1,4 +1,4 @@
-import type { Portfolio } from '@prisma/client';
+import { Prisma, type Portfolio } from '@prisma/client';
 import { db } from '@/lib/db';
 import { ensureCompanyByTicker } from '@/lib/services/companyService';
 import { getQuickComps, getQuickDcf, getQuickFundamentals, type QuickFundamentals } from '@/lib/valuation/quickValuation';
@@ -44,10 +44,30 @@ export class InvalidHoldingInputError extends Error {
   }
 }
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
+
+/** Two concurrent calls for a brand-new user can both pass the `findFirst`
+ * before either `create()` runs — the loser's `create()` then fails on the
+ * `(userId, name)` unique constraint. That's not a real conflict (every
+ * portfolio ever created uses this same constant name, see the module doc
+ * comment above), so the loser should transparently get the winner's row
+ * rather than propagate a raw Prisma error — same P2002-recovery pattern as
+ * lib/services/integritySnapshotService.ts's claim-then-recover. */
 export async function getOrCreateDefaultPortfolio(userId: string): Promise<Portfolio> {
   const existing = await db.portfolio.findFirst({ where: { userId }, orderBy: { createdAt: 'asc' } });
   if (existing) return existing;
-  return db.portfolio.create({ data: { userId, name: DEFAULT_PORTFOLIO_NAME } });
+
+  try {
+    return await db.portfolio.create({ data: { userId, name: DEFAULT_PORTFOLIO_NAME } });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const winner = await db.portfolio.findUnique({ where: { userId_name: { userId, name: DEFAULT_PORTFOLIO_NAME } } });
+      if (winner) return winner;
+    }
+    throw error;
+  }
 }
 
 async function getOwnedHolding(userId: string, holdingId: string) {
@@ -80,19 +100,31 @@ export async function addHolding(userId: string, input: AddHoldingInput) {
   const ticker = input.ticker.trim().toUpperCase();
   const company = await ensureCompanyByTicker(ticker);
 
+  const duplicateMessage = `${ticker} is already a holding — edit it instead of adding it again.`;
   const existing = await db.portfolioHolding.findUnique({ where: { portfolioId_companyId: { portfolioId: portfolio.id, companyId: company.id } } });
-  if (existing) throw new DuplicateHoldingError(`${ticker} is already a holding — edit it instead of adding it again.`);
+  if (existing) throw new DuplicateHoldingError(duplicateMessage);
 
-  return db.portfolioHolding.create({
-    data: {
-      portfolioId: portfolio.id,
-      companyId: company.id,
-      shares: input.shares,
-      averageCost: input.averageCost,
-      purchaseDate: input.purchaseDate ?? null,
-      notes: input.notes ?? null,
-    },
-  });
+  try {
+    return await db.portfolioHolding.create({
+      data: {
+        portfolioId: portfolio.id,
+        companyId: company.id,
+        shares: input.shares,
+        averageCost: input.averageCost,
+        purchaseDate: input.purchaseDate ?? null,
+        notes: input.notes ?? null,
+      },
+    });
+  } catch (error) {
+    // Two concurrent addHolding calls for the same ticker can both pass the
+    // findUnique above before either create() runs — the loser's create()
+    // then fails on the (portfolioId, companyId) unique constraint. That's
+    // the same race the caller already gets a friendly error for above; a
+    // race-induced conflict deserves the identical error, not a raw
+    // Prisma exception.
+    if (isUniqueConstraintError(error)) throw new DuplicateHoldingError(duplicateMessage);
+    throw error;
+  }
 }
 
 export interface EditHoldingInput {

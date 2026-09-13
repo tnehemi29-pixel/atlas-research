@@ -39,7 +39,7 @@ import { getGuidanceObservations, listEarningsCalls } from '@/lib/services/earni
 import { listReports } from '@/lib/services/researchReportService';
 import { getQuickComps, getQuickDcf } from '@/lib/valuation/quickValuation';
 import { isAiConfigured, requestStructuredCompletion, AiNotConfiguredError } from '@/lib/ai/anthropicClient';
-import { runResearchEventDetection } from './researchEventDetectionService';
+import { persistCandidate, runResearchEventDetection, type DetectedEventCandidate } from './researchEventDetectionService';
 
 const TICKER = 'ZZEVENTDETECT';
 
@@ -395,5 +395,39 @@ describe('runResearchEventDetection', () => {
 
     await runResearchEventDetection(TICKER);
     expect(requestStructuredCompletion).not.toHaveBeenCalled();
+  });
+
+  it('five genuinely concurrent persistCandidate calls for the identical dedupeKey: exactly one row is created, the rest resolve to "unchanged"/"updated", never a raw Prisma error', async () => {
+    resetAllMocks();
+    const company = await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Event Detect Co.' }, update: {} });
+
+    const candidate: DetectedEventCandidate = {
+      dedupeKey: 'financial:2026:FY',
+      category: 'FINANCIAL',
+      type: 'FINANCIAL_CHANGE',
+      title: 'FY2026 financial results',
+      description: 'Race-test candidate.',
+      materiality: 'LOW',
+      confidence: 'HIGH',
+      eventDate: new Date('2027-01-01'),
+      changes: [],
+      sources: [{ type: 'FINANCIAL_DATA', label: 'FY2026 annual financial statements', detail: 'SEC EDGAR' }],
+    };
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => persistCandidate(company.id, company.name, TICKER, candidate)),
+    );
+
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    for (const r of rejected) {
+      console.log('persistCandidate race rejection:', r.reason?.constructor?.name, r.reason?.message);
+    }
+    expect(rejected).toHaveLength(0); // never a raw Prisma unique-constraint error
+
+    const fulfilled = results.filter((r): r is PromiseFulfilledResult<'created' | 'updated' | 'unchanged'> => r.status === 'fulfilled');
+    expect(fulfilled.filter((r) => r.value === 'created')).toHaveLength(1); // exactly one winner
+
+    const stored = await db.researchEvent.findMany({ where: { companyId: company.id, dedupeKey: candidate.dedupeKey } });
+    expect(stored).toHaveLength(1); // the unique constraint's own guarantee, verified end to end
   });
 });

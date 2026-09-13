@@ -173,4 +173,37 @@ describe('secFilingService — real database integration', () => {
     expect(results).toHaveLength(1);
     expect(results[0]?.sectionType).toBe('BUSINESS');
   });
+
+  it('refuses to compare against a filing that failed to process, rather than silently storing an empty "SUCCESS"', async () => {
+    const { listFilings, getOrCreateFilingComparison, FilingNotFoundError } = await import('./secFilingService');
+    const { getFilingDocument } = await import('@/lib/providers/secEdgar');
+
+    const filings = await listFilings(TEST_TICKER);
+    const tenK = filings.find((f) => f.filingType === 'TEN_K');
+    if (!tenK) throw new Error('fixture 10-K not found');
+
+    const company = await db.company.findUniqueOrThrow({ where: { ticker: TEST_TICKER } });
+    const brokenFiling = await db.secFiling.create({
+      data: {
+        companyId: company.id,
+        filingType: 'TEN_K',
+        formType: '10-K',
+        filingDate: new Date('2023-11-01'),
+        periodEnd: new Date('2023-09-30'),
+        accessionNumber: '0000000001-24-000099',
+        primaryDocument: 'fixture-broken-10k.htm',
+        secUrl: 'https://example.com/fixture-broken-10k.htm',
+        processingStatus: 'PENDING',
+      },
+    });
+
+    vi.mocked(getFilingDocument).mockRejectedValueOnce(new Error('SEC EDGAR unavailable'));
+
+    await expect(getOrCreateFilingComparison(tenK.id, brokenFiling.id)).rejects.toBeInstanceOf(FilingNotFoundError);
+
+    const stored = await db.filingComparison.findUnique({
+      where: { filingId_previousFilingId: { filingId: tenK.id, previousFilingId: brokenFiling.id } },
+    });
+    expect(stored).toBeNull(); // never stored a false "SUCCESS" for the unprocessed filing
+  });
 });

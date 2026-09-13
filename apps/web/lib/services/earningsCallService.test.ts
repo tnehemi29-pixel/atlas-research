@@ -305,4 +305,55 @@ describe('earningsCallService — real database integration', () => {
     const filing = await findMatchingSecFiling(q3.companyId, q3);
     expect(filing).toBeNull();
   });
+
+  it('refuses to compare against a call with no processed transcript, rather than silently storing an empty "SUCCESS"', async () => {
+    const { listEarningsCalls, processCall, getOrCreateEarningsComparison, EarningsCallNotFoundError } = await import('./earningsCallService');
+    const calls = await listEarningsCalls(TEST_TICKER);
+    const q1 = calls.find((c) => c.fiscalQuarter === 1); // no transcript — UNAVAILABLE
+    const q3 = calls.find((c) => c.fiscalQuarter === 3);
+    if (!q1 || !q3) throw new Error('fixture calls not found');
+
+    await processCall(q1.id);
+    await processCall(q3.id);
+
+    await expect(getOrCreateEarningsComparison(q3.id, q1.id)).rejects.toBeInstanceOf(EarningsCallNotFoundError);
+
+    const stored = await db.earningsComparison.findUnique({
+      where: { earningsCallId_previousEarningsCallId: { earningsCallId: q3.id, previousEarningsCallId: q1.id } },
+    });
+    expect(stored).toBeNull(); // never stored a false "SUCCESS" for the unprocessed call
+  });
+
+  it('refuses to compare against a filing that never processed any sections, rather than silently storing an empty "SUCCESS"', async () => {
+    const { listEarningsCalls, processCall, getOrCreateEarningsFilingComparison } = await import('./earningsCallService');
+    const { FilingNotFoundError } = await import('./secFilingService');
+    const calls = await listEarningsCalls(TEST_TICKER);
+    const q3 = calls.find((c) => c.fiscalQuarter === 3);
+    if (!q3) throw new Error('fixture call not found');
+    await processCall(q3.id);
+
+    const company = await db.company.findUniqueOrThrow({ where: { ticker: TEST_TICKER } });
+    // A filing row that's "done" but produced zero sections — same failure
+    // shape as a real one that couldn't be fetched/extracted.
+    const emptyFiling = await db.secFiling.create({
+      data: {
+        companyId: company.id,
+        filingType: 'TEN_Q',
+        formType: '10-Q',
+        filingDate: new Date('2025-11-01'),
+        periodEnd: new Date('2025-09-30'),
+        accessionNumber: '0000000002-25-000099',
+        primaryDocument: 'fixture-empty-10q.htm',
+        secUrl: 'https://example.com/fixture-empty-10q.htm',
+        processingStatus: 'COMPLETE',
+      },
+    });
+
+    await expect(getOrCreateEarningsFilingComparison(q3.id, emptyFiling.id)).rejects.toBeInstanceOf(FilingNotFoundError);
+
+    const stored = await db.earningsFilingComparison.findUnique({
+      where: { earningsCallId_secFilingId: { earningsCallId: q3.id, secFilingId: emptyFiling.id } },
+    });
+    expect(stored).toBeNull(); // never stored a false "SUCCESS" for the unprocessed filing
+  });
 });

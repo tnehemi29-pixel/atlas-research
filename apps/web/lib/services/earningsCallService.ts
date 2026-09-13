@@ -11,7 +11,7 @@ import type { FinancialPeriodData } from '@erp/types';
 import { db } from '@/lib/db';
 import { ensureCompanyByTicker } from '@/lib/services/companyService';
 import { CompanyNotFoundError, getFinancials } from '@/lib/services/financialDataService';
-import { getFilingWithSections } from '@/lib/services/secFilingService';
+import { FilingNotFoundError, getFilingWithSections } from '@/lib/services/secFilingService';
 import {
   getEarningsCallTranscriptFmp,
   ProviderNotConfiguredError,
@@ -515,6 +515,17 @@ export async function getOrCreateEarningsComparison(
   if (current.call.companyId !== prior.call.companyId) {
     throw new EarningsCallNotFoundError('Cannot compare calls from two different companies.');
   }
+  // Same content-readiness guard the single-call analysis path already
+  // applies (see the processingStatus/segments.length check a few dozen
+  // lines above) — without it, a call whose transcript failed to process
+  // silently compares against zero segments and still gets stored as a
+  // "SUCCESS" comparison instead of surfacing the real problem.
+  if (current.call.processingStatus !== 'COMPLETE' || current.segments.length === 0) {
+    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+  }
+  if (prior.call.processingStatus !== 'COMPLETE' || prior.segments.length === 0) {
+    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+  }
 
   const company = await db.company.findUniqueOrThrow({ where: { id: current.call.companyId } });
 
@@ -622,6 +633,19 @@ export async function getOrCreateEarningsFilingComparison(
   const { filing, sections } = await getFilingWithSections(secFilingId);
   if (filing.companyId !== call.companyId) {
     throw new EarningsCallNotFoundError('Cannot compare an earnings call against a filing from a different company.');
+  }
+  // Same content-readiness guard the single-source analysis paths already
+  // apply — without it, an unprocessed call or filing silently compares
+  // against zero segments/sections and still gets stored as a "SUCCESS"
+  // comparison instead of surfacing the real problem. (This route's own doc
+  // comment already states this pipeline is "reused... to make sure the
+  // filing has sections before comparing" — this guard is what actually
+  // makes that true.)
+  if (call.processingStatus !== 'COMPLETE' || segments.length === 0) {
+    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+  }
+  if (filing.processingStatus !== 'COMPLETE' || sections.length === 0) {
+    throw new FilingNotFoundError('This filing has no processed sections to analyze yet.');
   }
 
   try {

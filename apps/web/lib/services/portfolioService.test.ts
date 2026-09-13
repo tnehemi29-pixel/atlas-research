@@ -110,6 +110,36 @@ describe('portfolioService', () => {
     await expect(addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 })).rejects.toBeInstanceOf(DuplicateHoldingError);
   });
 
+  it('two genuinely concurrent getOrCreateDefaultPortfolio calls for a brand-new user never raise — the loser gets the winner\'s row', async () => {
+    const user = await makeUser('concurrent-default');
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => getOrCreateDefaultPortfolio(user.id)),
+    );
+
+    expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
+    const portfolioCount = await db.portfolio.count({ where: { userId: user.id } });
+    expect(portfolioCount).toBe(1);
+  });
+
+  it('two genuinely concurrent addHolding calls for the same ticker: the loser gets DuplicateHoldingError, never a raw Prisma error', async () => {
+    const user = await makeUser('concurrent-holding');
+    await makeCompany('ZZPORT1');
+    vi.mocked(getQuickFundamentals).mockResolvedValue(fundamentals());
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 })),
+    );
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected.every((r) => r.reason instanceof DuplicateHoldingError)).toBe(true);
+
+    const holdingCount = await db.portfolioHolding.count({ where: { portfolio: { userId: user.id } } });
+    expect(holdingCount).toBe(1);
+  });
+
   it('rejects non-positive shares and negative average cost', async () => {
     const user = await makeUser('invalid-input');
     await makeCompany('ZZPORT1');

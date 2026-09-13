@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { assertSafeTestDatabase } from './dbSafety';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -7,11 +8,41 @@ declare global {
   var prismaDirectGlobal: PrismaClient | undefined;
 }
 
-export const db = globalThis.prismaGlobal ?? new PrismaClient();
+/**
+ * Under Vitest ONLY (process.env.VITEST, set automatically by the test
+ * runner itself — never true for `next dev` / `next build` / `next start`),
+ * every query issued through the returned client is gated behind a
+ * one-time check that it is actually connected to an explicitly
+ * allowlisted, isolated test database — see lib/dbSafety.ts for exactly why
+ * this exists. The check runs once per client per process (memoized in
+ * `verified`) and always queries through the original, unwrapped `client`
+ * — never through the extended client this function returns — so the
+ * check's own query is never itself re-intercepted.
+ */
+export function withTestSafetyGuard<T extends PrismaClient>(client: T, label: string, connectionUrl: string | undefined): T {
+  if (process.env.VITEST !== 'true') return client;
+
+  let verified: Promise<void> | null = null;
+  return client.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ args, query }) {
+          verified ??= assertSafeTestDatabase(client, label, connectionUrl);
+          await verified;
+          return query(args);
+        },
+      },
+    },
+  }) as unknown as T;
+}
+
+const dbBase = globalThis.prismaGlobal ?? new PrismaClient();
 
 if (process.env.NODE_ENV !== 'production') {
-  globalThis.prismaGlobal = db;
+  globalThis.prismaGlobal = dbBase;
 }
+
+export const db = withTestSafetyGuard(dbBase, 'db', process.env.DATABASE_URL);
 
 /**
  * A second client, connected via DIRECT_URL instead of the pooled
@@ -28,11 +59,13 @@ if (process.env.NODE_ENV !== 'production') {
  * per-request serverless query volume, which is exactly why the pooled `db`
  * client remains the default everywhere else.
  */
-export const dbDirect = globalThis.prismaDirectGlobal ?? new PrismaClient({ datasources: { db: { url: process.env.DIRECT_URL } } });
+const dbDirectBase = globalThis.prismaDirectGlobal ?? new PrismaClient({ datasources: { db: { url: process.env.DIRECT_URL } } });
 
 if (process.env.NODE_ENV !== 'production') {
-  globalThis.prismaDirectGlobal = dbDirect;
+  globalThis.prismaDirectGlobal = dbDirectBase;
 }
+
+export const dbDirect = withTestSafetyGuard(dbDirectBase, 'dbDirect', process.env.DIRECT_URL);
 
 /**
  * Neon's pooled connection endpoint occasionally rejects a query with a

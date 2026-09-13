@@ -84,18 +84,39 @@ export async function buildCaseSnapshot(userId: string, caseId: string): Promise
   };
 }
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
+
+const MAX_VERSION_CONFLICT_RETRIES = 5;
+
 /** Version numbers increment per case, starting at 1, never reused — same
- * discipline as ResearchReport (Milestone 9). */
+ * discipline as ResearchReport (Milestone 9). Two concurrent createVersion
+ * calls for the same case can both read the same "latest" version before
+ * either insert runs; the loser's create() then collides on the
+ * `(investmentCaseId, version)` unique constraint. Each call captured its
+ * own real snapshot and is entitled to its own row (matching
+ * researchReportService.ts's identical version-numbering race fix), so on a
+ * collision this re-reads the version and retries the insert rather than
+ * discarding the loser's snapshot or raising a raw Prisma error. */
 export async function createVersion(userId: string, caseId: string): Promise<InvestmentCaseVersion> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   const snapshot = await buildCaseSnapshot(userId, caseId);
 
-  const latest = await db.investmentCaseVersion.findFirst({ where: { investmentCaseId: investmentCase.id }, orderBy: { version: 'desc' } });
-  const version = (latest?.version ?? 0) + 1;
+  for (let attempt = 0; attempt < MAX_VERSION_CONFLICT_RETRIES; attempt++) {
+    const latest = await db.investmentCaseVersion.findFirst({ where: { investmentCaseId: investmentCase.id }, orderBy: { version: 'desc' } });
+    const version = (latest?.version ?? 0) + 1;
 
-  return db.investmentCaseVersion.create({
-    data: { investmentCaseId: investmentCase.id, version, snapshot: snapshot as unknown as Prisma.InputJsonValue },
-  });
+    try {
+      return await db.investmentCaseVersion.create({
+        data: { investmentCaseId: investmentCase.id, version, snapshot: snapshot as unknown as Prisma.InputJsonValue },
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error) && attempt < MAX_VERSION_CONFLICT_RETRIES - 1) continue;
+      throw error;
+    }
+  }
+  throw new Error('unreachable');
 }
 
 export async function listVersions(userId: string, caseId: string): Promise<InvestmentCaseVersion[]> {

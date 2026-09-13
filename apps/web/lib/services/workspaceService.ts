@@ -1,7 +1,11 @@
-import type { Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
+import { Prisma, type Workspace, type WorkspaceMember, type WorkspaceRole } from '@prisma/client';
 import { db } from '@/lib/db';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 import { canManageMembers } from '@/lib/workspace/permissions';
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
 
 /**
  * Milestone 15 spec section 26 — every workspace request must verify
@@ -94,9 +98,20 @@ export async function createWorkspace(userId: string, input: CreateWorkspaceInpu
   const existing = await db.workspace.findUnique({ where: { slug } });
   if (existing) throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
 
-  const workspace = await db.workspace.create({
-    data: { name, slug, createdByUserId: userId, members: { create: { userId, role: 'OWNER' } } },
-  });
+  let workspace: Workspace;
+  try {
+    workspace = await db.workspace.create({
+      data: { name, slug, createdByUserId: userId, members: { create: { userId, role: 'OWNER' } } },
+    });
+  } catch (error) {
+    // Two concurrent createWorkspace calls that land on the same slug can
+    // both pass the findUnique above before either create() runs — the
+    // loser's create() then collides on the slug's unique constraint. That
+    // deserves the identical friendly error the sequential duplicate-slug
+    // check above already gives, not a raw Prisma exception.
+    if (isUniqueConstraintError(error)) throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
+    throw error;
+  }
 
   await writeAuditLogEntry({ workspaceId: workspace.id, entityType: 'Workspace', entityId: workspace.id, action: 'WORKSPACE_CREATED', actorUserId: userId, detail: { name, slug } });
   return workspace;
@@ -138,10 +153,22 @@ export async function addWorkspaceMember(userId: string, workspaceId: string, in
   const targetUser = await db.user.findUnique({ where: { email } });
   if (!targetUser) throw new InvalidWorkspaceInputError('No Atlas user was found with that email.');
 
+  const alreadyMemberMessage = 'That user is already a member of this workspace.';
   const existing = await db.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: targetUser.id } } });
-  if (existing) throw new InvalidWorkspaceInputError('That user is already a member of this workspace.');
+  if (existing) throw new InvalidWorkspaceInputError(alreadyMemberMessage);
 
-  const member = await db.workspaceMember.create({ data: { workspaceId, userId: targetUser.id, role: input.role ?? 'ANALYST' } });
+  let member: WorkspaceMember;
+  try {
+    member = await db.workspaceMember.create({ data: { workspaceId, userId: targetUser.id, role: input.role ?? 'ANALYST' } });
+  } catch (error) {
+    // Two concurrent addWorkspaceMember calls adding the same user can both
+    // pass the findUnique above before either create() runs — the loser's
+    // create() then collides on the (workspaceId, userId) unique
+    // constraint. Same friendly error as the sequential check above, not a
+    // raw Prisma exception.
+    if (isUniqueConstraintError(error)) throw new InvalidWorkspaceInputError(alreadyMemberMessage);
+    throw error;
+  }
   await writeAuditLogEntry({ workspaceId, entityType: 'WorkspaceMember', entityId: member.id, action: 'MEMBER_ADDED', actorUserId: userId, detail: { addedUserId: targetUser.id, role: member.role } });
   return member;
 }

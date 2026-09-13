@@ -58,6 +58,24 @@ describe('savedReportService', () => {
     expect(await listSavedReports(user.id)).toHaveLength(1);
   });
 
+  it('five genuinely concurrent saveReport calls for the same report never raise — every caller gets the same bookmark', async () => {
+    const user = await makeUser('concurrent');
+    const report = await makeReport();
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => saveReport(user.id, report.id)),
+    );
+
+    expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
+    const ids = new Set(
+      results
+        .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof saveReport>>> => r.status === 'fulfilled')
+        .map((r) => r.value.id),
+    );
+    expect(ids.size).toBe(1);
+    expect(await listSavedReports(user.id)).toHaveLength(1);
+  });
+
   it('throws for a nonexistent report id', async () => {
     const user = await makeUser('missing');
     await expect(saveReport(user.id, 'does-not-exist')).rejects.toBeInstanceOf(SavedReportTargetNotFoundError);
