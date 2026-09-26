@@ -61,8 +61,8 @@ describe('researchTaskService', () => {
   it('a task tied to a project must belong to the same workspace', async () => {
     const ownerA = await makeUser('cross-a');
     const ownerB = await makeUser('cross-b');
-    const workspaceA = await createWorkspace(ownerA.id, { name: 'Cross A' });
-    const workspaceB = await createWorkspace(ownerB.id, { name: 'Cross B' });
+    const workspaceA = await createWorkspace(ownerA.id, { name: 'Task Cross A' });
+    const workspaceB = await createWorkspace(ownerB.id, { name: 'Task Cross B' });
     const projectInA = await createResearchProject(ownerA.id, workspaceA.id, { name: 'A Project' });
 
     await expect(createResearchTask(ownerB.id, workspaceB.id, { title: 'Cross workspace task', projectId: projectInA.id })).rejects.toThrow(InvalidResearchTaskInputError);

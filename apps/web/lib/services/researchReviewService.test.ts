@@ -84,8 +84,8 @@ describe('researchReviewService', () => {
   it('a review id from another workspace 404s', async () => {
     const ownerA = await makeUser('cross-a');
     const ownerB = await makeUser('cross-b');
-    const workspaceA = await createWorkspace(ownerA.id, { name: 'Cross A' });
-    const workspaceB = await createWorkspace(ownerB.id, { name: 'Cross B' });
+    const workspaceA = await createWorkspace(ownerA.id, { name: 'Review Cross A' });
+    const workspaceB = await createWorkspace(ownerB.id, { name: 'Review Cross B' });
     const report = await makeReport();
     const review = await submitReportForReview(ownerA.id, workspaceA.id, report.id);
     await expect(getReviewDetail(ownerB.id, workspaceB.id, review.id)).rejects.toThrow(ResearchReviewNotFoundError);

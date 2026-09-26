@@ -48,6 +48,13 @@ model Company {
   // and both always set costOfDebtMethod: 'user' explicitly when they do.
   costOfDebtOverride Float?
 
+  // Where the analyst-supplied costOfDebtOverride above came from (free
+  // text, e.g. "FY2025 10-K debt footnote"). Written only together with the
+  // rate by the same Save action and cleared together with it — never
+  // inferred, defaulted, or populated by the app. Null means no source was
+  // recorded (or no override exists).
+  costOfDebtOverrideSource String?
+
   // SEC EDGAR identity + financial-data ingest bookkeeping (Milestone 3).
   cik                String?   @unique
   financialsSyncedAt DateTime?

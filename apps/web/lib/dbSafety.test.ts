@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { assertSafeTestDatabase, checkDatabaseSafety, DB_SAFETY_OVERRIDE_ENV_VAR, type RawQueryClient } from './dbSafety';
+import {
+  assertSafeTestDatabase,
+  checkDatabaseSafety,
+  DB_SAFETY_OVERRIDE_ENV_VAR,
+  findManagedHostConnectionVars,
+  type RawQueryClient,
+} from './dbSafety';
 
 /**
  * These tests exercise the safety-guard LOGIC directly — never a real
@@ -82,5 +88,33 @@ describe('assertSafeTestDatabase (against a fully fake client — no real connec
       if (previous === undefined) delete process.env[DB_SAFETY_OVERRIDE_ENV_VAR];
       else process.env[DB_SAFETY_OVERRIDE_ENV_VAR] = previous;
     }
+  });
+});
+
+describe('findManagedHostConnectionVars (pre-connection check used by vitest.setup.ts — pure, no I/O)', () => {
+  const local = 'postgresql://user:pw@localhost:5432/erp_dev';
+  const managed = 'postgresql://user:pw@some-project-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require';
+
+  it('reports nothing for local URLs', () => {
+    expect(findManagedHostConnectionVars({ DATABASE_URL: local, DIRECT_URL: local })).toEqual([]);
+  });
+
+  it('reports nothing when the variables are unset', () => {
+    expect(findManagedHostConnectionVars({})).toEqual([]);
+  });
+
+  it('reports the variable names — never the URLs — that point at a managed-cloud host', () => {
+    expect(findManagedHostConnectionVars({ DATABASE_URL: managed, DIRECT_URL: local })).toEqual(['DATABASE_URL']);
+    expect(findManagedHostConnectionVars({ DATABASE_URL: managed, DIRECT_URL: managed })).toEqual(['DATABASE_URL', 'DIRECT_URL']);
+  });
+
+  it('recognizes each managed-cloud host pattern the live guard knows', () => {
+    for (const host of ['x.rds.amazonaws.com', 'x.render.com', 'x.supabase.co', 'x.cockroachlabs.cloud', 'x.psdb.cloud']) {
+      expect(findManagedHostConnectionVars({ DATABASE_URL: `postgresql://u:p@${host}:5432/db` })).toEqual(['DATABASE_URL']);
+    }
+  });
+
+  it('only inspects the two connection variables', () => {
+    expect(findManagedHostConnectionVars({ SOME_OTHER_URL: managed })).toEqual([]);
   });
 });

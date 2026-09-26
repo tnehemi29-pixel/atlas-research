@@ -16,7 +16,9 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "DIRECT_URL", "ERP_ALLOW_UNVERIFIED_TEST_DB"]
     }
   }
 }

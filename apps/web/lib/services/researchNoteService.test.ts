@@ -112,8 +112,8 @@ describe('researchNoteService', () => {
   it('a note id from another workspace 404s', async () => {
     const ownerA = await makeUser('cross-a');
     const ownerB = await makeUser('cross-b');
-    const workspaceA = await createWorkspace(ownerA.id, { name: 'Cross A' });
-    const workspaceB = await createWorkspace(ownerB.id, { name: 'Cross B' });
+    const workspaceA = await createWorkspace(ownerA.id, { name: 'Note Cross A' });
+    const workspaceB = await createWorkspace(ownerB.id, { name: 'Note Cross B' });
     const note = await createResearchNote(ownerA.id, workspaceA.id, { title: 'A only note', content: 'Content.' });
     await expect(getResearchNoteDetail(ownerB.id, workspaceB.id, note.id)).rejects.toThrow(ResearchNoteNotFoundError);
   });

@@ -42,8 +42,8 @@ describe('researchCommentService', () => {
   it('rejects a comment on a note that belongs to a different workspace', async () => {
     const ownerA = await makeUser('cross-a');
     const ownerB = await makeUser('cross-b');
-    const workspaceA = await createWorkspace(ownerA.id, { name: 'Cross A' });
-    const workspaceB = await createWorkspace(ownerB.id, { name: 'Cross B' });
+    const workspaceA = await createWorkspace(ownerA.id, { name: 'Comment Cross A' });
+    const workspaceB = await createWorkspace(ownerB.id, { name: 'Comment Cross B' });
     const noteInA = await createResearchNote(ownerA.id, workspaceA.id, { title: 'A only', content: 'Content.' });
 
     await expect(createResearchComment(ownerB.id, workspaceB.id, { parentType: 'RESEARCH_NOTE', parentId: noteInA.id, content: 'Should fail.' })).rejects.toThrow(InvalidResearchCommentInputError);

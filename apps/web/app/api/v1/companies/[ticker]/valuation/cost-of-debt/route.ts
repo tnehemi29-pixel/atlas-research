@@ -5,6 +5,7 @@ import {
   CompanyNotFoundError,
   InvalidCostOfDebtOverrideError,
   clearCostOfDebtOverride,
+  normalizeCostOfDebtSource,
   saveCostOfDebtOverride,
 } from '@/lib/services/valuationOverrideService';
 import { getCompanyIntegritySnapshot } from '@/lib/services/integritySnapshotService';
@@ -48,9 +49,13 @@ async function refreshIntegritySnapshot(ticker: string): Promise<void> {
   }
 }
 
-/** PUT /api/v1/companies/[ticker]/valuation/cost-of-debt — { costOfDebtOverride }
+/** PUT /api/v1/companies/[ticker]/valuation/cost-of-debt —
+ * { costOfDebtOverride, costOfDebtOverrideSource? }
  * Saves an explicit, user-entered pre-tax cost-of-debt assumption for this
- * company. Only ever writes the exact number supplied — never a default. */
+ * company, with the free-text source the analyst gave for it. Only ever
+ * writes exactly what was supplied — never a default rate or source. The
+ * source is stored together with the rate (a rate saved without one clears
+ * any earlier source) and is echoed back only when one was recorded. */
 export async function PUT(request: Request, { params }: { params: { ticker: string } }) {
   try {
     await requireUser();
@@ -62,9 +67,10 @@ export async function PUT(request: Request, { params }: { params: { ticker: stri
   const body = await request.json().catch(() => null);
 
   try {
-    const costOfDebtOverride = await saveCostOfDebtOverride(params.ticker, body?.costOfDebtOverride);
+    const costOfDebtOverrideSource = normalizeCostOfDebtSource(body?.costOfDebtOverrideSource);
+    const costOfDebtOverride = await saveCostOfDebtOverride(params.ticker, body?.costOfDebtOverride, costOfDebtOverrideSource);
     await refreshIntegritySnapshot(params.ticker);
-    return NextResponse.json({ costOfDebtOverride });
+    return NextResponse.json({ costOfDebtOverride, costOfDebtOverrideSource: costOfDebtOverrideSource ?? undefined });
   } catch (error) {
     if (error instanceof InvalidCostOfDebtOverrideError) return NextResponse.json({ error: error.message }, { status: 400 });
     if (error instanceof CompanyNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
@@ -73,8 +79,8 @@ export async function PUT(request: Request, { params }: { params: { ticker: stri
 }
 
 /** DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt
- * Clears a previously saved override, restoring the historical/blocked
- * default behavior. */
+ * Clears a previously saved override — and its source — restoring the
+ * historical/blocked default behavior. */
 export async function DELETE(_request: Request, { params }: { params: { ticker: string } }) {
   try {
     await requireUser();

@@ -96,8 +96,8 @@ describe('researchMeetingService', () => {
   it('listResearchMeetings only returns meetings for the calling workspace', async () => {
     const ownerA = await makeUser('list-a');
     const ownerB = await makeUser('list-b');
-    const workspaceA = await createWorkspace(ownerA.id, { name: 'List A' });
-    const workspaceB = await createWorkspace(ownerB.id, { name: 'List B' });
+    const workspaceA = await createWorkspace(ownerA.id, { name: 'Meeting List A' });
+    const workspaceB = await createWorkspace(ownerB.id, { name: 'Meeting List B' });
     await createResearchMeeting(ownerA.id, workspaceA.id, { title: 'A meeting', date: new Date() });
     await createResearchMeeting(ownerB.id, workspaceB.id, { title: 'B meeting', date: new Date() });
 

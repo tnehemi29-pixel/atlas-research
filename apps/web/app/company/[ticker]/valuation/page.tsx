@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials } from '@/lib/services/financialDataService';
-import { getCostOfDebtOverride } from '@/lib/services/valuationOverrideService';
+import { getCostOfDebtAssumption } from '@/lib/services/valuationOverrideService';
 import { CompanyNav } from '@/components/company/CompanyNav';
 import { DcfWorkspace } from '@/components/company/valuation/DcfWorkspace';
 
@@ -66,9 +66,9 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
     );
   }
 
-  let savedCostOfDebtOverride: number | null;
+  let savedCostOfDebt: Awaited<ReturnType<typeof getCostOfDebtAssumption>>;
   try {
-    savedCostOfDebtOverride = await getCostOfDebtOverride(ticker);
+    savedCostOfDebt = await getCostOfDebtAssumption(ticker);
   } catch {
     // A failed lookup is NOT the same thing as "no override saved" — treating
     // it that way silently seeds the WACC calculation as if the saved
@@ -92,7 +92,8 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
       ticker={ticker}
       overview={overview}
       financials={financials}
-      savedCostOfDebtOverride={savedCostOfDebtOverride}
+      savedCostOfDebtOverride={savedCostOfDebt?.costOfDebtOverride ?? null}
+      savedCostOfDebtSource={savedCostOfDebt?.costOfDebtOverrideSource ?? null}
     />
   );
 }

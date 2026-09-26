@@ -33,6 +33,22 @@ const KNOWN_MANAGED_HOST_PATTERNS: RegExp[] = [
   /\.psdb\.cloud([:/]|$)/i,
 ];
 
+/**
+ * Names of the connection env vars (DATABASE_URL / DIRECT_URL) whose value
+ * points at a known managed-cloud Postgres host. Pure — no I/O, and never
+ * returns or logs the URL itself. This is the same host-pattern list the live
+ * guard applies, exposed so vitest.setup.ts can refuse to start a test run
+ * whose configured database is a managed cloud instance BEFORE any connection
+ * is opened (the live guard below still runs afterwards, unchanged, as the
+ * authoritative check on the database's own reported name).
+ */
+export function findManagedHostConnectionVars(env: Record<string, string | undefined>): string[] {
+  return ['DATABASE_URL', 'DIRECT_URL'].filter((name) => {
+    const value = env[name];
+    return Boolean(value) && KNOWN_MANAGED_HOST_PATTERNS.some((pattern) => pattern.test(value as string));
+  });
+}
+
 export interface DatabaseSafetyResult {
   safe: boolean;
   reason?: string;

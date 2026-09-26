@@ -10,6 +10,7 @@ import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
 import { buildSensitivityGrid } from '@/lib/valuation/sensitivity';
 import { DEFAULT_BEAR_DELTAS, DEFAULT_BULL_DELTAS, type ScenarioDeltas } from '@/lib/valuation/scenarios';
 import type { DcfAssumptions } from '@/lib/valuation/types';
+import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
 import { formatMultiple, formatRatioAsPercent } from '@/lib/utils/format';
 import { clearCostOfDebtOverride, saveCostOfDebtOverride } from '@/lib/api/valuationOverride';
 import { ValuationHeader } from './ValuationHeader';
@@ -34,9 +35,11 @@ interface DcfWorkspaceProps {
    * initial WACC assumptions here; never affects buildDefaultAssumptions()
    * itself or any other DCF caller. */
   savedCostOfDebtOverride: number | null;
+  /** The analyst-provided source saved with that assumption, if one was recorded. */
+  savedCostOfDebtSource: string | null;
 }
 
-export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOverride }: DcfWorkspaceProps) {
+export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOverride, savedCostOfDebtSource }: DcfWorkspaceProps) {
   const historicals = useMemo(() => deriveHistoricalYears(financials.periods), [financials]);
   const marketData = useMemo(() => buildMarketData(overview, financials.periods), [overview, financials]);
   const averages = useMemo(() => computeHistoricalAverages(historicals), [historicals]);
@@ -52,15 +55,24 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
   const [bearDeltas, setBearDeltas] = useState<ScenarioDeltas>(DEFAULT_BEAR_DELTAS);
   const [bullDeltas, setBullDeltas] = useState<ScenarioDeltas>(DEFAULT_BULL_DELTAS);
   const [savedOverride, setSavedOverride] = useState<number | null>(savedCostOfDebtOverride);
+  const [savedSource, setSavedSource] = useState<string | null>(savedCostOfDebtSource);
 
-  async function handleSaveCostOfDebtOverride(value: number) {
-    const saved = await saveCostOfDebtOverride(ticker, value);
-    setSavedOverride(saved);
+  async function handleSaveCostOfDebtOverride(value: number, source: string | null) {
+    const saved = await saveCostOfDebtOverride(ticker, value, source);
+    setSavedOverride(saved.costOfDebtOverride);
+    setSavedSource(saved.costOfDebtOverrideSource);
+    // Feeds the saved assumption into the existing WACC/DCF calculation the
+    // same way the initial page load does for a previously saved one.
+    setAssumptions((prev) => ({
+      ...prev,
+      wacc: { ...prev.wacc, costOfDebtMethod: 'user', costOfDebtUser: saved.costOfDebtOverride },
+    }));
   }
 
   async function handleClearCostOfDebtOverride() {
     await clearCostOfDebtOverride(ticker);
     setSavedOverride(null);
+    setSavedSource(null);
   }
 
   const result = useMemo(
@@ -125,6 +137,8 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
         wacc={result.wacc}
         marketData={marketData}
         savedCostOfDebtOverride={savedOverride}
+        savedCostOfDebtSource={savedSource}
+        needsCostOfDebtAssumption={needsCostOfDebtAssumption(result.issues)}
         onSaveCostOfDebtOverride={handleSaveCostOfDebtOverride}
         onClearCostOfDebtOverride={handleClearCostOfDebtOverride}
       />
