@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { nextFromLocation } from '@/lib/utils/safeNext';
 import Link from 'next/link';
 import { loginUser } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/companies';
@@ -19,7 +20,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await loginUser({ email, password });
-      router.push('/dashboard');
+      router.push(nextFromLocation('/dashboard'));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to log in.');

@@ -16,6 +16,7 @@ import {
 import type { DcfAssumptions } from '@/lib/valuation/types';
 import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
 import { assessDcfFit } from '@/lib/valuation/sectorFit';
+import { withSavedCostOfDebt } from '@/lib/valuation/userAssumptions';
 import { formatMultiple, formatRatioAsPercent } from '@/lib/utils/format';
 import { clearCostOfDebtOverride, saveCostOfDebtOverride } from '@/lib/api/valuationOverride';
 import { ValuationHeader } from './ValuationHeader';
@@ -68,14 +69,9 @@ export function DcfWorkspace({
     [overview, financials],
   );
 
-  const [assumptions, setAssumptions] = useState<DcfAssumptions>(() => {
-    const defaults = buildDefaultAssumptions(marketData);
-    if (savedCostOfDebtOverride === null) return defaults;
-    return {
-      ...defaults,
-      wacc: { ...defaults.wacc, costOfDebtMethod: 'user', costOfDebtUser: savedCostOfDebtOverride },
-    };
-  });
+  const [assumptions, setAssumptions] = useState<DcfAssumptions>(() =>
+    withSavedCostOfDebt(buildDefaultAssumptions(marketData), savedCostOfDebtOverride),
+  );
   const [bearDeltas, setBearDeltas] = useState<ScenarioDeltas>(DEFAULT_BEAR_DELTAS);
   const [bullDeltas, setBullDeltas] = useState<ScenarioDeltas>(DEFAULT_BULL_DELTAS);
   const [savedOverride, setSavedOverride] = useState<number | null>(savedCostOfDebtOverride);

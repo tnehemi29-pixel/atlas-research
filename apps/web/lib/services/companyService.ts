@@ -2,7 +2,14 @@ import { Prisma, type Company } from '@prisma/client';
 import type { CompanyOverview, CompanySearchResult } from '@erp/types';
 import { db } from '@/lib/db';
 import { TtlCache } from '@/lib/cache/ttlCache';
-import { getCompanyProfileFmp, searchCompaniesFmp, type FmpProfile } from '@/lib/providers/fmp';
+import {
+  getCompanyProfileFmp,
+  ProviderNotConfiguredError,
+  ProviderRequestError,
+  searchCompaniesFmp,
+  type FmpProfile,
+} from '@/lib/providers/fmp';
+import { searchSecTickers } from '@/lib/providers/secEdgar';
 
 // FMP's /search endpoint isn't scoped to US markets — narrow to the
 // exchanges that matter for "any U.S. publicly traded company."
@@ -22,7 +29,24 @@ export async function searchCompanies(rawQuery: string): Promise<CompanySearchRe
   const cached = searchCache.get(cacheKey);
   if (cached) return cached;
 
-  const raw = await searchCompaniesFmp(query, 15);
+  let raw;
+  try {
+    raw = await searchCompaniesFmp(query, 15);
+  } catch (error) {
+    if (!(error instanceof ProviderNotConfiguredError || error instanceof ProviderRequestError))
+      throw error;
+    // Market-data provider unavailable: fall back to SEC's ticker list so
+    // search still works. Exchange is unknown there, so it is left null.
+    const secResults = await searchSecTickers(query, MAX_SEARCH_RESULTS);
+    const results: CompanySearchResult[] = secResults.map((r) => ({
+      ticker: r.ticker,
+      name: r.name,
+      exchange: null,
+      industry: null,
+    }));
+    searchCache.set(cacheKey, results);
+    return results;
+  }
   const usMatches = raw
     .filter((result) => result.exchange !== null && US_EXCHANGES.has(result.exchange))
     .slice(0, MAX_SEARCH_RESULTS);

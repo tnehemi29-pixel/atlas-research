@@ -885,6 +885,12 @@ model User {
   valuationAssumptions   UserValuationAssumption[]
   ownedValuationModels   ValuationModel[]          @relation("ValuationModelOwner")
   valuationModelVersions ValuationModelVersion[]
+
+  // Atlas Retail. The plan decides Retail feature access and limits
+  // (lib/entitlements). BETA during the beta: everything on, modest AI quota.
+  retailPlan     RetailPlan      @default(BETA)
+  betaFeedback   BetaFeedback[]
+  productEvents  ProductEvent[]
   createdAt              DateTime                  @default(now())
   updatedAt              DateTime                  @updatedAt
 
@@ -2859,4 +2865,45 @@ model ValuationModelVersion {
 
   @@unique([modelId, version])
   @@map("valuation_model_versions")
+}
+
+
+enum RetailPlan {
+  BETA
+  FREE
+  PLUS
+}
+
+/// Beta feedback. Answers are structured (ratings and fixed choices) plus
+/// optional free text; nothing else about the person is collected.
+model BetaFeedback {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// 'quick' (one-tap widget on a page) or 'survey' (the structured form).
+  kind      String
+  /// Retail page the feedback was given on, e.g. "/retail/company/[ticker]/believe".
+  page      String
+  ticker    String?
+  rating    Int?
+  answers   Json
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@map("beta_feedback")
+}
+
+/// Which Retail features get used. Event names only, no page content or
+/// input text; userId lets the beta count distinct users per feature.
+model ProductEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  event     String
+  ticker    String?
+  createdAt DateTime @default(now())
+
+  @@index([event, createdAt])
+  @@map("product_events")
 }

@@ -138,6 +138,38 @@ async function getTickerMap(): Promise<Map<string, TickerMapEntry>> {
   return map;
 }
 
+/**
+ * Ticker/name search over SEC's public ticker list. Used when the market-data
+ * provider is not configured or is down, so search keeps working. Ranking:
+ * exact ticker, then ticker prefix, then name prefix, then name contains.
+ */
+export async function searchSecTickers(
+  rawQuery: string,
+  limit: number,
+): Promise<Array<{ ticker: string; name: string }>> {
+  const query = rawQuery.trim().toUpperCase();
+  if (!query) return [];
+  const map = await getTickerMap();
+  const scored: Array<{ ticker: string; name: string; score: number }> = [];
+  for (const entry of map.values()) {
+    const ticker = entry.ticker.toUpperCase();
+    const name = entry.title.toUpperCase();
+    let score = 0;
+    if (ticker === query) score = 4;
+    else if (ticker.startsWith(query)) score = 3;
+    else if (name.startsWith(query)) score = 2;
+    else if (query.length >= 3 && name.includes(query)) score = 1;
+    if (score > 0) scored.push({ ticker: entry.ticker, name: entry.title, score });
+  }
+  return scored
+    .sort(
+      (a, b) =>
+        b.score - a.score || a.ticker.length - b.ticker.length || a.ticker.localeCompare(b.ticker),
+    )
+    .slice(0, limit)
+    .map(({ ticker, name }) => ({ ticker, name }));
+}
+
 export interface SecCompanyIdentity {
   cik: string;
   name: string;

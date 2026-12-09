@@ -16,12 +16,15 @@ interface CompanySearchProps {
   /** When provided, selecting a result calls this instead of navigating to
    * the company page — reused by watchlist/portfolio "add company" flows. */
   onSelect?: (result: CompanySearchResult) => void;
+  /** Where a selected result navigates to (default: the Enterprise company page). */
+  hrefFor?: (ticker: string) => string;
 }
 
 export function CompanySearch({
   placeholder = 'Search by company name or ticker…',
   autoFocus = false,
   onSelect,
+  hrefFor,
 }: CompanySearchProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ export function CompanySearch({
       setInputValue('');
       return;
     }
-    router.push(`/company/${result.ticker}`);
+    router.push(hrefFor ? hrefFor(result.ticker) : `/company/${result.ticker}`);
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {

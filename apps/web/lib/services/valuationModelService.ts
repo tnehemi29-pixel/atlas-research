@@ -385,3 +385,38 @@ export async function deleteValuationModel(userId: string, modelId: string): Pro
   if (!isOwner) throw new ValuationModelForbiddenError('Only the model owner can delete it.');
   await db.valuationModel.delete({ where: { id: modelId } });
 }
+
+export interface OwnedValuationModelSummary {
+  id: string;
+  name: string;
+  ticker: string;
+  companyName: string;
+  latestVersion: number;
+  updatedAt: Date;
+}
+
+/** Every model the user owns, across companies, newest first — the Retail
+ * "My models" list. Owner-only by design: workspace models stay in Enterprise. */
+export async function listOwnedValuationModels(
+  userId: string,
+  limit = 100,
+): Promise<OwnedValuationModelSummary[]> {
+  const models = await db.valuationModel.findMany({
+    where: { ownerUserId: userId },
+    include: { company: { select: { ticker: true, name: true } } },
+    orderBy: { updatedAt: 'desc' },
+    take: limit,
+  });
+  return models.map((m) => ({
+    id: m.id,
+    name: m.name,
+    ticker: m.company.ticker,
+    companyName: m.company.name,
+    latestVersion: m.latestVersion,
+    updatedAt: m.updatedAt,
+  }));
+}
+
+export async function countOwnedValuationModels(userId: string): Promise<number> {
+  return db.valuationModel.count({ where: { ownerUserId: userId } });
+}

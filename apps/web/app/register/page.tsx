@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { nextFromLocation } from '@/lib/utils/safeNext';
 import Link from 'next/link';
 import { registerUser } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/companies';
@@ -20,7 +21,7 @@ export default function RegisterPage() {
     setError(null);
     try {
       await registerUser({ email, password, name: name.trim() || undefined });
-      router.push('/dashboard');
+      router.push(nextFromLocation('/dashboard'));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to register.');

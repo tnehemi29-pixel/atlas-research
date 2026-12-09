@@ -40,9 +40,42 @@ function matchPeriodForFact(
   return findPeriodByEndDate(calendar, fact.end, kind === 'ANNUAL' ? 'annual' : 'quarterly');
 }
 
+/** Forms whose XBRL facts are the company's financial statements. Other
+ * forms re-tag some of the same numbers (a DEF 14A proxy reports net income
+ * in its pay-versus-performance table, an 8-K can attach a press release),
+ * and those should never displace the annual or quarterly report as the
+ * source of a period. */
+const PERIODIC_REPORT_FORMS = new Set([
+  '10-K',
+  '10-K/A',
+  '10-Q',
+  '10-Q/A',
+  '20-F',
+  '20-F/A',
+  '40-F',
+  '40-F/A',
+  '10-KT',
+  '10-KT/A',
+]);
+
+export function isPeriodicReportForm(form: string | null | undefined): boolean {
+  return form ? PERIODIC_REPORT_FORMS.has(form.toUpperCase()) : false;
+}
+
+/** True when `candidate` should replace `existing` as the fact for a period:
+ * a periodic report beats any other form; within the same class, the later
+ * filing wins (restatements and amendments supersede the original). */
+function supersedes(candidate: SecXbrlFact, existing: SecXbrlFact): boolean {
+  const c = isPeriodicReportForm(candidate.form);
+  const e = isPeriodicReportForm(existing.form);
+  if (c !== e) return c;
+  return candidate.filed > existing.filed;
+}
+
 /**
  * Resolves one standardized field across its candidate tags. Within a tag,
- * the latest-filed fact per period wins (restatements/10-K-A amendments
+ * facts from periodic reports win over other forms, and among those the
+ * latest-filed fact per period wins (restatements/10-K-A amendments
  * supersede the original). Across tags, a higher-priority tag's coverage is
  * never overridden by a lower-priority one — a lower-priority tag only fills
  * periods the higher-priority tag has no data for at all.
@@ -66,7 +99,7 @@ function extractField(
 
       const key = periodKeyOf(period);
       const existing = bestForTag.get(key);
-      if (!existing || fact.filed > existing.filed) {
+      if (!existing || supersedes(fact, existing)) {
         bestForTag.set(key, fact);
       }
     }
@@ -120,8 +153,17 @@ export function normalizeCompanyFacts(secFacts: SecCompanyFacts): NormalizedPeri
       period[bucket][fieldDef.field] = extractedValue.value;
       period.sources[fieldDef.field] = extractedValue;
 
-      // The period's representative filing = the freshest filing touching it.
-      if (!period.filingDate || extractedValue.filing.filed > period.filingDate) {
+      // The period's representative filing = the freshest periodic report
+      // touching it (any form only when no periodic report does).
+      const current = { form: period.filingType ?? '', filed: period.filingDate ?? '' };
+      const incoming = extractedValue.filing;
+      const incomingPeriodic = isPeriodicReportForm(incoming.form);
+      const currentPeriodic = isPeriodicReportForm(current.form);
+      if (
+        !period.filingDate ||
+        (incomingPeriodic && !currentPeriodic) ||
+        (incomingPeriodic === currentPeriodic && incoming.filed > current.filed)
+      ) {
         period.filingType = extractedValue.filing.form;
         period.filingDate = extractedValue.filing.filed;
         period.accessionNumber = extractedValue.filing.accn;

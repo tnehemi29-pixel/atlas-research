@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 import { AppNav } from '@/components/AppNav';
+import { ChromeGate } from '@/components/ChromeGate';
 
 export const metadata: Metadata = {
   title: 'Equity Research Platform',
@@ -13,9 +14,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="bg-bg text-ink antialiased">
         <Providers>
-          <div className="print:hidden">
-            <AppNav />
-          </div>
+          <ChromeGate>
+            <div className="print:hidden">
+              <AppNav />
+            </div>
+          </ChromeGate>
           {children}
         </Providers>
       </body>

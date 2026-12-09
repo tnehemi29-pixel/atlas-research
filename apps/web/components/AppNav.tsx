@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth/session';
 import { LogoutButton } from './LogoutButton';
 
 const LOGGED_IN_LINKS = [
+  { href: '/retail', label: 'Atlas Retail' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/watchlists', label: 'Watchlists' },
   { href: '/portfolio', label: 'Portfolio' },
