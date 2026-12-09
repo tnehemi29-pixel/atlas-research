@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getHistoricalPricesFmp } from './fmp';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -6,8 +6,15 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('getHistoricalPricesFmp', () => {
+  // These tests stub fetch, so the key is never sent anywhere — but the
+  // provider refuses to run without one, and CI has no real FMP key.
+  beforeEach(() => {
+    vi.stubEnv('FMP_API_KEY', 'test-key');
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('parses a plain array response', async () => {

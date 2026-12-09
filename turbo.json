@@ -3,7 +3,15 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DIRECT_URL",
+        "SEC_USER_AGENT",
+        "FMP_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_MODEL"
+      ]
     },
     "dev": {
       "cache": false,

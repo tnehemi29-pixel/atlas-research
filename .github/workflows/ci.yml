@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: 'postgresql://erp:erp_dev_password@localhost:5432/erp_dev'
+      # schema.prisma's directUrl — the same local database in CI (no pooler).
+      DIRECT_URL: 'postgresql://erp:erp_dev_password@localhost:5432/erp_dev'
       SEC_USER_AGENT: 'Atlas Research CI ci@atlasresearch.local'
     services:
       postgres:
