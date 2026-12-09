@@ -35,6 +35,12 @@ model Company {
   beta           Float?
   quoteUpdatedAt DateTime?
 
+  // LEGACY, READ-ONLY since per-user assumptions (UserValuationAssumption).
+  // No route writes these two columns any more: a value saved here before
+  // that change is kept (never silently deleted) and used only as a
+  // fallback for users who have not saved their own assumption, and by the
+  // company-wide integrity audit.
+  //
   // An explicitly saved manual pre-tax cost-of-debt assumption (a decimal
   // ratio, e.g. 0.065 = 6.5%) — set only via a deliberate user Save action on
   // the Valuation page, never inferred or defaulted. Null means no override
@@ -95,8 +101,10 @@ model Company {
   researchNotes    ResearchNote[]
   meetingCompanies MeetingCompany[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userValuationAssumptions UserValuationAssumption[]
+  valuationModels          ValuationModel[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
 
   @@map("companies")
 }
@@ -867,8 +875,12 @@ model User {
   meetingActionItems      MeetingActionItem[]
   committeeReactions      CommitteeReviewReaction[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  // Per-user valuation assumptions and saved models (assumption ownership).
+  valuationAssumptions   UserValuationAssumption[]
+  ownedValuationModels   ValuationModel[]          @relation("ValuationModelOwner")
+  valuationModelVersions ValuationModelVersion[]
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
 
   @@map("users")
 }
@@ -2355,8 +2367,9 @@ model Workspace {
   meetings        ResearchMeeting[]
   auditLogEntries AuditLogEntry[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  valuationModels ValuationModel[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   @@map("workspaces")
 }
@@ -2767,4 +2780,77 @@ model RateLimitBucket {
   count     Int
   resetAt   DateTime
   updatedAt DateTime @updatedAt
+}
+
+// A single user's own assumption for one company. Replaces writes to the
+// shared Company.costOfDebtOverride, so one user's judgment can never change
+// the WACC another user sees.
+model UserValuationAssumption {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  // Pre-tax cost of debt as a decimal ratio (0.065 = 6.5%) and where the
+  // user says it came from. Written together, cleared together.
+  costOfDebtOverride       Float?
+  costOfDebtOverrideSource String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, companyId])
+  @@map("user_valuation_assumptions")
+}
+
+// A saved DCF model. Owned by one user; optionally shared with a workspace,
+// where members can read it and ANALYST+ can save new versions. Versions are
+// append-only: a saved version is never edited.
+model ValuationModel {
+  id          String     @id @default(cuid())
+  companyId   String
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  ownerUserId String
+  owner       User       @relation("ValuationModelOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  workspaceId String?
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+
+  name          String
+  description   String?
+  latestVersion Int     @default(0)
+
+  versions ValuationModelVersion[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId, ownerUserId])
+  @@index([workspaceId])
+  @@map("valuation_models")
+}
+
+model ValuationModelVersion {
+  id              String         @id @default(cuid())
+  modelId         String
+  model           ValuationModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  version         Int
+  createdByUserId String
+  createdBy       User           @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  note            String?
+
+  // The full DcfAssumptions object (validated by lib/valuation/assumptionsSchema.ts),
+  // plus the scenario deltas used with it.
+  assumptions     Json
+  scenarioDeltas  Json?
+  // Recomputed on the server at save time from the stored financials, never
+  // taken from the client: the market data and outputs this version produced,
+  // so a later data refresh can be compared against what was saved.
+  inputsSnapshot  Json
+  outputsSnapshot Json
+
+  createdAt DateTime @default(now())
+
+  @@unique([modelId, version])
+  @@map("valuation_model_versions")
 }

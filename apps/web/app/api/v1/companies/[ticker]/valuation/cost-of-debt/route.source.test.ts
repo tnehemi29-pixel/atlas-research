@@ -9,7 +9,7 @@ vi.mock('@/lib/auth/requireUser', async (importOriginal) => {
 });
 vi.mock('@/lib/services/valuationOverrideService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/services/valuationOverrideService')>();
-  return { ...actual, saveCostOfDebtOverride: vi.fn(), clearCostOfDebtOverride: vi.fn() };
+  return { ...actual, saveUserCostOfDebtOverride: vi.fn(), clearUserCostOfDebtOverride: vi.fn() };
 });
 vi.mock('@/lib/services/integritySnapshotService', () => ({
   getCompanyIntegritySnapshot: vi.fn(),
@@ -19,8 +19,8 @@ vi.mock('@/lib/db', () => ({ db: { company: { findUnique: vi.fn() } } }));
 import { DELETE, PUT } from './route';
 import { requireUser } from '@/lib/auth/requireUser';
 import {
-  clearCostOfDebtOverride,
-  saveCostOfDebtOverride,
+  clearUserCostOfDebtOverride,
+  saveUserCostOfDebtOverride,
 } from '@/lib/services/valuationOverrideService';
 import { getCompanyIntegritySnapshot } from '@/lib/services/integritySnapshotService';
 import { db } from '@/lib/db';
@@ -40,8 +40,8 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
     vi.mocked(requireUser)
       .mockReset()
       .mockResolvedValue({ id: 'user-1' } as never);
-    vi.mocked(saveCostOfDebtOverride).mockReset();
-    vi.mocked(clearCostOfDebtOverride).mockReset();
+    vi.mocked(saveUserCostOfDebtOverride).mockReset();
+    vi.mocked(clearUserCostOfDebtOverride).mockReset();
     vi.mocked(db.company.findUnique)
       .mockReset()
       .mockResolvedValue({ id: 'company-1' } as never);
@@ -51,7 +51,7 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
   });
 
   it('PUT: passes the trimmed source to the service and echoes rate + source', async () => {
-    vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.045);
+    vi.mocked(saveUserCostOfDebtOverride).mockResolvedValue(0.045);
 
     const response = await PUT(
       putRequest({
@@ -64,7 +64,12 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(saveCostOfDebtOverride).toHaveBeenCalledWith('AAPL', 0.045, 'FY2025 10-K debt footnote');
+    expect(saveUserCostOfDebtOverride).toHaveBeenCalledWith(
+      'user-1',
+      'AAPL',
+      0.045,
+      'FY2025 10-K debt footnote',
+    );
     expect(await response.json()).toEqual({
       costOfDebtOverride: 0.045,
       costOfDebtOverrideSource: 'FY2025 10-K debt footnote',
@@ -72,14 +77,14 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
   });
 
   it('PUT: without a source, passes null and returns no source', async () => {
-    vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.045);
+    vi.mocked(saveUserCostOfDebtOverride).mockResolvedValue(0.045);
 
     const response = await PUT(putRequest({ costOfDebtOverride: 0.045 }), {
       params: { ticker: 'AAPL' },
     });
 
     expect(response.status).toBe(200);
-    expect(saveCostOfDebtOverride).toHaveBeenCalledWith('AAPL', 0.045, null);
+    expect(saveUserCostOfDebtOverride).toHaveBeenCalledWith('user-1', 'AAPL', 0.045, null);
     expect(await response.json()).toEqual({ costOfDebtOverride: 0.045 });
   });
 
@@ -90,7 +95,7 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
     );
 
     expect(response.status).toBe(400);
-    expect(saveCostOfDebtOverride).not.toHaveBeenCalled();
+    expect(saveUserCostOfDebtOverride).not.toHaveBeenCalled();
   });
 
   it('PUT: an over-long source is a 400', async () => {
@@ -101,11 +106,11 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
       },
     );
     expect(response.status).toBe(400);
-    expect(saveCostOfDebtOverride).not.toHaveBeenCalled();
+    expect(saveUserCostOfDebtOverride).not.toHaveBeenCalled();
   });
 
   it('DELETE: clears the override (the service clears the source with it)', async () => {
-    vi.mocked(clearCostOfDebtOverride).mockResolvedValue(undefined);
+    vi.mocked(clearUserCostOfDebtOverride).mockResolvedValue(undefined);
 
     const response = await DELETE(
       new NextRequest(
@@ -118,7 +123,7 @@ describe('PUT/DELETE cost-of-debt route — source', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(clearCostOfDebtOverride).toHaveBeenCalledWith('AAPL');
+    expect(clearUserCostOfDebtOverride).toHaveBeenCalledWith('user-1', 'AAPL');
     expect(await response.json()).toEqual({ costOfDebtOverride: null });
   });
 });

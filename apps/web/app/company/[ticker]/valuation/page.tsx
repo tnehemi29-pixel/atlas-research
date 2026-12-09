@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials } from '@/lib/services/financialDataService';
-import { getCostOfDebtAssumption } from '@/lib/services/valuationOverrideService';
+import { getScopedCostOfDebtAssumption } from '@/lib/services/valuationOverrideService';
+import { getCurrentUser } from '@/lib/auth/session';
 import { CompanyNav } from '@/components/company/CompanyNav';
 import { DcfWorkspace } from '@/components/company/valuation/DcfWorkspace';
 
@@ -66,9 +67,12 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
     );
   }
 
-  let savedCostOfDebt: Awaited<ReturnType<typeof getCostOfDebtAssumption>>;
+  const user = await getCurrentUser();
+
+  let savedCostOfDebt: Awaited<ReturnType<typeof getScopedCostOfDebtAssumption>>;
   try {
-    savedCostOfDebt = await getCostOfDebtAssumption(ticker);
+    // Per user: one analyst's saved assumption never changes another's page.
+    savedCostOfDebt = await getScopedCostOfDebtAssumption(user?.id ?? null, ticker);
   } catch {
     // A failed lookup is NOT the same thing as "no override saved" — treating
     // it that way silently seeds the WACC calculation as if the saved
@@ -94,6 +98,8 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
       financials={financials}
       savedCostOfDebtOverride={savedCostOfDebt?.costOfDebtOverride ?? null}
       savedCostOfDebtSource={savedCostOfDebt?.costOfDebtOverrideSource ?? null}
+      savedCostOfDebtScope={savedCostOfDebt?.scope ?? null}
+      signedIn={user !== null}
     />
   );
 }

@@ -27,20 +27,24 @@ import { DcfOutputTable } from './DcfOutputTable';
 import { ScenarioPanel } from './ScenarioPanel';
 import { SensitivityTable } from './SensitivityTable';
 import { ValuationCharts } from './charts/ValuationCharts';
+import { SavedModelsPanel } from './SavedModelsPanel';
 import { CompanyNav } from '../CompanyNav';
 
 interface DcfWorkspaceProps {
   ticker: string;
   overview: CompanyOverview;
   financials: CompanyFinancialsResponse;
-  /** The company's saved manual cost-of-debt assumption, if any analyst has
-   * ever explicitly saved one (null otherwise) — see
-   * Company.costOfDebtOverride's schema comment. Only ever seeds the
-   * initial WACC assumptions here; never affects buildDefaultAssumptions()
-   * itself or any other DCF caller. */
+  /** The viewer's saved manual cost-of-debt assumption (null if none). For a
+   * signed-in user this is their own value; otherwise, or if they never
+   * saved or cleared one, a legacy value saved before assumptions were
+   * per-user (see savedCostOfDebtScope). Only seeds the initial WACC
+   * assumptions; never affects buildDefaultAssumptions() or other callers. */
   savedCostOfDebtOverride: number | null;
   /** The analyst-provided source saved with that assumption, if one was recorded. */
   savedCostOfDebtSource: string | null;
+  /** 'user' for the viewer's own value, 'legacyShared' for the old company-wide one. */
+  savedCostOfDebtScope: 'user' | 'legacyShared' | null;
+  signedIn: boolean;
 }
 
 export function DcfWorkspace({
@@ -49,6 +53,8 @@ export function DcfWorkspace({
   financials,
   savedCostOfDebtOverride,
   savedCostOfDebtSource,
+  savedCostOfDebtScope,
+  signedIn,
 }: DcfWorkspaceProps) {
   const historicals = useMemo(() => deriveHistoricalYears(financials.periods), [financials]);
   const marketData = useMemo(
@@ -69,11 +75,13 @@ export function DcfWorkspace({
   const [bullDeltas, setBullDeltas] = useState<ScenarioDeltas>(DEFAULT_BULL_DELTAS);
   const [savedOverride, setSavedOverride] = useState<number | null>(savedCostOfDebtOverride);
   const [savedSource, setSavedSource] = useState<string | null>(savedCostOfDebtSource);
+  const [savedScope, setSavedScope] = useState(savedCostOfDebtScope);
 
   async function handleSaveCostOfDebtOverride(value: number, source: string | null) {
     const saved = await saveCostOfDebtOverride(ticker, value, source);
     setSavedOverride(saved.costOfDebtOverride);
     setSavedSource(saved.costOfDebtOverrideSource);
+    setSavedScope('user');
     // Feeds the saved assumption into the existing WACC/DCF calculation the
     // same way the initial page load does for a previously saved one.
     setAssumptions((prev) => ({
@@ -86,6 +94,7 @@ export function DcfWorkspace({
     await clearCostOfDebtOverride(ticker);
     setSavedOverride(null);
     setSavedSource(null);
+    setSavedScope(null);
   }
 
   const result = useMemo(
@@ -164,6 +173,15 @@ export function DcfWorkspace({
         averages={averages}
       />
 
+      {savedScope === 'legacyShared' && savedOverride !== null && (
+        <p className="border-ink/10 bg-paper text-ink/60 mt-6 rounded-md border px-3 py-2 text-xs">
+          The saved cost of debt below was entered before assumptions became private to each user.
+          {signedIn
+            ? ' Save or clear it to make your own choice; that only affects your view.'
+            : ' Sign in to set your own.'}
+        </p>
+      )}
+
       <WaccPanel
         assumptions={assumptions}
         onChange={setAssumptions}
@@ -181,6 +199,13 @@ export function DcfWorkspace({
         onChange={setAssumptions}
         result={result}
         marketData={marketData}
+      />
+
+      <SavedModelsPanel
+        ticker={ticker}
+        signedIn={signedIn}
+        assumptions={assumptions}
+        onLoadAssumptions={setAssumptions}
       />
 
       <ScenarioPanel
