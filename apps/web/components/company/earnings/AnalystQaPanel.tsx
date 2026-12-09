@@ -19,9 +19,14 @@ interface AnalystQaPanelProps {
 export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelProps) {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
 
-  const sortedTopics = useMemo(() => [...qa.topicCounts].sort((a, b) => b.count - a.count), [qa.topicCounts]);
+  const sortedTopics = useMemo(
+    () => [...qa.topicCounts].sort((a, b) => b.count - a.count),
+    [qa.topicCounts],
+  );
   const questions = qa.analystTopics ?? [];
-  const visibleQuestions = selectedTopic ? questions.filter((q) => q.topic === selectedTopic) : questions;
+  const visibleQuestions = selectedTopic
+    ? questions.filter((q) => q.topic === selectedTopic)
+    : questions;
 
   if (!qa.analystTopics) {
     return (
@@ -34,7 +39,11 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
   }
 
   if (questions.length === 0) {
-    return <p className="text-ink/40 text-xs">No analyst questions were identified in this call&apos;s Q&amp;A section.</p>;
+    return (
+      <p className="text-ink/40 text-xs">
+        No analyst questions were identified in this call&apos;s Q&amp;A section.
+      </p>
+    );
   }
 
   return (
@@ -44,7 +53,9 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
           type="button"
           onClick={() => setSelectedTopic(null)}
           className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
-            selectedTopic === null ? 'border-accent bg-accent-soft text-accent' : 'border-ink/15 text-ink/60 hover:bg-accent-soft/40'
+            selectedTopic === null
+              ? 'border-accent bg-accent-soft text-accent'
+              : 'border-ink/15 text-ink/60 hover:bg-accent-soft/40'
           }`}
         >
           All ({questions.length})
@@ -55,7 +66,9 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
             type="button"
             onClick={() => setSelectedTopic(topic)}
             className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
-              selectedTopic === topic ? 'border-accent bg-accent-soft text-accent' : 'border-ink/15 text-ink/60 hover:bg-accent-soft/40'
+              selectedTopic === topic
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-ink/15 text-ink/60 hover:bg-accent-soft/40'
             }`}
           >
             {topic} ({count})
@@ -74,14 +87,22 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
               </span>
             </div>
             <p className="text-ink/80 mt-2 text-sm">
-              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">Question: </span>
+              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+                Question:{' '}
+              </span>
               {q.question_summary}
             </p>
             <p className="text-ink/80 mt-1 text-sm">
-              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">Response: </span>
+              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+                Response:{' '}
+              </span>
               {q.response_summary}
             </p>
-            <EarningsCitationBadge speaker={q.source.speaker} excerpt={q.source.excerpt} anchor={resolveSegmentAnchor(segments, q.source.excerpt)} />
+            <EarningsCitationBadge
+              speaker={q.source.speaker}
+              excerpt={q.source.excerpt}
+              anchor={resolveSegmentAnchor(segments, q.source.excerpt)}
+            />
           </li>
         ))}
       </ul>

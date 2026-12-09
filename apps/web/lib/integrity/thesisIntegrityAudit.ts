@@ -22,10 +22,14 @@ export interface GuidanceRange {
  * Returns null when there's no baseline to divide by, or when the guidance
  * itself carries no usable figures — never a growth rate computed from a
  * missing or zero baseline. */
-export function computeGuidanceImpliedGrowthRange(guidance: GuidanceRange, priorPeriodRevenue: number | null): GuidanceRange | null {
+export function computeGuidanceImpliedGrowthRange(
+  guidance: GuidanceRange,
+  priorPeriodRevenue: number | null,
+): GuidanceRange | null {
   if (priorPeriodRevenue === null || priorPeriodRevenue === 0) return null;
 
-  const toGrowth = (value: number | null): number | null => (value === null ? null : (value - priorPeriodRevenue) / priorPeriodRevenue);
+  const toGrowth = (value: number | null): number | null =>
+    value === null ? null : (value - priorPeriodRevenue) / priorPeriodRevenue;
   const low = toGrowth(guidance.low);
   const high = toGrowth(guidance.high);
   const midpoint = toGrowth(guidance.midpoint);
@@ -52,11 +56,21 @@ const DEFAULT_TOLERANCE_ABSOLUTE = 0.01; // 1 percentage point
  * InvestmentCaseAssumption or InvestmentCase.status; resolving a conflict
  * is always the user's own action, exactly like Milestone 13's Thesis
  * Challenge Engine. */
-export function auditThesisAssumptionAgainstGuidance(input: ThesisAssumptionAuditInput): IntegrityFinding {
+export function auditThesisAssumptionAgainstGuidance(
+  input: ThesisAssumptionAuditInput,
+): IntegrityFinding {
   const check = `Thesis assumption vs. latest guidance (${input.assumptionLabel})`;
 
-  if (!input.guidanceImpliedRange || (input.guidanceImpliedRange.low === null && input.guidanceImpliedRange.high === null)) {
-    return { check, severity: 'INFO', passed: true, message: 'Cannot verify — no guidance-implied range is available for this metric.' };
+  if (
+    !input.guidanceImpliedRange ||
+    (input.guidanceImpliedRange.low === null && input.guidanceImpliedRange.high === null)
+  ) {
+    return {
+      check,
+      severity: 'INFO',
+      passed: true,
+      message: 'Cannot verify — no guidance-implied range is available for this metric.',
+    };
   }
 
   const tolerance = input.toleranceAbsolute ?? DEFAULT_TOLERANCE_ABSOLUTE;
@@ -64,10 +78,16 @@ export function auditThesisAssumptionAgainstGuidance(input: ThesisAssumptionAudi
   const high = input.guidanceImpliedRange.high ?? input.guidanceImpliedRange.midpoint;
 
   if (low === null || high === null) {
-    return { check, severity: 'INFO', passed: true, message: 'Cannot verify — the guidance-implied range is incomplete.' };
+    return {
+      check,
+      severity: 'INFO',
+      passed: true,
+      message: 'Cannot verify — the guidance-implied range is incomplete.',
+    };
   }
 
-  const withinRange = input.assumptionValue >= low - tolerance && input.assumptionValue <= high + tolerance;
+  const withinRange =
+    input.assumptionValue >= low - tolerance && input.assumptionValue <= high + tolerance;
 
   return {
     check,

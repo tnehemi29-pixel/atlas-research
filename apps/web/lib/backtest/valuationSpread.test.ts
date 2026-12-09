@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { classifyValuationSpread } from './valuationSpread';
 
 describe('classifyValuationSpread', () => {
-  it('matches the milestone spec\'s own worked example exactly (12x vs 18x peer median = -33% = Discount)', () => {
+  it("matches the milestone spec's own worked example exactly (12x vs 18x peer median = -33% = Discount)", () => {
     const result = classifyValuationSpread(12, 18);
     expect(result?.spreadPct).toBeCloseTo(-0.3333, 3);
     expect(result?.bucket).toBe('DISCOUNT');
@@ -23,7 +23,9 @@ describe('classifyValuationSpread', () => {
     // A -10% spread is Neutral under the default -15%/+15% thresholds...
     expect(classifyValuationSpread(16.2, 18)?.bucket).toBe('NEUTRAL');
     // ...but Discount under a tighter -5%/+5% threshold.
-    expect(classifyValuationSpread(16.2, 18, { discountAt: -0.05, premiumAt: 0.05 })?.bucket).toBe('DISCOUNT');
+    expect(classifyValuationSpread(16.2, 18, { discountAt: -0.05, premiumAt: 0.05 })?.bucket).toBe(
+      'DISCOUNT',
+    );
   });
 
   it('returns null for a zero or non-finite peer median rather than dividing by zero', () => {

@@ -27,7 +27,8 @@ const sourceIdsSchema = z.array(z.number().int().positive());
 const sourceIdsJsonSchema = {
   type: 'array',
   items: { type: 'integer', minimum: 1 },
-  description: 'IDs into the provided source list this claim is drawn from. Only cite IDs that were given to you — never invent one.',
+  description:
+    'IDs into the provided source list this claim is drawn from. Only cite IDs that were given to you — never invent one.',
 } as const;
 
 const narrativeSectionSchema = z.object({
@@ -214,7 +215,10 @@ export type ResearchReportAiPayload = z.infer<typeof researchReportAiSchema>;
 // by hand and cross-checked in reportSchema.test.ts, same as Milestones 7/8.
 // ---------------------------------------------------------------------------
 
-const categorizedItemJsonSchema = (categoryEnum: readonly string[], categoryDescription: string) => ({
+const categorizedItemJsonSchema = (
+  categoryEnum: readonly string[],
+  categoryDescription: string,
+) => ({
   type: 'object',
   properties: {
     category: { type: 'string', enum: categoryEnum, description: categoryDescription },
@@ -229,36 +233,58 @@ export const RESEARCH_REPORT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   properties: {
     executive_summary: {
       ...narrativeSectionJsonSchema,
-      description: 'Concise summary covering business, financial performance, growth, profitability, valuation, major risks, and important recent developments. No personalized investment recommendation.',
+      description:
+        'Concise summary covering business, financial performance, growth, profitability, valuation, major risks, and important recent developments. No personalized investment recommendation.',
     },
     company_overview_narrative: {
       ...narrativeSectionJsonSchema,
-      description: "The company's business description, grounded only in the provided context. Never invent a business description.",
+      description:
+        "The company's business description, grounded only in the provided context. Never invent a business description.",
     },
     financial_analysis_narrative: {
       ...narrativeSectionJsonSchema,
-      description: 'Analysis of revenue growth, margins, EPS, and cash flow trends — acceleration, deceleration, margin expansion/compression, cash-flow changes. Every numerical claim must reference the provided financial data.',
+      description:
+        'Analysis of revenue growth, margins, EPS, and cash flow trends — acceleration, deceleration, margin expansion/compression, cash-flow changes. Every numerical claim must reference the provided financial data.',
     },
     growth_analysis: {
       type: 'object',
       properties: {
         drivers: {
           type: 'array',
-          items: categorizedItemJsonSchema(growthDriverCategorySchema.options, 'The type of growth driver.'),
-          description: 'Growth drivers — only include one if it is supported by the provided SEC filing or earnings-call context. Do not invent explanations for financial performance.',
+          items: categorizedItemJsonSchema(
+            growthDriverCategorySchema.options,
+            'The type of growth driver.',
+          ),
+          description:
+            'Growth drivers — only include one if it is supported by the provided SEC filing or earnings-call context. Do not invent explanations for financial performance.',
         },
       },
       required: ['drivers'],
     },
-    valuation_commentary: { ...narrativeSectionJsonSchema, description: 'Commentary on the DCF and comps valuation outputs together — never recalculates them.' },
-    dcf_commentary: { ...narrativeSectionJsonSchema, description: 'Explains the implications of the existing DCF model outputs (assumptions, WACC, terminal value, Base/Bear/Bull) — never invents new assumptions or numbers.' },
-    comps_commentary: { ...narrativeSectionJsonSchema, description: 'Explains whether the target trades above, near, or below peer median multiples, and why that matters — never calls the company "cheap" or "expensive" without naming the specific multiple and context.' },
+    valuation_commentary: {
+      ...narrativeSectionJsonSchema,
+      description:
+        'Commentary on the DCF and comps valuation outputs together — never recalculates them.',
+    },
+    dcf_commentary: {
+      ...narrativeSectionJsonSchema,
+      description:
+        'Explains the implications of the existing DCF model outputs (assumptions, WACC, terminal value, Base/Bear/Bull) — never invents new assumptions or numbers.',
+    },
+    comps_commentary: {
+      ...narrativeSectionJsonSchema,
+      description:
+        'Explains whether the target trades above, near, or below peer median multiples, and why that matters — never calls the company "cheap" or "expensive" without naming the specific multiple and context.',
+    },
     sec_analysis: {
       type: 'object',
       properties: {
         insights: {
           type: 'array',
-          items: categorizedItemJsonSchema(secInsightCategorySchema.options, 'The type of SEC filing insight.'),
+          items: categorizedItemJsonSchema(
+            secInsightCategorySchema.options,
+            'The type of SEC filing insight.',
+          ),
           description: 'Insights synthesized from the provided SEC filing analysis only.',
         },
       },
@@ -269,16 +295,24 @@ export const RESEARCH_REPORT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
       properties: {
         insights: {
           type: 'array',
-          items: categorizedItemJsonSchema(earningsInsightCategorySchema.options, 'The type of earnings-call insight.'),
-          description: 'Insights synthesized from the provided earnings-call analysis only. Never present AI sentiment analysis as objective truth.',
+          items: categorizedItemJsonSchema(
+            earningsInsightCategorySchema.options,
+            'The type of earnings-call insight.',
+          ),
+          description:
+            'Insights synthesized from the provided earnings-call analysis only. Never present AI sentiment analysis as objective truth.',
         },
       },
       required: ['insights'],
     },
     catalysts: {
       type: 'array',
-      items: categorizedItemJsonSchema(catalystCategorySchema.options, 'The type of potential catalyst.'),
-      description: 'Potential catalysts only — every one must have a source and must never be presented as a guaranteed outcome. Do not invent future events.',
+      items: categorizedItemJsonSchema(
+        catalystCategorySchema.options,
+        'The type of potential catalyst.',
+      ),
+      description:
+        'Potential catalysts only — every one must have a source and must never be presented as a guaranteed outcome. Do not invent future events.',
     },
     risks: {
       type: 'array',
@@ -295,19 +329,38 @@ export const RESEARCH_REPORT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
       },
       description: 'Risks prioritized by evidence from company disclosures — never exaggerated.',
     },
-    management_capital_allocation: { ...narrativeSectionJsonSchema, description: "Synthesizes management's capital-allocation commentary and priorities across the provided SEC and earnings-call context." },
-    scenario_commentary: { ...narrativeSectionJsonSchema, description: 'Explains the main differences between the Bear/Base/Bull DCF scenarios — all numeric values come from the provided DCF context, never invented here.' },
+    management_capital_allocation: {
+      ...narrativeSectionJsonSchema,
+      description:
+        "Synthesizes management's capital-allocation commentary and priorities across the provided SEC and earnings-call context.",
+    },
+    scenario_commentary: {
+      ...narrativeSectionJsonSchema,
+      description:
+        'Explains the main differences between the Bear/Base/Bull DCF scenarios — all numeric values come from the provided DCF context, never invented here.',
+    },
     conclusion: {
       type: 'object',
       properties: {
         what_is_working: { type: 'string' },
         what_is_deteriorating: { type: 'string' },
-        valuation_implication: { type: 'string', description: 'e.g. "Valuation is highly sensitive to..." — never "Buy"/"Sell"/"Strong Buy"/"Strong Sell".' },
+        valuation_implication: {
+          type: 'string',
+          description:
+            'e.g. "Valuation is highly sensitive to..." — never "Buy"/"Sell"/"Strong Buy"/"Strong Sell".',
+        },
         key_assumptions: { type: 'string' },
         what_could_change_thesis: { type: 'string' },
         source_ids: sourceIdsJsonSchema,
       },
-      required: ['what_is_working', 'what_is_deteriorating', 'valuation_implication', 'key_assumptions', 'what_could_change_thesis', 'source_ids'],
+      required: [
+        'what_is_working',
+        'what_is_deteriorating',
+        'valuation_implication',
+        'key_assumptions',
+        'what_could_change_thesis',
+        'source_ids',
+      ],
       description: 'A neutral research conclusion. Never a buy/sell recommendation.',
     },
   },

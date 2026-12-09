@@ -42,13 +42,23 @@ export interface InvestmentMemoContent {
   /** 2. Business Overview */
   businessOverview: { ticker: string; companyName: string } & CaseSnapshotBusinessOverview;
   /** 3. Investment Thesis */
-  investmentThesis: { status: InvestmentCaseStatus; horizon: string; coreThesis: string; keyDrivers: string[] };
+  investmentThesis: {
+    status: InvestmentCaseStatus;
+    horizon: string;
+    coreThesis: string;
+    keyDrivers: string[];
+  };
   /** 4. Financial Analysis */
   financialAnalysis: CaseSnapshotFinancials;
   /** 5. Valuation */
   valuation: CaseSnapshotValuation;
   /** 6. Bull/Base/Bear */
-  bullBaseBear: { bullSummary: string | null; baseSummary: string | null; bearSummary: string | null; assumptions: CaseSnapshotAssumption[] };
+  bullBaseBear: {
+    bullSummary: string | null;
+    baseSummary: string | null;
+    bearSummary: string | null;
+    assumptions: CaseSnapshotAssumption[];
+  };
   /** 7. Catalysts */
   catalysts: CaseSnapshotCatalyst[];
   /** 8. Risks */
@@ -60,7 +70,12 @@ export interface InvestmentMemoContent {
   /** 11. Key Assumptions */
   keyAssumptions: CaseSnapshotAssumption[];
   /** 12. What Would Change My Mind? */
-  whatWouldChangeMyMind: { strengthen: string[]; weaken: string[]; invalidate: string[]; invalidationCriteria: CaseSnapshotInvalidationCriterion[] };
+  whatWouldChangeMyMind: {
+    strengthen: string[];
+    weaken: string[];
+    invalidate: string[];
+    invalidationCriteria: CaseSnapshotInvalidationCriterion[];
+  };
   /** 13. Historical Validation */
   historicalValidation: MemoHistoricalValidation;
   /** 14. Conclusion */

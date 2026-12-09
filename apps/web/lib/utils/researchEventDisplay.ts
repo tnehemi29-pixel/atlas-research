@@ -1,4 +1,9 @@
-import { formatCompactCurrency, formatCompactNumber, formatMultiple, formatRatioAsPercent } from './format';
+import {
+  formatCompactCurrency,
+  formatCompactNumber,
+  formatMultiple,
+  formatRatioAsPercent,
+} from './format';
 
 /**
  * Shared value-unit formatting for anything rendering a ResearchEventChange

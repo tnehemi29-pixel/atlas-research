@@ -1,10 +1,22 @@
 import type { InvestmentCaseStatus } from '@prisma/client';
 import { buildCaseSnapshot } from '@/lib/services/investmentCaseVersionService';
-import { getInvalidationEvaluations, getThesisChallenges } from '@/lib/services/investmentCaseChallengeService';
+import {
+  getInvalidationEvaluations,
+  getThesisChallenges,
+} from '@/lib/services/investmentCaseChallengeService';
 import { getCompanyTimeline } from '@/lib/services/researchEventFeedService';
 import type { ThesisChallenge } from './thesisChallengeEngine';
 import type { InvalidationEvaluation } from './invalidationMonitor';
-import type { CaseSnapshotAssumption, CaseSnapshotBusinessOverview, CaseSnapshotCatalyst, CaseSnapshotEvidence, CaseSnapshotFinancials, CaseSnapshotInvalidationCriterion, CaseSnapshotRisk, CaseSnapshotValuation } from './types';
+import type {
+  CaseSnapshotAssumption,
+  CaseSnapshotBusinessOverview,
+  CaseSnapshotCatalyst,
+  CaseSnapshotEvidence,
+  CaseSnapshotFinancials,
+  CaseSnapshotInvalidationCriterion,
+  CaseSnapshotRisk,
+  CaseSnapshotValuation,
+} from './types';
 
 /**
  * The one shared context builder both the AI Thesis Assistant (spec section
@@ -55,7 +67,10 @@ export interface InvestmentCaseContext {
   generatedAt: string;
 }
 
-export async function buildInvestmentCaseContext(userId: string, caseId: string): Promise<InvestmentCaseContext> {
+export async function buildInvestmentCaseContext(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseContext> {
   const snapshot = await buildCaseSnapshot(userId, caseId);
 
   const [challenges, invalidationEvaluations, timeline] = await Promise.all([
@@ -66,7 +81,13 @@ export async function buildInvestmentCaseContext(userId: string, caseId: string)
 
   const recentResearchEvents: ContextResearchEvent[] = timeline
     .slice(0, RECENT_RESEARCH_EVENTS_LIMIT)
-    .map((e) => ({ id: e.id, type: e.type, title: e.title, materiality: e.materiality, eventDate: e.eventDate }));
+    .map((e) => ({
+      id: e.id,
+      type: e.type,
+      title: e.title,
+      materiality: e.materiality,
+      eventDate: e.eventDate,
+    }));
 
   return {
     caseId,
@@ -103,5 +124,8 @@ export async function buildInvestmentCaseContext(userId: string, caseId: string)
  * response is ever shown to a user, the same "backend-enforced, not just
  * prompt-enforced" discipline Milestone 9's `sanitizeReportPayload` uses. */
 export function collectValidCitationIds(context: InvestmentCaseContext): Set<string> {
-  return new Set<string>([...context.evidence.map((e) => e.id), ...context.recentResearchEvents.map((e) => e.id)]);
+  return new Set<string>([
+    ...context.evidence.map((e) => e.id),
+    ...context.recentResearchEvents.map((e) => e.id),
+  ]);
 }

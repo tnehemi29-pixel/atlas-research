@@ -1,6 +1,10 @@
 import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisUserPrompt } from './prompts';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
-import { FILING_ANALYSIS_TOOL_SCHEMA, filingAnalysisSchema, type FilingAnalysisPayload } from './schema';
+import {
+  FILING_ANALYSIS_TOOL_SCHEMA,
+  filingAnalysisSchema,
+  type FilingAnalysisPayload,
+} from './schema';
 import { selectSectionsForAnalysis, type SectionInput } from './sectionSelection';
 
 const TOOL_NAME = 'submit_filing_analysis';

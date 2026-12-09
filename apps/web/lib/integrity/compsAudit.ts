@@ -19,7 +19,10 @@ interface MultipleDenominatorCheck {
   multiple: { value: number | null; status: 'ok' | 'notMeaningful' | 'missingData' };
 }
 
-function auditMultipleIntegrity(ticker: string, checks: MultipleDenominatorCheck[]): IntegrityFinding[] {
+function auditMultipleIntegrity(
+  ticker: string,
+  checks: MultipleDenominatorCheck[],
+): IntegrityFinding[] {
   const findings: IntegrityFinding[] = [];
   for (const { label, denominator, multiple } of checks) {
     if (denominator !== null && denominator <= 0 && multiple.status === 'ok') {
@@ -34,7 +37,10 @@ function auditMultipleIntegrity(ticker: string, checks: MultipleDenominatorCheck
   return findings;
 }
 
-function multiplesChecks(metrics: CompanyValuationMetrics, multiples: CompanyMultiples): MultipleDenominatorCheck[] {
+function multiplesChecks(
+  metrics: CompanyValuationMetrics,
+  multiples: CompanyMultiples,
+): MultipleDenominatorCheck[] {
   return [
     { label: 'EV/Revenue', denominator: metrics.revenue, multiple: multiples.evToRevenue },
     { label: 'EV/EBITDA', denominator: metrics.ebitda, multiple: multiples.evToEbitda },
@@ -46,14 +52,23 @@ function multiplesChecks(metrics: CompanyValuationMetrics, multiples: CompanyMul
 /** Lists which peers are missing which core comps inputs (spec section 5 —
  * "Missing peer data" — never silently dropped from the peer set, always
  * named). */
-export function checkPeerDataCompleteness(peers: { metrics: CompanyValuationMetrics; excluded: boolean }[]): IntegrityFinding {
+export function checkPeerDataCompleteness(
+  peers: { metrics: CompanyValuationMetrics; excluded: boolean }[],
+): IntegrityFinding {
   const included = peers.filter((p) => !p.excluded);
   const missing = included
-    .filter((p) => p.metrics.ebitda === null || p.metrics.ebit === null || p.metrics.revenue === null)
+    .filter(
+      (p) => p.metrics.ebitda === null || p.metrics.ebit === null || p.metrics.revenue === null,
+    )
     .map((p) => p.metrics.ticker);
 
   if (missing.length === 0) {
-    return { check: 'Peer data completeness', severity: 'INFO', passed: true, message: 'Every included peer has complete EBITDA/EBIT/revenue data.' };
+    return {
+      check: 'Peer data completeness',
+      severity: 'INFO',
+      passed: true,
+      message: 'Every included peer has complete EBITDA/EBIT/revenue data.',
+    };
   }
   return {
     check: 'Peer data completeness',
@@ -63,7 +78,10 @@ export function checkPeerDataCompleteness(peers: { metrics: CompanyValuationMetr
   };
 }
 
-export function checkMinimumPeerCount(peers: { excluded: boolean }[], minimum: number = MIN_PEER_COUNT): IntegrityFinding {
+export function checkMinimumPeerCount(
+  peers: { excluded: boolean }[],
+  minimum: number = MIN_PEER_COUNT,
+): IntegrityFinding {
   const includedCount = peers.filter((p) => !p.excluded).length;
   const passed = includedCount >= minimum;
   return {
@@ -79,9 +97,16 @@ export function checkMinimumPeerCount(peers: { excluded: boolean }[], minimum: n
 export function auditComps(result: CompsResult): IntegrityFinding[] {
   const findings: IntegrityFinding[] = [];
 
-  findings.push(...auditMultipleIntegrity(result.target.ticker, multiplesChecks(result.target, result.targetMultiples)));
+  findings.push(
+    ...auditMultipleIntegrity(
+      result.target.ticker,
+      multiplesChecks(result.target, result.targetMultiples),
+    ),
+  );
   for (const peer of result.peers) {
-    findings.push(...auditMultipleIntegrity(peer.metrics.ticker, multiplesChecks(peer.metrics, peer.multiples)));
+    findings.push(
+      ...auditMultipleIntegrity(peer.metrics.ticker, multiplesChecks(peer.metrics, peer.multiples)),
+    );
   }
 
   findings.push(checkMinimumPeerCount(result.peers));

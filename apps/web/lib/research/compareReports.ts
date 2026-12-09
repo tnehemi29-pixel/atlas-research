@@ -24,7 +24,10 @@ export interface NumericChange {
 
 function diffNumeric(previous: number | null, current: number | null): NumericChange {
   const delta = previous !== null && current !== null ? current - previous : null;
-  const percentChange = previous !== null && current !== null && previous !== 0 ? (current - previous) / Math.abs(previous) : null;
+  const percentChange =
+    previous !== null && current !== null && previous !== 0
+      ? (current - previous) / Math.abs(previous)
+      : null;
   return { previous, current, delta, percentChange };
 }
 
@@ -32,7 +35,10 @@ function findBaseScenario(dcf: ResearchContext['dcfAnalysis']) {
   return dcf?.scenarios.find((s) => s.label === 'Base') ?? null;
 }
 
-function textSetDiff(previous: string[], current: string[]): { added: string[]; removed: string[] } {
+function textSetDiff(
+  previous: string[],
+  current: string[],
+): { added: string[]; removed: string[] } {
   const previousSet = new Set(previous);
   const currentSet = new Set(current);
   return {
@@ -85,7 +91,9 @@ export function compareResearchReports(
   const previousGuidance = previous.content.context.earningsContext?.guidance ?? [];
   const guidanceChanges: GuidanceChangeDiff[] = [];
   for (const currentItem of currentGuidance) {
-    const match = previousGuidance.find((p) => p.metricLabel === currentItem.metricLabel && p.period === currentItem.period);
+    const match = previousGuidance.find(
+      (p) => p.metricLabel === currentItem.metricLabel && p.period === currentItem.period,
+    );
     if (!match) continue;
     if (match.midpoint === currentItem.midpoint && match.change === currentItem.change) continue;
     guidanceChanges.push({
@@ -101,9 +109,18 @@ export function compareResearchReports(
   return {
     currentVersion: current.version,
     previousVersion: previous.version,
-    dcfImpliedPriceChange: diffNumeric(previousBase?.impliedSharePrice ?? null, currentBase?.impliedSharePrice ?? null),
-    revenueForecastChange: diffNumeric(previousBase?.finalYearRevenue ?? null, currentBase?.finalYearRevenue ?? null),
-    marginForecastChange: diffNumeric(previousBase?.finalYearOperatingMargin ?? null, currentBase?.finalYearOperatingMargin ?? null),
+    dcfImpliedPriceChange: diffNumeric(
+      previousBase?.impliedSharePrice ?? null,
+      currentBase?.impliedSharePrice ?? null,
+    ),
+    revenueForecastChange: diffNumeric(
+      previousBase?.finalYearRevenue ?? null,
+      currentBase?.finalYearRevenue ?? null,
+    ),
+    marginForecastChange: diffNumeric(
+      previousBase?.finalYearOperatingMargin ?? null,
+      currentBase?.finalYearOperatingMargin ?? null,
+    ),
     newRisks: riskDiff.added,
     removedRisks: riskDiff.removed,
     newCatalysts: catalystDiff.added,

@@ -70,7 +70,10 @@ vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
           {
             description: 'Test fixtures may not represent real-world conditions.',
             category: 'operational',
-            source: { section: 'RISK_FACTORS', excerpt: 'Our tests may fail if our fixtures are not realistic enough.' },
+            source: {
+              section: 'RISK_FACTORS',
+              excerpt: 'Our tests may fail if our fixtures are not realistic enough.',
+            },
           },
         ],
         management_commentary: [],
@@ -111,7 +114,10 @@ describe('secFilingService — real database integration', () => {
 
     // Force the TTL to have expired and sync again — the unique constraint
     // on (companyId, accessionNumber) must prevent duplicate rows.
-    await db.secFiling.updateMany({ where: { companyId: company.id }, data: { createdAt: new Date(0) } });
+    await db.secFiling.updateMany({
+      where: { companyId: company.id },
+      data: { createdAt: new Date(0) },
+    });
     await listFilings(TEST_TICKER);
 
     const rowCountAfterSecond = await db.secFiling.count({ where: { companyId: company.id } });
@@ -132,7 +138,9 @@ describe('secFilingService — real database integration', () => {
 
     const sections = await db.filingSection.findMany({ where: { filingId: tenK.id } });
     expect(sections.map((s) => s.sectionType).sort()).toEqual(['BUSINESS', 'RISK_FACTORS']);
-    expect(sections.find((s) => s.sectionType === 'RISK_FACTORS')?.content).toContain('fixtures are not realistic');
+    expect(sections.find((s) => s.sectionType === 'RISK_FACTORS')?.content).toContain(
+      'fixtures are not realistic',
+    );
 
     const callCountBefore = vi.mocked(getFilingDocument).mock.calls.length;
     await processFiling(tenK.id); // already COMPLETE — must not re-fetch
@@ -160,7 +168,9 @@ describe('secFilingService — real database integration', () => {
 
     // Only an explicit regenerate triggers another call.
     await getOrCreateFilingAnalysis(tenK.id, { regenerate: true });
-    expect(vi.mocked(requestStructuredCompletion).mock.calls.length).toBeGreaterThan(callsAfterFirst);
+    expect(vi.mocked(requestStructuredCompletion).mock.calls.length).toBeGreaterThan(
+      callsAfterFirst,
+    );
   });
 
   it('finds text within a processed filing via search', async () => {
@@ -175,7 +185,9 @@ describe('secFilingService — real database integration', () => {
   });
 
   it('refuses to compare against a filing that failed to process, rather than silently storing an empty "SUCCESS"', async () => {
-    const { listFilings, getOrCreateFilingComparison, FilingNotFoundError } = await import('./secFilingService');
+    const { listFilings, getOrCreateFilingComparison, FilingNotFoundError } = await import(
+      './secFilingService'
+    );
     const { getFilingDocument } = await import('@/lib/providers/secEdgar');
 
     const filings = await listFilings(TEST_TICKER);
@@ -199,10 +211,14 @@ describe('secFilingService — real database integration', () => {
 
     vi.mocked(getFilingDocument).mockRejectedValueOnce(new Error('SEC EDGAR unavailable'));
 
-    await expect(getOrCreateFilingComparison(tenK.id, brokenFiling.id)).rejects.toBeInstanceOf(FilingNotFoundError);
+    await expect(getOrCreateFilingComparison(tenK.id, brokenFiling.id)).rejects.toBeInstanceOf(
+      FilingNotFoundError,
+    );
 
     const stored = await db.filingComparison.findUnique({
-      where: { filingId_previousFilingId: { filingId: tenK.id, previousFilingId: brokenFiling.id } },
+      where: {
+        filingId_previousFilingId: { filingId: tenK.id, previousFilingId: brokenFiling.id },
+      },
     });
     expect(stored).toBeNull(); // never stored a false "SUCCESS" for the unprocessed filing
   });

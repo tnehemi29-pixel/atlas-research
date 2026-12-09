@@ -20,21 +20,47 @@ export interface WorkspaceAssistantContext {
   workspaceName: string;
   callerRole: string;
   coveredCompanies: { id: string; ticker: string; name: string; analystName: string | null }[];
-  openTasks: { id: string; title: string; ticker: string | null; assignee: string | null; priority: string; status: string; dueDate: string | null }[];
+  openTasks: {
+    id: string;
+    title: string;
+    ticker: string | null;
+    assignee: string | null;
+    priority: string;
+    status: string;
+    dueDate: string | null;
+  }[];
   reportsInReview: { id: string; ticker: string; version: number; submittedAt: string }[];
-  openIntegrityIssues: { id: string; ticker: string; category: string; severity: string; description: string }[];
-  recentResearchChanges: { id: string; ticker: string; title: string; materiality: string; eventDate: string }[];
+  openIntegrityIssues: {
+    id: string;
+    ticker: string;
+    category: string;
+    severity: string;
+    description: string;
+  }[];
+  recentResearchChanges: {
+    id: string;
+    ticker: string;
+    title: string;
+    materiality: string;
+    eventDate: string;
+  }[];
   committeeSubmissions: { id: string; ticker: string; ownerName: string | null; horizon: string }[];
   callerOwnCases: { id: string; ticker: string; status: string; coreThesis: string }[];
 }
 
-export async function buildWorkspaceAssistantContext(userId: string, workspaceId: string): Promise<WorkspaceAssistantContext> {
+export async function buildWorkspaceAssistantContext(
+  userId: string,
+  workspaceId: string,
+): Promise<WorkspaceAssistantContext> {
   const member = await requireWorkspaceMember(userId, workspaceId);
   const workspace = await db.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
 
   const coverage = await db.companyCoverage.findMany({
     where: { workspaceId },
-    include: { company: { select: { id: true, ticker: true, name: true } }, analyst: { select: { name: true } } },
+    include: {
+      company: { select: { id: true, ticker: true, name: true } },
+      analyst: { select: { name: true } },
+    },
     take: MAX_ROWS,
   });
   const coveredCompanyIds = coverage.map((c) => c.companyId);
@@ -42,13 +68,18 @@ export async function buildWorkspaceAssistantContext(userId: string, workspaceId
   const [tasks, reviews, issues, events, committeeCases, ownCases] = await Promise.all([
     db.researchTask.findMany({
       where: { workspaceId, status: { not: 'COMPLETED' } },
-      include: { company: { select: { ticker: true } }, assignedUser: { select: { name: true, email: true } } },
+      include: {
+        company: { select: { ticker: true } },
+        assignedUser: { select: { name: true, email: true } },
+      },
       orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }],
       take: MAX_ROWS,
     }),
     db.researchReview.findMany({
       where: { workspaceId, approvedAt: null },
-      include: { researchReport: { select: { version: true, company: { select: { ticker: true } } } } },
+      include: {
+        researchReport: { select: { version: true, company: { select: { ticker: true } } } },
+      },
       take: MAX_ROWS,
     }),
     coveredCompanyIds.length > 0
@@ -60,20 +91,34 @@ export async function buildWorkspaceAssistantContext(userId: string, workspaceId
         })
       : [],
     coveredCompanyIds.length > 0
-      ? db.researchEvent.findMany({ where: { companyId: { in: coveredCompanyIds } }, orderBy: { eventDate: 'desc' }, include: { company: { select: { ticker: true } } }, take: MAX_ROWS })
+      ? db.researchEvent.findMany({
+          where: { companyId: { in: coveredCompanyIds } },
+          orderBy: { eventDate: 'desc' },
+          include: { company: { select: { ticker: true } } },
+          take: MAX_ROWS,
+        })
       : [],
     db.investmentCase.findMany({
       where: { committeeReviewStatus: 'SUBMITTED', project: { workspaceId } },
       include: { company: { select: { ticker: true } }, user: { select: { name: true } } },
       take: MAX_ROWS,
     }),
-    db.investmentCase.findMany({ where: { userId, project: { workspaceId } }, include: { company: { select: { ticker: true } } }, take: MAX_ROWS }),
+    db.investmentCase.findMany({
+      where: { userId, project: { workspaceId } },
+      include: { company: { select: { ticker: true } } },
+      take: MAX_ROWS,
+    }),
   ]);
 
   return {
     workspaceName: workspace.name,
     callerRole: member.role,
-    coveredCompanies: coverage.map((c) => ({ id: `company:${c.companyId}`, ticker: c.company.ticker, name: c.company.name, analystName: c.analyst.name })),
+    coveredCompanies: coverage.map((c) => ({
+      id: `company:${c.companyId}`,
+      ticker: c.company.ticker,
+      name: c.company.name,
+      analystName: c.analyst.name,
+    })),
     openTasks: tasks.map((t) => ({
       id: `task:${t.id}`,
       title: t.title,
@@ -83,11 +128,38 @@ export async function buildWorkspaceAssistantContext(userId: string, workspaceId
       status: t.status,
       dueDate: t.dueDate?.toISOString() ?? null,
     })),
-    reportsInReview: reviews.map((r) => ({ id: `review:${r.id}`, ticker: r.researchReport.company.ticker, version: r.researchReport.version, submittedAt: r.submittedAt.toISOString() })),
-    openIntegrityIssues: issues.map((i) => ({ id: `issue:${i.id}`, ticker: i.company.ticker, category: i.category, severity: i.severity, description: i.description })),
-    recentResearchChanges: events.map((e) => ({ id: `event:${e.id}`, ticker: e.company.ticker, title: e.title, materiality: e.materiality, eventDate: e.eventDate.toISOString() })),
-    committeeSubmissions: committeeCases.map((c) => ({ id: `case:${c.id}`, ticker: c.company.ticker, ownerName: c.user.name, horizon: c.horizon })),
-    callerOwnCases: ownCases.map((c) => ({ id: `case:${c.id}`, ticker: c.company.ticker, status: c.status, coreThesis: c.coreThesis.slice(0, 280) })),
+    reportsInReview: reviews.map((r) => ({
+      id: `review:${r.id}`,
+      ticker: r.researchReport.company.ticker,
+      version: r.researchReport.version,
+      submittedAt: r.submittedAt.toISOString(),
+    })),
+    openIntegrityIssues: issues.map((i) => ({
+      id: `issue:${i.id}`,
+      ticker: i.company.ticker,
+      category: i.category,
+      severity: i.severity,
+      description: i.description,
+    })),
+    recentResearchChanges: events.map((e) => ({
+      id: `event:${e.id}`,
+      ticker: e.company.ticker,
+      title: e.title,
+      materiality: e.materiality,
+      eventDate: e.eventDate.toISOString(),
+    })),
+    committeeSubmissions: committeeCases.map((c) => ({
+      id: `case:${c.id}`,
+      ticker: c.company.ticker,
+      ownerName: c.user.name,
+      horizon: c.horizon,
+    })),
+    callerOwnCases: ownCases.map((c) => ({
+      id: `case:${c.id}`,
+      ticker: c.company.ticker,
+      status: c.status,
+      coreThesis: c.coreThesis.slice(0, 280),
+    })),
   };
 }
 

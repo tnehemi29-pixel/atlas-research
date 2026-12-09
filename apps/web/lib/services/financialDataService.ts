@@ -211,7 +211,10 @@ async function persistPeriodBatch(
  * try/catch logs FAILED and rethrows) — it's just no longer all-or-nothing
  * at the database level.
  */
-export async function persistPeriods(companyId: string, periods: NormalizedPeriod[]): Promise<void> {
+export async function persistPeriods(
+  companyId: string,
+  periods: NormalizedPeriod[],
+): Promise<void> {
   const allRawRows: Prisma.RawFinancialFactCreateManyInput[] = [];
 
   for (const batch of chunk(periods, PERIOD_PERSIST_BATCH_SIZE)) {

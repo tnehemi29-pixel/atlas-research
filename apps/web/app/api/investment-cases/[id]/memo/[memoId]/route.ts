@@ -6,7 +6,10 @@ import { InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseServic
 export const dynamic = 'force-dynamic';
 
 /** GET /api/investment-cases/[id]/memo/[memoId] */
-export async function GET(_request: Request, { params }: { params: { id: string; memoId: string } }) {
+export async function GET(
+  _request: Request,
+  { params }: { params: { id: string; memoId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -19,7 +22,10 @@ export async function GET(_request: Request, { params }: { params: { id: string;
     const memo = await getMemo(user.id, params.id, params.memoId);
     return NextResponse.json(memo);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError || error instanceof InvestmentMemoNotFoundError) {
+    if (
+      error instanceof InvestmentCaseNotFoundError ||
+      error instanceof InvestmentMemoNotFoundError
+    ) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     throw error;

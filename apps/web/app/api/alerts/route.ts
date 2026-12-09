@@ -45,7 +45,10 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const type = typeof body?.type === 'string' ? body.type : '';
   if (!VALID_TYPES.includes(type)) {
-    return NextResponse.json({ error: `type must be one of: ${VALID_TYPES.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `type must be one of: ${VALID_TYPES.join(', ')}` },
+      { status: 400 },
+    );
   }
 
   const ticker = typeof body?.ticker === 'string' ? body.ticker.trim() : '';
@@ -59,7 +62,8 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(alert, { status: 201 });
   } catch (error) {
-    if (error instanceof InvalidAlertInputError) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof InvalidAlertInputError)
+      return NextResponse.json({ error: error.message }, { status: 400 });
     throw error;
   }
 }

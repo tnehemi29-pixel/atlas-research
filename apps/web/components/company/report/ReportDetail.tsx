@@ -31,18 +31,35 @@ export function ReportDetail({ report }: { report: ResearchReportResponse }) {
       <ReportHeader report={report} />
       <div className="space-y-4">
         <ExecutiveSummarySection data={payload.executive_summary} />
-        <CompanyOverviewSection overview={context.companyOverview} narrative={payload.company_overview_narrative} />
-        <FinancialPerformanceSection performance={context.financialPerformance} narrative={payload.financial_analysis_narrative} />
+        <CompanyOverviewSection
+          overview={context.companyOverview}
+          narrative={payload.company_overview_narrative}
+        />
+        <FinancialPerformanceSection
+          performance={context.financialPerformance}
+          narrative={payload.financial_analysis_narrative}
+        />
         <GrowthAnalysisSection drivers={payload.growth_analysis.drivers} />
         <ValuationSection context={context} narrative={payload.valuation_commentary} />
         <DcfAnalysisSection dcf={context.dcfAnalysis} narrative={payload.dcf_commentary} />
         <CompsAnalysisSection comps={context.compsAnalysis} narrative={payload.comps_commentary} />
-        <SecInsightsSection sec={context.secFilingContext} insights={payload.sec_analysis.insights} ticker={context.ticker} />
-        <EarningsInsightsSection earnings={context.earningsContext} insights={payload.earnings_analysis.insights} ticker={context.ticker} />
+        <SecInsightsSection
+          sec={context.secFilingContext}
+          insights={payload.sec_analysis.insights}
+          ticker={context.ticker}
+        />
+        <EarningsInsightsSection
+          earnings={context.earningsContext}
+          insights={payload.earnings_analysis.insights}
+          ticker={context.ticker}
+        />
         <CatalystsSection catalysts={payload.catalysts} />
         <RisksSection risks={payload.risks} />
         <ManagementCapitalAllocationSection data={payload.management_capital_allocation} />
-        <ScenarioAnalysisSection dcf={context.dcfAnalysis} narrative={payload.scenario_commentary} />
+        <ScenarioAnalysisSection
+          dcf={context.dcfAnalysis}
+          narrative={payload.scenario_commentary}
+        />
         <KeyMetricsSection metrics={context.keyMetrics} />
         <ConclusionSection conclusion={payload.conclusion} />
         <SourcesSection sources={context.sources} ticker={context.ticker} />

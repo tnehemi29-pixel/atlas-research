@@ -40,7 +40,15 @@ import { MemoPanel } from './MemoPanel';
 import { ThesisAssistantPanel } from './ThesisAssistantPanel';
 import { CommitteeReviewPanel } from './CommitteeReviewPanel';
 
-const STATUSES: InvestmentCaseStatusValue[] = ['RESEARCHING', 'WATCHLIST', 'ACTIVE_THESIS', 'UNDER_REVIEW', 'THESIS_CHALLENGED', 'THESIS_INVALIDATED', 'ARCHIVED'];
+const STATUSES: InvestmentCaseStatusValue[] = [
+  'RESEARCHING',
+  'WATCHLIST',
+  'ACTIVE_THESIS',
+  'UNDER_REVIEW',
+  'THESIS_CHALLENGED',
+  'THESIS_INVALIDATED',
+  'ARCHIVED',
+];
 
 interface Bundle {
   caseData: InvestmentCaseDetailResponse;
@@ -104,7 +112,19 @@ export function CaseDetailWorkspace({
   async function refresh() {
     setRefreshing(true);
     try {
-      const [caseData, assumptions, evidence, risks, catalysts, invalidationCriteria, challenges, invalidationEvaluations, reviews, versions, memos] = await Promise.all([
+      const [
+        caseData,
+        assumptions,
+        evidence,
+        risks,
+        catalysts,
+        invalidationCriteria,
+        challenges,
+        invalidationEvaluations,
+        reviews,
+        versions,
+        memos,
+      ] = await Promise.all([
         fetchInvestmentCase(initialCase.id),
         fetchInvestmentCaseAssumptions(initialCase.id),
         fetchInvestmentCaseEvidence(initialCase.id),
@@ -117,7 +137,19 @@ export function CaseDetailWorkspace({
         fetchInvestmentCaseVersions(initialCase.id),
         fetchInvestmentMemos(initialCase.id),
       ]);
-      setBundle({ caseData, assumptions, evidence, risks, catalysts, invalidationCriteria, challenges, invalidationEvaluations, reviews, versions, memos });
+      setBundle({
+        caseData,
+        assumptions,
+        evidence,
+        risks,
+        catalysts,
+        invalidationCriteria,
+        challenges,
+        invalidationEvaluations,
+        reviews,
+        versions,
+        memos,
+      });
     } finally {
       setRefreshing(false);
     }
@@ -165,7 +197,9 @@ export function CaseDetailWorkspace({
               </option>
             ))}
           </select>
-          <p className="text-ink/30 mt-1 text-xs">Always your own explicit decision — never set automatically.</p>
+          <p className="text-ink/30 mt-1 text-xs">
+            Always your own explicit decision — never set automatically.
+          </p>
         </div>
       </div>
       {statusError && <p className="mt-2 text-sm text-red-700">{statusError}</p>}
@@ -174,13 +208,33 @@ export function CaseDetailWorkspace({
       <div className="mt-10 space-y-12">
         <ThesisEditor caseData={caseData} onUpdated={refresh} />
         <ValuationPanel valuation={valuation} />
-        <AssumptionsPanel caseId={caseData.id} assumptions={bundle.assumptions} challenges={bundle.challenges} onChanged={refresh} />
+        <AssumptionsPanel
+          caseId={caseData.id}
+          assumptions={bundle.assumptions}
+          challenges={bundle.challenges}
+          onChanged={refresh}
+        />
         <EvidenceMatrix caseId={caseData.id} evidence={bundle.evidence} onChanged={refresh} />
-        <RisksCatalystsPanel caseId={caseData.id} risks={bundle.risks} catalysts={bundle.catalysts} onChanged={refresh} />
-        <InvalidationCriteriaPanel caseId={caseData.id} criteria={bundle.invalidationCriteria} evaluations={bundle.invalidationEvaluations} onChanged={refresh} />
+        <RisksCatalystsPanel
+          caseId={caseData.id}
+          risks={bundle.risks}
+          catalysts={bundle.catalysts}
+          onChanged={refresh}
+        />
+        <InvalidationCriteriaPanel
+          caseId={caseData.id}
+          criteria={bundle.invalidationCriteria}
+          evaluations={bundle.invalidationEvaluations}
+          onChanged={refresh}
+        />
         <ReviewWorkflowPanel caseId={caseData.id} reviews={bundle.reviews} onChanged={refresh} />
         <ThesisAssistantPanel caseId={caseData.id} />
-        <MemoPanel caseId={caseData.id} versions={bundle.versions} memos={bundle.memos} onChanged={refresh} />
+        <MemoPanel
+          caseId={caseData.id}
+          versions={bundle.versions}
+          memos={bundle.memos}
+          onChanged={refresh}
+        />
         <CommitteeReviewPanel caseId={caseData.id} />
       </div>
     </main>

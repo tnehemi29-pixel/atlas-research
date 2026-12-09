@@ -33,11 +33,17 @@ export function validateClaimNumber(
   toleranceAbsoluteFloor: number = DEFAULT_CLAIM_TOLERANCE_ABSOLUTE_FLOOR,
 ): NumericClaimCheck {
   if (statedValue === null || sourceValue === null) {
-    return { status: 'UNVERIFIED', differenceAbsolute: null, differencePercent: null, detail: 'Cannot verify — the claim or its source value is unavailable.' };
+    return {
+      status: 'UNVERIFIED',
+      differenceAbsolute: null,
+      differencePercent: null,
+      detail: 'Cannot verify — the claim or its source value is unavailable.',
+    };
   }
 
   const differenceAbsolute = statedValue - sourceValue;
-  const differencePercent = sourceValue !== 0 ? Math.abs(differenceAbsolute) / Math.abs(sourceValue) : null;
+  const differencePercent =
+    sourceValue !== 0 ? Math.abs(differenceAbsolute) / Math.abs(sourceValue) : null;
   const allowed = Math.max(Math.abs(sourceValue) * tolerancePercent, toleranceAbsoluteFloor);
   const passed = Math.abs(differenceAbsolute) <= allowed;
 
@@ -55,7 +61,10 @@ export function validateClaimNumber(
  * citation check entirely, e.g. a claim with no numeric citation attached);
  * an empty Set is a real, checkable registry that simply contains nothing
  * yet — a cited id against an empty set is correctly REJECTED. */
-export function validateClaimCitation(citedSourceId: string | null, validSourceIds: ReadonlySet<string> | null): boolean | null {
+export function validateClaimCitation(
+  citedSourceId: string | null,
+  validSourceIds: ReadonlySet<string> | null,
+): boolean | null {
   if (citedSourceId === null || validSourceIds === null) return null;
   return validSourceIds.has(citedSourceId);
 }
@@ -83,17 +92,42 @@ export interface ValidateResearchClaimInput {
  * its number happens to check out (an unverifiable source is disqualifying
  * on its own). */
 export function validateResearchClaim(input: ValidateResearchClaimInput): ClaimValidationOutcome {
-  const numeric = validateClaimNumber(input.statedValue, input.sourceValue, input.tolerancePercent, input.toleranceAbsoluteFloor);
+  const numeric = validateClaimNumber(
+    input.statedValue,
+    input.sourceValue,
+    input.tolerancePercent,
+    input.toleranceAbsoluteFloor,
+  );
   const citationValid = validateClaimCitation(input.citedSourceId, input.validSourceIds);
 
   if (citationValid === false) {
-    return { status: 'REJECTED', detail: 'Claim rejected: the cited source could not be verified against a real Atlas record.', numeric, citationValid };
+    return {
+      status: 'REJECTED',
+      detail: 'Claim rejected: the cited source could not be verified against a real Atlas record.',
+      numeric,
+      citationValid,
+    };
   }
   if (numeric.status === 'REJECTED') {
-    return { status: 'REJECTED', detail: `Claim rejected: ${numeric.detail}`, numeric, citationValid };
+    return {
+      status: 'REJECTED',
+      detail: `Claim rejected: ${numeric.detail}`,
+      numeric,
+      citationValid,
+    };
   }
   if (numeric.status === 'UNVERIFIED' || citationValid === null) {
-    return { status: 'UNVERIFIED', detail: 'Claim could not be fully verified against source data or a citation.', numeric, citationValid };
+    return {
+      status: 'UNVERIFIED',
+      detail: 'Claim could not be fully verified against source data or a citation.',
+      numeric,
+      citationValid,
+    };
   }
-  return { status: 'VERIFIED', detail: 'Claim verified against source data and a valid citation.', numeric, citationValid };
+  return {
+    status: 'VERIFIED',
+    detail: 'Claim verified against source data and a valid citation.',
+    numeric,
+    citationValid,
+  };
 }

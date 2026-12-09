@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
-import { createResearchNote, listResearchNotes, type NoteSourceInput } from '@/lib/services/researchNoteService';
+import {
+  createResearchNote,
+  listResearchNotes,
+  type NoteSourceInput,
+} from '@/lib/services/researchNoteService';
 import { NOTE_SOURCE_TYPES, type NoteSourceType } from '@/lib/workspace/noteSourceValidation';
 import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 
@@ -10,9 +14,17 @@ function parseSources(raw: unknown): NoteSourceInput[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const parsed: NoteSourceInput[] = [];
   for (const entry of raw) {
-    if (typeof entry?.sourceType !== 'string' || !NOTE_SOURCE_TYPES.includes(entry.sourceType as NoteSourceType)) continue;
+    if (
+      typeof entry?.sourceType !== 'string' ||
+      !NOTE_SOURCE_TYPES.includes(entry.sourceType as NoteSourceType)
+    )
+      continue;
     if (typeof entry?.sourceLabel !== 'string') continue;
-    parsed.push({ sourceType: entry.sourceType as NoteSourceType, sourceId: typeof entry.sourceId === 'string' ? entry.sourceId : undefined, sourceLabel: entry.sourceLabel });
+    parsed.push({
+      sourceType: entry.sourceType as NoteSourceType,
+      sourceId: typeof entry.sourceId === 'string' ? entry.sourceId : undefined,
+      sourceLabel: entry.sourceLabel,
+    });
   }
   return parsed;
 }
@@ -56,7 +68,9 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const body = await request.json().catch(() => null);
   const title = typeof body?.title === 'string' ? body.title : '';
   const content = typeof body?.content === 'string' ? body.content : '';
-  const tags = Array.isArray(body?.tags) ? body.tags.filter((t: unknown): t is string => typeof t === 'string') : undefined;
+  const tags = Array.isArray(body?.tags)
+    ? body.tags.filter((t: unknown): t is string => typeof t === 'string')
+    : undefined;
 
   try {
     const note = await createResearchNote(user.id, params.id, {

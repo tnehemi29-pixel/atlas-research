@@ -4,7 +4,11 @@ import { useState } from 'react';
 import type { DcfAssumptions, DcfMarketData, RateMethod, WaccResult } from '@/lib/valuation/types';
 import { formatCompactCurrency, formatRatioAsPercent } from '@/lib/utils/format';
 import { ApiError } from '@/lib/api/companies';
-import { MAX_COST_OF_DEBT_SOURCE_LENGTH, describeCostOfDebtProvenance, validateCostOfDebtSource } from '@/lib/valuation/costOfDebtAssumption';
+import {
+  MAX_COST_OF_DEBT_SOURCE_LENGTH,
+  describeCostOfDebtProvenance,
+  validateCostOfDebtSource,
+} from '@/lib/valuation/costOfDebtAssumption';
 import { NumberField, PercentField, SelectField } from './fields';
 import { ProvenanceBadge } from './ProvenanceBadge';
 import { CostOfDebtAssumptionCard } from './CostOfDebtAssumptionCard';
@@ -94,10 +98,14 @@ export function resolveCostOfDebtStatusView(
   savedCostOfDebtOverride: number | null,
 ): CostOfDebtStatusView {
   if (costOfDebtMethod !== 'user') {
-    return savedCostOfDebtOverride !== null ? { visible: true, mode: 'saved-other-method' } : { visible: false };
+    return savedCostOfDebtOverride !== null
+      ? { visible: true, mode: 'saved-other-method' }
+      : { visible: false };
   }
   if (savedCostOfDebtOverride === null) return { visible: true, mode: 'unsaved' };
-  return savedCostOfDebtOverride === costOfDebtUser ? { visible: true, mode: 'saved-matches' } : { visible: true, mode: 'saved-diverged' };
+  return savedCostOfDebtOverride === costOfDebtUser
+    ? { visible: true, mode: 'saved-matches' }
+    : { visible: true, mode: 'saved-diverged' };
 }
 
 export function WaccPanel({
@@ -125,12 +133,21 @@ export function WaccPanel({
   }
 
   const isValidCostOfDebt =
-    Number.isFinite(w.costOfDebtUser) && w.costOfDebtUser >= MIN_COST_OF_DEBT && w.costOfDebtUser <= MAX_COST_OF_DEBT;
-  const statusView = resolveCostOfDebtStatusView(w.costOfDebtMethod, w.costOfDebtUser, savedCostOfDebtOverride);
+    Number.isFinite(w.costOfDebtUser) &&
+    w.costOfDebtUser >= MIN_COST_OF_DEBT &&
+    w.costOfDebtUser <= MAX_COST_OF_DEBT;
+  const statusView = resolveCostOfDebtStatusView(
+    w.costOfDebtMethod,
+    w.costOfDebtUser,
+    savedCostOfDebtOverride,
+  );
   const sourceDraftCheck = validateCostOfDebtSource(sourceDraft, { required: false });
   // The dedicated "One assumption needed" card replaces the bare input only
   // while nothing has been saved and the calculated method is what's blocked.
-  const showAssumptionCard = needsCostOfDebtAssumption && savedCostOfDebtOverride === null && w.costOfDebtMethod === 'historical';
+  const showAssumptionCard =
+    needsCostOfDebtAssumption &&
+    savedCostOfDebtOverride === null &&
+    w.costOfDebtMethod === 'historical';
   const provenance = describeCostOfDebtProvenance({
     method: w.costOfDebtMethod,
     preTaxValue: wacc.preTaxCostOfDebt.value,
@@ -142,12 +159,17 @@ export function WaccPanel({
     setSaveStatus('saving');
     setSaveError(null);
     try {
-      await onSaveCostOfDebtOverride(w.costOfDebtUser, sourceDraftCheck.ok ? sourceDraftCheck.source : null);
+      await onSaveCostOfDebtOverride(
+        w.costOfDebtUser,
+        sourceDraftCheck.ok ? sourceDraftCheck.source : null,
+      );
       setSourceDraft('');
       setSaveStatus('idle');
     } catch (error) {
       setSaveStatus('error');
-      setSaveError(error instanceof ApiError ? error.message : 'Failed to save the cost-of-debt assumption.');
+      setSaveError(
+        error instanceof ApiError ? error.message : 'Failed to save the cost-of-debt assumption.',
+      );
     }
   }
 
@@ -160,7 +182,11 @@ export function WaccPanel({
       setSaveStatus('idle');
     } catch (error) {
       setSaveStatus('error');
-      setSaveError(error instanceof ApiError ? error.message : 'Failed to clear the saved cost-of-debt assumption.');
+      setSaveError(
+        error instanceof ApiError
+          ? error.message
+          : 'Failed to clear the saved cost-of-debt assumption.',
+      );
     }
   }
 
@@ -174,7 +200,9 @@ export function WaccPanel({
       </p>
 
       {showAssumptionCard && (
-        <CostOfDebtAssumptionCard onSubmit={(rate, source) => onSaveCostOfDebtOverride(rate, source)} />
+        <CostOfDebtAssumptionCard
+          onSubmit={(rate, source) => onSaveCostOfDebtOverride(rate, source)}
+        />
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -203,17 +231,18 @@ export function WaccPanel({
               options={COST_OF_DEBT_METHODS}
               onChange={(method) => update({ costOfDebtMethod: method })}
             />
-            {!showAssumptionCard && (w.costOfDebtMethod === 'user' || wacc.preTaxCostOfDebt.value === null) && (
-              <PercentField
-                label={
-                  w.costOfDebtMethod === 'historical'
-                    ? 'Pre-Tax Cost of Debt (not broken out in this company’s filings — enter it to unblock WACC)'
-                    : 'Pre-Tax Cost of Debt'
-                }
-                value={w.costOfDebtUser}
-                onChange={(value) => update({ costOfDebtUser: value, costOfDebtMethod: 'user' })}
-              />
-            )}
+            {!showAssumptionCard &&
+              (w.costOfDebtMethod === 'user' || wacc.preTaxCostOfDebt.value === null) && (
+                <PercentField
+                  label={
+                    w.costOfDebtMethod === 'historical'
+                      ? 'Pre-Tax Cost of Debt (not broken out in this company’s filings — enter it to unblock WACC)'
+                      : 'Pre-Tax Cost of Debt'
+                  }
+                  value={w.costOfDebtUser}
+                  onChange={(value) => update({ costOfDebtUser: value, costOfDebtMethod: 'user' })}
+                />
+              )}
           </div>
 
           {statusView.visible && (
@@ -228,10 +257,11 @@ export function WaccPanel({
                 // output below.
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-ink/60 text-xs">
-                    Saved for this company at {formatRatioAsPercent(savedCostOfDebtOverride)} — used whenever
-                    User-Defined is selected, and by Research Integrity&apos;s automated DCF audit, until it&apos;s
-                    changed or cleared. You&apos;re currently viewing the calculated (historical) method locally; this
-                    doesn&apos;t affect the saved value.
+                    Saved for this company at {formatRatioAsPercent(savedCostOfDebtOverride)} — used
+                    whenever User-Defined is selected, and by Research Integrity&apos;s automated
+                    DCF audit, until it&apos;s changed or cleared. You&apos;re currently viewing the
+                    calculated (historical) method locally; this doesn&apos;t affect the saved
+                    value.
                   </p>
                   <button
                     type="button"
@@ -245,9 +275,9 @@ export function WaccPanel({
               ) : statusView.mode === 'saved-matches' ? (
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-ink/60 text-xs">
-                    Saved for this company at {formatRatioAsPercent(savedCostOfDebtOverride)} — every analyst viewing this
-                    page, and Research Integrity&apos;s automated DCF audit, will use this value until it&apos;s changed or
-                    cleared.
+                    Saved for this company at {formatRatioAsPercent(savedCostOfDebtOverride)} —
+                    every analyst viewing this page, and Research Integrity&apos;s automated DCF
+                    audit, will use this value until it&apos;s changed or cleared.
                   </p>
                   <button
                     type="button"
@@ -279,7 +309,12 @@ export function WaccPanel({
                     <button
                       type="button"
                       onClick={handleSave}
-                      disabled={!isValidCostOfDebt || !sourceDraftCheck.ok || saveStatus === 'saving' || saveStatus === 'clearing'}
+                      disabled={
+                        !isValidCostOfDebt ||
+                        !sourceDraftCheck.ok ||
+                        saveStatus === 'saving' ||
+                        saveStatus === 'clearing'
+                      }
                       className="bg-accent rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
                     >
                       {saveStatus === 'saving'
@@ -293,7 +328,9 @@ export function WaccPanel({
               )}
               {savedCostOfDebtOverride !== null && (
                 <p className="text-ink/60 mt-2 break-words text-xs">
-                  {savedCostOfDebtSource ? `Saved source: ${savedCostOfDebtSource}` : 'No source was recorded with the saved assumption.'}
+                  {savedCostOfDebtSource
+                    ? `Saved source: ${savedCostOfDebtSource}`
+                    : 'No source was recorded with the saved assumption.'}
                 </p>
               )}
               {(statusView.mode === 'unsaved' || statusView.mode === 'saved-diverged') && (
@@ -324,14 +361,21 @@ export function WaccPanel({
                 </label>
               )}
               {w.costOfDebtMethod === 'user' && !isValidCostOfDebt && (
-                <p className="mt-2 text-xs text-red-700">Enter a rate between 0% and 100% before saving.</p>
+                <p className="mt-2 text-xs text-red-700">
+                  Enter a rate between 0% and 100% before saving.
+                </p>
               )}
-              {saveStatus === 'error' && saveError && <p className="mt-2 text-xs text-red-700">{saveError}</p>}
+              {saveStatus === 'error' && saveError && (
+                <p className="mt-2 text-xs text-red-700">{saveError}</p>
+              )}
             </div>
           )}
 
           <p className="text-ink/40 mt-3 text-xs">
-            Beta {assumptions.wacc.betaSource === 'estimate' ? 'was retrieved from Financial Modeling Prep' : 'is a user assumption'}
+            Beta{' '}
+            {assumptions.wacc.betaSource === 'estimate'
+              ? 'was retrieved from Financial Modeling Prep'
+              : 'is a user assumption'}
             {' — '}editing it always switches to a user assumption.
           </p>
 
@@ -364,27 +408,82 @@ export function WaccPanel({
             }`}
           >
             <div className="font-medium">{provenance.headline}</div>
-            {provenance.sourceLine && <div className="mt-0.5 break-words opacity-80">{provenance.sourceLine}</div>}
+            {provenance.sourceLine && (
+              <div className="mt-0.5 break-words opacity-80">{provenance.sourceLine}</div>
+            )}
           </div>
           <div className="divide-ink/5 mt-2 divide-y">
-            <OutputRow label="Risk-Free Rate" value={formatRatioAsPercent(wacc.riskFreeRate.value)} source={wacc.riskFreeRate.source} note={wacc.riskFreeRate.note} />
-            <OutputRow label="Equity Risk Premium" value={formatRatioAsPercent(wacc.equityRiskPremium.value)} source={wacc.equityRiskPremium.source} note={wacc.equityRiskPremium.note} />
-            <OutputRow label="Beta" value={wacc.beta.value.toFixed(2)} source={wacc.beta.source} note={wacc.beta.note} />
-            <OutputRow label="Cost of Equity" value={formatRatioAsPercent(wacc.costOfEquity.value)} source={wacc.costOfEquity.source} note={wacc.costOfEquity.note} />
+            <OutputRow
+              label="Risk-Free Rate"
+              value={formatRatioAsPercent(wacc.riskFreeRate.value)}
+              source={wacc.riskFreeRate.source}
+              note={wacc.riskFreeRate.note}
+            />
+            <OutputRow
+              label="Equity Risk Premium"
+              value={formatRatioAsPercent(wacc.equityRiskPremium.value)}
+              source={wacc.equityRiskPremium.source}
+              note={wacc.equityRiskPremium.note}
+            />
+            <OutputRow
+              label="Beta"
+              value={wacc.beta.value.toFixed(2)}
+              source={wacc.beta.source}
+              note={wacc.beta.note}
+            />
+            <OutputRow
+              label="Cost of Equity"
+              value={formatRatioAsPercent(wacc.costOfEquity.value)}
+              source={wacc.costOfEquity.source}
+              note={wacc.costOfEquity.note}
+            />
             <OutputRow
               label="Pre-Tax Cost of Debt"
               value={formatRatioAsPercent(wacc.preTaxCostOfDebt.value)}
               source={wacc.preTaxCostOfDebt.source}
               note={wacc.preTaxCostOfDebt.note ?? provenance.sourceLine ?? undefined}
-              badgeLabel={wacc.preTaxCostOfDebt.source === 'user' ? 'Analyst assumption' : undefined}
+              badgeLabel={
+                wacc.preTaxCostOfDebt.source === 'user' ? 'Analyst assumption' : undefined
+              }
               unavailable={wacc.preTaxCostOfDebt.value === null}
             />
-            <OutputRow label="Effective Tax Rate" value={formatRatioAsPercent(wacc.effectiveTaxRate.value)} source={wacc.effectiveTaxRate.source} note={wacc.effectiveTaxRate.note} />
-            <OutputRow label="After-Tax Cost of Debt" value={formatRatioAsPercent(wacc.afterTaxCostOfDebt.value)} source={wacc.afterTaxCostOfDebt.source} note={wacc.afterTaxCostOfDebt.note} unavailable={wacc.afterTaxCostOfDebt.value === null} />
-            <OutputRow label="Market Capitalization" value={formatCompactCurrency(wacc.marketCapitalization.value)} source={wacc.marketCapitalization.source} note={wacc.marketCapitalization.note} />
-            <OutputRow label="Total Debt" value={formatCompactCurrency(wacc.totalDebt.value)} source={wacc.totalDebt.source} note={wacc.totalDebt.note} />
-            <OutputRow label="Equity Weight" value={formatRatioAsPercent(wacc.equityWeight.value)} source={wacc.equityWeight.source} note={wacc.equityWeight.note} />
-            <OutputRow label="Debt Weight" value={formatRatioAsPercent(wacc.debtWeight.value)} source={wacc.debtWeight.source} note={wacc.debtWeight.note} />
+            <OutputRow
+              label="Effective Tax Rate"
+              value={formatRatioAsPercent(wacc.effectiveTaxRate.value)}
+              source={wacc.effectiveTaxRate.source}
+              note={wacc.effectiveTaxRate.note}
+            />
+            <OutputRow
+              label="After-Tax Cost of Debt"
+              value={formatRatioAsPercent(wacc.afterTaxCostOfDebt.value)}
+              source={wacc.afterTaxCostOfDebt.source}
+              note={wacc.afterTaxCostOfDebt.note}
+              unavailable={wacc.afterTaxCostOfDebt.value === null}
+            />
+            <OutputRow
+              label="Market Capitalization"
+              value={formatCompactCurrency(wacc.marketCapitalization.value)}
+              source={wacc.marketCapitalization.source}
+              note={wacc.marketCapitalization.note}
+            />
+            <OutputRow
+              label="Total Debt"
+              value={formatCompactCurrency(wacc.totalDebt.value)}
+              source={wacc.totalDebt.source}
+              note={wacc.totalDebt.note}
+            />
+            <OutputRow
+              label="Equity Weight"
+              value={formatRatioAsPercent(wacc.equityWeight.value)}
+              source={wacc.equityWeight.source}
+              note={wacc.equityWeight.note}
+            />
+            <OutputRow
+              label="Debt Weight"
+              value={formatRatioAsPercent(wacc.debtWeight.value)}
+              source={wacc.debtWeight.source}
+              note={wacc.debtWeight.note}
+            />
           </div>
           <div className="border-ink/10 mt-3 flex items-center justify-between border-t pt-3">
             <span className="text-ink text-sm font-semibold">WACC</span>
@@ -392,7 +491,11 @@ export function WaccPanel({
               <span className="text-ink font-mono text-lg font-semibold tabular-nums">
                 {formatRatioAsPercent(wacc.wacc.value)}
               </span>
-              <ProvenanceBadge source={wacc.wacc.source} note={wacc.wacc.note} unavailable={wacc.wacc.value === null} />
+              <ProvenanceBadge
+                source={wacc.wacc.source}
+                note={wacc.wacc.note}
+                unavailable={wacc.wacc.value === null}
+              />
             </div>
           </div>
         </div>

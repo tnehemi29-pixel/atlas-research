@@ -19,9 +19,10 @@ export default async function EarningsCalendarPage() {
     <main className="mx-auto max-w-4xl px-6 py-12">
       <h1 className="text-ink font-serif text-2xl">Earnings Calendar</h1>
       <p className="text-ink/50 mt-1 max-w-2xl text-sm">
-        Estimated upcoming earnings dates for every company you follow. Atlas has no live earnings-calendar data
-        source — every date is a deterministic estimate from the company&apos;s own historical quarterly cadence,
-        clearly labeled, never presented as confirmed.
+        Estimated upcoming earnings dates for every company you follow. Atlas has no live
+        earnings-calendar data source — every date is a deterministic estimate from the
+        company&apos;s own historical quarterly cadence, clearly labeled, never presented as
+        confirmed.
       </p>
 
       {calendar.length === 0 ? (
@@ -30,10 +31,18 @@ export default async function EarningsCalendarPage() {
         <table className="mt-6 w-full text-sm">
           <thead>
             <tr className="border-ink/10 border-b text-left">
-              <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">Ticker</th>
-              <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">Company</th>
-              <th className="text-ink/40 px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide">Expected Date</th>
-              <th className="text-ink/40 px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide">Followed In</th>
+              <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
+                Ticker
+              </th>
+              <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
+                Company
+              </th>
+              <th className="text-ink/40 px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide">
+                Expected Date
+              </th>
+              <th className="text-ink/40 px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide">
+                Followed In
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -45,7 +54,7 @@ export default async function EarningsCalendarPage() {
                   </Link>
                 </td>
                 <td className="text-ink/70 py-2 pr-3">{entry.name}</td>
-                <td className="py-2 px-2">
+                <td className="px-2 py-2">
                   {entry.expectedDate ? (
                     <>
                       <span className="text-ink">{formatUpdatedAt(entry.expectedDate)}</span>
@@ -56,7 +65,9 @@ export default async function EarningsCalendarPage() {
                   )}
                   <p className="text-ink/30 mt-0.5 text-xs">{entry.basis}</p>
                 </td>
-                <td className="text-ink/50 py-2 px-2 text-xs">{entry.followedIn.map((s) => s.label).join(', ')}</td>
+                <td className="text-ink/50 px-2 py-2 text-xs">
+                  {entry.followedIn.map((s) => s.label).join(', ')}
+                </td>
               </tr>
             ))}
           </tbody>

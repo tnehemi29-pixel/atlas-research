@@ -23,6 +23,9 @@ export async function GET(_request: Request, { params }: { params: { earningsCal
     if (error instanceof EarningsCallNotFoundError) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
-    return NextResponse.json({ error: 'Unexpected error while loading the earnings call.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unexpected error while loading the earnings call.' },
+      { status: 500 },
+    );
   }
 }

@@ -37,7 +37,8 @@ describe('cleanSectionText', () => {
   });
 
   it('preserves dates unchanged', () => {
-    const text = 'The fiscal year ended December 31, 2024, and the 10-K was filed on February 15, 2025.';
+    const text =
+      'The fiscal year ended December 31, 2024, and the 10-K was filed on February 15, 2025.';
     expect(cleanSectionText(text)).toBe(text);
   });
 });

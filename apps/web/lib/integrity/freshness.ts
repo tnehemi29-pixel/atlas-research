@@ -55,7 +55,11 @@ export function classifyFreshness(
 
 /** Convenience wrapper using this dataset type's own configured expectation
  * rather than requiring every call site to look up the frequency itself. */
-export function classifyDatasetFreshness(datasetType: IntegrityDatasetType, dataTimestamp: Date | string | null, now: Date = new Date()): FreshnessStatus {
+export function classifyDatasetFreshness(
+  datasetType: IntegrityDatasetType,
+  dataTimestamp: Date | string | null,
+  now: Date = new Date(),
+): FreshnessStatus {
   return classifyFreshness(dataTimestamp, DEFAULT_REFRESH_FREQUENCY_DAYS[datasetType], now);
 }
 

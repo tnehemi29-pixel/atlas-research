@@ -90,7 +90,11 @@ function makePeriod(fiscalYear: number, revenue: number): FinancialPeriodData {
   };
 }
 
-const FULL_PERIODS: FinancialPeriodData[] = [makePeriod(2023, 100_000_000_000), makePeriod(2024, 110_000_000_000), makePeriod(2025, 121_000_000_000)];
+const FULL_PERIODS: FinancialPeriodData[] = [
+  makePeriod(2023, 100_000_000_000),
+  makePeriod(2024, 110_000_000_000),
+  makePeriod(2025, 121_000_000_000),
+];
 
 function makeValuationMetrics(ticker: string): CompanyValuationMetrics {
   return {
@@ -160,7 +164,13 @@ async function importMocks() {
   const compsDataService = await import('@/lib/services/compsDataService');
   const secFilingService = await import('@/lib/services/secFilingService');
   const earningsCallService = await import('@/lib/services/earningsCallService');
-  return { companyService, financialDataService, compsDataService, secFilingService, earningsCallService };
+  return {
+    companyService,
+    financialDataService,
+    compsDataService,
+    secFilingService,
+    earningsCallService,
+  };
 }
 
 describe('aggregateResearchContext', () => {
@@ -169,7 +179,13 @@ describe('aggregateResearchContext', () => {
   });
 
   it('assembles a full context with all five sources registered in assembly order', async () => {
-    const { companyService, financialDataService, compsDataService, secFilingService, earningsCallService } = await importMocks();
+    const {
+      companyService,
+      financialDataService,
+      compsDataService,
+      secFilingService,
+      earningsCallService,
+    } = await importMocks();
 
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(makeOverview());
     vi.mocked(financialDataService.getFinancials).mockResolvedValue({
@@ -179,14 +195,22 @@ describe('aggregateResearchContext', () => {
       stale: false,
       dataAsOf: '2026-02-01',
     });
-    vi.mocked(compsDataService.getPeerCandidates).mockResolvedValue([makePeerCandidate('PEER1'), makePeerCandidate('PEER2')]);
+    vi.mocked(compsDataService.getPeerCandidates).mockResolvedValue([
+      makePeerCandidate('PEER1'),
+      makePeerCandidate('PEER2'),
+    ]);
     vi.mocked(compsDataService.fetchTargetAndPeers).mockResolvedValue({
       target: makeValuationMetrics('ACME'),
       peers: [makeValuationMetrics('PEER1'), makeValuationMetrics('PEER2')],
       failedTickers: [],
     });
     vi.mocked(secFilingService.listFilings).mockResolvedValue([
-      { id: 'filing-1', formType: '10-K', filingDate: new Date('2026-02-01'), periodEnd: new Date('2025-12-31') } as never,
+      {
+        id: 'filing-1',
+        formType: '10-K',
+        filingDate: new Date('2026-02-01'),
+        periodEnd: new Date('2025-12-31'),
+      } as never,
     ]);
     vi.mocked(secFilingService.getExistingAnalysis).mockResolvedValue({
       status: 'SUCCESS',
@@ -198,7 +222,12 @@ describe('aggregateResearchContext', () => {
       accountingChanges: [],
     } as never);
     vi.mocked(earningsCallService.listEarningsCalls).mockResolvedValue([
-      { id: 'call-1', fiscalYear: 2025, fiscalQuarter: 4, callDate: new Date('2026-01-28') } as never,
+      {
+        id: 'call-1',
+        fiscalYear: 2025,
+        fiscalQuarter: 4,
+        callDate: new Date('2026-01-28'),
+      } as never,
     ]);
     vi.mocked(earningsCallService.getExistingAnalysis).mockResolvedValue({
       status: 'SUCCESS',
@@ -206,10 +235,19 @@ describe('aggregateResearchContext', () => {
       businessTrends: [{ description: 'Demand accelerating.', category: 'demand' }],
       risks: [{ description: 'Macro risk.', category: 'macroeconomic' }],
       capitalAllocation: [{ description: 'CapEx increased.', category: 'capex' }],
-      managementLanguage: [{ dimension: 'confidence', level: 'high', observation: 'Confident tone.' }],
+      managementLanguage: [
+        { dimension: 'confidence', level: 'high', observation: 'Confident tone.' },
+      ],
     } as never);
     vi.mocked(earningsCallService.getGuidanceObservations).mockResolvedValue([
-      { metricLabel: 'Full Year Revenue', period: 'FY2026', low: 130, high: 135, midpoint: 132.5, change: 'INCREASED' } as never,
+      {
+        metricLabel: 'Full Year Revenue',
+        period: 'FY2026',
+        low: 130,
+        high: 135,
+        midpoint: 132.5,
+        change: 'INCREASED',
+      } as never,
     ]);
 
     const { aggregateResearchContext } = await import('./aggregateResearchContext');
@@ -235,7 +273,13 @@ describe('aggregateResearchContext', () => {
   });
 
   it('never invents data when financials, comps, SEC, and earnings are all unavailable', async () => {
-    const { companyService, financialDataService, compsDataService, secFilingService, earningsCallService } = await importMocks();
+    const {
+      companyService,
+      financialDataService,
+      compsDataService,
+      secFilingService,
+      earningsCallService,
+    } = await importMocks();
 
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(makeOverview());
     vi.mocked(financialDataService.getFinancials).mockResolvedValue({
@@ -281,21 +325,37 @@ describe('aggregateResearchContext', () => {
     const { companyService } = await importMocks();
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(null);
 
-    const { aggregateResearchContext, ResearchCompanyNotFoundError } = await import('./aggregateResearchContext');
-    await expect(aggregateResearchContext('NOPE')).rejects.toBeInstanceOf(ResearchCompanyNotFoundError);
+    const { aggregateResearchContext, ResearchCompanyNotFoundError } = await import(
+      './aggregateResearchContext'
+    );
+    await expect(aggregateResearchContext('NOPE')).rejects.toBeInstanceOf(
+      ResearchCompanyNotFoundError,
+    );
   });
 
   it('rewraps a CompanyNotFoundError from financialDataService as ResearchCompanyNotFoundError', async () => {
     const { companyService, financialDataService } = await importMocks();
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(makeOverview());
-    vi.mocked(financialDataService.getFinancials).mockRejectedValue(new financialDataService.CompanyNotFoundError('no filer'));
+    vi.mocked(financialDataService.getFinancials).mockRejectedValue(
+      new financialDataService.CompanyNotFoundError('no filer'),
+    );
 
-    const { aggregateResearchContext, ResearchCompanyNotFoundError } = await import('./aggregateResearchContext');
-    await expect(aggregateResearchContext('ACME')).rejects.toBeInstanceOf(ResearchCompanyNotFoundError);
+    const { aggregateResearchContext, ResearchCompanyNotFoundError } = await import(
+      './aggregateResearchContext'
+    );
+    await expect(aggregateResearchContext('ACME')).rejects.toBeInstanceOf(
+      ResearchCompanyNotFoundError,
+    );
   });
 
   it('surfaces a filing with no existing AI analysis as analysis: null, with a warning — never a fabricated summary', async () => {
-    const { companyService, financialDataService, compsDataService, secFilingService, earningsCallService } = await importMocks();
+    const {
+      companyService,
+      financialDataService,
+      compsDataService,
+      secFilingService,
+      earningsCallService,
+    } = await importMocks();
 
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(makeOverview());
     vi.mocked(financialDataService.getFinancials).mockResolvedValue({
@@ -307,7 +367,12 @@ describe('aggregateResearchContext', () => {
     });
     vi.mocked(compsDataService.getPeerCandidates).mockResolvedValue([]);
     vi.mocked(secFilingService.listFilings).mockResolvedValue([
-      { id: 'filing-1', formType: '10-K', filingDate: new Date('2026-02-01'), periodEnd: new Date('2025-12-31') } as never,
+      {
+        id: 'filing-1',
+        formType: '10-K',
+        filingDate: new Date('2026-02-01'),
+        periodEnd: new Date('2025-12-31'),
+      } as never,
     ]);
     vi.mocked(secFilingService.getExistingAnalysis).mockResolvedValue(null);
     vi.mocked(earningsCallService.listEarningsCalls).mockResolvedValue([]);
@@ -322,7 +387,13 @@ describe('aggregateResearchContext', () => {
   });
 
   it('never registers a COMPS_MODEL source when no peers are available', async () => {
-    const { companyService, financialDataService, compsDataService, secFilingService, earningsCallService } = await importMocks();
+    const {
+      companyService,
+      financialDataService,
+      compsDataService,
+      secFilingService,
+      earningsCallService,
+    } = await importMocks();
 
     vi.mocked(companyService.getCompanyOverview).mockResolvedValue(makeOverview());
     vi.mocked(financialDataService.getFinancials).mockResolvedValue({

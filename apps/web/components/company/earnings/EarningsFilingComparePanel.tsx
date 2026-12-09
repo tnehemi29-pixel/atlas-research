@@ -19,13 +19,21 @@ interface EarningsFilingComparePanelProps {
   aiConfigured: boolean;
 }
 
-function CrossSourceList({ items, emptyMessage }: { items: CrossSourceItem[]; emptyMessage: string }) {
+function CrossSourceList({
+  items,
+  emptyMessage,
+}: {
+  items: CrossSourceItem[];
+  emptyMessage: string;
+}) {
   if (items.length === 0) return <p className="text-ink/40 mt-2 text-xs">{emptyMessage}</p>;
   return (
     <ul className="mt-2 space-y-3 text-sm">
       {items.map((item, i) => (
         <li key={i}>
-          <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">{item.topic}</span>
+          <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+            {item.topic}
+          </span>
           <p className="text-ink mt-0.5">{item.description}</p>
           <div className="mt-1 flex flex-wrap gap-2 text-xs">
             {item.call_source && (
@@ -62,14 +70,19 @@ export function EarningsFilingComparePanel({
   // A FAILED row cached from before AI was disabled is treated as if
   // nothing had been generated — a visitor never sees an API-key failure
   // message. A SUCCESS row is always shown regardless of current configuration.
-  const displayComparison = comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
+  const displayComparison =
+    comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
 
   async function handleGenerate(regenerate: boolean) {
     if (!matchingFiling) return;
     setIsGenerating(true);
     setError(null);
     try {
-      const result = await generateEarningsFilingComparison(earningsCallId, matchingFiling.id, regenerate);
+      const result = await generateEarningsFilingComparison(
+        earningsCallId,
+        matchingFiling.id,
+        regenerate,
+      );
       setComparison(result);
     } catch {
       setError('Failed to generate the comparison. Please try again.');
@@ -84,14 +97,17 @@ export function EarningsFilingComparePanel({
 
       {!matchingFiling ? (
         <p className="text-ink/50 mt-2 text-sm">
-          No matching 10-Q/10-K was found for this call&apos;s period yet — this comparison becomes available once
-          the corresponding SEC filing has been ingested.
+          No matching 10-Q/10-K was found for this call&apos;s period yet — this comparison becomes
+          available once the corresponding SEC filing has been ingested.
         </p>
       ) : (
         <>
           <p className="text-ink/50 mt-1 text-sm">
             Earnings call vs.{' '}
-            <Link href={`/company/${matchingFiling.ticker}/filings/${matchingFiling.id}`} className="text-accent hover:underline">
+            <Link
+              href={`/company/${matchingFiling.ticker}/filings/${matchingFiling.id}`}
+              className="text-accent hover:underline"
+            >
               {matchingFiling.formType}
             </Link>
           </p>
@@ -107,7 +123,9 @@ export function EarningsFilingComparePanel({
             </button>
           )}
           {!aiConfigured && !displayComparison && (
-            <p className="text-ink/50 mt-2 text-sm">AI-generated comparison isn&apos;t enabled in this environment.</p>
+            <p className="text-ink/50 mt-2 text-sm">
+              AI-generated comparison isn&apos;t enabled in this environment.
+            </p>
           )}
 
           {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
@@ -125,23 +143,38 @@ export function EarningsFilingComparePanel({
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
                     <h3 className="text-ink text-sm font-semibold">Aligned Topics</h3>
-                    <CrossSourceList items={displayComparison.alignments} emptyMessage="None identified." />
+                    <CrossSourceList
+                      items={displayComparison.alignments}
+                      emptyMessage="None identified."
+                    />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
                     <h3 className="text-ink text-sm font-semibold">New in the Call</h3>
-                    <CrossSourceList items={displayComparison.newInCall} emptyMessage="None identified." />
+                    <CrossSourceList
+                      items={displayComparison.newInCall}
+                      emptyMessage="None identified."
+                    />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
                     <h3 className="text-ink text-sm font-semibold">Only in the Filing</h3>
-                    <CrossSourceList items={displayComparison.onlyInFiling} emptyMessage="None identified." />
+                    <CrossSourceList
+                      items={displayComparison.onlyInFiling}
+                      emptyMessage="None identified."
+                    />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
                     <h3 className="text-ink text-sm font-semibold">Risk Emphasis Differences</h3>
-                    <CrossSourceList items={displayComparison.riskEmphasisDifferences} emptyMessage="None identified." />
+                    <CrossSourceList
+                      items={displayComparison.riskEmphasisDifferences}
+                      emptyMessage="None identified."
+                    />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
                     <h3 className="text-ink text-sm font-semibold">Guidance Differences</h3>
-                    <CrossSourceList items={displayComparison.guidanceDifferences} emptyMessage="None identified." />
+                    <CrossSourceList
+                      items={displayComparison.guidanceDifferences}
+                      emptyMessage="None identified."
+                    />
                   </div>
                 </div>
               )}

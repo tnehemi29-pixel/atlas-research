@@ -16,7 +16,10 @@ import type { EvidenceSourceType } from '@prisma/client';
  * so the rule itself is unit-testable without a database.
  */
 
-const ROW_BACKED_FIELD: Record<EvidenceSourceType, 'secFilingId' | 'earningsCallId' | 'researchEventId' | null> = {
+const ROW_BACKED_FIELD: Record<
+  EvidenceSourceType,
+  'secFilingId' | 'earningsCallId' | 'researchEventId' | null
+> = {
   TEN_K: 'secFilingId',
   TEN_Q: 'secFilingId',
   EIGHT_K: 'secFilingId',
@@ -31,7 +34,9 @@ const ROW_BACKED_FIELD: Record<EvidenceSourceType, 'secFilingId' | 'earningsCall
 /** Which foreign-key field a given source type requires, or null when the
  * source type has no single persisted row to point at (Financial Statement/
  * DCF/Comps/Historical Validation are all computed, not stored rows). */
-export function requiredRowField(sourceType: EvidenceSourceType): 'secFilingId' | 'earningsCallId' | 'researchEventId' | null {
+export function requiredRowField(
+  sourceType: EvidenceSourceType,
+): 'secFilingId' | 'earningsCallId' | 'researchEventId' | null {
   return ROW_BACKED_FIELD[sourceType];
 }
 
@@ -56,7 +61,10 @@ export interface EvidenceValidationResult {
 /** `resolution` should be the result of actually looking up the referenced
  * row (and confirming it belongs to the case's own company) — pass `null`
  * only when the source type isn't row-backed, in which case it's ignored. */
-export function validateEvidenceSource(candidate: EvidenceSourceCandidate, resolution: RowBackedSourceResolution | null): EvidenceValidationResult {
+export function validateEvidenceSource(
+  candidate: EvidenceSourceCandidate,
+  resolution: RowBackedSourceResolution | null,
+): EvidenceValidationResult {
   if (!candidate.sourceLabel || candidate.sourceLabel.trim().length === 0) {
     return { valid: false, reason: 'Evidence must include a human-readable source label.' };
   }
@@ -68,7 +76,10 @@ export function validateEvidenceSource(candidate: EvidenceSourceCandidate, resol
 
   const providedId = candidate[requiredField];
   if (!providedId) {
-    return { valid: false, reason: `Evidence sourced from ${candidate.sourceType} must reference a real ${requiredField}.` };
+    return {
+      valid: false,
+      reason: `Evidence sourced from ${candidate.sourceType} must reference a real ${requiredField}.`,
+    };
   }
   if (!resolution) {
     return { valid: false, reason: 'Could not verify the referenced source exists.' };
@@ -77,7 +88,10 @@ export function validateEvidenceSource(candidate: EvidenceSourceCandidate, resol
     return { valid: false, reason: 'The referenced source does not exist.' };
   }
   if (!resolution.belongsToCompany) {
-    return { valid: false, reason: "The referenced source does not belong to this investment case's company." };
+    return {
+      valid: false,
+      reason: "The referenced source does not belong to this investment case's company.",
+    };
   }
   return { valid: true, reason: null };
 }

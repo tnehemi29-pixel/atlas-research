@@ -31,7 +31,9 @@ describe('coverageDashboardService', () => {
     const analyst = await makeUser('table-analyst');
     const workspace = await createWorkspace(owner.id, { name: 'Coverage Table Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
-    await db.company.create({ data: { ticker: TICKER, name: 'Coverage Table Co.', sector: 'Technology' } });
+    await db.company.create({
+      data: { ticker: TICKER, name: 'Coverage Table Co.', sector: 'Technology' },
+    });
     await assignCompanyCoverage(owner.id, workspace.id, TICKER, analyst.id);
 
     const rows = await getCoverageTable(owner.id, workspace.id);
@@ -48,10 +50,28 @@ describe('coverageDashboardService', () => {
     const analyst = await makeUser('summary-analyst');
     const workspace = await createWorkspace(owner.id, { name: 'Coverage Summary Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Coverage Summary Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Coverage Summary Co.' },
+    });
     await assignCompanyCoverage(owner.id, workspace.id, TICKER, analyst.id);
-    await db.researchReport.create({ data: { companyId: company.id, version: 1, status: 'SUCCESS', model: 'fixture', dataSnapshotAt: new Date(), content: { context: {}, report: null } } });
-    await db.researchTask.create({ data: { workspaceId: workspace.id, title: 'Assigned task', createdByUserId: owner.id, assignedUserId: analyst.id } });
+    await db.researchReport.create({
+      data: {
+        companyId: company.id,
+        version: 1,
+        status: 'SUCCESS',
+        model: 'fixture',
+        dataSnapshotAt: new Date(),
+        content: { context: {}, report: null },
+      },
+    });
+    await db.researchTask.create({
+      data: {
+        workspaceId: workspace.id,
+        title: 'Assigned task',
+        createdByUserId: owner.id,
+        assignedUserId: analyst.id,
+      },
+    });
 
     const summary = await getAnalystCoverageSummary(owner.id, workspace.id);
     const analystRow = summary.find((r) => r.analyst.id === analyst.id);

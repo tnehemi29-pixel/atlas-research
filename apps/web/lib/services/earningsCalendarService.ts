@@ -29,15 +29,28 @@ export interface EarningsCalendarEntry {
  * reuse the exact same "never invent a confirmed date" logic for a
  * workspace's covered companies instead of the calling user's own followed
  * list, without a second estimation implementation. */
-export async function estimateEarningsCalendarEntry(ticker: string, name: string, followedIn: FollowedCompanySource[]): Promise<EarningsCalendarEntry> {
+export async function estimateEarningsCalendarEntry(
+  ticker: string,
+  name: string,
+  followedIn: FollowedCompanySource[],
+): Promise<EarningsCalendarEntry> {
   const calls = await listEarningsCalls(ticker).catch(() => []);
   const latest = calls[0] ?? null;
 
   if (!latest?.callDate) {
-    return { ticker, name, expectedDate: null, isEstimate: false, basis: 'No prior earnings-call date on record for this company.', followedIn };
+    return {
+      ticker,
+      name,
+      expectedDate: null,
+      isEstimate: false,
+      basis: 'No prior earnings-call date on record for this company.',
+      followedIn,
+    };
   }
 
-  const estimated = new Date(latest.callDate.getTime() + ESTIMATED_QUARTER_DAYS * 24 * 60 * 60 * 1000);
+  const estimated = new Date(
+    latest.callDate.getTime() + ESTIMATED_QUARTER_DAYS * 24 * 60 * 60 * 1000,
+  );
   return {
     ticker,
     name,
@@ -50,6 +63,12 @@ export async function estimateEarningsCalendarEntry(ticker: string, name: string
 
 export async function getEarningsCalendar(userId: string): Promise<EarningsCalendarEntry[]> {
   const companies = await getFollowedCompanies(userId);
-  const entries = await Promise.all(companies.map((company) => estimateEarningsCalendarEntry(company.ticker, company.name, company.sources)));
-  return entries.sort((a, b) => (a.expectedDate ?? '9999-99-99').localeCompare(b.expectedDate ?? '9999-99-99'));
+  const entries = await Promise.all(
+    companies.map((company) =>
+      estimateEarningsCalendarEntry(company.ticker, company.name, company.sources),
+    ),
+  );
+  return entries.sort((a, b) =>
+    (a.expectedDate ?? '9999-99-99').localeCompare(b.expectedDate ?? '9999-99-99'),
+  );
 }

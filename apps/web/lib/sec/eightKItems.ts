@@ -30,13 +30,17 @@ export const EIGHT_K_ITEM_CATEGORIES: Record<string, EightKItemInfo> = {
   '1.01': { label: 'Entry into a Material Definitive Agreement', category: 'MAJOR_CONTRACT' },
   '1.02': { label: 'Termination of a Material Definitive Agreement', category: 'MAJOR_CONTRACT' },
   '1.03': { label: 'Bankruptcy or Receivership', category: 'BANKRUPTCY_RESTRUCTURING' },
-  '1.04': { label: 'Mine Safety – Reporting of Shutdowns and Patterns of Violations', category: 'OTHER' },
+  '1.04': {
+    label: 'Mine Safety – Reporting of Shutdowns and Patterns of Violations',
+    category: 'OTHER',
+  },
   '1.05': { label: 'Material Cybersecurity Incidents', category: 'OTHER' },
 
   '2.01': { label: 'Completion of Acquisition or Disposition of Assets', category: 'ACQUISITION' },
   '2.02': { label: 'Results of Operations and Financial Condition', category: 'EARNINGS' },
   '2.03': {
-    label: 'Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement',
+    label:
+      'Creation of a Direct Financial Obligation or an Obligation under an Off-Balance Sheet Arrangement',
     category: 'FINANCING',
   },
   '2.04': {
@@ -46,22 +50,30 @@ export const EIGHT_K_ITEM_CATEGORIES: Record<string, EightKItemInfo> = {
   '2.05': { label: 'Costs Associated with Exit or Disposal Activities', category: 'OTHER' },
   '2.06': { label: 'Material Impairments', category: 'OTHER' },
 
-  '3.01': { label: 'Notice of Delisting or Failure to Satisfy a Continued Listing Rule', category: 'OTHER' },
+  '3.01': {
+    label: 'Notice of Delisting or Failure to Satisfy a Continued Listing Rule',
+    category: 'OTHER',
+  },
   '3.02': { label: 'Unregistered Sales of Equity Securities', category: 'FINANCING' },
   '3.03': { label: 'Material Modification to Rights of Security Holders', category: 'OTHER' },
 
   '4.01': { label: "Changes in Registrant's Certifying Accountant", category: 'OTHER' },
   '4.02': {
-    label: 'Non-Reliance on Previously Issued Financial Statements or a Related Audit Report or Completed Interim Review',
+    label:
+      'Non-Reliance on Previously Issued Financial Statements or a Related Audit Report or Completed Interim Review',
     category: 'OTHER',
   },
 
   '5.01': { label: 'Changes in Control of Registrant', category: 'EXECUTIVE_CHANGE' },
   '5.02': {
-    label: 'Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers',
+    label:
+      'Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers',
     category: 'EXECUTIVE_CHANGE',
   },
-  '5.03': { label: 'Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year', category: 'OTHER' },
+  '5.03': {
+    label: 'Amendments to Articles of Incorporation or Bylaws; Change in Fiscal Year',
+    category: 'OTHER',
+  },
   '5.04': {
     label: "Temporary Suspension of Trading Under Registrant's Employee Benefit Plans",
     category: 'OTHER',

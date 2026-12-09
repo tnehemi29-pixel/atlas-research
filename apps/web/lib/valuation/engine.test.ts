@@ -46,8 +46,32 @@ import type { DcfAssumptions, DcfMarketData, HistoricalYear } from './types';
  */
 describe('runDcf — manually verified end-to-end case', () => {
   const historicals: HistoricalYear[] = [
-    { fiscalYear: 2022, revenue: 1000, revenueGrowth: null, ebit: 200, ebitMargin: 0.2, taxRate: 0.25, da: 50, capex: 60, nwc: 100, changeInNwc: null, unleveredFcf: null },
-    { fiscalYear: 2023, revenue: 1100, revenueGrowth: 0.1, ebit: 220, ebitMargin: 0.2, taxRate: 0.25, da: 55, capex: 66, nwc: 110, changeInNwc: 10, unleveredFcf: 144 },
+    {
+      fiscalYear: 2022,
+      revenue: 1000,
+      revenueGrowth: null,
+      ebit: 200,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 50,
+      capex: 60,
+      nwc: 100,
+      changeInNwc: null,
+      unleveredFcf: null,
+    },
+    {
+      fiscalYear: 2023,
+      revenue: 1100,
+      revenueGrowth: 0.1,
+      ebit: 220,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 55,
+      capex: 66,
+      nwc: 110,
+      changeInNwc: 10,
+      unleveredFcf: 144,
+    },
   ];
 
   const marketData: DcfMarketData = {
@@ -62,13 +86,30 @@ describe('runDcf — manually verified end-to-end case', () => {
 
   const assumptions: DcfAssumptions = {
     forecastYears: 3,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0, fadeEndGrowth: 0 },
-    margin: { method: 'historicalAverage', userMargin: 0, gradualStartMargin: 0, gradualEndMargin: 0 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    },
     tax: { method: 'historical', userRate: 0 },
     da: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     nwc: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.06, beta: 1.0, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.06,
+      beta: 1.0,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.05, exitMultiple: 10 },
   };
 
@@ -128,8 +169,32 @@ describe('runDcf — manually verified end-to-end case', () => {
 
 describe('runDcf — scenario deltas', () => {
   const historicals: HistoricalYear[] = [
-    { fiscalYear: 2022, revenue: 1000, revenueGrowth: null, ebit: 200, ebitMargin: 0.2, taxRate: 0.25, da: 50, capex: 60, nwc: 100, changeInNwc: null, unleveredFcf: null },
-    { fiscalYear: 2023, revenue: 1100, revenueGrowth: 0.1, ebit: 220, ebitMargin: 0.2, taxRate: 0.25, da: 55, capex: 66, nwc: 110, changeInNwc: 10, unleveredFcf: 144 },
+    {
+      fiscalYear: 2022,
+      revenue: 1000,
+      revenueGrowth: null,
+      ebit: 200,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 50,
+      capex: 60,
+      nwc: 100,
+      changeInNwc: null,
+      unleveredFcf: null,
+    },
+    {
+      fiscalYear: 2023,
+      revenue: 1100,
+      revenueGrowth: 0.1,
+      ebit: 220,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 55,
+      capex: 66,
+      nwc: 110,
+      changeInNwc: 10,
+      unleveredFcf: 144,
+    },
   ];
   const marketData: DcfMarketData = {
     currentSharePrice: 32,
@@ -142,19 +207,46 @@ describe('runDcf — scenario deltas', () => {
   };
   const assumptions = (): DcfAssumptions => ({
     forecastYears: 5,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0, fadeEndGrowth: 0 },
-    margin: { method: 'historicalAverage', userMargin: 0, gradualStartMargin: 0, gradualEndMargin: 0 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    },
     tax: { method: 'historical', userRate: 0 },
     da: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     nwc: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.06, beta: 1.0, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.06,
+      beta: 1.0,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.02, exitMultiple: 10 },
   });
 
   const base = runDcf({ historicals, marketData, assumptions: assumptions() });
-  const bear = runDcf({ historicals, marketData, assumptions: assumptions(), scenarioDeltas: DEFAULT_BEAR_DELTAS });
-  const bull = runDcf({ historicals, marketData, assumptions: assumptions(), scenarioDeltas: DEFAULT_BULL_DELTAS });
+  const bear = runDcf({
+    historicals,
+    marketData,
+    assumptions: assumptions(),
+    scenarioDeltas: DEFAULT_BEAR_DELTAS,
+  });
+  const bull = runDcf({
+    historicals,
+    marketData,
+    assumptions: assumptions(),
+    scenarioDeltas: DEFAULT_BULL_DELTAS,
+  });
 
   it('orders implied share price Bear < Base < Bull', () => {
     expect(bear.impliedSharePrice).not.toBeNull();
@@ -177,7 +269,19 @@ describe('runDcf — scenario deltas', () => {
 
 describe('runDcf — invalid inputs never silently produce a number', () => {
   const historicals: HistoricalYear[] = [
-    { fiscalYear: 2023, revenue: 1000, revenueGrowth: null, ebit: 200, ebitMargin: 0.2, taxRate: 0.25, da: 50, capex: 60, nwc: 100, changeInNwc: null, unleveredFcf: null },
+    {
+      fiscalYear: 2023,
+      revenue: 1000,
+      revenueGrowth: null,
+      ebit: 200,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 50,
+      capex: 60,
+      nwc: 100,
+      changeInNwc: null,
+      unleveredFcf: null,
+    },
   ];
   const marketData: DcfMarketData = {
     currentSharePrice: 32,
@@ -190,13 +294,25 @@ describe('runDcf — invalid inputs never silently produce a number', () => {
   };
   const baseAssumptions: DcfAssumptions = {
     forecastYears: 3,
-    revenue: { method: 'userGrowth', userGrowthRates: [0.1, 0.1, 0.1], fadeStartGrowth: 0, fadeEndGrowth: 0 },
+    revenue: {
+      method: 'userGrowth',
+      userGrowthRates: [0.1, 0.1, 0.1],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
     margin: { method: 'user', userMargin: 0.2, gradualStartMargin: 0, gradualEndMargin: 0 },
     tax: { method: 'user', userRate: 0.25 },
     da: { method: 'percentOfRevenue', percentOfRevenue: 0.05, flatAmount: 0 },
     capex: { method: 'percentOfRevenue', percentOfRevenue: 0.06, flatAmount: 0 },
     nwc: { method: 'percentOfRevenue', percentOfRevenue: 0.1, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.06, beta: 1.0, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.06,
+      beta: 1.0,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.02, exitMultiple: 10 },
   };
 
@@ -204,10 +320,17 @@ describe('runDcf — invalid inputs never silently produce a number', () => {
     const result = runDcf({
       historicals,
       marketData,
-      assumptions: { ...baseAssumptions, terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.11, exitMultiple: 10 } },
+      assumptions: {
+        ...baseAssumptions,
+        terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.11, exitMultiple: 10 },
+      },
     });
     expect(result.isValid).toBe(false);
-    expect(result.issues.some((i) => i.field === 'terminalValue.perpetuityGrowthRate' && i.severity === 'ERROR')).toBe(true);
+    expect(
+      result.issues.some(
+        (i) => i.field === 'terminalValue.perpetuityGrowthRate' && i.severity === 'ERROR',
+      ),
+    ).toBe(true);
     expect(result.impliedSharePrice).toBeNull();
   });
 
@@ -224,13 +347,16 @@ describe('runDcf — invalid inputs never silently produce a number', () => {
   });
 
   it('missing total debt blocks the equity bridge — and, because debt also feeds the WACC capital structure, the discount rate and everything downstream of it too', () => {
-    const result = runDcf({ historicals, marketData: { ...marketData, totalDebt: null }, assumptions: baseAssumptions });
+    const result = runDcf({
+      historicals,
+      marketData: { ...marketData, totalDebt: null },
+      assumptions: baseAssumptions,
+    });
     expect(result.isValid).toBe(false);
     expect(result.wacc.wacc.value).toBeNull();
     expect(result.equityValue).toBeNull();
     expect(result.impliedSharePrice).toBeNull();
   });
-
 
   it('no historical revenue at all blocks the whole model', () => {
     const result = runDcf({ historicals: [], marketData, assumptions: baseAssumptions });
@@ -242,8 +368,32 @@ describe('runDcf — invalid inputs never silently produce a number', () => {
 
 describe('runDcf — waccOverride (used by the sensitivity grid)', () => {
   const historicals: HistoricalYear[] = [
-    { fiscalYear: 2022, revenue: 1000, revenueGrowth: null, ebit: 200, ebitMargin: 0.2, taxRate: 0.25, da: 50, capex: 60, nwc: 100, changeInNwc: null, unleveredFcf: null },
-    { fiscalYear: 2023, revenue: 1100, revenueGrowth: 0.1, ebit: 220, ebitMargin: 0.2, taxRate: 0.25, da: 55, capex: 66, nwc: 110, changeInNwc: 10, unleveredFcf: 144 },
+    {
+      fiscalYear: 2022,
+      revenue: 1000,
+      revenueGrowth: null,
+      ebit: 200,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 50,
+      capex: 60,
+      nwc: 100,
+      changeInNwc: null,
+      unleveredFcf: null,
+    },
+    {
+      fiscalYear: 2023,
+      revenue: 1100,
+      revenueGrowth: 0.1,
+      ebit: 220,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 55,
+      capex: 66,
+      nwc: 110,
+      changeInNwc: 10,
+      unleveredFcf: 144,
+    },
   ];
   const marketData: DcfMarketData = {
     currentSharePrice: 32,
@@ -256,13 +406,30 @@ describe('runDcf — waccOverride (used by the sensitivity grid)', () => {
   };
   const assumptions: DcfAssumptions = {
     forecastYears: 3,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0, fadeEndGrowth: 0 },
-    margin: { method: 'historicalAverage', userMargin: 0, gradualStartMargin: 0, gradualEndMargin: 0 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    },
     tax: { method: 'historical', userRate: 0 },
     da: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     nwc: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.06, beta: 1.0, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.06,
+      beta: 1.0,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.05, exitMultiple: 10 },
   };
 
@@ -287,8 +454,32 @@ describe('runDcf — waccOverride (used by the sensitivity grid)', () => {
 
 describe('runDcf — marketCapOverride unblocks the full pipeline when FMP data is unavailable', () => {
   const historicals: HistoricalYear[] = [
-    { fiscalYear: 2022, revenue: 1000, revenueGrowth: null, ebit: 200, ebitMargin: 0.2, taxRate: 0.25, da: 50, capex: 60, nwc: 100, changeInNwc: null, unleveredFcf: null },
-    { fiscalYear: 2023, revenue: 1100, revenueGrowth: 0.1, ebit: 220, ebitMargin: 0.2, taxRate: 0.25, da: 55, capex: 66, nwc: 110, changeInNwc: 10, unleveredFcf: 144 },
+    {
+      fiscalYear: 2022,
+      revenue: 1000,
+      revenueGrowth: null,
+      ebit: 200,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 50,
+      capex: 60,
+      nwc: 100,
+      changeInNwc: null,
+      unleveredFcf: null,
+    },
+    {
+      fiscalYear: 2023,
+      revenue: 1100,
+      revenueGrowth: 0.1,
+      ebit: 220,
+      ebitMargin: 0.2,
+      taxRate: 0.25,
+      da: 55,
+      capex: 66,
+      nwc: 110,
+      changeInNwc: 10,
+      unleveredFcf: 144,
+    },
   ];
   const marketDataNoCap: DcfMarketData = {
     currentSharePrice: 32,
@@ -301,13 +492,30 @@ describe('runDcf — marketCapOverride unblocks the full pipeline when FMP data 
   };
   const assumptions: DcfAssumptions = {
     forecastYears: 3,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0, fadeEndGrowth: 0 },
-    margin: { method: 'historicalAverage', userMargin: 0, gradualStartMargin: 0, gradualEndMargin: 0 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    },
     tax: { method: 'historical', userRate: 0 },
     da: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     nwc: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.06, beta: 1.0, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.06,
+      beta: 1.0,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.05, exitMultiple: 10 },
   };
 
@@ -323,7 +531,11 @@ describe('runDcf — marketCapOverride unblocks the full pipeline when FMP data 
       marketData: marketDataNoCap,
       assumptions: { ...assumptions, wacc: { ...assumptions.wacc, marketCapOverride: 2000 } },
     });
-    const withRealData = runDcf({ historicals, marketData: { ...marketDataNoCap, marketCapitalization: 2000 }, assumptions });
+    const withRealData = runDcf({
+      historicals,
+      marketData: { ...marketDataNoCap, marketCapitalization: 2000 },
+      assumptions,
+    });
 
     expect(overridden.isValid).toBe(true);
     expect(overridden.impliedSharePrice).toBeCloseTo(withRealData.impliedSharePrice!, 6);

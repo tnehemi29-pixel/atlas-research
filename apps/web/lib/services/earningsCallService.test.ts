@@ -11,7 +11,9 @@ import type { SecCompanyFacts, SecXbrlFact } from '@/lib/providers/secEdgar';
  * a real company, and cleans up everything it creates afterward.
  */
 
-function fact(partial: Partial<SecXbrlFact> & Pick<SecXbrlFact, 'end' | 'val' | 'accn' | 'form' | 'filed'>): SecXbrlFact {
+function fact(
+  partial: Partial<SecXbrlFact> & Pick<SecXbrlFact, 'end' | 'val' | 'accn' | 'form' | 'filed'>,
+): SecXbrlFact {
   return partial;
 }
 
@@ -26,63 +28,210 @@ const QUARTERLY_FACTS: SecCompanyFacts = {
       RevenueFromContractWithCustomerExcludingAssessedTax: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 100_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 105_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 110_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 100_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 105_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 110_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       GrossProfit: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 60_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 63_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 66_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 60_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 63_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 66_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       OperatingIncomeLoss: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 30_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 32_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 34_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 30_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 32_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 34_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       NetIncomeLoss: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 20_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 21_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 23_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 20_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 21_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 23_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       EarningsPerShareDiluted: {
         units: {
           'USD/shares': [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 1.0, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 1.05, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 1.15, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 1.0,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 1.05,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 1.15,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       NetCashProvidedByUsedInOperatingActivities: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 25_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 26_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 28_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 25_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 26_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 28_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
       PaymentsToAcquirePropertyPlantAndEquipment: {
         units: {
           USD: [
-            fact({ start: '2025-01-01', end: '2025-03-31', val: 5_000_000_000, accn: 'FIX-25-01', form: '10-Q', filed: '2025-04-15' }),
-            fact({ start: '2025-04-01', end: '2025-06-30', val: 5_000_000_000, accn: 'FIX-25-02', form: '10-Q', filed: '2025-07-15' }),
-            fact({ start: '2025-07-01', end: '2025-09-28', val: 6_000_000_000, accn: 'FIX-25-03', form: '10-Q', filed: '2025-10-15' }),
+            fact({
+              start: '2025-01-01',
+              end: '2025-03-31',
+              val: 5_000_000_000,
+              accn: 'FIX-25-01',
+              form: '10-Q',
+              filed: '2025-04-15',
+            }),
+            fact({
+              start: '2025-04-01',
+              end: '2025-06-30',
+              val: 5_000_000_000,
+              accn: 'FIX-25-02',
+              form: '10-Q',
+              filed: '2025-07-15',
+            }),
+            fact({
+              start: '2025-07-01',
+              end: '2025-09-28',
+              val: 6_000_000_000,
+              accn: 'FIX-25-03',
+              form: '10-Q',
+              filed: '2025-10-15',
+            }),
           ],
         },
       },
@@ -117,14 +266,22 @@ vi.mock('@/lib/providers/fmp', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/providers/fmp')>();
   return {
     ...actual,
-    getEarningsCallTranscriptFmp: vi.fn().mockImplementation(async (ticker: string, fiscalYear: number, quarter: number) => {
-      // Q1 deliberately has no transcript — exercises the graceful
-      // "Transcript unavailable" path alongside the two quarters that do.
-      if (fiscalYear === 2025 && (quarter === 2 || quarter === 3)) {
-        return { ticker, fiscalYear, quarter, callDate: `2025-0${quarter === 2 ? 7 : 10}-15`, content: transcriptFor(quarter) };
-      }
-      return null;
-    }),
+    getEarningsCallTranscriptFmp: vi
+      .fn()
+      .mockImplementation(async (ticker: string, fiscalYear: number, quarter: number) => {
+        // Q1 deliberately has no transcript — exercises the graceful
+        // "Transcript unavailable" path alongside the two quarters that do.
+        if (fiscalYear === 2025 && (quarter === 2 || quarter === 3)) {
+          return {
+            ticker,
+            fiscalYear,
+            quarter,
+            callDate: `2025-0${quarter === 2 ? 7 : 10}-15`,
+            content: transcriptFor(quarter),
+          };
+        }
+        return null;
+      }),
   };
 });
 
@@ -146,7 +303,10 @@ vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
                 period: 'FY2025',
                 low: 400,
                 high: 410,
-                source: { speaker: 'Alex Chen (CEO)', excerpt: 'we delivered solid results in the quarter' },
+                source: {
+                  speaker: 'Alex Chen (CEO)',
+                  excerpt: 'we delivered solid results in the quarter',
+                },
               },
             ],
             risks: [],
@@ -173,7 +333,10 @@ vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
                 period: 'FY2025',
                 low: 410,
                 high: 420,
-                source: { speaker: 'Alex Chen (CEO)', excerpt: 'we are optimistic about the trajectory' },
+                source: {
+                  speaker: 'Alex Chen (CEO)',
+                  excerpt: 'we are optimistic about the trajectory',
+                },
               },
             ],
             risks: [],
@@ -187,7 +350,12 @@ vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
         };
       }
 
-      return { data: { language_changes: [], tone_comparison: [] }, model: 'claude-sonnet-4-5-fixture', inputTokens: 300, outputTokens: 100 };
+      return {
+        data: { language_changes: [], tone_comparison: [] },
+        model: 'claude-sonnet-4-5-fixture',
+        inputTokens: 300,
+        outputTokens: 100,
+      };
     }),
   };
 });
@@ -239,7 +407,9 @@ describe('earningsCallService — real database integration', () => {
 
     const transcript = await db.transcript.findUnique({ where: { earningsCallId: q3.id } });
     expect(transcript).not.toBeNull();
-    const segments = await db.transcriptSegment.findMany({ where: { transcriptId: transcript!.id } });
+    const segments = await db.transcriptSegment.findMany({
+      where: { transcriptId: transcript!.id },
+    });
     expect(segments.some((s) => s.speakerType === 'EXECUTIVE')).toBe(true);
     expect(segments.some((s) => s.speakerType === 'ANALYST')).toBe(true);
 
@@ -249,7 +419,9 @@ describe('earningsCallService — real database integration', () => {
   });
 
   it('resolves guidance deterministically across two calls (NEW, then INCREASED) and caches AI analysis', async () => {
-    const { listEarningsCalls, getOrCreateEarningsAnalysis } = await import('./earningsCallService');
+    const { listEarningsCalls, getOrCreateEarningsAnalysis } = await import(
+      './earningsCallService'
+    );
     const { requestStructuredCompletion } = await import('@/lib/ai/anthropicClient');
 
     const calls = await listEarningsCalls(TEST_TICKER);
@@ -282,7 +454,9 @@ describe('earningsCallService — real database integration', () => {
 
     // Only an explicit regenerate triggers another call.
     await getOrCreateEarningsAnalysis(q3.id, { regenerate: true });
-    expect(vi.mocked(requestStructuredCompletion).mock.calls.length).toBeGreaterThan(callsAfterBoth);
+    expect(vi.mocked(requestStructuredCompletion).mock.calls.length).toBeGreaterThan(
+      callsAfterBoth,
+    );
   });
 
   it('finds text within a processed call via search', async () => {
@@ -307,7 +481,12 @@ describe('earningsCallService — real database integration', () => {
   });
 
   it('refuses to compare against a call with no processed transcript, rather than silently storing an empty "SUCCESS"', async () => {
-    const { listEarningsCalls, processCall, getOrCreateEarningsComparison, EarningsCallNotFoundError } = await import('./earningsCallService');
+    const {
+      listEarningsCalls,
+      processCall,
+      getOrCreateEarningsComparison,
+      EarningsCallNotFoundError,
+    } = await import('./earningsCallService');
     const calls = await listEarningsCalls(TEST_TICKER);
     const q1 = calls.find((c) => c.fiscalQuarter === 1); // no transcript — UNAVAILABLE
     const q3 = calls.find((c) => c.fiscalQuarter === 3);
@@ -316,16 +495,25 @@ describe('earningsCallService — real database integration', () => {
     await processCall(q1.id);
     await processCall(q3.id);
 
-    await expect(getOrCreateEarningsComparison(q3.id, q1.id)).rejects.toBeInstanceOf(EarningsCallNotFoundError);
+    await expect(getOrCreateEarningsComparison(q3.id, q1.id)).rejects.toBeInstanceOf(
+      EarningsCallNotFoundError,
+    );
 
     const stored = await db.earningsComparison.findUnique({
-      where: { earningsCallId_previousEarningsCallId: { earningsCallId: q3.id, previousEarningsCallId: q1.id } },
+      where: {
+        earningsCallId_previousEarningsCallId: {
+          earningsCallId: q3.id,
+          previousEarningsCallId: q1.id,
+        },
+      },
     });
     expect(stored).toBeNull(); // never stored a false "SUCCESS" for the unprocessed call
   });
 
   it('refuses to compare against a filing that never processed any sections, rather than silently storing an empty "SUCCESS"', async () => {
-    const { listEarningsCalls, processCall, getOrCreateEarningsFilingComparison } = await import('./earningsCallService');
+    const { listEarningsCalls, processCall, getOrCreateEarningsFilingComparison } = await import(
+      './earningsCallService'
+    );
     const { FilingNotFoundError } = await import('./secFilingService');
     const calls = await listEarningsCalls(TEST_TICKER);
     const q3 = calls.find((c) => c.fiscalQuarter === 3);
@@ -349,7 +537,9 @@ describe('earningsCallService — real database integration', () => {
       },
     });
 
-    await expect(getOrCreateEarningsFilingComparison(q3.id, emptyFiling.id)).rejects.toBeInstanceOf(FilingNotFoundError);
+    await expect(getOrCreateEarningsFilingComparison(q3.id, emptyFiling.id)).rejects.toBeInstanceOf(
+      FilingNotFoundError,
+    );
 
     const stored = await db.earningsFilingComparison.findUnique({
       where: { earningsCallId_secFilingId: { earningsCallId: q3.id, secFilingId: emptyFiling.id } },

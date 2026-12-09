@@ -48,7 +48,9 @@ function computeMultipleStatistics(peers: SelectedPeer[], key: MultipleKey): Mul
   const raw = summarize(allEntries.map((entry) => entry.value));
   const outliers = detectOutliersIQR(allEntries);
 
-  const excludedTickers = new Set(peers.filter((peer) => peer.excluded).map((peer) => peer.metrics.ticker));
+  const excludedTickers = new Set(
+    peers.filter((peer) => peer.excluded).map((peer) => peer.metrics.ticker),
+  );
   const adjustedEntries = allEntries.filter((entry) => !excludedTickers.has(entry.ticker));
   const adjusted = summarize(adjustedEntries.map((entry) => entry.value));
 

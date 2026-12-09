@@ -32,9 +32,17 @@ export const MATERIALITY_THRESHOLDS = {
   /** Guidance midpoint change, as a percent of the prior midpoint. */
   guidancePercent: { mediumAt: 0.03, highAt: 0.07, criticalAt: 0.2 } satisfies MagnitudeThresholds,
   /** DCF implied-share-price change (Base case), as a percent. */
-  dcfValuationPercent: { mediumAt: 0.05, highAt: 0.12, criticalAt: 0.25 } satisfies MagnitudeThresholds,
+  dcfValuationPercent: {
+    mediumAt: 0.05,
+    highAt: 0.12,
+    criticalAt: 0.25,
+  } satisfies MagnitudeThresholds,
   /** Comps-implied-share-price / peer-median-multiple change, as a percent. */
-  compsValuationPercent: { mediumAt: 0.05, highAt: 0.15, criticalAt: 0.25 } satisfies MagnitudeThresholds,
+  compsValuationPercent: {
+    mediumAt: 0.05,
+    highAt: 0.15,
+    criticalAt: 0.25,
+  } satisfies MagnitudeThresholds,
 } as const;
 
 /** Cost control (spec section 24): AI analysis is only attempted for events
@@ -60,7 +68,10 @@ export function maxMateriality(a: MaterialityLevel, b: MaterialityLevel): Materi
   return MATERIALITY_ORDER.indexOf(a) >= MATERIALITY_ORDER.indexOf(b) ? a : b;
 }
 
-function classifyByMagnitude(value: number | null, thresholds: MagnitudeThresholds): MaterialityLevel {
+function classifyByMagnitude(
+  value: number | null,
+  thresholds: MagnitudeThresholds,
+): MaterialityLevel {
   if (value === null) return 'LOW';
   const magnitude = Math.abs(value);
   if (magnitude >= thresholds.criticalAt) return 'CRITICAL';
@@ -136,15 +147,25 @@ export const ASSUMPTION_FLAG_THRESHOLDS: Record<AssumptionKey, AssumptionFlagThr
   WACC: { mode: 'absolute', threshold: 0.005 },
   TERMINAL_GROWTH: { mode: 'absolute', threshold: 0.005 },
   EXIT_MULTIPLE: { mode: 'relative', threshold: 0.1 },
-  REVENUE_GUIDANCE: { mode: 'relative', threshold: MATERIALITY_THRESHOLDS.guidancePercent.mediumAt },
+  REVENUE_GUIDANCE: {
+    mode: 'relative',
+    threshold: MATERIALITY_THRESHOLDS.guidancePercent.mediumAt,
+  },
 };
 
 /** Never implies certainty about the future — just "this live observation
  * has drifted far enough from the report's original assumption to be worth
  * a second look," per spec section 13's "potentially inconsistent," not
  * "thesis broken." */
-export function isAssumptionChangeFlagged(key: AssumptionKey, previousValue: number, newValue: number): boolean {
+export function isAssumptionChangeFlagged(
+  key: AssumptionKey,
+  previousValue: number,
+  newValue: number,
+): boolean {
   const config = ASSUMPTION_FLAG_THRESHOLDS[key];
   if (config.mode === 'absolute') return Math.abs(newValue - previousValue) >= config.threshold;
-  return previousValue !== 0 && Math.abs((newValue - previousValue) / Math.abs(previousValue)) >= config.threshold;
+  return (
+    previousValue !== 0 &&
+    Math.abs((newValue - previousValue) / Math.abs(previousValue)) >= config.threshold
+  );
 }

@@ -2,10 +2,33 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
 import { createInvestmentCase, InvestmentCaseNotFoundError } from './investmentCaseService';
-import { deleteAssumption, InvestmentCaseAssumptionNotFoundError, listAssumptions, setAssumption } from './investmentCaseAssumptionService';
-import { createEvidence, deleteEvidence, InvestmentCaseEvidenceNotFoundError, listEvidence, UnsupportedEvidenceSourceError } from './investmentCaseEvidenceService';
-import { createRisk, deleteRisk, InvestmentCaseRiskNotFoundError, listRisks, updateRisk } from './investmentCaseRiskService';
-import { createCatalyst, deleteCatalyst, InvestmentCaseCatalystNotFoundError, listCatalysts, updateCatalyst } from './investmentCaseCatalystService';
+import {
+  deleteAssumption,
+  InvestmentCaseAssumptionNotFoundError,
+  listAssumptions,
+  setAssumption,
+} from './investmentCaseAssumptionService';
+import {
+  createEvidence,
+  deleteEvidence,
+  InvestmentCaseEvidenceNotFoundError,
+  listEvidence,
+  UnsupportedEvidenceSourceError,
+} from './investmentCaseEvidenceService';
+import {
+  createRisk,
+  deleteRisk,
+  InvestmentCaseRiskNotFoundError,
+  listRisks,
+  updateRisk,
+} from './investmentCaseRiskService';
+import {
+  createCatalyst,
+  deleteCatalyst,
+  InvestmentCaseCatalystNotFoundError,
+  listCatalysts,
+  updateCatalyst,
+} from './investmentCaseCatalystService';
 import {
   createInvalidationCriterion,
   deleteInvalidationCriterion,
@@ -26,7 +49,11 @@ async function makeUser(suffix: string) {
 }
 
 async function makeCase(userId: string) {
-  return createInvestmentCase(userId, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'A thesis.' });
+  return createInvestmentCase(userId, {
+    ticker: TICKER,
+    horizon: '3-5 years',
+    coreThesis: 'A thesis.',
+  });
 }
 
 async function cleanup() {
@@ -44,8 +71,22 @@ describe('investment case child services', () => {
       const user = await makeUser('assum-upsert');
       const investmentCase = await makeCase(user.id);
 
-      await setAssumption(user.id, investmentCase.id, { metric: 'REVENUE_CAGR', scenario: 'BASE', value: 0.12, unit: 'ratio', asOfDate: '2026-08-01', source: 'DCF Model' });
-      await setAssumption(user.id, investmentCase.id, { metric: 'REVENUE_CAGR', scenario: 'BASE', value: 0.14, unit: 'ratio', asOfDate: '2026-08-05', source: 'DCF Model' });
+      await setAssumption(user.id, investmentCase.id, {
+        metric: 'REVENUE_CAGR',
+        scenario: 'BASE',
+        value: 0.12,
+        unit: 'ratio',
+        asOfDate: '2026-08-01',
+        source: 'DCF Model',
+      });
+      await setAssumption(user.id, investmentCase.id, {
+        metric: 'REVENUE_CAGR',
+        scenario: 'BASE',
+        value: 0.14,
+        unit: 'ratio',
+        asOfDate: '2026-08-05',
+        source: 'DCF Model',
+      });
 
       const assumptions = await listAssumptions(user.id, investmentCase.id);
       expect(assumptions).toHaveLength(1);
@@ -55,8 +96,22 @@ describe('investment case child services', () => {
     it('a different scenario for the same metric is a separate row', async () => {
       const user = await makeUser('assum-scenario');
       const investmentCase = await makeCase(user.id);
-      await setAssumption(user.id, investmentCase.id, { metric: 'OPERATING_MARGIN', scenario: 'BULL', value: 0.35, unit: 'ratio', asOfDate: '2026-08-01', source: 'Bull case' });
-      await setAssumption(user.id, investmentCase.id, { metric: 'OPERATING_MARGIN', scenario: 'BEAR', value: 0.22, unit: 'ratio', asOfDate: '2026-08-01', source: 'Bear case' });
+      await setAssumption(user.id, investmentCase.id, {
+        metric: 'OPERATING_MARGIN',
+        scenario: 'BULL',
+        value: 0.35,
+        unit: 'ratio',
+        asOfDate: '2026-08-01',
+        source: 'Bull case',
+      });
+      await setAssumption(user.id, investmentCase.id, {
+        metric: 'OPERATING_MARGIN',
+        scenario: 'BEAR',
+        value: 0.22,
+        unit: 'ratio',
+        asOfDate: '2026-08-01',
+        source: 'Bear case',
+      });
       const assumptions = await listAssumptions(user.id, investmentCase.id);
       expect(assumptions).toHaveLength(2);
     });
@@ -65,11 +120,21 @@ describe('investment case child services', () => {
       const userA = await makeUser('assum-del-a');
       const userB = await makeUser('assum-del-b');
       const investmentCase = await makeCase(userA.id);
-      const assumption = await setAssumption(userA.id, investmentCase.id, { metric: 'WACC', value: 0.08, unit: 'ratio', asOfDate: '2026-08-01', source: 'DCF' });
+      const assumption = await setAssumption(userA.id, investmentCase.id, {
+        metric: 'WACC',
+        value: 0.08,
+        unit: 'ratio',
+        asOfDate: '2026-08-01',
+        source: 'DCF',
+      });
 
-      await expect(deleteAssumption(userB.id, investmentCase.id, assumption.id)).rejects.toThrow(InvestmentCaseNotFoundError);
+      await expect(deleteAssumption(userB.id, investmentCase.id, assumption.id)).rejects.toThrow(
+        InvestmentCaseNotFoundError,
+      );
       await deleteAssumption(userA.id, investmentCase.id, assumption.id);
-      await expect(deleteAssumption(userA.id, investmentCase.id, assumption.id)).rejects.toThrow(InvestmentCaseAssumptionNotFoundError);
+      await expect(deleteAssumption(userA.id, investmentCase.id, assumption.id)).rejects.toThrow(
+        InvestmentCaseAssumptionNotFoundError,
+      );
     });
   });
 
@@ -99,9 +164,21 @@ describe('investment case child services', () => {
     it('rejects evidence pointing at a real filing ID that belongs to a DIFFERENT company', async () => {
       const user = await makeUser('ev-wrong-company');
       const investmentCase = await makeCase(user.id);
-      const otherCompany = await db.company.upsert({ where: { ticker: 'ZZICHILDOTHER' }, create: { ticker: 'ZZICHILDOTHER', name: 'Other Co' }, update: {} });
+      const otherCompany = await db.company.upsert({
+        where: { ticker: 'ZZICHILDOTHER' },
+        create: { ticker: 'ZZICHILDOTHER', name: 'Other Co' },
+        update: {},
+      });
       const filing = await db.secFiling.create({
-        data: { companyId: otherCompany.id, filingType: 'TEN_K', formType: '10-K', filingDate: new Date('2026-01-01'), accessionNumber: 'zz-acc-1', primaryDocument: 'doc.htm', secUrl: 'https://example.com' },
+        data: {
+          companyId: otherCompany.id,
+          filingType: 'TEN_K',
+          formType: '10-K',
+          filingDate: new Date('2026-01-01'),
+          accessionNumber: 'zz-acc-1',
+          primaryDocument: 'doc.htm',
+          secUrl: 'https://example.com',
+        },
       });
 
       await expect(
@@ -126,7 +203,15 @@ describe('investment case child services', () => {
       const user = await makeUser('ev-accept');
       const investmentCase = await makeCase(user.id);
       const filing = await db.secFiling.create({
-        data: { companyId: investmentCase.companyId, filingType: 'TEN_K', formType: '10-K', filingDate: new Date('2026-01-01'), accessionNumber: 'zz-acc-2', primaryDocument: 'doc.htm', secUrl: 'https://example.com' },
+        data: {
+          companyId: investmentCase.companyId,
+          filingType: 'TEN_K',
+          formType: '10-K',
+          filingDate: new Date('2026-01-01'),
+          accessionNumber: 'zz-acc-2',
+          primaryDocument: 'doc.htm',
+          secUrl: 'https://example.com',
+        },
       });
 
       const evidence = await createEvidence(user.id, investmentCase.id, {
@@ -146,7 +231,9 @@ describe('investment case child services', () => {
       expect(listed).toHaveLength(1);
 
       await deleteEvidence(user.id, investmentCase.id, evidence.id);
-      await expect(deleteEvidence(user.id, investmentCase.id, evidence.id)).rejects.toThrow(InvestmentCaseEvidenceNotFoundError);
+      await expect(deleteEvidence(user.id, investmentCase.id, evidence.id)).rejects.toThrow(
+        InvestmentCaseEvidenceNotFoundError,
+      );
     });
 
     it('accepts a non-row-backed source (DCF) with only a descriptive label', async () => {
@@ -173,22 +260,34 @@ describe('investment case child services', () => {
       const userB = await makeUser('risk-b');
       const investmentCase = await makeCase(userA.id);
 
-      const risk = await createRisk(userA.id, investmentCase.id, { risk: 'AI infrastructure costs rise faster than revenue.', impact: 'HIGH' });
+      const risk = await createRisk(userA.id, investmentCase.id, {
+        risk: 'AI infrastructure costs rise faster than revenue.',
+        impact: 'HIGH',
+      });
       expect(risk.probability).toBeNull();
       expect(risk.status).toBe('MONITORING');
 
-      const updated = await updateRisk(userA.id, investmentCase.id, risk.id, { status: 'ESCALATING', probability: 'MEDIUM' });
+      const updated = await updateRisk(userA.id, investmentCase.id, risk.id, {
+        status: 'ESCALATING',
+        probability: 'MEDIUM',
+      });
       expect(updated.status).toBe('ESCALATING');
       expect(updated.probability).toBe('MEDIUM');
 
-      await expect(updateRisk(userB.id, investmentCase.id, risk.id, { status: 'MITIGATED' })).rejects.toThrow(InvestmentCaseNotFoundError);
-      await expect(deleteRisk(userB.id, investmentCase.id, risk.id)).rejects.toThrow(InvestmentCaseNotFoundError);
+      await expect(
+        updateRisk(userB.id, investmentCase.id, risk.id, { status: 'MITIGATED' }),
+      ).rejects.toThrow(InvestmentCaseNotFoundError);
+      await expect(deleteRisk(userB.id, investmentCase.id, risk.id)).rejects.toThrow(
+        InvestmentCaseNotFoundError,
+      );
 
       const risks = await listRisks(userA.id, investmentCase.id);
       expect(risks).toHaveLength(1);
 
       await deleteRisk(userA.id, investmentCase.id, risk.id);
-      await expect(deleteRisk(userA.id, investmentCase.id, risk.id)).rejects.toThrow(InvestmentCaseRiskNotFoundError);
+      await expect(deleteRisk(userA.id, investmentCase.id, risk.id)).rejects.toThrow(
+        InvestmentCaseRiskNotFoundError,
+      );
     });
   });
 
@@ -196,17 +295,25 @@ describe('investment case child services', () => {
     it('creates and updates status through the defined lifecycle', async () => {
       const user = await makeUser('cat');
       const investmentCase = await makeCase(user.id);
-      const catalyst = await createCatalyst(user.id, investmentCase.id, { catalyst: 'Q2 2027 product launch', timeframe: 'Q2 2027', potentialImpact: 'HIGH' });
+      const catalyst = await createCatalyst(user.id, investmentCase.id, {
+        catalyst: 'Q2 2027 product launch',
+        timeframe: 'Q2 2027',
+        potentialImpact: 'HIGH',
+      });
       expect(catalyst.status).toBe('UPCOMING');
 
-      const updated = await updateCatalyst(user.id, investmentCase.id, catalyst.id, { status: 'OCCURRED' });
+      const updated = await updateCatalyst(user.id, investmentCase.id, catalyst.id, {
+        status: 'OCCURRED',
+      });
       expect(updated.status).toBe('OCCURRED');
 
       const list = await listCatalysts(user.id, investmentCase.id);
       expect(list).toHaveLength(1);
 
       await deleteCatalyst(user.id, investmentCase.id, catalyst.id);
-      await expect(deleteCatalyst(user.id, investmentCase.id, catalyst.id)).rejects.toThrow(InvestmentCaseCatalystNotFoundError);
+      await expect(deleteCatalyst(user.id, investmentCase.id, catalyst.id)).rejects.toThrow(
+        InvestmentCaseCatalystNotFoundError,
+      );
     });
   });
 
@@ -224,7 +331,9 @@ describe('investment case child services', () => {
       });
       expect(checkable.status).toBe('ACTIVE');
 
-      const qualitative = await createInvalidationCriterion(user.id, investmentCase.id, { description: 'Major product launch fails.' });
+      const qualitative = await createInvalidationCriterion(user.id, investmentCase.id, {
+        description: 'Major product launch fails.',
+      });
       expect(qualitative.metric).toBeNull();
 
       const list = await listInvalidationCriteria(user.id, investmentCase.id);
@@ -232,11 +341,15 @@ describe('investment case child services', () => {
 
       // The system never auto-invalidates; a status transition to RESOLVED
       // only ever happens via an explicit user-driven update call like this one.
-      const resolved = await updateInvalidationCriterion(user.id, investmentCase.id, checkable.id, { status: 'RESOLVED' });
+      const resolved = await updateInvalidationCriterion(user.id, investmentCase.id, checkable.id, {
+        status: 'RESOLVED',
+      });
       expect(resolved.status).toBe('RESOLVED');
 
       await deleteInvalidationCriterion(user.id, investmentCase.id, qualitative.id);
-      await expect(deleteInvalidationCriterion(user.id, investmentCase.id, qualitative.id)).rejects.toThrow(InvestmentCaseInvalidationCriterionNotFoundError);
+      await expect(
+        deleteInvalidationCriterion(user.id, investmentCase.id, qualitative.id),
+      ).rejects.toThrow(InvestmentCaseInvalidationCriterionNotFoundError);
     });
   });
 });

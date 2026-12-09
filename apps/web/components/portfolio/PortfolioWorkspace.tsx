@@ -1,7 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { fetchPortfolio, fetchPortfolioAnalytics, type PortfolioAnalyticsResponse, type PortfolioDetailResponse } from '@/lib/api/portfolio';
+import {
+  fetchPortfolio,
+  fetchPortfolioAnalytics,
+  type PortfolioAnalyticsResponse,
+  type PortfolioDetailResponse,
+} from '@/lib/api/portfolio';
 import { PortfolioSummary } from './PortfolioSummary';
 import { HoldingsTable } from './HoldingsTable';
 import { AllocationSection } from './AllocationSection';
@@ -22,7 +27,10 @@ export function PortfolioWorkspace({
   async function handleChanged() {
     setRefreshing(true);
     try {
-      const [freshDetail, freshAnalytics] = await Promise.all([fetchPortfolio(), fetchPortfolioAnalytics()]);
+      const [freshDetail, freshAnalytics] = await Promise.all([
+        fetchPortfolio(),
+        fetchPortfolioAnalytics(),
+      ]);
       setDetail(freshDetail);
       setAnalytics(freshAnalytics);
     } finally {
@@ -36,7 +44,8 @@ export function PortfolioWorkspace({
         <div>
           <h1 className="text-ink font-serif text-2xl">{detail.portfolio.name}</h1>
           <p className="text-ink/50 mt-1 max-w-xl text-sm">
-            Manual position tracking — not connected to a brokerage. Every calculation is documented in{' '}
+            Manual position tracking — not connected to a brokerage. Every calculation is documented
+            in{' '}
             <a href="/portfolio/methodology" className="text-accent hover:underline">
               how portfolio calculations work
             </a>
@@ -49,7 +58,10 @@ export function PortfolioWorkspace({
       <div className="space-y-10">
         <PortfolioSummary summary={detail.summary} />
         <HoldingsTable holdings={detail.holdings} onChanged={handleChanged} />
-        <AllocationSection sectorAllocation={analytics.sectorAllocation} industryAllocation={analytics.industryAllocation} />
+        <AllocationSection
+          sectorAllocation={analytics.sectorAllocation}
+          industryAllocation={analytics.industryAllocation}
+        />
         <FundamentalsSection fundamentals={analytics.weightedFundamentals} />
         <ValuationMonitorSection rows={analytics.valuationMonitor} />
       </div>

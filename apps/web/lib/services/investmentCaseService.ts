@@ -28,7 +28,10 @@ export class InvalidInvestmentCaseInputError extends Error {
   }
 }
 
-export async function getOwnedInvestmentCase(userId: string, caseId: string): Promise<InvestmentCase> {
+export async function getOwnedInvestmentCase(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCase> {
   const investmentCase = await db.investmentCase.findUnique({ where: { id: caseId } });
   if (!investmentCase || investmentCase.userId !== userId) {
     throw new InvestmentCaseNotFoundError();
@@ -66,7 +69,10 @@ function assertNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
-export async function createInvestmentCase(userId: string, input: CreateInvestmentCaseInput): Promise<InvestmentCase> {
+export async function createInvestmentCase(
+  userId: string,
+  input: CreateInvestmentCaseInput,
+): Promise<InvestmentCase> {
   const horizon = assertNonEmpty(input.horizon, 'Horizon');
   const coreThesis = assertNonEmpty(input.coreThesis, 'Core thesis');
   const ticker = input.ticker.trim().toUpperCase();
@@ -104,20 +110,27 @@ export interface UpdateInvestmentCaseInput {
  * status is the one field an AI-suggested value must never silently apply
  * to; this function has no notion of "AI origin" at all — a status change
  * always comes from an explicit user action at the API layer. */
-export async function updateInvestmentCase(userId: string, caseId: string, input: UpdateInvestmentCaseInput): Promise<InvestmentCase> {
+export async function updateInvestmentCase(
+  userId: string,
+  caseId: string,
+  input: UpdateInvestmentCaseInput,
+): Promise<InvestmentCase> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
 
   const data: Record<string, unknown> = {};
   if (input.horizon !== undefined) data.horizon = assertNonEmpty(input.horizon, 'Horizon');
-  if (input.coreThesis !== undefined) data.coreThesis = assertNonEmpty(input.coreThesis, 'Core thesis');
+  if (input.coreThesis !== undefined)
+    data.coreThesis = assertNonEmpty(input.coreThesis, 'Core thesis');
   if (input.keyDrivers !== undefined) data.keyDrivers = input.keyDrivers;
   if (input.status !== undefined) data.status = input.status;
   if (input.bullSummary !== undefined) data.bullSummary = input.bullSummary;
   if (input.baseSummary !== undefined) data.baseSummary = input.baseSummary;
   if (input.bearSummary !== undefined) data.bearSummary = input.bearSummary;
-  if (input.strengthenIndicators !== undefined) data.strengthenIndicators = input.strengthenIndicators;
+  if (input.strengthenIndicators !== undefined)
+    data.strengthenIndicators = input.strengthenIndicators;
   if (input.weakenIndicators !== undefined) data.weakenIndicators = input.weakenIndicators;
-  if (input.invalidateIndicators !== undefined) data.invalidateIndicators = input.invalidateIndicators;
+  if (input.invalidateIndicators !== undefined)
+    data.invalidateIndicators = input.invalidateIndicators;
 
   return db.investmentCase.update({ where: { id: investmentCase.id }, data });
 }

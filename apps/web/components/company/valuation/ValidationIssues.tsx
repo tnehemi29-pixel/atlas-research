@@ -13,14 +13,21 @@ export function ValidationIssues({ issues }: { issues: ValidationIssue[] }) {
   // below is specific to it (the issue's own message, used by Research
   // Integrity, is unchanged).
   const errors = issues.filter((issue) => issue.severity === 'ERROR' && !issue.assumptionRequired);
-  const assumptionIssues = issues.filter((issue) => issue.severity === 'ERROR' && issue.assumptionRequired);
+  const assumptionIssues = issues.filter(
+    (issue) => issue.severity === 'ERROR' && issue.assumptionRequired,
+  );
   const warnings = issues.filter((issue) => issue.severity === 'WARNING');
 
   return (
     <div className="mt-4 space-y-2">
       {errors.length > 0 && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
-          <div className="font-semibold">The model cannot resolve — fix these before trusting any output:</div>
+        <div
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          role="alert"
+        >
+          <div className="font-semibold">
+            The model cannot resolve — fix these before trusting any output:
+          </div>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
             {errors.map((issue) => (
               <li key={`${issue.field}-${issue.message}`}>{issue.message}</li>
@@ -29,12 +36,19 @@ export function ValidationIssues({ issues }: { issues: ValidationIssue[] }) {
         </div>
       )}
       {assumptionIssues.length > 0 && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="status">
+        <div
+          className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
+          role="status"
+        >
           <div className="font-semibold">One assumption needed</div>
           <p className="mt-1">
-            Atlas couldn&apos;t calculate a historical cost of debt because interest expense is not separately reported in the
-            latest filing. Enter a sourced pre-tax cost-of-debt assumption to complete WACC, and with it the DCF valuation.{' '}
-            <a href={`#${COST_OF_DEBT_INPUT_ANCHOR}`} className="text-accent font-medium hover:underline">
+            Atlas couldn&apos;t calculate a historical cost of debt because interest expense is not
+            separately reported in the latest filing. Enter a sourced pre-tax cost-of-debt
+            assumption to complete WACC, and with it the DCF valuation.{' '}
+            <a
+              href={`#${COST_OF_DEBT_INPUT_ANCHOR}`}
+              className="text-accent font-medium hover:underline"
+            >
               Go to the input ↓
             </a>
           </p>

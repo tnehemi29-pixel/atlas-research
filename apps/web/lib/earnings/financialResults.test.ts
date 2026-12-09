@@ -114,7 +114,12 @@ describe('findMatchingPeriod / findPriorQuarterPeriod / findPriorYearPeriod', ()
 
   it('rolls over to Q4 of the prior year when the target is Q1', () => {
     const q4PriorYear = makePeriod(2024, 'Q4', {
-      revenue: 105, grossProfit: 60, operatingIncome: 30, netIncome: 20, dilutedEps: 1.0, freeCashFlow: 18,
+      revenue: 105,
+      grossProfit: 60,
+      operatingIncome: 30,
+      netIncome: 20,
+      dilutedEps: 1.0,
+      freeCashFlow: 18,
     });
     const result = findPriorQuarterPeriod([q4PriorYear], 2025, 1);
     expect(result).toBe(q4PriorYear);

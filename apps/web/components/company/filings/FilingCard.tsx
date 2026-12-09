@@ -26,7 +26,8 @@ interface FilingCardProps {
 
 export function FilingCard({ ticker, filing }: FilingCardProps) {
   const itemLabels = parseItemCodes(filing.items).map((code) => categorizeEightKItem(code).label);
-  const description = itemLabels.length > 0 ? itemLabels.join(' · ') : (filing.description ?? filing.formType);
+  const description =
+    itemLabels.length > 0 ? itemLabels.join(' · ') : (filing.description ?? filing.formType);
 
   return (
     <div className="border-ink/10 bg-paper flex flex-wrap items-start justify-between gap-4 rounded-xl border p-4">
@@ -41,14 +42,21 @@ export function FilingCard({ ticker, filing }: FilingCardProps) {
             {filing.importance}
           </span>
           <span className="text-ink/40 text-xs">Filed {formatDate(filing.filingDate)}</span>
-          {filing.periodEnd && <span className="text-ink/40 text-xs">· Period {formatDate(filing.periodEnd)}</span>}
+          {filing.periodEnd && (
+            <span className="text-ink/40 text-xs">· Period {formatDate(filing.periodEnd)}</span>
+          )}
         </div>
         <div className="text-ink mt-1.5 text-sm font-medium">{description}</div>
         <div className="text-ink/40 mt-1 font-mono text-xs">Accession {filing.accessionNumber}</div>
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <a href={filing.secUrl} target="_blank" rel="noopener noreferrer" className="text-accent text-xs hover:underline">
+        <a
+          href={filing.secUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent text-xs hover:underline"
+        >
           Original Filing ↗
         </a>
         <Link

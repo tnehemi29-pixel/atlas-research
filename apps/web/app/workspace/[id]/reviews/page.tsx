@@ -38,9 +38,16 @@ export default async function ReviewsPage({ params }: { params: { id: string } }
       <WorkspaceNav workspaceId={params.id} active="reviews" />
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Research Reviews</h1>
-        <p className="text-ink/50 mt-2 text-sm">Draft -&gt; Submit for review -&gt; Reviewer examines &amp; comments -&gt; Analyst revises -&gt; Reviewer approves.</p>
+        <p className="text-ink/50 mt-2 text-sm">
+          Draft -&gt; Submit for review -&gt; Reviewer examines &amp; comments -&gt; Analyst revises
+          -&gt; Reviewer approves.
+        </p>
       </header>
-      <ReviewsWorkspace workspaceId={params.id} initialReviews={serialized} canSubmit={canReviewReport(workspace.myRole)} />
+      <ReviewsWorkspace
+        workspaceId={params.id}
+        initialReviews={serialized}
+        canSubmit={canReviewReport(workspace.myRole)}
+      />
     </main>
   );
 }

@@ -1,6 +1,10 @@
 import { buildComparisonUserPrompt, COMPARISON_SYSTEM_PROMPT } from './prompts';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
-import { FILING_COMPARISON_TOOL_SCHEMA, filingComparisonAiSchema, type FilingComparisonAiPayload } from './schema';
+import {
+  FILING_COMPARISON_TOOL_SCHEMA,
+  filingComparisonAiSchema,
+  type FilingComparisonAiPayload,
+} from './schema';
 import { selectSectionsForComparison, type SectionInput } from './sectionSelection';
 
 const TOOL_NAME = 'submit_filing_comparison';

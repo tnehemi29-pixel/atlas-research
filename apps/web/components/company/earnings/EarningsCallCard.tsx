@@ -36,7 +36,9 @@ export function EarningsCallCard({ ticker, call }: EarningsCallCardProps) {
           <span className="border-accent/30 bg-accent-soft text-accent rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide">
             Q{call.fiscalQuarter} {call.fiscalYear}
           </span>
-          <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${statusStyle}`}>
+          <span
+            className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${statusStyle}`}
+          >
             {status}
           </span>
         </div>

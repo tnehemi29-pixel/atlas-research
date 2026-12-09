@@ -19,7 +19,11 @@ describe('auditHistoricalValidationDisclosure', () => {
   });
 
   it('passes cleanly with an adequate sample size', () => {
-    const findings = auditHistoricalValidationDisclosure({ sampleSize: 78, methodology: ['x'], benchmarkTicker: 'SPY' });
+    const findings = auditHistoricalValidationDisclosure({
+      sampleSize: 78,
+      methodology: ['x'],
+      benchmarkTicker: 'SPY',
+    });
     expect(findings.every((f) => f.passed)).toBe(true);
   });
 
@@ -31,13 +35,21 @@ describe('auditHistoricalValidationDisclosure', () => {
   });
 
   it('flags missing benchmark disclosure when benchmarkTicker is explicitly checked', () => {
-    const findings = auditHistoricalValidationDisclosure({ sampleSize: 20, methodology: ['x'], benchmarkTicker: null });
+    const findings = auditHistoricalValidationDisclosure({
+      sampleSize: 20,
+      methodology: ['x'],
+      benchmarkTicker: null,
+    });
     const benchmarkFinding = findings.find((f) => f.check.includes('benchmark'));
     expect(benchmarkFinding?.passed).toBe(false);
   });
 
   it('honestly flags a capped result rather than silently truncating it', () => {
-    const findings = auditHistoricalValidationDisclosure({ sampleSize: 120, methodology: ['x'], wasCapped: true });
+    const findings = auditHistoricalValidationDisclosure({
+      sampleSize: 120,
+      methodology: ['x'],
+      wasCapped: true,
+    });
     const cappedFinding = findings.find((f) => f.check.includes('cap'));
     expect(cappedFinding).toBeDefined();
     expect(cappedFinding?.passed).toBe(true);
@@ -62,18 +74,46 @@ describe('historical validation integrity — no-look-ahead regression (reusing 
       filingType: '10-K',
       filingDate,
       incomeStatement: {
-        revenue, costOfRevenue: revenue * 0.4, grossProfit: revenue * 0.6, operatingExpenses: null, operatingIncome: revenue * 0.2,
-        interestExpense: revenue * 0.01, pretaxIncome: revenue * 0.19, incomeTax: revenue * 0.04, netIncome: revenue * 0.15,
-        eps: null, dilutedEps: null, basicSharesOutstanding: null, dilutedSharesOutstanding: 1_000_000_000,
+        revenue,
+        costOfRevenue: revenue * 0.4,
+        grossProfit: revenue * 0.6,
+        operatingExpenses: null,
+        operatingIncome: revenue * 0.2,
+        interestExpense: revenue * 0.01,
+        pretaxIncome: revenue * 0.19,
+        incomeTax: revenue * 0.04,
+        netIncome: revenue * 0.15,
+        eps: null,
+        dilutedEps: null,
+        basicSharesOutstanding: null,
+        dilutedSharesOutstanding: 1_000_000_000,
       },
       balanceSheet: {
-        cashAndEquivalents: revenue * 0.2, shortTermInvestments: null, accountsReceivable: null, inventory: null, totalCurrentAssets: null,
-        ppe: null, goodwill: null, intangibleAssets: null, totalAssets: null, accountsPayable: null,
-        shortTermDebt: revenue * 0.02, longTermDebt: revenue * 0.1, totalCurrentLiabilities: null, totalLiabilities: null, stockholdersEquity: null,
+        cashAndEquivalents: revenue * 0.2,
+        shortTermInvestments: null,
+        accountsReceivable: null,
+        inventory: null,
+        totalCurrentAssets: null,
+        ppe: null,
+        goodwill: null,
+        intangibleAssets: null,
+        totalAssets: null,
+        accountsPayable: null,
+        shortTermDebt: revenue * 0.02,
+        longTermDebt: revenue * 0.1,
+        totalCurrentLiabilities: null,
+        totalLiabilities: null,
+        stockholdersEquity: null,
       },
       cashFlow: {
-        operatingCashFlow: null, capex: revenue * -0.04, investingCashFlow: null, financingCashFlow: null, freeCashFlow: revenue * 0.15,
-        depreciationAmortization: revenue * 0.03, stockBasedCompensation: null, changeInWorkingCapital: null,
+        operatingCashFlow: null,
+        capex: revenue * -0.04,
+        investingCashFlow: null,
+        financingCashFlow: null,
+        freeCashFlow: revenue * 0.15,
+        depreciationAmortization: revenue * 0.03,
+        stockBasedCompensation: null,
+        changeInWorkingCapital: null,
       },
     };
   }

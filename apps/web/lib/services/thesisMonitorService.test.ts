@@ -1,5 +1,10 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ResearchContext, ResearchDcfAnalysis, ResearchEarningsContext, ResearchFinancialMetricSeries } from '@/lib/research/types';
+import type {
+  ResearchContext,
+  ResearchDcfAnalysis,
+  ResearchEarningsContext,
+  ResearchFinancialMetricSeries,
+} from '@/lib/research/types';
 import type { ResearchReportContent } from '@/lib/services/researchReportService';
 import { db } from '@/lib/db';
 import { deriveThesisAssumptions } from './thesisMonitorService';
@@ -8,7 +13,10 @@ vi.mock('@/lib/services/researchReportService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/services/researchReportService')>();
   return { ...actual, listReports: vi.fn() };
 });
-vi.mock('@/lib/valuation/quickValuation', () => ({ getQuickFundamentals: vi.fn(), getQuickDcf: vi.fn() }));
+vi.mock('@/lib/valuation/quickValuation', () => ({
+  getQuickFundamentals: vi.fn(),
+  getQuickDcf: vi.fn(),
+}));
 
 import { listReports } from '@/lib/services/researchReportService';
 import { getQuickDcf, getQuickFundamentals } from '@/lib/valuation/quickValuation';
@@ -18,7 +26,9 @@ import { getThesisMonitor } from './thesisMonitorService';
 // Pure extraction tests — no DB, no mocks.
 // ---------------------------------------------------------------------------
 
-function makeDcf(overrides: Partial<ResearchDcfAnalysis['scenarios'][number]> = {}): ResearchDcfAnalysis {
+function makeDcf(
+  overrides: Partial<ResearchDcfAnalysis['scenarios'][number]> = {},
+): ResearchDcfAnalysis {
   return {
     currentSharePrice: 100,
     forecastYears: 5,
@@ -45,18 +55,50 @@ function makeDcf(overrides: Partial<ResearchDcfAnalysis['scenarios'][number]> = 
 }
 
 function makeRevenueMetric(latestValue: number): ResearchFinancialMetricSeries {
-  return { label: 'Revenue', changeKind: 'growth', values: [{ fiscalYear: 2025, value: latestValue }], latestYoyChange: 0.1 };
+  return {
+    label: 'Revenue',
+    changeKind: 'growth',
+    values: [{ fiscalYear: 2025, value: latestValue }],
+    latestYoyChange: 0.1,
+  };
 }
 
-function makeEarningsContext(guidance: ResearchEarningsContext['guidance']): ResearchEarningsContext {
-  return { call: { id: 'call-1', fiscalYear: 2026, fiscalQuarter: 2, callDate: '2026-07-01' }, analysis: null, guidance, sourceId: 5 };
+function makeEarningsContext(
+  guidance: ResearchEarningsContext['guidance'],
+): ResearchEarningsContext {
+  return {
+    call: { id: 'call-1', fiscalYear: 2026, fiscalQuarter: 2, callDate: '2026-07-01' },
+    analysis: null,
+    guidance,
+    sourceId: 5,
+  };
 }
 
 function makeContext(overrides: Partial<ResearchContext> = {}): ResearchContext {
   return {
     ticker: 'ACME',
-    companyOverview: { ticker: 'ACME', name: 'Acme Corp', sector: null, industry: null, exchange: null, country: null, price: 100, marketCap: 1_000_000, enterpriseValue: 1_000_000, beta: null, yearHigh: null, yearLow: null, quoteStale: false },
-    financialPerformance: { periodType: 'annual', metrics: [], dataAsOf: null, stale: false, sourceId: 1 },
+    companyOverview: {
+      ticker: 'ACME',
+      name: 'Acme Corp',
+      sector: null,
+      industry: null,
+      exchange: null,
+      country: null,
+      price: 100,
+      marketCap: 1_000_000,
+      enterpriseValue: 1_000_000,
+      beta: null,
+      yearHigh: null,
+      yearLow: null,
+      quoteStale: false,
+    },
+    financialPerformance: {
+      periodType: 'annual',
+      metrics: [],
+      dataAsOf: null,
+      stale: false,
+      sourceId: 1,
+    },
     dcfAnalysis: null,
     compsAnalysis: null,
     secFilingContext: null,
@@ -75,7 +117,16 @@ function makeContent(overrides: Partial<ResearchContext> = {}): ResearchReportCo
 
 describe('deriveThesisAssumptions', () => {
   it('extracts WACC, terminal growth, operating margin, FCF margin, and revenue CAGR from a full DCF Base case', () => {
-    const content = makeContent({ dcfAnalysis: makeDcf(), financialPerformance: { periodType: 'annual', metrics: [makeRevenueMetric(1_000_000_000)], dataAsOf: null, stale: false, sourceId: 1 } });
+    const content = makeContent({
+      dcfAnalysis: makeDcf(),
+      financialPerformance: {
+        periodType: 'annual',
+        metrics: [makeRevenueMetric(1_000_000_000)],
+        dataAsOf: null,
+        stale: false,
+        sourceId: 1,
+      },
+    });
 
     const rows = deriveThesisAssumptions(content);
     const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
@@ -88,7 +139,18 @@ describe('deriveThesisAssumptions', () => {
   });
 
   it('extracts revenue guidance when present, matched case-insensitively by metric label', () => {
-    const content = makeContent({ earningsContext: makeEarningsContext([{ metricLabel: 'Revenue', period: 'FY2026', low: 10, high: 11, midpoint: 10.5, change: 'INCREASED' }]) });
+    const content = makeContent({
+      earningsContext: makeEarningsContext([
+        {
+          metricLabel: 'Revenue',
+          period: 'FY2026',
+          low: 10,
+          high: 11,
+          midpoint: 10.5,
+          change: 'INCREASED',
+        },
+      ]),
+    });
     const rows = deriveThesisAssumptions(content);
     const guidance = rows.find((r) => r.key === 'REVENUE_GUIDANCE');
     expect(guidance).toMatchObject({ value: 10.5, label: 'Revenue Guidance (FY2026)' });
@@ -107,7 +169,18 @@ describe('deriveThesisAssumptions', () => {
   });
 
   it('omits guidance not labeled as revenue', () => {
-    const content = makeContent({ earningsContext: makeEarningsContext([{ metricLabel: 'EPS', period: 'FY2026', low: 1, high: 1.1, midpoint: 1.05, change: 'MAINTAINED' }]) });
+    const content = makeContent({
+      earningsContext: makeEarningsContext([
+        {
+          metricLabel: 'EPS',
+          period: 'FY2026',
+          low: 1,
+          high: 1.1,
+          midpoint: 1.05,
+          change: 'MAINTAINED',
+        },
+      ]),
+    });
     const rows = deriveThesisAssumptions(content);
     expect(rows.find((r) => r.key === 'REVENUE_GUIDANCE')).toBeUndefined();
   });
@@ -141,13 +214,21 @@ describe('getThesisMonitor', () => {
 
   it('returns null when the company has no successful research report', async () => {
     resetMocks();
-    await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Thesis Co.' }, update: {} });
+    await db.company.upsert({
+      where: { ticker: TICKER },
+      create: { ticker: TICKER, name: 'Thesis Co.' },
+      update: {},
+    });
     expect(await getThesisMonitor(TICKER)).toBeNull();
   });
 
   it('extracts assumptions once, flags a guidance change that conflicts with the assumption, and never overwrites the original assumption value', async () => {
     resetMocks();
-    const company = await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Thesis Co.' }, update: {} });
+    const company = await db.company.upsert({
+      where: { ticker: TICKER },
+      create: { ticker: TICKER, name: 'Thesis Co.' },
+      update: {},
+    });
     const report = await db.researchReport.create({
       data: {
         companyId: company.id,
@@ -157,8 +238,23 @@ describe('getThesisMonitor', () => {
         dataSnapshotAt: new Date(),
         content: makeContent({
           dcfAnalysis: makeDcf(),
-          financialPerformance: { periodType: 'annual', metrics: [makeRevenueMetric(1_000_000_000)], dataAsOf: null, stale: false, sourceId: 1 },
-          earningsContext: makeEarningsContext([{ metricLabel: 'Revenue', period: 'FY2026', low: 10, high: 11, midpoint: 11.0, change: 'MAINTAINED' }]),
+          financialPerformance: {
+            periodType: 'annual',
+            metrics: [makeRevenueMetric(1_000_000_000)],
+            dataAsOf: null,
+            stale: false,
+            sourceId: 1,
+          },
+          earningsContext: makeEarningsContext([
+            {
+              metricLabel: 'Revenue',
+              period: 'FY2026',
+              low: 10,
+              high: 11,
+              midpoint: 11.0,
+              change: 'MAINTAINED',
+            },
+          ]),
         }) as never,
       },
     });
@@ -178,7 +274,18 @@ describe('getThesisMonitor', () => {
         confidence: 'HIGH',
         dedupeKey: 'guidance:REVENUE:FY2026',
         eventDate: new Date(),
-        changes: { create: [{ metric: 'Revenue Guidance (Midpoint)', unit: 'usd', previousValue: 11.0, currentValue: 9.2, changeAbsolute: -1.8, changePercent: -0.1636 }] },
+        changes: {
+          create: [
+            {
+              metric: 'Revenue Guidance (Midpoint)',
+              unit: 'usd',
+              previousValue: 11.0,
+              currentValue: 9.2,
+              changeAbsolute: -1.8,
+              changePercent: -0.1636,
+            },
+          ],
+        },
       },
     });
 
@@ -194,14 +301,22 @@ describe('getThesisMonitor', () => {
     expect(revenueGuidance?.latestComparison?.researchEventId).toBe(event.id);
 
     // Assumption extraction ran once — a second call reuses the same stored rows rather than re-extracting.
-    const storedAssumptions = await db.thesisAssumption.findMany({ where: { researchReportId: report.id } });
+    const storedAssumptions = await db.thesisAssumption.findMany({
+      where: { researchReportId: report.id },
+    });
     await getThesisMonitor(TICKER);
-    expect(await db.thesisAssumption.count({ where: { researchReportId: report.id } })).toBe(storedAssumptions.length);
+    expect(await db.thesisAssumption.count({ where: { researchReportId: report.id } })).toBe(
+      storedAssumptions.length,
+    );
   });
 
   it('does not fabricate a comparison when no live value is available for an assumption', async () => {
     resetMocks();
-    const company = await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Thesis Co.' }, update: {} });
+    const company = await db.company.upsert({
+      where: { ticker: TICKER },
+      create: { ticker: TICKER, name: 'Thesis Co.' },
+      update: {},
+    });
     const report = await db.researchReport.create({
       data: {
         companyId: company.id,
@@ -223,7 +338,11 @@ describe('getThesisMonitor', () => {
 
   it('avoids writing a duplicate comparison row when the live value has not changed since the last check', async () => {
     resetMocks();
-    const company = await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Thesis Co.' }, update: {} });
+    const company = await db.company.upsert({
+      where: { ticker: TICKER },
+      create: { ticker: TICKER, name: 'Thesis Co.' },
+      update: {},
+    });
     const report = await db.researchReport.create({
       data: {
         companyId: company.id,
@@ -235,12 +354,20 @@ describe('getThesisMonitor', () => {
       },
     });
     vi.mocked(listReports).mockResolvedValue([report] as never);
-    vi.mocked(getQuickDcf).mockResolvedValue({ currentSharePrice: 100, impliedSharePrice: 120, upsideDownside: 0.2, isValid: true, wacc: 0.11 });
+    vi.mocked(getQuickDcf).mockResolvedValue({
+      currentSharePrice: 100,
+      impliedSharePrice: 120,
+      upsideDownside: 0.2,
+      isValid: true,
+      wacc: 0.11,
+    });
 
     await getThesisMonitor(TICKER);
     await getThesisMonitor(TICKER);
 
-    const assumption = await db.thesisAssumption.findFirstOrThrow({ where: { researchReportId: report.id, key: 'WACC' } });
+    const assumption = await db.thesisAssumption.findFirstOrThrow({
+      where: { researchReportId: report.id, key: 'WACC' },
+    });
     expect(await db.assumptionComparison.count({ where: { assumptionId: assumption.id } })).toBe(1);
   });
 });

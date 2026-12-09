@@ -13,7 +13,10 @@ export default async function PortfolioPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
 
-  const [detail, analytics] = await Promise.all([getPortfolioDetail(user.id), getPortfolioAnalytics(user.id)]);
+  const [detail, analytics] = await Promise.all([
+    getPortfolioDetail(user.id),
+    getPortfolioAnalytics(user.id),
+  ]);
 
   const detailResponse: PortfolioDetailResponse = {
     portfolio: {
@@ -27,5 +30,10 @@ export default async function PortfolioPage() {
     holdings: detail.holdings,
   };
 
-  return <PortfolioWorkspace initialDetail={detailResponse} initialAnalytics={analytics as PortfolioAnalyticsResponse} />;
+  return (
+    <PortfolioWorkspace
+      initialDetail={detailResponse}
+      initialAnalytics={analytics as PortfolioAnalyticsResponse}
+    />
+  );
 }

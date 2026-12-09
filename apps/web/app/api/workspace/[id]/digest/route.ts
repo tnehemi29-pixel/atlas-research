@@ -26,10 +26,18 @@ export async function GET(request: Request, { params }: { params: { id: string }
   }
 
   const { allowed, retryAfterSeconds } = checkRateLimit('ai', user.id, AI_RATE_LIMIT);
-  if (!allowed) return rateLimitResponse(retryAfterSeconds, 'Too many digest requests. Please try again shortly.');
+  if (!allowed)
+    return rateLimitResponse(
+      retryAfterSeconds,
+      'Too many digest requests. Please try again shortly.',
+    );
 
   const period = new URL(request.url).searchParams.get('period') ?? 'WEEKLY';
-  if (!VALID_PERIODS.includes(period as DigestPeriod)) return NextResponse.json({ error: `period must be one of: ${VALID_PERIODS.join(', ')}` }, { status: 400 });
+  if (!VALID_PERIODS.includes(period as DigestPeriod))
+    return NextResponse.json(
+      { error: `period must be one of: ${VALID_PERIODS.join(', ')}` },
+      { status: 400 },
+    );
 
   try {
     const digest = await getResearchDigest(user.id, params.id, period as DigestPeriod);

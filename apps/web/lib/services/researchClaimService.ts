@@ -79,7 +79,14 @@ export async function createClaim(input: CreateClaimInput): Promise<ResearchClai
       validationStatus: outcome.status,
       validationDetail: outcome.detail,
       sources: input.sources
-        ? { create: input.sources.map((s) => ({ sourceType: s.sourceType, sourceId: s.sourceId ?? null, sourceLabel: s.sourceLabel, sourceTier: toClaimSourceTier(s.sourceType) })) }
+        ? {
+            create: input.sources.map((s) => ({
+              sourceType: s.sourceType,
+              sourceId: s.sourceId ?? null,
+              sourceLabel: s.sourceLabel,
+              sourceTier: toClaimSourceTier(s.sourceType),
+            })),
+          }
         : undefined,
     },
     include: { sources: true },
@@ -103,12 +110,22 @@ export async function createClaim(input: CreateClaimInput): Promise<ResearchClai
   return claim;
 }
 
-export async function listClaims(companyId: string, filters: { validationStatus?: ResearchClaim['validationStatus'] } = {}): Promise<ResearchClaimWithSources[]> {
-  return db.researchClaim.findMany({ where: { companyId, validationStatus: filters.validationStatus ?? undefined }, include: { sources: true }, orderBy: { createdAt: 'desc' } });
+export async function listClaims(
+  companyId: string,
+  filters: { validationStatus?: ResearchClaim['validationStatus'] } = {},
+): Promise<ResearchClaimWithSources[]> {
+  return db.researchClaim.findMany({
+    where: { companyId, validationStatus: filters.validationStatus ?? undefined },
+    include: { sources: true },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 export async function getClaim(claimId: string): Promise<ResearchClaimWithSources> {
-  const claim = await db.researchClaim.findUnique({ where: { id: claimId }, include: { sources: true } });
+  const claim = await db.researchClaim.findUnique({
+    where: { id: claimId },
+    include: { sources: true },
+  });
   if (!claim) throw new ResearchClaimNotFoundError();
   return claim;
 }

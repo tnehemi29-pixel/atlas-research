@@ -22,7 +22,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const risks = await listRisks(user.id, params.id);
     return NextResponse.json(risks);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -40,15 +41,24 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const body = await request.json().catch(() => null);
   const impact = typeof body?.impact === 'string' ? body.impact : '';
   if (!VALID_LEVELS.includes(impact)) {
-    return NextResponse.json({ error: `impact must be one of: ${VALID_LEVELS.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `impact must be one of: ${VALID_LEVELS.join(', ')}` },
+      { status: 400 },
+    );
   }
   const probability = typeof body?.probability === 'string' ? body.probability : undefined;
   if (probability !== undefined && !VALID_LEVELS.includes(probability)) {
-    return NextResponse.json({ error: `probability must be one of: ${VALID_LEVELS.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `probability must be one of: ${VALID_LEVELS.join(', ')}` },
+      { status: 400 },
+    );
   }
   const status = typeof body?.status === 'string' ? body.status : undefined;
   if (status !== undefined && !VALID_STATUSES.includes(status)) {
-    return NextResponse.json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `status must be one of: ${VALID_STATUSES.join(', ')}` },
+      { status: 400 },
+    );
   }
   const risk = typeof body?.risk === 'string' ? body.risk : '';
   if (!risk) return NextResponse.json({ error: 'risk is required.' }, { status: 400 });
@@ -64,7 +74,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
     });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

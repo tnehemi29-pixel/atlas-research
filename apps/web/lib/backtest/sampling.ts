@@ -18,7 +18,11 @@ export interface SampleDatesResult {
   wasCapped: boolean;
 }
 
-export function generateMonthlySampleDates(fromDate: string, toDate: string, maxSamples = 120): SampleDatesResult {
+export function generateMonthlySampleDates(
+  fromDate: string,
+  toDate: string,
+  maxSamples = 120,
+): SampleDatesResult {
   const dates: string[] = [];
   let year = Number.parseInt(fromDate.slice(0, 4), 10);
   let month = Number.parseInt(fromDate.slice(5, 7), 10);

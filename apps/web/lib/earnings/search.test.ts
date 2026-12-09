@@ -41,8 +41,16 @@ describe('searchTranscript', () => {
 
   it('finds matches across multiple segments and preserves speaker/section identity', () => {
     const segments = [
-      segment({ section: 'PREPARED_REMARKS', speakerName: 'Alex Chen', text: 'CapEx guidance is unchanged.' }),
-      segment({ section: 'QA', speakerName: 'Priya Natarajan', text: 'Our CapEx plan reflects AI investment.' }),
+      segment({
+        section: 'PREPARED_REMARKS',
+        speakerName: 'Alex Chen',
+        text: 'CapEx guidance is unchanged.',
+      }),
+      segment({
+        section: 'QA',
+        speakerName: 'Priya Natarajan',
+        text: 'Our CapEx plan reflects AI investment.',
+      }),
     ];
     const results = searchTranscript(segments, 'capex');
     expect(results).toHaveLength(2);

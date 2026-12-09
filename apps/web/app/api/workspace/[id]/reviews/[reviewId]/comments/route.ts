@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** POST /api/workspace/[id]/reviews/[reviewId]/comments — { section, content } */
-export async function POST(request: Request, { params }: { params: { id: string; reviewId: string } }) {
+export async function POST(
+  request: Request,
+  { params }: { params: { id: string; reviewId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -20,7 +23,10 @@ export async function POST(request: Request, { params }: { params: { id: string;
   const content = typeof body?.content === 'string' ? body.content : '';
 
   try {
-    const comment = await addSectionComment(user.id, params.id, params.reviewId, { section, content });
+    const comment = await addSectionComment(user.id, params.id, params.reviewId, {
+      section,
+      content,
+    });
     return NextResponse.json(comment, { status: 201 });
   } catch (error) {
     const mapped = mapWorkspaceServiceError(error);

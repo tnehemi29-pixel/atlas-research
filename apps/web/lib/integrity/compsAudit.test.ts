@@ -4,11 +4,27 @@ import { auditComps, checkMinimumPeerCount, checkPeerDataCompleteness } from './
 
 function makeMetrics(overrides: Partial<CompanyValuationMetrics> = {}): CompanyValuationMetrics {
   return {
-    ticker: 'AAA', name: 'AAA Inc.', sector: 'Tech', industry: 'Software', exchange: 'NASDAQ',
-    price: 100, marketCap: 1_000_000_000, dilutedSharesOutstanding: 10_000_000,
-    revenue: 500_000_000, revenueGrowth: 0.1, ebit: 100_000_000, ebitda: 130_000_000, netIncome: 80_000_000,
-    cash: 50_000_000, totalDebt: 20_000_000, bookValue: 400_000_000,
-    fiscalYear: 2025, filingType: '10-K', filingDate: '2026-01-01', financialsAsOf: '2026-01-01', stale: false,
+    ticker: 'AAA',
+    name: 'AAA Inc.',
+    sector: 'Tech',
+    industry: 'Software',
+    exchange: 'NASDAQ',
+    price: 100,
+    marketCap: 1_000_000_000,
+    dilutedSharesOutstanding: 10_000_000,
+    revenue: 500_000_000,
+    revenueGrowth: 0.1,
+    ebit: 100_000_000,
+    ebitda: 130_000_000,
+    netIncome: 80_000_000,
+    cash: 50_000_000,
+    totalDebt: 20_000_000,
+    bookValue: 400_000_000,
+    fiscalYear: 2025,
+    filingType: '10-K',
+    filingDate: '2026-01-01',
+    financialsAsOf: '2026-01-01',
+    stale: false,
     ...overrides,
   };
 }
@@ -31,7 +47,10 @@ function makeMultiples(ticker: string) {
   };
 }
 
-function makePeer(ticker: string, metricsOverrides: Partial<CompanyValuationMetrics> = {}): SelectedPeer {
+function makePeer(
+  ticker: string,
+  metricsOverrides: Partial<CompanyValuationMetrics> = {},
+): SelectedPeer {
   const metrics = makeMetrics({ ticker, ...metricsOverrides });
   return {
     metrics,
@@ -51,13 +70,23 @@ function makeCompsResult(peers: SelectedPeer[]): CompsResult {
     statistics: {} as CompsResult['statistics'],
     impliedValuation: [],
     medianImpliedSharePrice: 105,
-    peerQuality: { peerCount: peers.length, medianRevenue: 500_000_000, medianMarketCap: 1_000_000_000, medianGrowth: 0.1, medianEbitdaMargin: 0.26 },
+    peerQuality: {
+      peerCount: peers.length,
+      medianRevenue: 500_000_000,
+      medianMarketCap: 1_000_000_000,
+      medianGrowth: 0.1,
+      medianEbitdaMargin: 0.26,
+    },
   };
 }
 
 describe('checkMinimumPeerCount', () => {
   it('passes with at least the minimum number of included peers', () => {
-    const result = checkMinimumPeerCount([{ excluded: false }, { excluded: false }, { excluded: false }]);
+    const result = checkMinimumPeerCount([
+      { excluded: false },
+      { excluded: false },
+      { excluded: false },
+    ]);
     expect(result.passed).toBe(true);
   });
 
@@ -90,7 +119,9 @@ describe('checkPeerDataCompleteness', () => {
 
 describe('auditComps', () => {
   it('produces no CRITICAL findings when every multiple with a non-positive denominator is correctly marked Not Meaningful', () => {
-    const findings = auditComps(makeCompsResult([makePeer('AAA'), makePeer('BBB'), makePeer('CCC')]));
+    const findings = auditComps(
+      makeCompsResult([makePeer('AAA'), makePeer('BBB'), makePeer('CCC')]),
+    );
     expect(findings.filter((f) => f.severity === 'CRITICAL')).toHaveLength(0);
   });
 

@@ -52,7 +52,12 @@ function nearestIndexOnOrBefore(bars: PriceBarRow[], targetDate: string): number
  * when the stock series doesn't have `window.preDays` bars before or
  * `window.postDays` bars after the event's own nearest bar.
  */
-export function computeEventWindowReturn(stockBars: PriceBarRow[], benchmarkBars: PriceBarRow[], eventDate: string, window: EventWindowConfig): EventWindowResult | null {
+export function computeEventWindowReturn(
+  stockBars: PriceBarRow[],
+  benchmarkBars: PriceBarRow[],
+  eventDate: string,
+  window: EventWindowConfig,
+): EventWindowResult | null {
   const eventIndex = nearestIndexOnOrBefore(stockBars, eventDate);
   if (eventIndex === -1) return null;
 
@@ -67,9 +72,12 @@ export function computeEventWindowReturn(stockBars: PriceBarRow[], benchmarkBars
   const benchStartIndex = nearestIndexOnOrBefore(benchmarkBars, startBar.date);
   const benchEndIndex = nearestIndexOnOrBefore(benchmarkBars, endBar.date);
   const benchmarkReturn =
-    benchStartIndex === -1 || benchEndIndex === -1 ? null : growthRate(benchmarkBars[benchEndIndex]!.close, benchmarkBars[benchStartIndex]!.close);
+    benchStartIndex === -1 || benchEndIndex === -1
+      ? null
+      : growthRate(benchmarkBars[benchEndIndex]!.close, benchmarkBars[benchStartIndex]!.close);
 
-  const abnormalReturn = stockReturn !== null && benchmarkReturn !== null ? stockReturn - benchmarkReturn : null;
+  const abnormalReturn =
+    stockReturn !== null && benchmarkReturn !== null ? stockReturn - benchmarkReturn : null;
 
   return {
     windowLabel: window.label,

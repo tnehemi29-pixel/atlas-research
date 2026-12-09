@@ -11,7 +11,13 @@ import type { ResearchSource } from '@/lib/research/types';
  */
 const ReportSourcesContext = createContext<ResearchSource[]>([]);
 
-export function ReportSourcesProvider({ sources, children }: { sources: ResearchSource[]; children: React.ReactNode }) {
+export function ReportSourcesProvider({
+  sources,
+  children,
+}: {
+  sources: ResearchSource[];
+  children: React.ReactNode;
+}) {
   return <ReportSourcesContext.Provider value={sources}>{children}</ReportSourcesContext.Provider>;
 }
 

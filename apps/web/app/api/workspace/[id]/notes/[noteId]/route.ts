@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** GET /api/workspace/[id]/notes/[noteId] */
-export async function GET(_request: Request, { params }: { params: { id: string; noteId: string } }) {
+export async function GET(
+  _request: Request,
+  { params }: { params: { id: string; noteId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -26,7 +29,10 @@ export async function GET(_request: Request, { params }: { params: { id: string;
 }
 
 /** PATCH /api/workspace/[id]/notes/[noteId] — { title?, content?, tags? }. Author or OWNER/ADMIN only. */
-export async function PATCH(request: Request, { params }: { params: { id: string; noteId: string } }) {
+export async function PATCH(
+  request: Request,
+  { params }: { params: { id: string; noteId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -36,7 +42,9 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 
   const body = await request.json().catch(() => null);
-  const tags = Array.isArray(body?.tags) ? body.tags.filter((t: unknown): t is string => typeof t === 'string') : undefined;
+  const tags = Array.isArray(body?.tags)
+    ? body.tags.filter((t: unknown): t is string => typeof t === 'string')
+    : undefined;
 
   try {
     const note = await updateResearchNote(user.id, params.id, params.noteId, {

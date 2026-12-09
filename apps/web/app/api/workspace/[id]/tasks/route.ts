@@ -22,8 +22,16 @@ export async function GET(request: Request, { params }: { params: { id: string }
   const url = new URL(request.url);
   const status = url.searchParams.get('status');
   const priority = url.searchParams.get('priority');
-  if (status && !VALID_STATUSES.includes(status as TaskStatus)) return NextResponse.json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}` }, { status: 400 });
-  if (priority && !VALID_PRIORITIES.includes(priority as TaskPriority)) return NextResponse.json({ error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` }, { status: 400 });
+  if (status && !VALID_STATUSES.includes(status as TaskStatus))
+    return NextResponse.json(
+      { error: `status must be one of: ${VALID_STATUSES.join(', ')}` },
+      { status: 400 },
+    );
+  if (priority && !VALID_PRIORITIES.includes(priority as TaskPriority))
+    return NextResponse.json(
+      { error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` },
+      { status: 400 },
+    );
 
   try {
     const tasks = await listResearchTasks(user.id, params.id, {
@@ -53,8 +61,16 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const body = await request.json().catch(() => null);
   const title = typeof body?.title === 'string' ? body.title : '';
-  if (body?.priority !== undefined && !VALID_PRIORITIES.includes(body.priority as TaskPriority)) return NextResponse.json({ error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` }, { status: 400 });
-  if (body?.status !== undefined && !VALID_STATUSES.includes(body.status as TaskStatus)) return NextResponse.json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}` }, { status: 400 });
+  if (body?.priority !== undefined && !VALID_PRIORITIES.includes(body.priority as TaskPriority))
+    return NextResponse.json(
+      { error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` },
+      { status: 400 },
+    );
+  if (body?.status !== undefined && !VALID_STATUSES.includes(body.status as TaskStatus))
+    return NextResponse.json(
+      { error: `status must be one of: ${VALID_STATUSES.join(', ')}` },
+      { status: 400 },
+    );
 
   try {
     const task = await createResearchTask(user.id, params.id, {

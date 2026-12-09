@@ -67,7 +67,15 @@ interface NumberFieldProps {
   disabled?: boolean;
 }
 
-export function NumberField({ label, value, onChange, step = 0.01, prefix, suffix, disabled }: NumberFieldProps) {
+export function NumberField({
+  label,
+  value,
+  onChange,
+  step = 0.01,
+  prefix,
+  suffix,
+  disabled,
+}: NumberFieldProps) {
   return (
     <FieldShell label={label} disabled={disabled}>
       {prefix && <span className="text-ink/40 mr-1 text-xs">{prefix}</span>}
@@ -95,7 +103,12 @@ interface SelectFieldProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-export function SelectField<T extends string>({ label, value, options, onChange }: SelectFieldProps<T>) {
+export function SelectField<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: SelectFieldProps<T>) {
   return (
     <label className="flex flex-col gap-1 text-xs">
       <span className="text-ink/50 uppercase tracking-wide">{label}</span>

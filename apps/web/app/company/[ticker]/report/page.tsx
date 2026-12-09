@@ -36,7 +36,12 @@ export default async function ReportPage({ params }: ReportPageProps) {
   }));
 
   const user = await getCurrentUser();
-  const savedReportIds = user ? await getSavedReportIds(user.id, initialReports.map((r) => r.id)) : new Set<string>();
+  const savedReportIds = user
+    ? await getSavedReportIds(
+        user.id,
+        initialReports.map((r) => r.id),
+      )
+    : new Set<string>();
 
   return (
     <ReportWorkspace

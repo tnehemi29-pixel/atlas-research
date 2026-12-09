@@ -6,7 +6,11 @@ interface CompanyNavProps {
 }
 
 export function CompanyNav({ ticker, active }: CompanyNavProps) {
-  const tabs: Array<{ key: 'overview' | 'valuation' | 'comps' | 'filings' | 'earnings' | 'timeline' | 'report'; label: string; href: string }> = [
+  const tabs: Array<{
+    key: 'overview' | 'valuation' | 'comps' | 'filings' | 'earnings' | 'timeline' | 'report';
+    label: string;
+    href: string;
+  }> = [
     { key: 'overview', label: 'Overview', href: `/company/${ticker}` },
     { key: 'valuation', label: 'Valuation', href: `/company/${ticker}/valuation` },
     { key: 'comps', label: 'Comparable Companies', href: `/company/${ticker}/comps` },

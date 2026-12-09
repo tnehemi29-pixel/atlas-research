@@ -3,8 +3,20 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { InvestmentMemoContentResponse } from '@/lib/api/investmentCases';
-import { INVESTMENT_CASE_STATUS_LABELS, EVIDENCE_DIRECTION_LABELS, EVIDENCE_SOURCE_TYPE_LABELS, ASSUMPTION_SCENARIO_LABELS, formatConfidence } from '@/lib/utils/investmentCaseDisplay';
-import { formatDate, formatPrice, formatRatioAsPercent, formatCompactCurrency, formatMultiple } from '@/lib/utils/format';
+import {
+  INVESTMENT_CASE_STATUS_LABELS,
+  EVIDENCE_DIRECTION_LABELS,
+  EVIDENCE_SOURCE_TYPE_LABELS,
+  ASSUMPTION_SCENARIO_LABELS,
+  formatConfidence,
+} from '@/lib/utils/investmentCaseDisplay';
+import {
+  formatDate,
+  formatPrice,
+  formatRatioAsPercent,
+  formatCompactCurrency,
+  formatMultiple,
+} from '@/lib/utils/format';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -37,16 +49,29 @@ export function MemoDocument({
   const [committeeMode, setCommitteeMode] = useState(false);
 
   return (
-    <main className={`mx-auto max-w-4xl px-6 py-12 print:max-w-none print:px-0 ${committeeMode ? 'committee-mode' : ''}`}>
+    <main
+      className={`mx-auto max-w-4xl px-6 py-12 print:max-w-none print:px-0 ${committeeMode ? 'committee-mode' : ''}`}
+    >
       <div className="flex items-center justify-between print:hidden">
-        <Link href={`/investment-cases/${caseId}`} className="text-ink/40 hover:text-accent text-sm">
+        <Link
+          href={`/investment-cases/${caseId}`}
+          className="text-ink/40 hover:text-accent text-sm"
+        >
           ← {ticker}
         </Link>
         <div className="flex gap-2">
-          <button type="button" onClick={() => setCommitteeMode((v) => !v)} className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setCommitteeMode((v) => !v)}
+            className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium"
+          >
             {committeeMode ? 'Exit Committee Mode' : 'Investment Committee Mode'}
           </button>
-          <button type="button" onClick={() => window.print()} className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium"
+          >
             Print / Save PDF
           </button>
         </div>
@@ -57,19 +82,27 @@ export function MemoDocument({
           {content.businessOverview.companyName} ({ticker})
         </h1>
         <p className="text-ink/50 mt-1 text-sm">
-          Investment Memo · {formatDate(createdAt)} · {INVESTMENT_CASE_STATUS_LABELS[content.investmentThesis.status] ?? content.investmentThesis.status} · Horizon: {content.investmentThesis.horizon}
+          Investment Memo · {formatDate(createdAt)} ·{' '}
+          {INVESTMENT_CASE_STATUS_LABELS[content.investmentThesis.status] ??
+            content.investmentThesis.status}{' '}
+          · Horizon: {content.investmentThesis.horizon}
         </p>
         {status === 'FAILED' && (
           <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            The AI-written narrative sections (Executive Summary, Conclusion) could not be generated this time — every
-            other section below is still complete, since it&apos;s assembled directly from Atlas&apos;s own data, not the AI.
+            The AI-written narrative sections (Executive Summary, Conclusion) could not be generated
+            this time — every other section below is still complete, since it&apos;s assembled
+            directly from Atlas&apos;s own data, not the AI.
           </p>
         )}
       </header>
 
       <div className="mt-8 space-y-8">
         <Section title="1. Executive Summary">
-          {content.executiveSummary.text ? <p className="text-ink text-sm leading-relaxed">{content.executiveSummary.text}</p> : <p className="text-ink/40 text-sm">Not available.</p>}
+          {content.executiveSummary.text ? (
+            <p className="text-ink text-sm leading-relaxed">{content.executiveSummary.text}</p>
+          ) : (
+            <p className="text-ink/40 text-sm">Not available.</p>
+          )}
         </Section>
 
         <Section title="2. Business Overview">
@@ -312,12 +345,17 @@ export function MemoDocument({
         </Section>
 
         <Section title="14. Conclusion">
-          {content.conclusion.text ? <p className="text-ink text-sm leading-relaxed">{content.conclusion.text}</p> : <p className="text-ink/40 text-sm">Not available.</p>}
+          {content.conclusion.text ? (
+            <p className="text-ink text-sm leading-relaxed">{content.conclusion.text}</p>
+          ) : (
+            <p className="text-ink/40 text-sm">Not available.</p>
+          )}
         </Section>
 
         <Section title="15. Sources">
           <p className="text-ink/70 text-sm">
-            {content.sources.evidence.length} evidence item(s), {content.sources.researchEvents.length} research event(s) cited.
+            {content.sources.evidence.length} evidence item(s),{' '}
+            {content.sources.researchEvents.length} research event(s) cited.
           </p>
         </Section>
 

@@ -49,7 +49,9 @@ export function EarningsSearchBox({ earningsCallId, onQueryChange }: EarningsSea
       {isQueryable && (
         <div className="mt-3">
           {isFetching && results.length === 0 && <p className="text-ink/40 text-xs">Searching…</p>}
-          {!isFetching && results.length === 0 && <p className="text-ink/40 text-xs">No matches found.</p>}
+          {!isFetching && results.length === 0 && (
+            <p className="text-ink/40 text-xs">No matches found.</p>
+          )}
           <ul className="mt-2 space-y-2">
             {results.map((result, index) => (
               <li key={index}>

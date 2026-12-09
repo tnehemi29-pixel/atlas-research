@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
-import { getWorkspaceDetail, listWorkspaceMembers, WorkspaceNotFoundError } from '@/lib/services/workspaceService';
+import {
+  getWorkspaceDetail,
+  listWorkspaceMembers,
+  WorkspaceNotFoundError,
+} from '@/lib/services/workspaceService';
 import { listResearchMeetings } from '@/lib/services/researchMeetingService';
 import { canManageMeeting } from '@/lib/workspace/permissions';
 import { WorkspaceNav } from '@/components/workspace/WorkspaceNav';
@@ -24,8 +28,16 @@ export default async function MeetingsPage({ params }: { params: { id: string } 
     throw error;
   }
 
-  const [meetings, members] = await Promise.all([listResearchMeetings(user.id, params.id), listWorkspaceMembers(user.id, params.id)]);
-  const serialized = meetings.map((m) => ({ ...m, date: m.date.toISOString(), createdAt: m.createdAt.toISOString(), updatedAt: m.updatedAt.toISOString() }));
+  const [meetings, members] = await Promise.all([
+    listResearchMeetings(user.id, params.id),
+    listWorkspaceMembers(user.id, params.id),
+  ]);
+  const serialized = meetings.map((m) => ({
+    ...m,
+    date: m.date.toISOString(),
+    createdAt: m.createdAt.toISOString(),
+    updatedAt: m.updatedAt.toISOString(),
+  }));
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
@@ -33,7 +45,12 @@ export default async function MeetingsPage({ params }: { params: { id: string } 
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Research Meetings</h1>
       </header>
-      <MeetingsWorkspace workspaceId={params.id} initialMeetings={serialized} members={members.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }))} canCreate={canManageMeeting(workspace.myRole)} />
+      <MeetingsWorkspace
+        workspaceId={params.id}
+        initialMeetings={serialized}
+        members={members.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }))}
+        canCreate={canManageMeeting(workspace.myRole)}
+      />
     </main>
   );
 }

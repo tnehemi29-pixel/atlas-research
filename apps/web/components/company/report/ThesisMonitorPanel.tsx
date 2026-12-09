@@ -42,9 +42,10 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
       <h2 className="text-ink font-serif text-lg font-medium">Research Thesis Monitor</h2>
       <p className="text-ink/50 mt-1 text-sm">
-        Key assumptions extracted from report version {monitor.reportVersion}, compared against the best currently-available live
-        data. A flag means a live observation has drifted from what this report originally assumed — it is a prompt to
-        re-examine the thesis, not a verdict on it. The underlying model is never modified automatically.
+        Key assumptions extracted from report version {monitor.reportVersion}, compared against the
+        best currently-available live data. A flag means a live observation has drifted from what
+        this report originally assumed — it is a prompt to re-examine the thesis, not a verdict on
+        it. The underlying model is never modified automatically.
       </p>
 
       <ul className="mt-4 divide-y divide-black/5">
@@ -55,17 +56,23 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
               {assumption.latestComparison && (
                 <span
                   className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                    assumption.latestComparison.flagged ? 'border-orange-300 bg-orange-50 text-orange-800' : 'border-ink/15 bg-ink/5 text-ink/50'
+                    assumption.latestComparison.flagged
+                      ? 'border-orange-300 bg-orange-50 text-orange-800'
+                      : 'border-ink/15 bg-ink/5 text-ink/50'
                   }`}
                 >
                   {assumption.latestComparison.flagged ? 'Flagged' : 'Consistent'}
                 </span>
               )}
             </div>
-            <p className="text-ink/60 mt-0.5 text-xs">Assumed: {formatResearchEventValue(assumption.unit, assumption.originalValue)} · {assumption.extractedFrom}</p>
+            <p className="text-ink/60 mt-0.5 text-xs">
+              Assumed: {formatResearchEventValue(assumption.unit, assumption.originalValue)} ·{' '}
+              {assumption.extractedFrom}
+            </p>
             {assumption.latestComparison ? (
               <p className="text-ink/70 mt-1 text-sm">
-                {assumption.latestComparison.note} (now {formatResearchEventValue(assumption.unit, assumption.latestComparison.newValue)})
+                {assumption.latestComparison.note} (now{' '}
+                {formatResearchEventValue(assumption.unit, assumption.latestComparison.newValue)})
               </p>
             ) : (
               <p className="text-ink/40 mt-1 text-sm">No comparable live data available yet.</p>

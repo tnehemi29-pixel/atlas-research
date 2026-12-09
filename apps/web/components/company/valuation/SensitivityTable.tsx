@@ -13,7 +13,11 @@ interface SensitivityTableProps {
  * sign-colored bars elsewhere in the app — not a new palette. Purely
  * decorative: the number itself is always printed, so the table reads fine
  * without color. */
-function cellStyle(impliedPrice: number | null, currentPrice: number | null, isBaseCase: boolean): string {
+function cellStyle(
+  impliedPrice: number | null,
+  currentPrice: number | null,
+  isBaseCase: boolean,
+): string {
   const ring = isBaseCase ? 'ring-2 ring-inset ring-accent' : '';
   if (impliedPrice === null || currentPrice === null || currentPrice === 0) return ring;
   const upside = impliedPrice / currentPrice - 1;
@@ -22,7 +26,12 @@ function cellStyle(impliedPrice: number | null, currentPrice: number | null, isB
   return ring;
 }
 
-export function SensitivityTable({ grid, currentPrice, formatRowValue, formatColumnValue }: SensitivityTableProps) {
+export function SensitivityTable({
+  grid,
+  currentPrice,
+  formatRowValue,
+  formatColumnValue,
+}: SensitivityTableProps) {
   return (
     <div className="border-ink/10 overflow-x-auto rounded-xl border">
       <table className="w-full min-w-max border-collapse text-sm">
@@ -32,7 +41,10 @@ export function SensitivityTable({ grid, currentPrice, formatRowValue, formatCol
               {grid.rowLabel} \ {grid.columnLabel}
             </th>
             {grid.columnValues.map((columnValue) => (
-              <th key={columnValue} className="text-ink/60 px-3 py-2 text-right font-mono text-xs font-medium">
+              <th
+                key={columnValue}
+                className="text-ink/60 px-3 py-2 text-right font-mono text-xs font-medium"
+              >
                 {formatColumnValue(columnValue)}
               </th>
             ))}

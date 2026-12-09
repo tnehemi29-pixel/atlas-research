@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
 import { redirect, notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
-import { getWorkspaceDetail, listWorkspaceMembers, WorkspaceNotFoundError } from '@/lib/services/workspaceService';
-import { getResearchProjectDetail, ResearchProjectNotFoundError } from '@/lib/services/researchProjectService';
+import {
+  getWorkspaceDetail,
+  listWorkspaceMembers,
+  WorkspaceNotFoundError,
+} from '@/lib/services/workspaceService';
+import {
+  getResearchProjectDetail,
+  ResearchProjectNotFoundError,
+} from '@/lib/services/researchProjectService';
 import { canManageProject } from '@/lib/workspace/permissions';
 import { WorkspaceNav } from '@/components/workspace/WorkspaceNav';
 import { ProjectDetailWorkspace } from '@/components/workspace/ProjectDetailWorkspace';
@@ -11,7 +18,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Research Project · Atlas Research' };
 
-export default async function ProjectDetailPage({ params }: { params: { id: string; projectId: string } }) {
+export default async function ProjectDetailPage({
+  params,
+}: {
+  params: { id: string; projectId: string };
+}) {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
 
@@ -38,7 +49,10 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
     createdAt: project.createdAt.toISOString(),
     updatedAt: project.updatedAt.toISOString(),
     reports: project.reports.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
-    investmentCases: project.investmentCases.map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+    investmentCases: project.investmentCases.map((c) => ({
+      ...c,
+      createdAt: c.createdAt.toISOString(),
+    })),
     tasks: project.tasks.map((t) => ({ ...t, dueDate: t.dueDate?.toISOString() ?? null })),
   };
 
@@ -48,7 +62,11 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
       <ProjectDetailWorkspace
         workspaceId={params.id}
         initialProject={serialized}
-        workspaceMembers={members.map((m) => ({ id: m.user.id, name: m.user.name, email: m.user.email }))}
+        workspaceMembers={members.map((m) => ({
+          id: m.user.id,
+          name: m.user.name,
+          email: m.user.email,
+        }))}
         canManage={canManageProject(workspace.myRole)}
       />
     </main>

@@ -30,7 +30,9 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-6 py-12">
       <h1 className="text-ink font-serif text-2xl font-semibold">Log in</h1>
-      <p className="text-ink/60 mt-1 text-sm">Access your watchlists, portfolio, and research alerts.</p>
+      <p className="text-ink/60 mt-1 text-sm">
+        Access your watchlists, portfolio, and research alerts.
+      </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
@@ -44,7 +46,7 @@ export default function LoginPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-ink/15 bg-paper text-ink mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
           />
         </div>
         <div>
@@ -58,7 +60,7 @@ export default function LoginPage() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border-ink/15 bg-paper text-ink mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
           />
         </div>
 

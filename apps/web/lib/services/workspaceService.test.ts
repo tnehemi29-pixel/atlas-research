@@ -46,14 +46,20 @@ describe('workspaceService', () => {
   it('rejects a duplicate slug', async () => {
     const user = await makeUser('dup-slug');
     await createWorkspace(user.id, { name: 'Dup Test', slug: 'dup-test' });
-    await expect(createWorkspace(user.id, { name: 'Another Name', slug: 'dup-test' })).rejects.toThrow(InvalidWorkspaceInputError);
+    await expect(
+      createWorkspace(user.id, { name: 'Another Name', slug: 'dup-test' }),
+    ).rejects.toThrow(InvalidWorkspaceInputError);
   });
 
   it('five genuinely concurrent createWorkspace calls for the same slug: exactly one succeeds, the rest get InvalidWorkspaceInputError, never a raw Prisma error', async () => {
-    const users = await Promise.all(Array.from({ length: 5 }, (_, i) => makeUser(`concurrent-slug-${i}`)));
+    const users = await Promise.all(
+      Array.from({ length: 5 }, (_, i) => makeUser(`concurrent-slug-${i}`)),
+    );
 
     const results = await Promise.allSettled(
-      users.map((u) => createWorkspace(u.id, { name: 'Race Test Workspace', slug: 'race-test-workspace' })),
+      users.map((u) =>
+        createWorkspace(u.id, { name: 'Race Test Workspace', slug: 'race-test-workspace' }),
+      ),
     );
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled');
@@ -70,8 +76,12 @@ describe('workspaceService', () => {
     const outsider = await makeUser('outsider-a');
     const workspace = await createWorkspace(owner.id, { name: 'Private Workspace A' });
 
-    await expect(requireWorkspaceMember(outsider.id, workspace.id)).rejects.toThrow(WorkspaceNotFoundError);
-    await expect(requireWorkspaceMember(outsider.id, 'does-not-exist-at-all')).rejects.toThrow(WorkspaceNotFoundError);
+    await expect(requireWorkspaceMember(outsider.id, workspace.id)).rejects.toThrow(
+      WorkspaceNotFoundError,
+    );
+    await expect(requireWorkspaceMember(outsider.id, 'does-not-exist-at-all')).rejects.toThrow(
+      WorkspaceNotFoundError,
+    );
   });
 
   it('listUserWorkspaces only returns workspaces the user is a member of, with their role attached', async () => {
@@ -94,14 +104,20 @@ describe('workspaceService', () => {
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
 
     // An ANALYST cannot add members.
-    await expect(addWorkspaceMember(analyst.id, workspace.id, { email: newcomer.email })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      addWorkspaceMember(analyst.id, workspace.id, { email: newcomer.email }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
 
     // The owner can, and it defaults to ANALYST.
     const added = await addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email });
     expect(added.role).toBe('ANALYST');
 
-    await expect(addWorkspaceMember(owner.id, workspace.id, { email: 'nobody-real@example.com' })).rejects.toThrow(InvalidWorkspaceInputError);
-    await expect(addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email })).rejects.toThrow(InvalidWorkspaceInputError);
+    await expect(
+      addWorkspaceMember(owner.id, workspace.id, { email: 'nobody-real@example.com' }),
+    ).rejects.toThrow(InvalidWorkspaceInputError);
+    await expect(
+      addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email }),
+    ).rejects.toThrow(InvalidWorkspaceInputError);
   });
 
   it('five genuinely concurrent addWorkspaceMember calls adding the same user: exactly one succeeds, the rest get InvalidWorkspaceInputError, never a raw Prisma error', async () => {
@@ -110,7 +126,9 @@ describe('workspaceService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Concurrent Member Test' });
 
     const results = await Promise.allSettled(
-      Array.from({ length: 5 }, () => addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email })),
+      Array.from({ length: 5 }, () =>
+        addWorkspaceMember(owner.id, workspace.id, { email: newcomer.email }),
+      ),
     );
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled');
@@ -118,7 +136,9 @@ describe('workspaceService', () => {
     expect(fulfilled).toHaveLength(1);
     expect(rejected.every((r) => r.reason instanceof InvalidWorkspaceInputError)).toBe(true);
 
-    const memberCount = await db.workspaceMember.count({ where: { workspaceId: workspace.id, userId: newcomer.id } });
+    const memberCount = await db.workspaceMember.count({
+      where: { workspaceId: workspace.id, userId: newcomer.id },
+    });
     expect(memberCount).toBe(1);
   });
 
@@ -126,8 +146,12 @@ describe('workspaceService', () => {
     const owner = await makeUser('last-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Last Owner Test' });
 
-    await expect(removeWorkspaceMember(owner.id, workspace.id, owner.id)).rejects.toThrow(InvalidWorkspaceInputError);
-    await expect(changeWorkspaceMemberRole(owner.id, workspace.id, owner.id, 'ADMIN')).rejects.toThrow(InvalidWorkspaceInputError);
+    await expect(removeWorkspaceMember(owner.id, workspace.id, owner.id)).rejects.toThrow(
+      InvalidWorkspaceInputError,
+    );
+    await expect(
+      changeWorkspaceMemberRole(owner.id, workspace.id, owner.id, 'ADMIN'),
+    ).rejects.toThrow(InvalidWorkspaceInputError);
   });
 
   it('a second owner CAN be removed/demoted once there are two', async () => {
@@ -144,7 +168,9 @@ describe('workspaceService', () => {
     const owner = await makeUser('remove-nonmember');
     const outsider = await makeUser('remove-nonmember-outsider');
     const workspace = await createWorkspace(owner.id, { name: 'Remove Non-Member Test' });
-    await expect(removeWorkspaceMember(owner.id, workspace.id, outsider.id)).rejects.toThrow(WorkspaceMemberNotFoundError);
+    await expect(removeWorkspaceMember(owner.id, workspace.id, outsider.id)).rejects.toThrow(
+      WorkspaceMemberNotFoundError,
+    );
   });
 
   it('listWorkspaceMembers and getWorkspaceDetail require membership', async () => {
@@ -158,8 +184,12 @@ describe('workspaceService', () => {
     const members = await listWorkspaceMembers(owner.id, workspace.id);
     expect(members).toHaveLength(1);
 
-    await expect(getWorkspaceDetail(outsider.id, workspace.id)).rejects.toThrow(WorkspaceNotFoundError);
-    await expect(listWorkspaceMembers(outsider.id, workspace.id)).rejects.toThrow(WorkspaceNotFoundError);
+    await expect(getWorkspaceDetail(outsider.id, workspace.id)).rejects.toThrow(
+      WorkspaceNotFoundError,
+    );
+    await expect(listWorkspaceMembers(outsider.id, workspace.id)).rejects.toThrow(
+      WorkspaceNotFoundError,
+    );
   });
 
   it('requireWorkspaceRole enforces a role predicate and distinguishes membership from permission', async () => {
@@ -169,8 +199,12 @@ describe('workspaceService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Role Predicate Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
 
-    await expect(requireWorkspaceRole(viewer.id, workspace.id, () => false)).rejects.toThrow(WorkspaceForbiddenError);
-    await expect(requireWorkspaceRole(outsider.id, workspace.id, () => true)).rejects.toThrow(WorkspaceNotFoundError);
+    await expect(requireWorkspaceRole(viewer.id, workspace.id, () => false)).rejects.toThrow(
+      WorkspaceForbiddenError,
+    );
+    await expect(requireWorkspaceRole(outsider.id, workspace.id, () => true)).rejects.toThrow(
+      WorkspaceNotFoundError,
+    );
 
     const member = await requireWorkspaceRole(owner.id, workspace.id, () => true);
     expect(member.role).toBe('OWNER');

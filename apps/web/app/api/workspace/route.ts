@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
-import { createWorkspace, InvalidWorkspaceInputError, listUserWorkspaces } from '@/lib/services/workspaceService';
+import {
+  createWorkspace,
+  InvalidWorkspaceInputError,
+  listUserWorkspaces,
+} from '@/lib/services/workspaceService';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +40,8 @@ export async function POST(request: Request) {
     const workspace = await createWorkspace(user.id, { name, slug });
     return NextResponse.json(workspace, { status: 201 });
   } catch (error) {
-    if (error instanceof InvalidWorkspaceInputError) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof InvalidWorkspaceInputError)
+      return NextResponse.json({ error: error.message }, { status: 400 });
     throw error;
   }
 }

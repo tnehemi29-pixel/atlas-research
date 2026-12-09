@@ -26,7 +26,11 @@ import {
   findPriorYearPeriod,
   type EarningsFinancialResults,
 } from '@/lib/earnings/financialResults';
-import { resolveGuidanceObservations, type GuidanceCandidate, type PriorGuidance } from '@/lib/earnings/guidance';
+import {
+  resolveGuidanceObservations,
+  type GuidanceCandidate,
+  type PriorGuidance,
+} from '@/lib/earnings/guidance';
 import { analyzeEarningsCall as runAiAnalysis } from '@/lib/ai/analyzeEarningsCall';
 import { compareEarningsCalls as runAiComparison } from '@/lib/ai/compareEarningsCalls';
 import { compareEarningsToFiling as runAiFilingComparison } from '@/lib/ai/compareEarningsToFiling';
@@ -57,7 +61,12 @@ import {
  * UNAVAILABLE if the provider can't supply it, never fabricated.
  */
 
-const PRISMA_PERIOD_TO_QUARTER: Partial<Record<PrismaFiscalPeriod, number>> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
+const PRISMA_PERIOD_TO_QUARTER: Partial<Record<PrismaFiscalPeriod, number>> = {
+  Q1: 1,
+  Q2: 2,
+  Q3: 3,
+  Q4: 4,
+};
 
 export class EarningsCallNotFoundError extends Error {
   constructor(message: string) {
@@ -87,7 +96,13 @@ async function syncCallsFromFinancialPeriods(companyId: string): Promise<void> {
     if (!fiscalQuarter) continue;
 
     await db.earningsCall.upsert({
-      where: { companyId_fiscalYear_fiscalQuarter: { companyId, fiscalYear: period.fiscalYear, fiscalQuarter } },
+      where: {
+        companyId_fiscalYear_fiscalQuarter: {
+          companyId,
+          fiscalYear: period.fiscalYear,
+          fiscalQuarter,
+        },
+      },
       create: {
         companyId,
         fiscalYear: period.fiscalYear,
@@ -111,7 +126,9 @@ export async function listEarningsCalls(rawTicker: string): Promise<PrismaEarnin
     await getFinancials(ticker, 'quarterly');
   } catch (error) {
     if (error instanceof CompanyNotFoundError) {
-      throw new CompanyEarningsNotFoundError(`SEC EDGAR has no filer registered for ticker "${ticker}".`);
+      throw new CompanyEarningsNotFoundError(
+        `SEC EDGAR has no filer registered for ticker "${ticker}".`,
+      );
     }
     throw error;
   }
@@ -159,7 +176,8 @@ function segmentCreateData(segment: ReturnType<typeof parseTranscript>[number]) 
  */
 export async function processCall(earningsCallId: string): Promise<PrismaEarningsCall> {
   const call = await db.earningsCall.findUnique({ where: { id: earningsCallId } });
-  if (!call) throw new EarningsCallNotFoundError(`No earnings call found for id "${earningsCallId}".`);
+  if (!call)
+    throw new EarningsCallNotFoundError(`No earnings call found for id "${earningsCallId}".`);
   if (call.processingStatus === 'COMPLETE') return call;
 
   const company = await db.company.findUniqueOrThrow({ where: { id: call.companyId } });
@@ -170,7 +188,11 @@ export async function processCall(earningsCallId: string): Promise<PrismaEarning
   });
 
   try {
-    const transcript = await getEarningsCallTranscriptFmp(company.ticker, call.fiscalYear, call.fiscalQuarter);
+    const transcript = await getEarningsCallTranscriptFmp(
+      company.ticker,
+      call.fiscalYear,
+      call.fiscalQuarter,
+    );
 
     if (!transcript) {
       await db.earningsCall.update({
@@ -183,7 +205,10 @@ export async function processCall(earningsCallId: string): Promise<PrismaEarning
       return db.earningsCall.findUniqueOrThrow({ where: { id: earningsCallId } });
     }
 
-    await db.earningsCall.update({ where: { id: earningsCallId }, data: { processingStatus: 'PARSING' } });
+    await db.earningsCall.update({
+      where: { id: earningsCallId },
+      data: { processingStatus: 'PARSING' },
+    });
     const segments = parseTranscript(transcript.content);
 
     await db.$transaction(async (tx) => {
@@ -227,7 +252,8 @@ export async function processCall(earningsCallId: string): Promise<PrismaEarning
         },
       });
     } else {
-      const message = error instanceof Error ? error.message : 'Unknown error processing earnings call';
+      const message =
+        error instanceof Error ? error.message : 'Unknown error processing earnings call';
       await db.earningsCall.update({
         where: { id: earningsCallId },
         data: { processingStatus: 'FAILED', processingError: message },
@@ -256,9 +282,12 @@ export interface EarningsCallWithSegments {
 
 /** Returns a call with its transcript segments, processing it first if that
  * hasn't happened yet (PENDING). */
-export async function getCallWithSegments(earningsCallId: string): Promise<EarningsCallWithSegments> {
+export async function getCallWithSegments(
+  earningsCallId: string,
+): Promise<EarningsCallWithSegments> {
   let call = await db.earningsCall.findUnique({ where: { id: earningsCallId } });
-  if (!call) throw new EarningsCallNotFoundError(`No earnings call found for id "${earningsCallId}".`);
+  if (!call)
+    throw new EarningsCallNotFoundError(`No earnings call found for id "${earningsCallId}".`);
 
   if (call.processingStatus === 'PENDING') {
     call = await processCall(earningsCallId);
@@ -266,7 +295,10 @@ export async function getCallWithSegments(earningsCallId: string): Promise<Earni
 
   const transcript = await db.transcript.findUnique({ where: { earningsCallId } });
   const segments = transcript
-    ? await db.transcriptSegment.findMany({ where: { transcriptId: transcript.id }, orderBy: { orderIndex: 'asc' } })
+    ? await db.transcriptSegment.findMany({
+        where: { transcriptId: transcript.id },
+        orderBy: { orderIndex: 'asc' },
+      })
     : [];
 
   return { call, segments };
@@ -308,7 +340,9 @@ function toFinancialPeriodData(row: FinancialPeriodRow): FinancialPeriodData {
     periodEnd: row.periodEnd.toISOString(),
     filingType: row.filingType,
     filingDate: row.filingDate ? row.filingDate.toISOString() : null,
-    incomeStatement: row.incomeStatement ? fromIncomeStatementRow(row.incomeStatement) : EMPTY_INCOME_STATEMENT,
+    incomeStatement: row.incomeStatement
+      ? fromIncomeStatementRow(row.incomeStatement)
+      : EMPTY_INCOME_STATEMENT,
     balanceSheet: row.balanceSheet ? fromBalanceSheetRow(row.balanceSheet) : EMPTY_BALANCE_SHEET,
     cashFlow: row.cashFlowStatement ? fromCashFlowRow(row.cashFlowStatement) : EMPTY_CASH_FLOW,
   };
@@ -322,7 +356,9 @@ async function getQuarterlyPeriods(companyId: string): Promise<FinancialPeriodDa
   return rows.map(toFinancialPeriodData);
 }
 
-export async function getEarningsFinancialResults(call: PrismaEarningsCall): Promise<EarningsFinancialResults> {
+export async function getEarningsFinancialResults(
+  call: PrismaEarningsCall,
+): Promise<EarningsFinancialResults> {
   const periods = await getQuarterlyPeriods(call.companyId);
   const current = findMatchingPeriod(periods, call.fiscalYear, call.fiscalQuarter);
   const priorQuarter = findPriorQuarterPeriod(periods, call.fiscalYear, call.fiscalQuarter);
@@ -336,7 +372,9 @@ function formatMoney(value: number | null): string {
 }
 function formatChange(value: number | null, kind: 'growth' | 'points'): string {
   if (value === null) return 'unavailable';
-  return kind === 'points' ? `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}pp` : `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}%`;
+  return kind === 'points'
+    ? `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}pp`
+    : `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}%`;
 }
 
 function buildFinancialContextText(results: EarningsFinancialResults): string {
@@ -344,7 +382,10 @@ function buildFinancialContextText(results: EarningsFinancialResults): string {
     return 'Financial statement data for this exact quarter has not yet been ingested from SEC filings.';
   }
   return results.metrics
-    .map((m) => `${m.label}: ${formatMoney(m.actual)} (QoQ ${formatChange(m.qoqChange, m.changeKind)}, YoY ${formatChange(m.yoyChange, m.changeKind)})`)
+    .map(
+      (m) =>
+        `${m.label}: ${formatMoney(m.actual)} (QoQ ${formatChange(m.qoqChange, m.changeKind)}, YoY ${formatChange(m.yoyChange, m.changeKind)})`,
+    )
     .join('\n');
 }
 
@@ -352,11 +393,19 @@ function buildFinancialContextText(results: EarningsFinancialResults): string {
 // 4. AI analysis + deterministic guidance resolution — cache-first
 // ---------------------------------------------------------------------------
 
-export async function findPreviousEarningsCall(call: PrismaEarningsCall): Promise<PrismaEarningsCall | null> {
+export async function findPreviousEarningsCall(
+  call: PrismaEarningsCall,
+): Promise<PrismaEarningsCall | null> {
   const [priorYear, priorQuarter] =
     call.fiscalQuarter === 1 ? [call.fiscalYear - 1, 4] : [call.fiscalYear, call.fiscalQuarter - 1];
   return db.earningsCall.findUnique({
-    where: { companyId_fiscalYear_fiscalQuarter: { companyId: call.companyId, fiscalYear: priorYear, fiscalQuarter: priorQuarter } },
+    where: {
+      companyId_fiscalYear_fiscalQuarter: {
+        companyId: call.companyId,
+        fiscalYear: priorYear,
+        fiscalQuarter: priorQuarter,
+      },
+    },
   });
 }
 
@@ -368,13 +417,18 @@ export interface AnalyzeCallOptions {
  * yet or `regenerate` is explicitly true. A failed generation is itself
  * cached (status FAILED) so a persistent failure doesn't retry on every page
  * view — the user must explicitly regenerate to retry. */
-export async function getOrCreateEarningsAnalysis(earningsCallId: string, options: AnalyzeCallOptions = {}) {
+export async function getOrCreateEarningsAnalysis(
+  earningsCallId: string,
+  options: AnalyzeCallOptions = {},
+) {
   const existing = await db.earningsAnalysis.findUnique({ where: { earningsCallId } });
   if (existing && !options.regenerate) return existing;
 
   const { call, segments } = await getCallWithSegments(earningsCallId);
   if (call.processingStatus !== 'COMPLETE' || segments.length === 0) {
-    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+    throw new EarningsCallNotFoundError(
+      'This earnings call has no processed transcript to analyze yet.',
+    );
   }
 
   const company = await db.company.findUniqueOrThrow({ where: { id: call.companyId } });
@@ -403,15 +457,17 @@ export async function getOrCreateEarningsAnalysis(earningsCallId: string, option
       financialContext,
     });
 
-    const guidanceCandidates: GuidanceCandidate[] = result.payload.guidance_observations.map((g) => ({
-      metric: g.metric,
-      metricLabel: g.metric_label,
-      period: g.period,
-      low: g.low,
-      high: g.high,
-      sourceExcerpt: g.source.excerpt,
-      sourceAnchor: findAnchorForExcerpt(segments, g.source.excerpt),
-    }));
+    const guidanceCandidates: GuidanceCandidate[] = result.payload.guidance_observations.map(
+      (g) => ({
+        metric: g.metric,
+        metricLabel: g.metric_label,
+        period: g.period,
+        low: g.low,
+        high: g.high,
+        sourceExcerpt: g.source.excerpt,
+        sourceAnchor: findAnchorForExcerpt(segments, g.source.excerpt),
+      }),
+    );
     const resolvedGuidance = resolveGuidanceObservations(guidanceCandidates, priorGuidance);
 
     return await db.$transaction(async (tx) => {
@@ -521,10 +577,14 @@ export async function getOrCreateEarningsComparison(
   // silently compares against zero segments and still gets stored as a
   // "SUCCESS" comparison instead of surfacing the real problem.
   if (current.call.processingStatus !== 'COMPLETE' || current.segments.length === 0) {
-    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+    throw new EarningsCallNotFoundError(
+      'This earnings call has no processed transcript to analyze yet.',
+    );
   }
   if (prior.call.processingStatus !== 'COMPLETE' || prior.segments.length === 0) {
-    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+    throw new EarningsCallNotFoundError(
+      'This earnings call has no processed transcript to analyze yet.',
+    );
   }
 
   const company = await db.company.findUniqueOrThrow({ where: { id: current.call.companyId } });
@@ -613,7 +673,11 @@ export async function findMatchingSecFiling(companyId: string, call: PrismaEarni
   if (exact) return exact;
 
   return db.secFiling.findFirst({
-    where: { companyId, filingType: { in: ['TEN_Q', 'TEN_K'] }, periodEnd: { lte: call.periodEndDate } },
+    where: {
+      companyId,
+      filingType: { in: ['TEN_Q', 'TEN_K'] },
+      periodEnd: { lte: call.periodEndDate },
+    },
     orderBy: { periodEnd: 'desc' },
   });
 }
@@ -632,7 +696,9 @@ export async function getOrCreateEarningsFilingComparison(
   const company = await db.company.findUniqueOrThrow({ where: { id: call.companyId } });
   const { filing, sections } = await getFilingWithSections(secFilingId);
   if (filing.companyId !== call.companyId) {
-    throw new EarningsCallNotFoundError('Cannot compare an earnings call against a filing from a different company.');
+    throw new EarningsCallNotFoundError(
+      'Cannot compare an earnings call against a filing from a different company.',
+    );
   }
   // Same content-readiness guard the single-source analysis paths already
   // apply — without it, an unprocessed call or filing silently compares
@@ -642,7 +708,9 @@ export async function getOrCreateEarningsFilingComparison(
   // filing has sections before comparing" — this guard is what actually
   // makes that true.)
   if (call.processingStatus !== 'COMPLETE' || segments.length === 0) {
-    throw new EarningsCallNotFoundError('This earnings call has no processed transcript to analyze yet.');
+    throw new EarningsCallNotFoundError(
+      'This earnings call has no processed transcript to analyze yet.',
+    );
   }
   if (filing.processingStatus !== 'COMPLETE' || sections.length === 0) {
     throw new FilingNotFoundError('This filing has no processed sections to analyze yet.');
@@ -655,7 +723,11 @@ export async function getOrCreateEarningsFilingComparison(
       fiscalQuarter: call.fiscalQuarter,
       callSegments: segments.map(mapSegmentForAi),
       filingFormType: filing.formType,
-      filingSections: sections.map((s) => ({ sectionType: s.sectionType, title: s.title, content: s.content })),
+      filingSections: sections.map((s) => ({
+        sectionType: s.sectionType,
+        title: s.title,
+        content: s.content,
+      })),
     });
 
     return await db.earningsFilingComparison.upsert({
@@ -709,7 +781,10 @@ export async function getOrCreateEarningsFilingComparison(
 // 7. Search
 // ---------------------------------------------------------------------------
 
-export async function searchCall(earningsCallId: string, query: string): Promise<TranscriptSearchResult[]> {
+export async function searchCall(
+  earningsCallId: string,
+  query: string,
+): Promise<TranscriptSearchResult[]> {
   const transcript = await db.transcript.findUnique({ where: { earningsCallId } });
   if (!transcript) return [];
 
@@ -719,7 +794,12 @@ export async function searchCall(earningsCallId: string, query: string): Promise
   });
 
   return searchTranscript(
-    segments.map((s) => ({ section: s.section, speakerName: s.speakerName, anchor: s.anchor, text: s.text })),
+    segments.map((s) => ({
+      section: s.section,
+      speakerName: s.speakerName,
+      anchor: s.anchor,
+      text: s.text,
+    })),
     query,
   );
 }
@@ -733,7 +813,10 @@ export async function getExistingAnalysis(earningsCallId: string) {
   return db.earningsAnalysis.findUnique({ where: { earningsCallId } });
 }
 
-export async function getExistingComparison(earningsCallId: string, previousEarningsCallId: string) {
+export async function getExistingComparison(
+  earningsCallId: string,
+  previousEarningsCallId: string,
+) {
   return db.earningsComparison.findUnique({
     where: { earningsCallId_previousEarningsCallId: { earningsCallId, previousEarningsCallId } },
   });
@@ -746,5 +829,8 @@ export async function getExistingFilingComparison(earningsCallId: string, secFil
 }
 
 export async function getGuidanceObservations(earningsCallId: string) {
-  return db.guidanceObservation.findMany({ where: { earningsCallId }, orderBy: { createdAt: 'asc' } });
+  return db.guidanceObservation.findMany({
+    where: { earningsCallId },
+    orderBy: { createdAt: 'asc' },
+  });
 }

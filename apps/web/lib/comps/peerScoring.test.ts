@@ -38,8 +38,14 @@ describe('industrySimilarity', () => {
   });
 
   it('is not computed when a company has no classification data at all', () => {
-    expect(industrySimilarity(null, null, 'Software', 'Technology')).toEqual({ score: 0, computed: false });
-    expect(industrySimilarity('Software', 'Technology', null, null)).toEqual({ score: 0, computed: false });
+    expect(industrySimilarity(null, null, 'Software', 'Technology')).toEqual({
+      score: 0,
+      computed: false,
+    });
+    expect(industrySimilarity('Software', 'Technology', null, null)).toEqual({
+      score: 0,
+      computed: false,
+    });
   });
 });
 
@@ -139,7 +145,13 @@ describe('scorePeerCandidate — full hand-verified case', () => {
   });
 
   it('marks every dimension as computed when all the underlying data is present', () => {
-    expect(score.computed).toEqual({ industry: true, revenue: true, marketCap: true, growth: true, margin: true });
+    expect(score.computed).toEqual({
+      industry: true,
+      revenue: true,
+      marketCap: true,
+      growth: true,
+      margin: true,
+    });
   });
 
   it('DEFAULT_SIMILARITY_WEIGHTS sum to 1 — the weighting is a complete partition, not arbitrary', () => {

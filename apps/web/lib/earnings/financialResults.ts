@@ -31,7 +31,12 @@ export interface EarningsFinancialResults {
   metrics: EarningsFinancialMetric[];
 }
 
-const FISCAL_QUARTER_TO_PERIOD: Record<number, FiscalPeriod> = { 1: 'Q1', 2: 'Q2', 3: 'Q3', 4: 'Q4' };
+const FISCAL_QUARTER_TO_PERIOD: Record<number, FiscalPeriod> = {
+  1: 'Q1',
+  2: 'Q2',
+  3: 'Q3',
+  4: 'Q4',
+};
 
 /** Finds the FinancialPeriodData matching an earnings call's fiscal year and
  * quarter, or null if Atlas hasn't ingested that period's filing yet. */
@@ -51,7 +56,8 @@ export function findPriorQuarterPeriod(
   fiscalYear: number,
   fiscalQuarter: number,
 ): FinancialPeriodData | null {
-  const [priorYear, priorQuarter] = fiscalQuarter === 1 ? [fiscalYear - 1, 4] : [fiscalYear, fiscalQuarter - 1];
+  const [priorYear, priorQuarter] =
+    fiscalQuarter === 1 ? [fiscalYear - 1, 4] : [fiscalYear, fiscalQuarter - 1];
   return findMatchingPeriod(periods, priorYear, priorQuarter);
 }
 
@@ -120,11 +126,23 @@ export function buildEarningsFinancialResults(
     periodFound: current !== null,
     metrics: [
       metric('Revenue', cur?.revenue ?? null, pq?.revenue ?? null, py?.revenue ?? null, 'growth'),
-      metric('Diluted EPS', cur?.dilutedEps ?? null, pq?.dilutedEps ?? null, py?.dilutedEps ?? null, 'growth'),
+      metric(
+        'Diluted EPS',
+        cur?.dilutedEps ?? null,
+        pq?.dilutedEps ?? null,
+        py?.dilutedEps ?? null,
+        'growth',
+      ),
       metric('Gross Margin', curGrossMargin, pqGrossMargin, pyGrossMargin, 'points'),
       metric('Operating Margin', curOpMargin, pqOpMargin, pyOpMargin, 'points'),
       metric('Net Margin', curNetMargin, pqNetMargin, pyNetMargin, 'points'),
-      metric('Net Income', cur?.netIncome ?? null, pq?.netIncome ?? null, py?.netIncome ?? null, 'growth'),
+      metric(
+        'Net Income',
+        cur?.netIncome ?? null,
+        pq?.netIncome ?? null,
+        py?.netIncome ?? null,
+        'growth',
+      ),
       metric('Free Cash Flow', curFcf, pqFcf, pyFcf, 'growth'),
     ],
   };

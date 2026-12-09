@@ -40,7 +40,13 @@ import {
 import { getThesisMonitor } from '@/lib/services/thesisMonitorService';
 
 function makeUser(): User {
-  return { id: 'user-1', email: 'u@example.com', passwordHash: 'x', createdAt: new Date(), updatedAt: new Date() } as User;
+  return {
+    id: 'user-1',
+    email: 'u@example.com',
+    passwordHash: 'x',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as User;
 }
 
 function req(url: string, method = 'GET'): NextRequest {
@@ -70,10 +76,18 @@ describe('research-feed routes', () => {
     const { GET } = await import('./research-feed/route');
 
     await GET(req('/api/research-feed?minMateriality=HIGH&category=EARNINGS&unreadOnly=true'));
-    expect(getResearchFeed).toHaveBeenCalledWith('user-1', { minMateriality: 'HIGH', category: 'EARNINGS', unreadOnly: true });
+    expect(getResearchFeed).toHaveBeenCalledWith('user-1', {
+      minMateriality: 'HIGH',
+      category: 'EARNINGS',
+      unreadOnly: true,
+    });
 
     await GET(req('/api/research-feed?minMateriality=NOT_REAL'));
-    expect(getResearchFeed).toHaveBeenCalledWith('user-1', { minMateriality: undefined, category: undefined, unreadOnly: false });
+    expect(getResearchFeed).toHaveBeenCalledWith('user-1', {
+      minMateriality: undefined,
+      category: undefined,
+      unreadOnly: false,
+    });
   });
 
   it('GET /api/research-feed/[eventId] returns 404 when the event does not exist', async () => {
@@ -88,11 +102,16 @@ describe('research-feed routes', () => {
   it('POST .../read maps a foreign-key violation (invalid eventId) to 404', async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(makeUser());
     vi.mocked(markResearchEventRead).mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError('FK violation', { code: 'P2003', clientVersion: '5.19.0' }),
+      new Prisma.PrismaClientKnownRequestError('FK violation', {
+        code: 'P2003',
+        clientVersion: '5.19.0',
+      }),
     );
     const { POST } = await import('./research-feed/[eventId]/read/route');
 
-    const response = await POST(req('/api/research-feed/nope/read', 'POST'), { params: { eventId: 'nope' } });
+    const response = await POST(req('/api/research-feed/nope/read', 'POST'), {
+      params: { eventId: 'nope' },
+    });
     expect(response.status).toBe(404);
   });
 
@@ -101,7 +120,9 @@ describe('research-feed routes', () => {
     vi.mocked(markResearchEventUnread).mockResolvedValue(undefined);
     const { POST } = await import('./research-feed/[eventId]/unread/route');
 
-    const response = await POST(req('/api/research-feed/e1/unread', 'POST'), { params: { eventId: 'e1' } });
+    const response = await POST(req('/api/research-feed/e1/unread', 'POST'), {
+      params: { eventId: 'e1' },
+    });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
     expect(markResearchEventUnread).toHaveBeenCalledWith('user-1', 'e1');
@@ -128,7 +149,9 @@ describe('company research-intelligence routes', () => {
     vi.mocked(getCompanyTimeline).mockResolvedValue([]);
     const { GET } = await import('./companies/[ticker]/timeline/route');
 
-    await GET(req('/api/companies/ACME/timeline?category=SEC_FILING'), { params: { ticker: 'ACME' } });
+    await GET(req('/api/companies/ACME/timeline?category=SEC_FILING'), {
+      params: { ticker: 'ACME' },
+    });
     expect(getCompanyTimeline).toHaveBeenCalledWith('ACME', { category: 'SEC_FILING' });
 
     await GET(req('/api/companies/ACME/timeline?category=bogus'), { params: { ticker: 'ACME' } });
@@ -136,7 +159,18 @@ describe('company research-intelligence routes', () => {
   });
 
   it('GET /api/companies/[ticker]/changes returns the recent-changes list', async () => {
-    vi.mocked(getCompanyRecentChanges).mockResolvedValue([{ id: 'e1', category: 'FINANCIAL', type: 'FINANCIAL_CHANGE', title: 't', description: 'd', materiality: 'HIGH', confidence: 'HIGH', eventDate: new Date().toISOString() }]);
+    vi.mocked(getCompanyRecentChanges).mockResolvedValue([
+      {
+        id: 'e1',
+        category: 'FINANCIAL',
+        type: 'FINANCIAL_CHANGE',
+        title: 't',
+        description: 'd',
+        materiality: 'HIGH',
+        confidence: 'HIGH',
+        eventDate: new Date().toISOString(),
+      },
+    ]);
     const { GET } = await import('./companies/[ticker]/changes/route');
 
     const response = await GET(req('/api/companies/ACME/changes'), { params: { ticker: 'ACME' } });
@@ -148,7 +182,9 @@ describe('company research-intelligence routes', () => {
     vi.mocked(getThesisMonitor).mockResolvedValue(null);
     const { GET } = await import('./companies/[ticker]/thesis-monitor/route');
 
-    const response = await GET(req('/api/companies/ACME/thesis-monitor'), { params: { ticker: 'ACME' } });
+    const response = await GET(req('/api/companies/ACME/thesis-monitor'), {
+      params: { ticker: 'ACME' },
+    });
     expect(response.status).toBe(404);
   });
 
@@ -157,20 +193,37 @@ describe('company research-intelligence routes', () => {
       reportId: 'r1',
       reportVersion: 1,
       assumptions: [
-        { key: 'WACC', label: 'WACC', originalValue: 0.09, unit: 'ratio', extractedFrom: 'DCF Base case', latestComparison: null },
+        {
+          key: 'WACC',
+          label: 'WACC',
+          originalValue: 0.09,
+          unit: 'ratio',
+          extractedFrom: 'DCF Base case',
+          latestComparison: null,
+        },
         {
           key: 'REVENUE_GUIDANCE',
           label: 'Revenue Guidance (FY2026)',
           originalValue: 11,
           unit: 'usd',
           extractedFrom: 'Latest earnings-call guidance',
-          latestComparison: { newValue: 9.2, changeAbsolute: -1.8, changePercent: -0.1636, flagged: true, note: 'Potentially inconsistent...', comparedAt: new Date().toISOString(), researchEventId: 'e1' },
+          latestComparison: {
+            newValue: 9.2,
+            changeAbsolute: -1.8,
+            changePercent: -0.1636,
+            flagged: true,
+            note: 'Potentially inconsistent...',
+            comparedAt: new Date().toISOString(),
+            researchEventId: 'e1',
+          },
         },
       ],
     });
     const { GET } = await import('./companies/[ticker]/assumption-changes/route');
 
-    const response = await GET(req('/api/companies/ACME/assumption-changes'), { params: { ticker: 'ACME' } });
+    const response = await GET(req('/api/companies/ACME/assumption-changes'), {
+      params: { ticker: 'ACME' },
+    });
     const body = await response.json();
     expect(body).toHaveLength(1);
     expect(body[0]).toMatchObject({ key: 'REVENUE_GUIDANCE', flagged: true, newValue: 9.2 });
@@ -180,7 +233,9 @@ describe('company research-intelligence routes', () => {
     vi.mocked(getThesisMonitor).mockResolvedValue(null);
     const { GET } = await import('./companies/[ticker]/assumption-changes/route');
 
-    const response = await GET(req('/api/companies/ACME/assumption-changes'), { params: { ticker: 'ACME' } });
+    const response = await GET(req('/api/companies/ACME/assumption-changes'), {
+      params: { ticker: 'ACME' },
+    });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([]);
   });

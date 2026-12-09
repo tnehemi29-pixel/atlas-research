@@ -65,16 +65,38 @@ export interface HistoricalSnapshotResponse {
   annualPeriodsKnown: number;
   latestKnownFiscalYear: number | null;
   filings: { id: string; formType: string; filingDate: string }[];
-  earningsCalls: { id: string; fiscalYear: number; fiscalQuarter: number; callDate: string | null }[];
+  earningsCalls: {
+    id: string;
+    fiscalYear: number;
+    fiscalQuarter: number;
+    callDate: string | null;
+  }[];
   dcf: PointInTimeDcfResponse | null;
-  researchEvents: { id: string; type: string; category: string; title: string; materiality: string; eventDate: string }[];
+  researchEvents: {
+    id: string;
+    type: string;
+    category: string;
+    title: string;
+    materiality: string;
+    eventDate: string;
+  }[];
   limitations: string[];
 }
 
-export async function fetchHistoricalSnapshot(ticker: string, asOfDate: string, signal?: AbortSignal): Promise<HistoricalSnapshotResponse | null> {
-  const response = await fetch(`/api/research-backtest/snapshot?ticker=${encodeURIComponent(ticker)}&asOfDate=${encodeURIComponent(asOfDate)}`, { signal });
+export async function fetchHistoricalSnapshot(
+  ticker: string,
+  asOfDate: string,
+  signal?: AbortSignal,
+): Promise<HistoricalSnapshotResponse | null> {
+  const response = await fetch(
+    `/api/research-backtest/snapshot?ticker=${encodeURIComponent(ticker)}&asOfDate=${encodeURIComponent(asOfDate)}`,
+    { signal },
+  );
   if (response.status === 404) return null;
-  return parseOrThrow<HistoricalSnapshotResponse>(response, 'Failed to load the historical snapshot.');
+  return parseOrThrow<HistoricalSnapshotResponse>(
+    response,
+    'Failed to load the historical snapshot.',
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -88,7 +110,13 @@ export interface PointInTimeDcfResponse {
   upsideDownside: number | null;
   isValid: boolean;
   annualPeriodsKnown: number;
-  forecast: { yearIndex: number; fiscalYear: number; revenue: number; ebitMargin: number; unleveredFcf: number }[];
+  forecast: {
+    yearIndex: number;
+    fiscalYear: number;
+    revenue: number;
+    ebitMargin: number;
+    unleveredFcf: number;
+  }[];
 }
 
 export interface ValuationValidationObservationResponse {
@@ -130,9 +158,20 @@ export interface WalkForwardValidationResponse<T> {
   methodology: string[];
 }
 
-export async function fetchValuationValidation(ticker: string, from: string, to: string, signal?: AbortSignal): Promise<ValuationValidationResponse> {
-  const response = await fetch(`/api/research-backtest/valuation?ticker=${encodeURIComponent(ticker)}&from=${from}&to=${to}`, { signal });
-  return parseOrThrow<ValuationValidationResponse>(response, 'Failed to load valuation validation.');
+export async function fetchValuationValidation(
+  ticker: string,
+  from: string,
+  to: string,
+  signal?: AbortSignal,
+): Promise<ValuationValidationResponse> {
+  const response = await fetch(
+    `/api/research-backtest/valuation?ticker=${encodeURIComponent(ticker)}&from=${from}&to=${to}`,
+    { signal },
+  );
+  return parseOrThrow<ValuationValidationResponse>(
+    response,
+    'Failed to load valuation validation.',
+  );
 }
 
 export async function fetchValuationValidationOutOfSample(
@@ -143,7 +182,14 @@ export async function fetchValuationValidationOutOfSample(
   testTo: string,
   signal?: AbortSignal,
 ): Promise<TrainTestSplitResponse<ValuationValidationResponse>> {
-  const query = new URLSearchParams({ ticker, mode: 'outOfSample', trainFrom, trainTo, testFrom, testTo });
+  const query = new URLSearchParams({
+    ticker,
+    mode: 'outOfSample',
+    trainFrom,
+    trainTo,
+    testFrom,
+    testTo,
+  });
   const response = await fetch(`/api/research-backtest/valuation?${query.toString()}`, { signal });
   return parseOrThrow(response, 'Failed to load out-of-sample valuation validation.');
 }
@@ -156,7 +202,14 @@ export async function fetchValuationValidationWalkForward(
   testYears: number,
   signal?: AbortSignal,
 ): Promise<WalkForwardValidationResponse<ValuationValidationResponse>> {
-  const query = new URLSearchParams({ ticker, mode: 'walkForward', from, to, initialTrainYears: String(initialTrainYears), testYears: String(testYears) });
+  const query = new URLSearchParams({
+    ticker,
+    mode: 'walkForward',
+    from,
+    to,
+    initialTrainYears: String(initialTrainYears),
+    testYears: String(testYears),
+  });
   const response = await fetch(`/api/research-backtest/valuation?${query.toString()}`, { signal });
   return parseOrThrow(response, 'Failed to load walk-forward valuation validation.');
 }
@@ -185,9 +238,18 @@ export interface DcfForecastValidationResponse {
   methodology: string[];
 }
 
-export async function fetchDcfForecastValidation(ticker: string, signal?: AbortSignal): Promise<DcfForecastValidationResponse> {
-  const response = await fetch(`/api/research-backtest/dcf-forecast?ticker=${encodeURIComponent(ticker)}`, { signal });
-  return parseOrThrow<DcfForecastValidationResponse>(response, 'Failed to load DCF forecast validation.');
+export async function fetchDcfForecastValidation(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<DcfForecastValidationResponse> {
+  const response = await fetch(
+    `/api/research-backtest/dcf-forecast?ticker=${encodeURIComponent(ticker)}`,
+    { signal },
+  );
+  return parseOrThrow<DcfForecastValidationResponse>(
+    response,
+    'Failed to load DCF forecast validation.',
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -228,8 +290,13 @@ export async function fetchFinancialSignalValidation(
 ): Promise<FinancialSignalValidationResponse> {
   const query = new URLSearchParams({ tickers: tickers.join(','), signal });
   if (options.segment) query.set('segment', 'true');
-  const response = await fetch(`/api/research-backtest/financial-signals?${query.toString()}`, { signal: abortSignal });
-  return parseOrThrow<FinancialSignalValidationResponse>(response, 'Failed to load financial signal validation.');
+  const response = await fetch(`/api/research-backtest/financial-signals?${query.toString()}`, {
+    signal: abortSignal,
+  });
+  return parseOrThrow<FinancialSignalValidationResponse>(
+    response,
+    'Failed to load financial signal validation.',
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -271,7 +338,8 @@ export async function fetchEventStudy(
 ): Promise<EventStudyResponse> {
   const query = new URLSearchParams({ tickers: tickers.join(','), source });
   if (options.benchmarkTicker) query.set('benchmark', options.benchmarkTicker);
-  if (options.researchEventTypeFilter) query.set('researchEventType', options.researchEventTypeFilter);
+  if (options.researchEventTypeFilter)
+    query.set('researchEventType', options.researchEventTypeFilter);
   const response = await fetch(`/api/research-backtest/events?${query.toString()}`, { signal });
   return parseOrThrow<EventStudyResponse>(response, 'Failed to load the event study.');
 }
@@ -297,8 +365,13 @@ export async function fetchResearchEventOutcomeValidation(
   const query = new URLSearchParams({ tickers: tickers.join(','), eventType });
   if (options.horizonsMonths?.length) query.set('horizons', options.horizonsMonths.join(','));
   if (options.segment) query.set('segment', 'true');
-  const response = await fetch(`/api/research-backtest/research-events?${query.toString()}`, { signal });
-  return parseOrThrow<ResearchEventOutcomeResponse>(response, 'Failed to load research event outcome validation.');
+  const response = await fetch(`/api/research-backtest/research-events?${query.toString()}`, {
+    signal,
+  });
+  return parseOrThrow<ResearchEventOutcomeResponse>(
+    response,
+    'Failed to load research event outcome validation.',
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -324,13 +397,28 @@ export interface ValuationSpreadResponse {
   wasCapped: boolean;
   peerDataIsCurrentNotHistorical: true;
   observations: ValuationSpreadObservationResponse[];
-  statsByBucket: { bucket: ValuationSpreadBucketValue; horizonMonths: number; stats: DistributionStatsResponse }[];
+  statsByBucket: {
+    bucket: ValuationSpreadBucketValue;
+    horizonMonths: number;
+    stats: DistributionStatsResponse;
+  }[];
   methodology: string[];
 }
 
-export async function fetchValuationSpreadAnalysis(ticker: string, from: string, to: string, signal?: AbortSignal): Promise<ValuationSpreadResponse> {
-  const response = await fetch(`/api/research-backtest/valuation-spread?ticker=${encodeURIComponent(ticker)}&from=${from}&to=${to}`, { signal });
-  return parseOrThrow<ValuationSpreadResponse>(response, 'Failed to load valuation spread analysis.');
+export async function fetchValuationSpreadAnalysis(
+  ticker: string,
+  from: string,
+  to: string,
+  signal?: AbortSignal,
+): Promise<ValuationSpreadResponse> {
+  const response = await fetch(
+    `/api/research-backtest/valuation-spread?ticker=${encodeURIComponent(ticker)}&from=${from}&to=${to}`,
+    { signal },
+  );
+  return parseOrThrow<ValuationSpreadResponse>(
+    response,
+    'Failed to load valuation spread analysis.',
+  );
 }
 
 export async function fetchValuationSpreadOutOfSample(
@@ -341,8 +429,17 @@ export async function fetchValuationSpreadOutOfSample(
   testTo: string,
   signal?: AbortSignal,
 ): Promise<TrainTestSplitResponse<ValuationSpreadResponse>> {
-  const query = new URLSearchParams({ ticker, mode: 'outOfSample', trainFrom, trainTo, testFrom, testTo });
-  const response = await fetch(`/api/research-backtest/valuation-spread?${query.toString()}`, { signal });
+  const query = new URLSearchParams({
+    ticker,
+    mode: 'outOfSample',
+    trainFrom,
+    trainTo,
+    testFrom,
+    testTo,
+  });
+  const response = await fetch(`/api/research-backtest/valuation-spread?${query.toString()}`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load out-of-sample valuation spread analysis.');
 }
 
@@ -354,7 +451,16 @@ export async function fetchValuationSpreadWalkForward(
   testYears: number,
   signal?: AbortSignal,
 ): Promise<WalkForwardValidationResponse<ValuationSpreadResponse>> {
-  const query = new URLSearchParams({ ticker, mode: 'walkForward', from, to, initialTrainYears: String(initialTrainYears), testYears: String(testYears) });
-  const response = await fetch(`/api/research-backtest/valuation-spread?${query.toString()}`, { signal });
+  const query = new URLSearchParams({
+    ticker,
+    mode: 'walkForward',
+    from,
+    to,
+    initialTrainYears: String(initialTrainYears),
+    testYears: String(testYears),
+  });
+  const response = await fetch(`/api/research-backtest/valuation-spread?${query.toString()}`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load walk-forward valuation spread analysis.');
 }

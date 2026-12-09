@@ -9,6 +9,10 @@ export const dynamic = 'force-dynamic';
  * company has no successful research report to monitor. */
 export async function GET(_request: Request, { params }: { params: { ticker: string } }) {
   const result = await getThesisMonitor(params.ticker);
-  if (!result) return NextResponse.json({ error: 'No research report found for this company.' }, { status: 404 });
+  if (!result)
+    return NextResponse.json(
+      { error: 'No research report found for this company.' },
+      { status: 404 },
+    );
   return NextResponse.json(result);
 }

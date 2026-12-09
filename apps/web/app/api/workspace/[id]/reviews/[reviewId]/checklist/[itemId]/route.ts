@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** PATCH /api/workspace/[id]/reviews/[reviewId]/checklist/[itemId] — { checked } */
-export async function PATCH(request: Request, { params }: { params: { id: string; reviewId: string; itemId: string } }) {
+export async function PATCH(
+  request: Request,
+  { params }: { params: { id: string; reviewId: string; itemId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -16,10 +19,17 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 
   const body = await request.json().catch(() => null);
-  if (typeof body?.checked !== 'boolean') return NextResponse.json({ error: 'checked must be a boolean.' }, { status: 400 });
+  if (typeof body?.checked !== 'boolean')
+    return NextResponse.json({ error: 'checked must be a boolean.' }, { status: 400 });
 
   try {
-    const item = await setChecklistItemChecked(user.id, params.id, params.reviewId, params.itemId, body.checked);
+    const item = await setChecklistItemChecked(
+      user.id,
+      params.id,
+      params.reviewId,
+      params.itemId,
+      body.checked,
+    );
     return NextResponse.json(item);
   } catch (error) {
     const mapped = mapWorkspaceServiceError(error);

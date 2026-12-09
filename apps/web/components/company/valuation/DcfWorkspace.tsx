@@ -8,7 +8,11 @@ import { buildMarketData } from '@/lib/valuation/marketData';
 import { computeHistoricalAverages } from '@/lib/valuation/historicalAverages';
 import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
 import { buildSensitivityGrid } from '@/lib/valuation/sensitivity';
-import { DEFAULT_BEAR_DELTAS, DEFAULT_BULL_DELTAS, type ScenarioDeltas } from '@/lib/valuation/scenarios';
+import {
+  DEFAULT_BEAR_DELTAS,
+  DEFAULT_BULL_DELTAS,
+  type ScenarioDeltas,
+} from '@/lib/valuation/scenarios';
 import type { DcfAssumptions } from '@/lib/valuation/types';
 import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
 import { formatMultiple, formatRatioAsPercent } from '@/lib/utils/format';
@@ -39,9 +43,18 @@ interface DcfWorkspaceProps {
   savedCostOfDebtSource: string | null;
 }
 
-export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOverride, savedCostOfDebtSource }: DcfWorkspaceProps) {
+export function DcfWorkspace({
+  ticker,
+  overview,
+  financials,
+  savedCostOfDebtOverride,
+  savedCostOfDebtSource,
+}: DcfWorkspaceProps) {
   const historicals = useMemo(() => deriveHistoricalYears(financials.periods), [financials]);
-  const marketData = useMemo(() => buildMarketData(overview, financials.periods), [overview, financials]);
+  const marketData = useMemo(
+    () => buildMarketData(overview, financials.periods),
+    [overview, financials],
+  );
   const averages = useMemo(() => computeHistoricalAverages(historicals), [historicals]);
 
   const [assumptions, setAssumptions] = useState<DcfAssumptions>(() => {
@@ -93,7 +106,9 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
 
   const sensitivityGrid = useMemo(() => {
     if (baseWacc === null) return null;
-    const baseRow = isExitMultiple ? assumptions.terminalValue.exitMultiple : assumptions.terminalValue.perpetuityGrowthRate;
+    const baseRow = isExitMultiple
+      ? assumptions.terminalValue.exitMultiple
+      : assumptions.terminalValue.perpetuityGrowthRate;
 
     return buildSensitivityGrid({
       rowLabel: isExitMultiple ? 'Exit Multiple' : 'Terminal Growth',
@@ -106,9 +121,20 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
       columnStep: 0.0075,
       recompute: (rowValue, waccValue) => {
         const cellAssumptions: DcfAssumptions = isExitMultiple
-          ? { ...assumptions, terminalValue: { ...assumptions.terminalValue, exitMultiple: rowValue } }
-          : { ...assumptions, terminalValue: { ...assumptions.terminalValue, perpetuityGrowthRate: rowValue } };
-        return runDcf({ historicals, marketData, assumptions: cellAssumptions, waccOverride: waccValue }).impliedSharePrice;
+          ? {
+              ...assumptions,
+              terminalValue: { ...assumptions.terminalValue, exitMultiple: rowValue },
+            }
+          : {
+              ...assumptions,
+              terminalValue: { ...assumptions.terminalValue, perpetuityGrowthRate: rowValue },
+            };
+        return runDcf({
+          historicals,
+          marketData,
+          assumptions: cellAssumptions,
+          waccOverride: waccValue,
+        }).impliedSharePrice;
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,7 +144,10 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
     <main className="mx-auto max-w-6xl px-6 py-12">
       <div className="mb-2 flex items-center justify-between">
         <CompanyNav ticker={ticker} active="valuation" />
-        <Link href={`/company/${ticker}/valuation/methodology`} className="text-accent text-sm hover:underline">
+        <Link
+          href={`/company/${ticker}/valuation/methodology`}
+          className="text-accent text-sm hover:underline"
+        >
           Methodology →
         </Link>
       </div>
@@ -129,7 +158,11 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
 
       <HistoricalPerformanceTable historicals={historicals} />
 
-      <ForecastAssumptionsPanel assumptions={assumptions} onChange={setAssumptions} averages={averages} />
+      <ForecastAssumptionsPanel
+        assumptions={assumptions}
+        onChange={setAssumptions}
+        averages={averages}
+      />
 
       <WaccPanel
         assumptions={assumptions}
@@ -143,7 +176,12 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
         onClearCostOfDebtOverride={handleClearCostOfDebtOverride}
       />
 
-      <DcfOutputTable assumptions={assumptions} onChange={setAssumptions} result={result} marketData={marketData} />
+      <DcfOutputTable
+        assumptions={assumptions}
+        onChange={setAssumptions}
+        result={result}
+        marketData={marketData}
+      />
 
       <ScenarioPanel
         base={result}
@@ -159,9 +197,9 @@ export function DcfWorkspace({ ticker, overview, financials, savedCostOfDebtOver
         <h2 className="text-ink font-serif text-lg font-semibold">Sensitivity Analysis</h2>
         <p className="text-ink/50 mt-1 text-xs">
           Implied share price at each combination of WACC and{' '}
-          {isExitMultiple ? 'the exit EV/EBITDA multiple' : 'the long-term (terminal) growth rate'}, holding every
-          other assumption at its current value. The range is centered on the current base case, not a fixed
-          absolute range, and the base-case cell is outlined.
+          {isExitMultiple ? 'the exit EV/EBITDA multiple' : 'the long-term (terminal) growth rate'},
+          holding every other assumption at its current value. The range is centered on the current
+          base case, not a fixed absolute range, and the base-case cell is outlined.
         </p>
         {sensitivityGrid ? (
           <div className="mt-3">

@@ -4,7 +4,9 @@ import { getImpactedResearchAreas } from './impactMapping';
 describe('getImpactedResearchAreas', () => {
   it('matches the spec worked example for a guidance change', () => {
     const areas = getImpactedResearchAreas('GUIDANCE_CHANGE').map((i) => i.area);
-    expect(areas).toEqual(expect.arrayContaining(['FINANCIALS', 'DCF', 'GROWTH', 'INVESTMENT_THESIS']));
+    expect(areas).toEqual(
+      expect.arrayContaining(['FINANCIALS', 'DCF', 'GROWTH', 'INVESTMENT_THESIS']),
+    );
   });
 
   it('never phrases an impact as an automatic change', () => {
@@ -26,24 +28,32 @@ describe('getImpactedResearchAreas', () => {
       const impacts = getImpactedResearchAreas(type);
       expect(impacts.length).toBeGreaterThan(0);
       for (const impact of impacts) {
-        expect(impact.note.toLowerCase()).not.toMatch(/\b(will|has been changed|was updated automatically)\b/);
+        expect(impact.note.toLowerCase()).not.toMatch(
+          /\b(will|has been changed|was updated automatically)\b/,
+        );
       }
     }
   });
 
   it('routes an acquisition 8-K to capital allocation and growth', () => {
-    const areas = getImpactedResearchAreas('CORPORATE_EVENT', { eightKCategory: 'ACQUISITION' }).map((i) => i.area);
+    const areas = getImpactedResearchAreas('CORPORATE_EVENT', {
+      eightKCategory: 'ACQUISITION',
+    }).map((i) => i.area);
     expect(areas).toContain('CAPITAL_ALLOCATION');
     expect(areas).toContain('GROWTH');
   });
 
   it('routes an executive-change 8-K to management', () => {
-    const areas = getImpactedResearchAreas('CORPORATE_EVENT', { eightKCategory: 'EXECUTIVE_CHANGE' }).map((i) => i.area);
+    const areas = getImpactedResearchAreas('CORPORATE_EVENT', {
+      eightKCategory: 'EXECUTIVE_CHANGE',
+    }).map((i) => i.area);
     expect(areas).toContain('MANAGEMENT');
   });
 
   it('routes a bankruptcy/restructuring 8-K to risks', () => {
-    const areas = getImpactedResearchAreas('CORPORATE_EVENT', { eightKCategory: 'BANKRUPTCY_RESTRUCTURING' }).map((i) => i.area);
+    const areas = getImpactedResearchAreas('CORPORATE_EVENT', {
+      eightKCategory: 'BANKRUPTCY_RESTRUCTURING',
+    }).map((i) => i.area);
     expect(areas).toContain('RISKS');
   });
 

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { computeThesisHealth } from './thesisHealth';
 
-const BASELINE = { challengeCount: 0, potentiallyMetInvalidationCount: 0, highImpactOpenRiskCount: 0, failedCatalystCount: 0, daysSinceLastReview: 10, reviewOverdueDays: 90 };
+const BASELINE = {
+  challengeCount: 0,
+  potentiallyMetInvalidationCount: 0,
+  highImpactOpenRiskCount: 0,
+  failedCatalystCount: 0,
+  daysSinceLastReview: 10,
+  reviewOverdueDays: 90,
+};
 
 describe('computeThesisHealth', () => {
   it('is STABLE with no open issues and a recent review, and says why', () => {
@@ -11,7 +18,11 @@ describe('computeThesisHealth', () => {
   });
 
   it('is REVIEW_REQUIRED when an invalidation criterion is potentially met — takes priority over everything else', () => {
-    const result = computeThesisHealth({ ...BASELINE, potentiallyMetInvalidationCount: 1, challengeCount: 5 });
+    const result = computeThesisHealth({
+      ...BASELINE,
+      potentiallyMetInvalidationCount: 1,
+      challengeCount: 5,
+    });
     expect(result.status).toBe('REVIEW_REQUIRED');
     expect(result.reasons.some((r) => r.includes('invalidation'))).toBe(true);
   });

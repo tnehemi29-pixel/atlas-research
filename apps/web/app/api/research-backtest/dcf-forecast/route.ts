@@ -9,12 +9,14 @@ export const dynamic = 'force-dynamic';
  * (spec section 7). */
 export async function GET(request: NextRequest) {
   const ticker = request.nextUrl.searchParams.get('ticker');
-  if (!ticker) return NextResponse.json({ error: 'ticker query parameter is required.' }, { status: 400 });
+  if (!ticker)
+    return NextResponse.json({ error: 'ticker query parameter is required.' }, { status: 400 });
 
   try {
     return NextResponse.json(await runDcfForecastValidation(ticker));
   } catch (error) {
-    if (error instanceof CompanyNotFoundError) return NextResponse.json({ error: `Unknown ticker "${ticker}".` }, { status: 404 });
+    if (error instanceof CompanyNotFoundError)
+      return NextResponse.json({ error: `Unknown ticker "${ticker}".` }, { status: 404 });
     throw error;
   }
 }

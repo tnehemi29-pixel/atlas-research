@@ -41,13 +41,18 @@ describe('cost-of-debt override source', () => {
   it('trims the source', async () => {
     await seedCompany();
     await saveCostOfDebtOverride(TICKER, 0.045, '  Annual report, note 9  ');
-    expect((await getCostOfDebtAssumption(TICKER))?.costOfDebtOverrideSource).toBe('Annual report, note 9');
+    expect((await getCostOfDebtAssumption(TICKER))?.costOfDebtOverrideSource).toBe(
+      'Annual report, note 9',
+    );
   });
 
   it('a rate saved without a source stores null — never a default', async () => {
     await seedCompany();
     await saveCostOfDebtOverride(TICKER, 0.045);
-    expect(await getCostOfDebtAssumption(TICKER)).toEqual({ costOfDebtOverride: 0.045, costOfDebtOverrideSource: null });
+    expect(await getCostOfDebtAssumption(TICKER)).toEqual({
+      costOfDebtOverride: 0.045,
+      costOfDebtOverrideSource: null,
+    });
 
     await saveCostOfDebtOverride(TICKER, 0.05, '   ');
     expect((await getCostOfDebtAssumption(TICKER))?.costOfDebtOverrideSource).toBeNull();
@@ -57,7 +62,10 @@ describe('cost-of-debt override source', () => {
     await seedCompany();
     await saveCostOfDebtOverride(TICKER, 0.045, 'Old source');
     await saveCostOfDebtOverride(TICKER, 0.06);
-    expect(await getCostOfDebtAssumption(TICKER)).toEqual({ costOfDebtOverride: 0.06, costOfDebtOverrideSource: null });
+    expect(await getCostOfDebtAssumption(TICKER)).toEqual({
+      costOfDebtOverride: 0.06,
+      costOfDebtOverrideSource: null,
+    });
   });
 
   it('clearing the override also clears the source', async () => {
@@ -66,7 +74,10 @@ describe('cost-of-debt override source', () => {
     await clearCostOfDebtOverride(TICKER);
 
     expect(await getCostOfDebtAssumption(TICKER)).toBeNull();
-    const row = await db.company.findUnique({ where: { ticker: TICKER }, select: { costOfDebtOverride: true, costOfDebtOverrideSource: true } });
+    const row = await db.company.findUnique({
+      where: { ticker: TICKER },
+      select: { costOfDebtOverride: true, costOfDebtOverrideSource: true },
+    });
     expect(row).toEqual({ costOfDebtOverride: null, costOfDebtOverrideSource: null });
   });
 
@@ -78,16 +89,23 @@ describe('cost-of-debt override source', () => {
   it('rejects an invalid rate and leaves any saved rate + source untouched', async () => {
     await seedCompany();
     await saveCostOfDebtOverride(TICKER, 0.045, 'Keep me');
-    await expect(saveCostOfDebtOverride(TICKER, 6.5, 'New source')).rejects.toThrow(InvalidCostOfDebtOverrideError);
-    expect(await getCostOfDebtAssumption(TICKER)).toEqual({ costOfDebtOverride: 0.045, costOfDebtOverrideSource: 'Keep me' });
+    await expect(saveCostOfDebtOverride(TICKER, 6.5, 'New source')).rejects.toThrow(
+      InvalidCostOfDebtOverrideError,
+    );
+    expect(await getCostOfDebtAssumption(TICKER)).toEqual({
+      costOfDebtOverride: 0.045,
+      costOfDebtOverrideSource: 'Keep me',
+    });
   });
 
   it('rejects a non-string or over-long source', async () => {
     await seedCompany();
-    await expect(saveCostOfDebtOverride(TICKER, 0.045, 42)).rejects.toThrow(InvalidCostOfDebtOverrideError);
-    await expect(saveCostOfDebtOverride(TICKER, 0.045, 'x'.repeat(MAX_COST_OF_DEBT_SOURCE_LENGTH + 1))).rejects.toThrow(
+    await expect(saveCostOfDebtOverride(TICKER, 0.045, 42)).rejects.toThrow(
       InvalidCostOfDebtOverrideError,
     );
+    await expect(
+      saveCostOfDebtOverride(TICKER, 0.045, 'x'.repeat(MAX_COST_OF_DEBT_SOURCE_LENGTH + 1)),
+    ).rejects.toThrow(InvalidCostOfDebtOverrideError);
     expect(await getCostOfDebtAssumption(TICKER)).toBeNull();
   });
 });

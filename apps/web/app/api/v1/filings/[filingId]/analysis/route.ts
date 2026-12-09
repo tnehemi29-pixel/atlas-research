@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { FilingNotFoundError, getOrCreateFilingAnalysis } from '@/lib/services/secFilingService';
 import { SecRateLimitError, SecRequestError } from '@/lib/providers/secEdgar';
-import { AI_RATE_LIMIT, checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/security/rateLimit';
+import {
+  AI_RATE_LIMIT,
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from '@/lib/security/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +23,10 @@ export const maxDuration = 30;
 export async function GET(_request: Request, { params }: { params: { filingId: string } }) {
   const analysis = await db.filingAnalysis.findUnique({ where: { filingId: params.filingId } });
   if (!analysis) {
-    return NextResponse.json({ error: 'No analysis has been generated for this filing yet.' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'No analysis has been generated for this filing yet.' },
+      { status: 404 },
+    );
   }
   return NextResponse.json(analysis);
 }
@@ -35,7 +43,11 @@ export async function GET(_request: Request, { params }: { params: { filingId: s
  * Rate-limited by IP — this route is intentionally public. */
 export async function POST(request: NextRequest, { params }: { params: { filingId: string } }) {
   const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed) return rateLimitResponse(retryAfterSeconds, 'Too many analysis requests from this client. Please try again shortly.');
+  if (!allowed)
+    return rateLimitResponse(
+      retryAfterSeconds,
+      'Too many analysis requests from this client. Please try again shortly.',
+    );
 
   const regenerate = request.nextUrl.searchParams.get('regenerate') === 'true';
 
@@ -47,11 +59,17 @@ export async function POST(request: NextRequest, { params }: { params: { filingI
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     if (error instanceof SecRateLimitError) {
-      return NextResponse.json({ error: 'SEC EDGAR rate limit reached — try again shortly.' }, { status: 429 });
+      return NextResponse.json(
+        { error: 'SEC EDGAR rate limit reached — try again shortly.' },
+        { status: 429 },
+      );
     }
     if (error instanceof SecRequestError) {
       return NextResponse.json({ error: 'SEC EDGAR is unavailable right now.' }, { status: 502 });
     }
-    return NextResponse.json({ error: 'Unexpected error while generating the analysis.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unexpected error while generating the analysis.' },
+      { status: 500 },
+    );
   }
 }

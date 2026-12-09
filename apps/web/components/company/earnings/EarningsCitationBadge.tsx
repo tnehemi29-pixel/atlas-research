@@ -15,7 +15,12 @@ interface EarningsCitationBadgeProps {
   anchor: string | null;
 }
 
-export function EarningsCitationBadge({ label = 'Source', speaker, excerpt, anchor }: EarningsCitationBadgeProps) {
+export function EarningsCitationBadge({
+  label = 'Source',
+  speaker,
+  excerpt,
+  anchor,
+}: EarningsCitationBadgeProps) {
   function jumpToSource() {
     if (!anchor) return;
     const el = document.getElementById(anchor);
@@ -27,13 +32,17 @@ export function EarningsCitationBadge({ label = 'Source', speaker, excerpt, anch
   }
 
   return (
-    <div className="border-ink/10 bg-bg mt-1.5 rounded-lg border-l-2 border-l-accent/50 px-2.5 py-1.5">
+    <div className="border-ink/10 bg-bg border-l-accent/50 mt-1.5 rounded-lg border-l-2 px-2.5 py-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
           {label}: {speaker}
         </span>
         {anchor && (
-          <button type="button" onClick={jumpToSource} className="text-accent shrink-0 text-[10px] font-medium hover:underline">
+          <button
+            type="button"
+            onClick={jumpToSource}
+            className="text-accent shrink-0 text-[10px] font-medium hover:underline"
+          >
             View Source →
           </button>
         )}

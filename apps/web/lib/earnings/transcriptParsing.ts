@@ -46,7 +46,8 @@ const QA_TRANSITION_PATTERN =
 
 // Role/title keywords that override the "spoke before Q&A" heuristic below —
 // catches an executive whose only appearance is answering a question.
-const EXECUTIVE_TITLE_PATTERN = /chief|officer|president|chairman|founder|treasurer|head of|director of investor/i;
+const EXECUTIVE_TITLE_PATTERN =
+  /chief|officer|president|chairman|founder|treasurer|head of|director of investor/i;
 
 const OPERATOR_NAME_PATTERN = /^operator$/i;
 
@@ -160,7 +161,12 @@ export function parseTranscript(rawContent: string): ParsedSegment[] {
       section = 'QA';
     }
 
-    const speakerType = classifySpeaker(header.speakerRaw, header.roleRaw, inQaSection, knownExecutives);
+    const speakerType = classifySpeaker(
+      header.speakerRaw,
+      header.roleRaw,
+      inQaSection,
+      knownExecutives,
+    );
     if (speakerType === 'EXECUTIVE') knownExecutives.add(normalizeName(header.speakerRaw));
 
     if (header.text.length === 0) continue; // header-only block (e.g. a bare "Operator:") with no remarks

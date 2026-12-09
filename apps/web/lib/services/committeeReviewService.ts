@@ -1,6 +1,9 @@
 import type { CommitteeReactionType, CommitteeReviewReaction } from '@prisma/client';
 import { db } from '@/lib/db';
-import { getOwnedInvestmentCase, InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseService';
+import {
+  getOwnedInvestmentCase,
+  InvestmentCaseNotFoundError,
+} from '@/lib/services/investmentCaseService';
 import { requireWorkspaceMember } from '@/lib/services/workspaceService';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 
@@ -24,9 +27,13 @@ export class CommitteeReviewNotAvailableError extends Error {
 }
 
 async function resolveProjectWorkspace(projectId: string | null): Promise<string> {
-  if (!projectId) throw new CommitteeReviewNotAvailableError('This investment case must be linked to a research project before it can be submitted for committee review.');
+  if (!projectId)
+    throw new CommitteeReviewNotAvailableError(
+      'This investment case must be linked to a research project before it can be submitted for committee review.',
+    );
   const project = await db.researchProject.findUnique({ where: { id: projectId } });
-  if (!project) throw new CommitteeReviewNotAvailableError('The linked research project no longer exists.');
+  if (!project)
+    throw new CommitteeReviewNotAvailableError('The linked research project no longer exists.');
   return project.workspaceId;
 }
 
@@ -41,7 +48,14 @@ export async function submitCaseToCommitteeReview(userId: string, caseId: string
     data: { committeeReviewStatus: 'SUBMITTED', committeeSubmittedAt: new Date() },
   });
 
-  await writeAuditLogEntry({ workspaceId, companyId: investmentCase.companyId, entityType: 'InvestmentCase', entityId: investmentCase.id, action: 'CASE_SUBMITTED_TO_COMMITTEE', actorUserId: userId });
+  await writeAuditLogEntry({
+    workspaceId,
+    companyId: investmentCase.companyId,
+    entityType: 'InvestmentCase',
+    entityId: investmentCase.id,
+    action: 'CASE_SUBMITTED_TO_COMMITTEE',
+    actorUserId: userId,
+  });
   return updated;
 }
 
@@ -70,7 +84,10 @@ export async function getCommitteeReviewDetail(userId: string, caseId: string) {
       risks: true,
       catalysts: true,
       invalidationCriteria: true,
-      committeeReactions: { include: { user: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: 'asc' } },
+      committeeReactions: {
+        include: { user: { select: { id: true, name: true, email: true } } },
+        orderBy: { createdAt: 'asc' },
+      },
     },
   });
 }
@@ -80,18 +97,37 @@ export interface AddCommitteeReactionInput {
   content?: string;
 }
 
-export async function addCommitteeReaction(userId: string, caseId: string, input: AddCommitteeReactionInput): Promise<CommitteeReviewReaction> {
+export async function addCommitteeReaction(
+  userId: string,
+  caseId: string,
+  input: AddCommitteeReactionInput,
+): Promise<CommitteeReviewReaction> {
   const investmentCase = await assertCommitteeVisible(userId, caseId);
   if (investmentCase.committeeReviewStatus !== 'SUBMITTED') {
-    throw new CommitteeReviewNotAvailableError('This investment case is not currently submitted for committee review.');
+    throw new CommitteeReviewNotAvailableError(
+      'This investment case is not currently submitted for committee review.',
+    );
   }
 
   const workspaceId = await resolveProjectWorkspace(investmentCase.projectId);
   const reaction = await db.committeeReviewReaction.create({
-    data: { investmentCaseId: investmentCase.id, userId, reactionType: input.reactionType, content: input.content?.trim() || null },
+    data: {
+      investmentCaseId: investmentCase.id,
+      userId,
+      reactionType: input.reactionType,
+      content: input.content?.trim() || null,
+    },
   });
 
-  await writeAuditLogEntry({ workspaceId, companyId: investmentCase.companyId, entityType: 'CommitteeReviewReaction', entityId: reaction.id, action: 'COMMITTEE_REACTION_ADDED', actorUserId: userId, detail: { reactionType: input.reactionType } });
+  await writeAuditLogEntry({
+    workspaceId,
+    companyId: investmentCase.companyId,
+    entityType: 'CommitteeReviewReaction',
+    entityId: reaction.id,
+    action: 'COMMITTEE_REACTION_ADDED',
+    actorUserId: userId,
+    detail: { reactionType: input.reactionType },
+  });
   return reaction;
 }
 

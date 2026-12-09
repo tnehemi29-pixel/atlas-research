@@ -6,7 +6,10 @@ import type { TranscriptSegmentResponse } from '@/lib/api/earnings';
  * segment granularity since a transcript has many small speaker turns
  * rather than a few large sections. Returns null (never a guessed anchor)
  * when no segment contains the excerpt. */
-export function resolveSegmentAnchor(segments: TranscriptSegmentResponse[], excerpt: string): string | null {
+export function resolveSegmentAnchor(
+  segments: TranscriptSegmentResponse[],
+  excerpt: string,
+): string | null {
   const normalized = excerpt.trim().toLowerCase();
   if (normalized.length === 0) return null;
   const match = segments.find((s) => s.text.toLowerCase().includes(normalized));

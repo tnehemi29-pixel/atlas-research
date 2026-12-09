@@ -57,7 +57,8 @@ export function separateQaExchanges(segments: QaSegmentInput[]): QaExchange[] {
     // happen once the QA section has started) has nothing to attach to.
     if (!current) continue;
 
-    current.answerText = current.answerText.length > 0 ? `${current.answerText}\n\n${seg.text}` : seg.text;
+    current.answerText =
+      current.answerText.length > 0 ? `${current.answerText}\n\n${seg.text}` : seg.text;
     current.answerSegmentAnchors.push(seg.anchor);
     if (seg.speakerName && !current.answererNames.includes(seg.speakerName)) {
       current.answererNames.push(seg.speakerName);

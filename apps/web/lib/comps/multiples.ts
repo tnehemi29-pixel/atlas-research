@@ -38,11 +38,17 @@ export function computeMultiple(numerator: number | null, denominator: number | 
   return { value, status: 'ok' };
 }
 
-export function evToRevenueMultiple(enterpriseValue: number | null, revenue: number | null): Multiple {
+export function evToRevenueMultiple(
+  enterpriseValue: number | null,
+  revenue: number | null,
+): Multiple {
   return computeMultiple(enterpriseValue, revenue);
 }
 
-export function evToEbitdaMultiple(enterpriseValue: number | null, ebitda: number | null): Multiple {
+export function evToEbitdaMultiple(
+  enterpriseValue: number | null,
+  ebitda: number | null,
+): Multiple {
   return computeMultiple(enterpriseValue, ebitda);
 }
 
@@ -58,7 +64,10 @@ export function priceToSalesMultiple(equityValue: number | null, revenue: number
   return computeMultiple(equityValue, revenue);
 }
 
-export function priceToBookMultiple(equityValue: number | null, bookValue: number | null): Multiple {
+export function priceToBookMultiple(
+  equityValue: number | null,
+  bookValue: number | null,
+): Multiple {
   return computeMultiple(equityValue, bookValue);
 }
 
@@ -66,7 +75,11 @@ export function priceToBookMultiple(equityValue: number | null, bookValue: numbe
  * single function both the target and every peer are run through, so the
  * target is never scored by a different formula than its peers. */
 export function computeCompanyMultiples(metrics: CompanyValuationMetrics): CompanyMultiples {
-  const enterpriseValue = computeEnterpriseValue(metrics.marketCap, metrics.totalDebt, metrics.cash);
+  const enterpriseValue = computeEnterpriseValue(
+    metrics.marketCap,
+    metrics.totalDebt,
+    metrics.cash,
+  );
   const equityValue = metrics.marketCap;
 
   return {

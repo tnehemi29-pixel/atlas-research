@@ -30,23 +30,32 @@ export function computeThesisHealth(input: ThesisHealthInput): ThesisHealthResul
   const reasons: string[] = [];
 
   if (input.potentiallyMetInvalidationCount > 0) {
-    reasons.push(`${input.potentiallyMetInvalidationCount} invalidation criterion/criteria potentially met — requires review.`);
+    reasons.push(
+      `${input.potentiallyMetInvalidationCount} invalidation criterion/criteria potentially met — requires review.`,
+    );
   }
   if (input.challengeCount > 0) {
-    reasons.push(`${input.challengeCount} assumption(s) currently show a potential challenge against live data.`);
+    reasons.push(
+      `${input.challengeCount} assumption(s) currently show a potential challenge against live data.`,
+    );
   }
   if (input.highImpactOpenRiskCount > 0) {
-    reasons.push(`${input.highImpactOpenRiskCount} high-impact risk(s) currently being monitored or escalating.`);
+    reasons.push(
+      `${input.highImpactOpenRiskCount} high-impact risk(s) currently being monitored or escalating.`,
+    );
   }
   if (input.failedCatalystCount > 0) {
     reasons.push(`${input.failedCatalystCount} catalyst(s) marked as failed.`);
   }
 
-  const reviewOverdue = input.daysSinceLastReview === null || input.daysSinceLastReview > input.reviewOverdueDays;
+  const reviewOverdue =
+    input.daysSinceLastReview === null || input.daysSinceLastReview > input.reviewOverdueDays;
   if (input.daysSinceLastReview === null) {
     reasons.push('No review has ever been completed for this case.');
   } else if (reviewOverdue) {
-    reasons.push(`Last review was ${input.daysSinceLastReview} days ago (review interval: ${input.reviewOverdueDays} days) — a review is recommended.`);
+    reasons.push(
+      `Last review was ${input.daysSinceLastReview} days ago (review interval: ${input.reviewOverdueDays} days) — a review is recommended.`,
+    );
   }
 
   let status: ThesisHealthStatus;
@@ -58,7 +67,9 @@ export function computeThesisHealth(input: ThesisHealthInput): ThesisHealthResul
     status = 'WATCH';
   } else {
     status = 'STABLE';
-    reasons.push('No open challenges, no potentially-met invalidation criteria, and no high-impact open risks.');
+    reasons.push(
+      'No open challenges, no potentially-met invalidation criteria, and no high-impact open risks.',
+    );
   }
 
   return { status, reasons };

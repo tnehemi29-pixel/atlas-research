@@ -25,21 +25,33 @@ export async function saveCostOfDebtOverride(
   costOfDebtOverride: number,
   costOfDebtOverrideSource?: string | null,
 ): Promise<SavedCostOfDebtAssumption> {
-  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/valuation/cost-of-debt`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ costOfDebtOverride, costOfDebtOverrideSource }),
-  });
-  const result = await parseOrThrow<{ costOfDebtOverride: number; costOfDebtOverrideSource?: string }>(
-    response,
-    'Failed to save the cost-of-debt assumption.',
+  const response = await fetch(
+    `/api/v1/companies/${encodeURIComponent(ticker)}/valuation/cost-of-debt`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ costOfDebtOverride, costOfDebtOverrideSource }),
+    },
   );
-  return { costOfDebtOverride: result.costOfDebtOverride, costOfDebtOverrideSource: result.costOfDebtOverrideSource ?? null };
+  const result = await parseOrThrow<{
+    costOfDebtOverride: number;
+    costOfDebtOverrideSource?: string;
+  }>(response, 'Failed to save the cost-of-debt assumption.');
+  return {
+    costOfDebtOverride: result.costOfDebtOverride,
+    costOfDebtOverrideSource: result.costOfDebtOverrideSource ?? null,
+  };
 }
 
 export async function clearCostOfDebtOverride(ticker: string): Promise<void> {
-  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/valuation/cost-of-debt`, {
-    method: 'DELETE',
-  });
-  await parseOrThrow<{ costOfDebtOverride: null }>(response, 'Failed to clear the saved cost-of-debt assumption.');
+  const response = await fetch(
+    `/api/v1/companies/${encodeURIComponent(ticker)}/valuation/cost-of-debt`,
+    {
+      method: 'DELETE',
+    },
+  );
+  await parseOrThrow<{ costOfDebtOverride: null }>(
+    response,
+    'Failed to clear the saved cost-of-debt assumption.',
+  );
 }

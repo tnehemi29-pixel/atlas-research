@@ -40,7 +40,10 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === 'string' ? body.email : '';
-  const role = typeof body?.role === 'string' && VALID_ROLES.includes(body.role as WorkspaceRole) ? (body.role as WorkspaceRole) : undefined;
+  const role =
+    typeof body?.role === 'string' && VALID_ROLES.includes(body.role as WorkspaceRole)
+      ? (body.role as WorkspaceRole)
+      : undefined;
 
   try {
     const member = await addWorkspaceMember(user.id, params.id, { email, role });

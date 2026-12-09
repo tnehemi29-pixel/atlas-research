@@ -35,8 +35,18 @@ describe('runStructuredAnalysis', () => {
   it('retries once with a corrective message when the first response fails validation, then succeeds', async () => {
     const spy = vi
       .spyOn(anthropicClient, 'requestStructuredCompletion')
-      .mockResolvedValueOnce({ data: { wrong_field: 123 }, model: 'claude-sonnet-4-5', inputTokens: 100, outputTokens: 50 })
-      .mockResolvedValueOnce({ data: { value: 'corrected' }, model: 'claude-sonnet-4-5', inputTokens: 120, outputTokens: 60 });
+      .mockResolvedValueOnce({
+        data: { wrong_field: 123 },
+        model: 'claude-sonnet-4-5',
+        inputTokens: 100,
+        outputTokens: 50,
+      })
+      .mockResolvedValueOnce({
+        data: { value: 'corrected' },
+        model: 'claude-sonnet-4-5',
+        inputTokens: 120,
+        outputTokens: 60,
+      });
 
     const result = await runStructuredAnalysis(baseRequest);
     expect(result.payload).toEqual({ value: 'corrected' });
@@ -58,13 +68,17 @@ describe('runStructuredAnalysis', () => {
       outputTokens: 50,
     });
 
-    await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(anthropicClient.AiRequestError);
+    await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(
+      anthropicClient.AiRequestError,
+    );
   });
 
   it('propagates a request-level failure (e.g. network error) without attempting to retry-validate', async () => {
     vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
       new anthropicClient.AiRequestError('network failure'),
     );
-    await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(anthropicClient.AiRequestError);
+    await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(
+      anthropicClient.AiRequestError,
+    );
   });
 });

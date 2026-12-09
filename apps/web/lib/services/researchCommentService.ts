@@ -33,28 +33,46 @@ export class ResearchCommentNotFoundError extends Error {
   }
 }
 
-async function assertParentVisible(workspaceId: string, actorUserId: string, parentType: CommentParentType, parentId: string): Promise<void> {
+async function assertParentVisible(
+  workspaceId: string,
+  actorUserId: string,
+  parentType: CommentParentType,
+  parentId: string,
+): Promise<void> {
   switch (parentType) {
     case 'RESEARCH_REPORT': {
       const report = await db.researchReport.findUnique({ where: { id: parentId } });
-      if (!report) throw new InvalidResearchCommentInputError('That research report does not exist.');
+      if (!report)
+        throw new InvalidResearchCommentInputError('That research report does not exist.');
       return;
     }
     case 'RESEARCH_NOTE': {
       const note = await db.researchNote.findUnique({ where: { id: parentId } });
-      if (!note || note.workspaceId !== workspaceId) throw new InvalidResearchCommentInputError('That research note does not exist in this workspace.');
+      if (!note || note.workspaceId !== workspaceId)
+        throw new InvalidResearchCommentInputError(
+          'That research note does not exist in this workspace.',
+        );
       return;
     }
     case 'RESEARCH_TASK': {
       const task = await db.researchTask.findUnique({ where: { id: parentId } });
-      if (!task || task.workspaceId !== workspaceId) throw new InvalidResearchCommentInputError('That research task does not exist in this workspace.');
+      if (!task || task.workspaceId !== workspaceId)
+        throw new InvalidResearchCommentInputError(
+          'That research task does not exist in this workspace.',
+        );
       return;
     }
     case 'INVESTMENT_CASE': {
       const investmentCase = await db.investmentCase.findUnique({ where: { id: parentId } });
-      if (!investmentCase) throw new InvalidResearchCommentInputError('That investment case does not exist.');
-      const visible = investmentCase.userId === actorUserId || investmentCase.committeeReviewStatus === 'SUBMITTED';
-      if (!visible) throw new InvalidResearchCommentInputError('That investment case has not been submitted for committee review.');
+      if (!investmentCase)
+        throw new InvalidResearchCommentInputError('That investment case does not exist.');
+      const visible =
+        investmentCase.userId === actorUserId ||
+        investmentCase.committeeReviewStatus === 'SUBMITTED';
+      if (!visible)
+        throw new InvalidResearchCommentInputError(
+          'That investment case has not been submitted for committee review.',
+        );
       return;
     }
   }
@@ -66,23 +84,46 @@ export interface CreateResearchCommentInput {
   content: string;
 }
 
-export async function createResearchComment(userId: string, workspaceId: string, input: CreateResearchCommentInput): Promise<ResearchComment> {
+export async function createResearchComment(
+  userId: string,
+  workspaceId: string,
+  input: CreateResearchCommentInput,
+): Promise<ResearchComment> {
   await requireWorkspaceMember(userId, workspaceId);
 
   const content = input.content.trim();
-  if (content.length === 0) throw new InvalidResearchCommentInputError('Comment content cannot be empty.');
+  if (content.length === 0)
+    throw new InvalidResearchCommentInputError('Comment content cannot be empty.');
 
   await assertParentVisible(workspaceId, userId, input.parentType, input.parentId);
 
   const comment = await db.researchComment.create({
-    data: { workspaceId, authorId: userId, parentType: input.parentType, parentId: input.parentId, content },
+    data: {
+      workspaceId,
+      authorId: userId,
+      parentType: input.parentType,
+      parentId: input.parentId,
+      content,
+    },
   });
 
-  await writeAuditLogEntry({ workspaceId, entityType: 'ResearchComment', entityId: comment.id, action: 'COMMENT_ADDED', actorUserId: userId, detail: { parentType: input.parentType, parentId: input.parentId } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'ResearchComment',
+    entityId: comment.id,
+    action: 'COMMENT_ADDED',
+    actorUserId: userId,
+    detail: { parentType: input.parentType, parentId: input.parentId },
+  });
   return comment;
 }
 
-export async function listResearchComments(userId: string, workspaceId: string, parentType: CommentParentType, parentId: string) {
+export async function listResearchComments(
+  userId: string,
+  workspaceId: string,
+  parentType: CommentParentType,
+  parentId: string,
+) {
   await requireWorkspaceMember(userId, workspaceId);
   return db.researchComment.findMany({
     where: { workspaceId, parentType, parentId },

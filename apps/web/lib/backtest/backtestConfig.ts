@@ -13,7 +13,8 @@
  * confidence than the sample supports. */
 export const MIN_OBSERVATIONS_FOR_STATS = 5;
 
-export const INSUFFICIENT_OBSERVATIONS_MESSAGE = 'Insufficient observations for meaningful statistical inference.';
+export const INSUFFICIENT_OBSERVATIONS_MESSAGE =
+  'Insufficient observations for meaningful statistical inference.';
 
 /** 95% two-sided normal-approximation multiplier (mean ± z * standard
  * error). A normal approximation, not a t-distribution — documented as an

@@ -1,7 +1,22 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { CompanyMultiples, ImpliedValuationRow, MultipleKey, MultipleStatistics } from '@/lib/comps/types';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type {
+  CompanyMultiples,
+  ImpliedValuationRow,
+  MultipleKey,
+  MultipleStatistics,
+} from '@/lib/comps/types';
 import { formatMultiple, formatPrice } from '@/lib/utils/format';
 import { ChartCard, ChartTooltip } from '@/components/company/financials/charts/ChartCard';
 
@@ -47,7 +62,12 @@ interface CompsChartsProps {
   currentSharePrice: number | null;
 }
 
-export function CompsCharts({ targetMultiples, statistics, impliedValuation, currentSharePrice }: CompsChartsProps) {
+export function CompsCharts({
+  targetMultiples,
+  statistics,
+  impliedValuation,
+  currentSharePrice,
+}: CompsChartsProps) {
   const multipleData = buildMultipleComparisonData(targetMultiples, statistics);
   const impliedPriceData = [
     { label: 'Current', price: currentSharePrice, isCurrent: true },
@@ -66,8 +86,19 @@ export function CompsCharts({ targetMultiples, statistics, impliedValuation, cur
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={multipleData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => formatMultiple(v)} tick={AXIS_TICK} axisLine={false} tickLine={false} width={48} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                axisLine={{ stroke: GRID_COLOR }}
+                tickLine={false}
+              />
+              <YAxis
+                tickFormatter={(v: number) => formatMultiple(v)}
+                tick={AXIS_TICK}
+                axisLine={false}
+                tickLine={false}
+                width={48}
+              />
               <Tooltip
                 content={
                   <ChartTooltip
@@ -77,8 +108,20 @@ export function CompsCharts({ targetMultiples, statistics, impliedValuation, cur
                 }
               />
               <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="target" name="Target" fill={COLOR_TARGET} radius={[2, 2, 0, 0]} maxBarSize={32} />
-              <Bar dataKey="peerMedian" name="Peer Median" fill={COLOR_PEER_MEDIAN} radius={[2, 2, 0, 0]} maxBarSize={32} />
+              <Bar
+                dataKey="target"
+                name="Target"
+                fill={COLOR_TARGET}
+                radius={[2, 2, 0, 0]}
+                maxBarSize={32}
+              />
+              <Bar
+                dataKey="peerMedian"
+                name="Peer Median"
+                fill={COLOR_PEER_MEDIAN}
+                radius={[2, 2, 0, 0]}
+                maxBarSize={32}
+              />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -87,9 +130,27 @@ export function CompsCharts({ targetMultiples, statistics, impliedValuation, cur
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={impliedPriceData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => formatPrice(v)} tick={AXIS_TICK} axisLine={false} tickLine={false} width={56} />
-              <Tooltip content={<ChartTooltip formatters={{ price: formatPrice }} labels={{ price: 'Implied share price' }} />} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                axisLine={{ stroke: GRID_COLOR }}
+                tickLine={false}
+              />
+              <YAxis
+                tickFormatter={(v: number) => formatPrice(v)}
+                tick={AXIS_TICK}
+                axisLine={false}
+                tickLine={false}
+                width={56}
+              />
+              <Tooltip
+                content={
+                  <ChartTooltip
+                    formatters={{ price: formatPrice }}
+                    labels={{ price: 'Implied share price' }}
+                  />
+                }
+              />
               <Bar dataKey="price" name="Price" radius={[2, 2, 0, 0]} maxBarSize={40}>
                 {impliedPriceData.map((entry) => (
                   <Cell key={entry.label} fill={entry.isCurrent ? COLOR_CURRENT : COLOR_IMPLIED} />

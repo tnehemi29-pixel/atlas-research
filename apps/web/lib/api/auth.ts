@@ -10,10 +10,18 @@ async function parseOrThrow<T>(response: Response, fallbackMessage: string): Pro
 }
 
 function postJson(url: string, body: unknown): Promise<Response> {
-  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
-export async function registerUser(input: { email: string; password: string; name?: string }): Promise<SafeUser> {
+export async function registerUser(input: {
+  email: string;
+  password: string;
+  name?: string;
+}): Promise<SafeUser> {
   const response = await postJson('/api/auth/register', input);
   return parseOrThrow<SafeUser>(response, 'Failed to register.');
 }

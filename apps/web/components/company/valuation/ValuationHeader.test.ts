@@ -32,7 +32,13 @@ function makeResult(overrides: Partial<DcfResult> = {}): DcfResult {
       debtWeight: tag(0.12, 'calculated'),
       wacc: tag(0.09, 'calculated'),
     },
-    terminalValue: { method: 'perpetuityGrowth', undiscountedValue: 2_000_000_000, presentValue: 1_300_000_000, impliedExitMultiple: 12, impliedPerpetuityGrowth: null },
+    terminalValue: {
+      method: 'perpetuityGrowth',
+      undiscountedValue: 2_000_000_000,
+      presentValue: 1_300_000_000,
+      impliedExitMultiple: 12,
+      impliedPerpetuityGrowth: null,
+    },
     pvOfForecastFcf: 400_000_000,
     enterpriseValue: 1_700_000_000,
     equityValue: 1_600_000_000,
@@ -72,7 +78,13 @@ describe('resolveModelStatusView', () => {
     const view = resolveModelStatusView(
       makeResult({
         isValid: false,
-        issues: [{ severity: 'ERROR', field: 'marketCapitalization', message: 'WACC could not be calculated — market capitalization is unavailable.' }],
+        issues: [
+          {
+            severity: 'ERROR',
+            field: 'marketCapitalization',
+            message: 'WACC could not be calculated — market capitalization is unavailable.',
+          },
+        ],
       }),
     );
     expect(view).toEqual({ label: '1 blocking issue(s)', tone: 'blocking' });
@@ -84,7 +96,12 @@ describe('resolveModelStatusView', () => {
         isValid: false,
         issues: [
           { severity: 'ERROR', field: 'totalDebt', message: 'Total debt is unavailable.' },
-          { severity: 'ERROR', field: 'wacc', message: 'Analyst assumption required...', assumptionRequired: true },
+          {
+            severity: 'ERROR',
+            field: 'wacc',
+            message: 'Analyst assumption required...',
+            assumptionRequired: true,
+          },
         ],
       }),
     );
@@ -96,7 +113,11 @@ describe('resolveModelStatusView', () => {
       makeResult({
         isValid: false,
         issues: [
-          { severity: 'WARNING', field: 'currentSharePrice', message: 'Current share price is unavailable.' },
+          {
+            severity: 'WARNING',
+            field: 'currentSharePrice',
+            message: 'Current share price is unavailable.',
+          },
           { severity: 'ERROR', field: 'totalDebt', message: 'Total debt is unavailable.' },
         ],
       }),

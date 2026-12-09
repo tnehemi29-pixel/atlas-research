@@ -22,7 +22,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const catalysts = await listCatalysts(user.id, params.id);
     return NextResponse.json(catalysts);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -40,15 +41,22 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const body = await request.json().catch(() => null);
   const potentialImpact = typeof body?.potentialImpact === 'string' ? body.potentialImpact : '';
   if (!VALID_LEVELS.includes(potentialImpact)) {
-    return NextResponse.json({ error: `potentialImpact must be one of: ${VALID_LEVELS.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `potentialImpact must be one of: ${VALID_LEVELS.join(', ')}` },
+      { status: 400 },
+    );
   }
   const status = typeof body?.status === 'string' ? body.status : undefined;
   if (status !== undefined && !VALID_STATUSES.includes(status)) {
-    return NextResponse.json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `status must be one of: ${VALID_STATUSES.join(', ')}` },
+      { status: 400 },
+    );
   }
   const catalyst = typeof body?.catalyst === 'string' ? body.catalyst : '';
   const timeframe = typeof body?.timeframe === 'string' ? body.timeframe : '';
-  if (!catalyst || !timeframe) return NextResponse.json({ error: 'catalyst and timeframe are required.' }, { status: 400 });
+  if (!catalyst || !timeframe)
+    return NextResponse.json({ error: 'catalyst and timeframe are required.' }, { status: 400 });
 
   try {
     const created = await createCatalyst(user.id, params.id, {
@@ -60,7 +68,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
     });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

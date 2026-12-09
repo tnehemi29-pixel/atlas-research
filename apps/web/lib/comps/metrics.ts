@@ -13,7 +13,10 @@ import type { CompanyValuationMetrics } from './types';
 /** EBITDA = EBIT + D&A. Always derived — no filer reports it as a single
  * XBRL concept — and never silently substituted with EBIT or operating cash
  * flow when D&A is unavailable. */
-export function computeEbitda(ebit: number | null, depreciationAmortization: number | null): number | null {
+export function computeEbitda(
+  ebit: number | null,
+  depreciationAmortization: number | null,
+): number | null {
   if (ebit === null || depreciationAmortization === null) return null;
   return ebit + depreciationAmortization;
 }
@@ -52,7 +55,10 @@ export function buildValuationMetrics(
     netIncome: latestPeriod?.incomeStatement.netIncome ?? null,
     cash: latestPeriod?.balanceSheet.cashAndEquivalents ?? null,
     totalDebt: latestPeriod
-      ? sumTotalDebt(latestPeriod.balanceSheet.shortTermDebt, latestPeriod.balanceSheet.longTermDebt)
+      ? sumTotalDebt(
+          latestPeriod.balanceSheet.shortTermDebt,
+          latestPeriod.balanceSheet.longTermDebt,
+        )
       : null,
     bookValue: latestPeriod?.balanceSheet.stockholdersEquity ?? null,
 

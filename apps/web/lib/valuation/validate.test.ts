@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { DcfAssumptions, DcfMarketData, ForecastYear, HistoricalYear, WaccResult } from './types';
+import type {
+  DcfAssumptions,
+  DcfMarketData,
+  ForecastYear,
+  HistoricalYear,
+  WaccResult,
+} from './types';
 import { tag } from '@/lib/shared/tagged';
 import { validateDcfInputs, validateForecast } from './validate';
 
@@ -55,13 +61,30 @@ function makeMarketData(overrides: Partial<DcfMarketData> = {}): DcfMarketData {
 function makeAssumptions(overrides: Partial<DcfAssumptions> = {}): DcfAssumptions {
   return {
     forecastYears: 5,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0, fadeEndGrowth: 0 },
-    margin: { method: 'historicalAverage', userMargin: 0, gradualStartMargin: 0, gradualEndMargin: 0 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0,
+      fadeEndGrowth: 0,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    },
     tax: { method: 'historical', userRate: 0 },
     da: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
     nwc: { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 },
-    wacc: { riskFreeRate: 0.04, equityRiskPremium: 0.05, beta: 1.1, betaSource: 'estimate', costOfDebtMethod: 'historical', costOfDebtUser: 0 },
+    wacc: {
+      riskFreeRate: 0.04,
+      equityRiskPremium: 0.05,
+      beta: 1.1,
+      betaSource: 'estimate',
+      costOfDebtMethod: 'historical',
+      costOfDebtUser: 0,
+    },
     terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.025, exitMultiple: 10 },
     ...overrides,
   };
@@ -85,19 +108,36 @@ describe('validateDcfInputs', () => {
       makeAssumptions(),
       0.09,
     );
-    expect(issues.some((i) => i.field === 'dilutedSharesOutstanding' && i.severity === 'ERROR')).toBe(true);
+    expect(
+      issues.some((i) => i.field === 'dilutedSharesOutstanding' && i.severity === 'ERROR'),
+    ).toBe(true);
   });
 
   it('flags missing total debt and missing cash independently', () => {
-    const debtIssues = validateDcfInputs(makeHistoricals(), makeMarketData({ totalDebt: null }), makeAssumptions(), 0.09);
+    const debtIssues = validateDcfInputs(
+      makeHistoricals(),
+      makeMarketData({ totalDebt: null }),
+      makeAssumptions(),
+      0.09,
+    );
     expect(debtIssues.some((i) => i.field === 'totalDebt')).toBe(true);
 
-    const cashIssues = validateDcfInputs(makeHistoricals(), makeMarketData({ cash: null }), makeAssumptions(), 0.09);
+    const cashIssues = validateDcfInputs(
+      makeHistoricals(),
+      makeMarketData({ cash: null }),
+      makeAssumptions(),
+      0.09,
+    );
     expect(cashIssues.some((i) => i.field === 'cash')).toBe(true);
   });
 
   it('flags missing current price as a warning, not blocking', () => {
-    const issues = validateDcfInputs(makeHistoricals(), makeMarketData({ currentSharePrice: null }), makeAssumptions(), 0.09);
+    const issues = validateDcfInputs(
+      makeHistoricals(),
+      makeMarketData({ currentSharePrice: null }),
+      makeAssumptions(),
+      0.09,
+    );
     const priceIssue = issues.find((i) => i.field === 'currentSharePrice');
     expect(priceIssue?.severity).toBe('WARNING');
   });
@@ -106,17 +146,25 @@ describe('validateDcfInputs', () => {
     const issues = validateDcfInputs(
       makeHistoricals(),
       makeMarketData(),
-      makeAssumptions({ terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.09, exitMultiple: 10 } }),
+      makeAssumptions({
+        terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.09, exitMultiple: 10 },
+      }),
       0.09, // wacc == growth
     );
-    expect(issues.some((i) => i.field === 'terminalValue.perpetuityGrowthRate' && i.severity === 'ERROR')).toBe(true);
+    expect(
+      issues.some(
+        (i) => i.field === 'terminalValue.perpetuityGrowthRate' && i.severity === 'ERROR',
+      ),
+    ).toBe(true);
   });
 
   it('does not flag terminal growth when using the exit-multiple method instead', () => {
     const issues = validateDcfInputs(
       makeHistoricals(),
       makeMarketData(),
-      makeAssumptions({ terminalValue: { method: 'exitMultiple', perpetuityGrowthRate: 0.09, exitMultiple: 10 } }),
+      makeAssumptions({
+        terminalValue: { method: 'exitMultiple', perpetuityGrowthRate: 0.09, exitMultiple: 10 },
+      }),
       0.09,
     );
     expect(issues.some((i) => i.field === 'terminalValue.perpetuityGrowthRate')).toBe(false);
@@ -129,21 +177,50 @@ describe('validateDcfInputs', () => {
 
   describe('null-WACC message specificity (given the full WaccResult breakdown)', () => {
     it('falls back to the generic message when no WaccResult is supplied', () => {
-      const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null);
+      const issues = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+      );
       const waccIssue = issues.find((i) => i.field === 'wacc');
-      expect(waccIssue?.message).toBe('WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.');
+      expect(waccIssue?.message).toBe(
+        'WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.',
+      );
     });
 
     it('reports market capitalization specifically when that is the missing input', () => {
-      const wacc = makeWaccResult({ marketCapitalization: tag(null, 'actual'), equityWeight: tag(null, 'calculated'), debtWeight: tag(null, 'calculated'), wacc: tag(null, 'calculated') });
-      const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null, wacc);
+      const wacc = makeWaccResult({
+        marketCapitalization: tag(null, 'actual'),
+        equityWeight: tag(null, 'calculated'),
+        debtWeight: tag(null, 'calculated'),
+        wacc: tag(null, 'calculated'),
+      });
+      const issues = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+        wacc,
+      );
       const waccIssue = issues.find((i) => i.field === 'wacc');
       expect(waccIssue?.message).toMatch(/market capitalization is unavailable/);
     });
 
     it('reports total debt specifically when that is the missing input', () => {
-      const wacc = makeWaccResult({ totalDebt: tag(null, 'actual'), equityWeight: tag(null, 'calculated'), debtWeight: tag(null, 'calculated'), wacc: tag(null, 'calculated') });
-      const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null, wacc);
+      const wacc = makeWaccResult({
+        totalDebt: tag(null, 'actual'),
+        equityWeight: tag(null, 'calculated'),
+        debtWeight: tag(null, 'calculated'),
+        wacc: tag(null, 'calculated'),
+      });
+      const issues = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+        wacc,
+      );
       const waccIssue = issues.find((i) => i.field === 'wacc');
       expect(waccIssue?.message).toMatch(/total debt is unavailable/);
     });
@@ -155,7 +232,13 @@ describe('validateDcfInputs', () => {
         debtWeight: tag(0.0909, 'calculated'), // has debt — this is the branch that must fire, not the debt-free one
         wacc: tag(null, 'calculated'),
       });
-      const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null, wacc);
+      const issues = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+        wacc,
+      );
       const waccIssue = issues.find((i) => i.field === 'wacc');
       expect(waccIssue?.severity).toBe('ERROR'); // still blocking — WACC genuinely can't resolve without it
       expect(waccIssue?.assumptionRequired).toBe(true); // but distinguished from a genuine data-quality failure
@@ -166,12 +249,34 @@ describe('validateDcfInputs', () => {
     });
 
     it('does not mark market-cap-missing or total-debt-missing issues as an analyst assumption — those are genuine data gaps', () => {
-      const marketCapWacc = makeWaccResult({ marketCapitalization: tag(null, 'actual'), equityWeight: tag(null, 'calculated'), debtWeight: tag(null, 'calculated'), wacc: tag(null, 'calculated') });
-      const marketCapIssue = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null, marketCapWacc).find((i) => i.field === 'wacc');
+      const marketCapWacc = makeWaccResult({
+        marketCapitalization: tag(null, 'actual'),
+        equityWeight: tag(null, 'calculated'),
+        debtWeight: tag(null, 'calculated'),
+        wacc: tag(null, 'calculated'),
+      });
+      const marketCapIssue = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+        marketCapWacc,
+      ).find((i) => i.field === 'wacc');
       expect(marketCapIssue?.assumptionRequired).toBeFalsy();
 
-      const totalDebtWacc = makeWaccResult({ totalDebt: tag(null, 'actual'), equityWeight: tag(null, 'calculated'), debtWeight: tag(null, 'calculated'), wacc: tag(null, 'calculated') });
-      const totalDebtIssue = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), null, totalDebtWacc).find((i) => i.field === 'wacc');
+      const totalDebtWacc = makeWaccResult({
+        totalDebt: tag(null, 'actual'),
+        equityWeight: tag(null, 'calculated'),
+        debtWeight: tag(null, 'calculated'),
+        wacc: tag(null, 'calculated'),
+      });
+      const totalDebtIssue = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        null,
+        totalDebtWacc,
+      ).find((i) => i.field === 'wacc');
       expect(totalDebtIssue?.assumptionRequired).toBeFalsy();
     });
 
@@ -186,7 +291,13 @@ describe('validateDcfInputs', () => {
         equityWeight: tag(1, 'calculated'),
         wacc: tag(0.095, 'calculated'),
       });
-      const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions(), 0.095, wacc);
+      const issues = validateDcfInputs(
+        makeHistoricals(),
+        makeMarketData(),
+        makeAssumptions(),
+        0.095,
+        wacc,
+      );
       expect(issues.some((i) => i.field === 'wacc' && i.severity === 'ERROR')).toBe(false);
     });
   });
@@ -197,7 +308,12 @@ describe('validateDcfInputs', () => {
   });
 
   it('flags an out-of-range forecast horizon', () => {
-    const issues = validateDcfInputs(makeHistoricals(), makeMarketData(), makeAssumptions({ forecastYears: 4 as never }), 0.09);
+    const issues = validateDcfInputs(
+      makeHistoricals(),
+      makeMarketData(),
+      makeAssumptions({ forecastYears: 4 as never }),
+      0.09,
+    );
     expect(issues.some((i) => i.field === 'forecastYears')).toBe(true);
   });
 });

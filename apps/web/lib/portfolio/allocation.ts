@@ -18,7 +18,9 @@ export interface AllocationSlice {
   isConcentrated: boolean;
 }
 
-export function computeAllocation(holdings: Array<{ label: string | null; marketValue: number | null }>): AllocationSlice[] {
+export function computeAllocation(
+  holdings: Array<{ label: string | null; marketValue: number | null }>,
+): AllocationSlice[] {
   const totals = new Map<string, number>();
   let total = 0;
 

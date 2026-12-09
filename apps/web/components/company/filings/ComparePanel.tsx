@@ -22,7 +22,9 @@ interface ComparePanelProps {
 
 function formatChange(change: number | null, kind: 'growth' | 'points'): string {
   if (change === null) return '—';
-  return kind === 'points' ? `${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)}pp` : formatPercent(change * 100);
+  return kind === 'points'
+    ? `${change >= 0 ? '+' : ''}${(change * 100).toFixed(1)}pp`
+    : formatPercent(change * 100);
 }
 
 export function ComparePanel({
@@ -40,7 +42,8 @@ export function ComparePanel({
   // A FAILED row cached from before AI was disabled is treated as if
   // nothing had been generated — a visitor never sees an API-key failure
   // message. A SUCCESS row is always shown regardless of current configuration.
-  const displayComparison = comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
+  const displayComparison =
+    comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
 
   async function handleGenerate(regenerate: boolean) {
     if (!previousFiling) return;
@@ -61,12 +64,14 @@ export function ComparePanel({
       <h2 className="text-ink font-serif text-lg font-semibold">Compare with Previous Filing</h2>
 
       {!previousFiling ? (
-        <p className="text-ink/50 mt-2 text-sm">No prior {currentFormType} was found for this company to compare against.</p>
+        <p className="text-ink/50 mt-2 text-sm">
+          No prior {currentFormType} was found for this company to compare against.
+        </p>
       ) : (
         <>
           <p className="text-ink/50 mt-1 text-sm">
-            {currentFormType} filed {formatDate(currentFilingDate)} vs. {previousFiling.formType} filed{' '}
-            {formatDate(previousFiling.filingDate)}
+            {currentFormType} filed {formatDate(currentFilingDate)} vs. {previousFiling.formType}{' '}
+            filed {formatDate(previousFiling.filingDate)}
           </p>
 
           {aiConfigured && !displayComparison && (
@@ -80,7 +85,9 @@ export function ComparePanel({
             </button>
           )}
           {!aiConfigured && !displayComparison && (
-            <p className="text-ink/50 mt-2 text-sm">AI-generated comparison isn&apos;t enabled in this environment.</p>
+            <p className="text-ink/50 mt-2 text-sm">
+              AI-generated comparison isn&apos;t enabled in this environment.
+            </p>
           )}
 
           {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
@@ -98,10 +105,18 @@ export function ComparePanel({
                 <table className="w-full min-w-max border-collapse text-sm">
                   <thead>
                     <tr className="border-ink/10 border-b">
-                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Metric</th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Current</th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Prior</th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Change</th>
+                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                        Metric
+                      </th>
+                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                        Current
+                      </th>
+                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                        Prior
+                      </th>
+                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                        Change
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -122,7 +137,8 @@ export function ComparePanel({
                   </tbody>
                 </table>
                 <p className="text-ink/40 border-ink/10 border-t px-4 py-2 text-xs">
-                  Computed directly from Atlas&apos;s stored financial statements — not AI-generated.
+                  Computed directly from Atlas&apos;s stored financial statements — not
+                  AI-generated.
                 </p>
               </div>
 
@@ -192,7 +208,9 @@ export function ComparePanel({
                   </div>
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Management Commentary Changes</h3>
+                    <h3 className="text-ink text-sm font-semibold">
+                      Management Commentary Changes
+                    </h3>
                     {displayComparison.managementCommentaryChanges.length === 0 ? (
                       <p className="text-ink/40 mt-2 text-xs">None identified.</p>
                     ) : (

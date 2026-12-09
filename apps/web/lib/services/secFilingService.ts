@@ -8,10 +8,21 @@ import type {
 } from '@prisma/client';
 import { db } from '@/lib/db';
 import { ensureCompanyByTicker } from '@/lib/services/companyService';
-import { buildFilingUrl, getFilingDocument, getSubmissions, resolveCik, SecNotFoundError } from '@/lib/providers/secEdgar';
+import {
+  buildFilingUrl,
+  getFilingDocument,
+  getSubmissions,
+  resolveCik,
+  SecNotFoundError,
+} from '@/lib/providers/secEdgar';
 import { classifyFormType, type SecFilingTypeValue } from '@/lib/sec/types';
 import { extractTextBlocks } from '@/lib/sec/htmlExtraction';
-import { extractEightKSections, extractTenKSections, extractTenQSections, type ExtractedSection } from '@/lib/sec/sectionExtraction';
+import {
+  extractEightKSections,
+  extractTenKSections,
+  extractTenQSections,
+  type ExtractedSection,
+} from '@/lib/sec/sectionExtraction';
 import { cleanSectionText } from '@/lib/sec/textCleaning';
 import { searchSections, type FilingSearchResult } from '@/lib/sec/search';
 import { computeFinancialChanges, type FinancialSnapshot } from '@/lib/sec/financialChanges';
@@ -32,7 +43,13 @@ import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
 // Filing metadata changes rarely (a company doesn't refile); a long TTL
 // avoids re-hitting SEC's submissions endpoint on every page view.
 const FILING_LIST_TTL_MS = 6 * 60 * 60 * 1000;
-const SUPPORTED_FORM_TYPES: SecFilingTypeValue[] = ['TEN_K', 'TEN_Q', 'EIGHT_K', 'DEF_14A', 'TWENTY_F'];
+const SUPPORTED_FORM_TYPES: SecFilingTypeValue[] = [
+  'TEN_K',
+  'TEN_Q',
+  'EIGHT_K',
+  'DEF_14A',
+  'TWENTY_F',
+];
 const MAX_SYNCED_FILINGS = 60;
 
 export class FilingNotFoundError extends Error {
@@ -56,7 +73,9 @@ export class CompanyFilingsNotFoundError extends Error {
 async function syncFilingsFromSec(companyId: string, ticker: string): Promise<void> {
   const identity = await resolveCik(ticker);
   if (!identity) {
-    throw new CompanyFilingsNotFoundError(`SEC EDGAR has no filer registered for ticker "${ticker}".`);
+    throw new CompanyFilingsNotFoundError(
+      `SEC EDGAR has no filer registered for ticker "${ticker}".`,
+    );
   }
 
   await db.company.update({ where: { id: companyId }, data: { cik: identity.cik } });
@@ -109,7 +128,10 @@ export interface FilingListFilters {
 /** Returns a company's filing history, syncing from SEC first if the local
  * copy is stale or missing. Throws CompanyFilingsNotFoundError if SEC has no
  * filer for the ticker at all. */
-export async function listFilings(rawTicker: string, filters: FilingListFilters = {}): Promise<PrismaSecFiling[]> {
+export async function listFilings(
+  rawTicker: string,
+  filters: FilingListFilters = {},
+): Promise<PrismaSecFiling[]> {
   const ticker = rawTicker.trim().toUpperCase();
   const company = await ensureCompanyByTicker(ticker);
 
@@ -118,7 +140,9 @@ export async function listFilings(rawTicker: string, filters: FilingListFilters 
     orderBy: { createdAt: 'desc' },
     select: { createdAt: true },
   });
-  const isFresh = Boolean(mostRecentSync && Date.now() - mostRecentSync.createdAt.getTime() < FILING_LIST_TTL_MS);
+  const isFresh = Boolean(
+    mostRecentSync && Date.now() - mostRecentSync.createdAt.getTime() < FILING_LIST_TTL_MS,
+  );
 
   if (!isFresh) {
     await syncFilingsFromSec(company.id, ticker);
@@ -175,12 +199,18 @@ export async function processFiling(filingId: string): Promise<PrismaSecFiling> 
 
   if (filing.processingStatus === 'COMPLETE') return filing;
 
-  await db.secFiling.update({ where: { id: filingId }, data: { processingStatus: 'FETCHING' as PrismaFilingProcessingStatus, processingError: null } });
+  await db.secFiling.update({
+    where: { id: filingId },
+    data: { processingStatus: 'FETCHING' as PrismaFilingProcessingStatus, processingError: null },
+  });
 
   try {
     const html = await getFilingDocument(filing.secUrl);
 
-    await db.secFiling.update({ where: { id: filingId }, data: { processingStatus: 'EXTRACTING' as PrismaFilingProcessingStatus } });
+    await db.secFiling.update({
+      where: { id: filingId },
+      data: { processingStatus: 'EXTRACTING' as PrismaFilingProcessingStatus },
+    });
     const rawSections = extractSectionsFor(filing.filingType, html);
 
     await db.$transaction(async (tx) => {
@@ -206,14 +236,20 @@ export async function processFiling(filingId: string): Promise<PrismaSecFiling> 
 
       await tx.secFiling.update({
         where: { id: filingId },
-        data: { processingStatus: 'COMPLETE' as PrismaFilingProcessingStatus, processingError: null },
+        data: {
+          processingStatus: 'COMPLETE' as PrismaFilingProcessingStatus,
+          processingError: null,
+        },
       });
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error processing filing';
     await db.secFiling.update({
       where: { id: filingId },
-      data: { processingStatus: 'FAILED' as PrismaFilingProcessingStatus, processingError: message },
+      data: {
+        processingStatus: 'FAILED' as PrismaFilingProcessingStatus,
+        processingError: message,
+      },
     });
   }
 
@@ -243,7 +279,10 @@ export async function getFilingWithSections(filingId: string): Promise<FilingWit
     filing = await processFiling(filingId);
   }
 
-  const sections = await db.filingSection.findMany({ where: { filingId }, orderBy: { orderIndex: 'asc' } });
+  const sections = await db.filingSection.findMany({
+    where: { filingId },
+    orderBy: { orderIndex: 'asc' },
+  });
   return { filing, sections };
 }
 
@@ -265,7 +304,10 @@ async function findMatchingFinancialPeriod(
   const periodType = filing.filingType === 'TEN_Q' ? 'QUARTERLY' : 'ANNUAL';
   const include = { incomeStatement: true, balanceSheet: true, cashFlowStatement: true } as const;
 
-  const exact = await db.financialPeriod.findFirst({ where: { companyId, periodType, periodEnd: filing.periodEnd }, include });
+  const exact = await db.financialPeriod.findFirst({
+    where: { companyId, periodType, periodEnd: filing.periodEnd },
+    include,
+  });
   if (exact) return exact;
 
   // Best-effort fallback for a near-miss date (e.g. SEC's reportDate vs. the
@@ -294,7 +336,12 @@ function toSnapshot(period: FinancialPeriodWithStatements | null): FinancialSnap
     operatingIncome: period?.incomeStatement?.operatingIncome ?? null,
     netIncome: period?.incomeStatement?.netIncome ?? null,
     cash: period?.balanceSheet?.cashAndEquivalents ?? null,
-    totalDebt: period ? sumTotalDebt(period.balanceSheet?.shortTermDebt ?? null, period.balanceSheet?.longTermDebt ?? null) : null,
+    totalDebt: period
+      ? sumTotalDebt(
+          period.balanceSheet?.shortTermDebt ?? null,
+          period.balanceSheet?.longTermDebt ?? null,
+        )
+      : null,
   };
 }
 
@@ -310,11 +357,17 @@ function formatPercent(value: number | null): string {
 /** Builds a short, plain-text summary of already-computed financial figures
  * for the AI prompt — the model reads verified numbers, it never computes
  * or transcribes them itself. */
-function buildFinancialContextText(current: FinancialPeriodWithStatements, prior: FinancialPeriodWithStatements | null): string {
+function buildFinancialContextText(
+  current: FinancialPeriodWithStatements,
+  prior: FinancialPeriodWithStatements | null,
+): string {
   const revenue = current.incomeStatement?.revenue ?? null;
   const priorRevenue = prior?.incomeStatement?.revenue ?? null;
   const margin = operatingMargin(current.incomeStatement?.operatingIncome ?? null, revenue);
-  const debt = sumTotalDebt(current.balanceSheet?.shortTermDebt ?? null, current.balanceSheet?.longTermDebt ?? null);
+  const debt = sumTotalDebt(
+    current.balanceSheet?.shortTermDebt ?? null,
+    current.balanceSheet?.longTermDebt ?? null,
+  );
 
   return [
     `Revenue: ${formatMoney(revenue)}${priorRevenue !== null ? ` (${formatPercent(growthRate(revenue, priorRevenue))} YoY)` : ''}`,
@@ -340,7 +393,10 @@ export interface AnalyzeFilingOptions {
  * status FAILED) so a persistent failure (e.g. no API key) doesn't retry on
  * every page view either; the user must explicitly regenerate to retry.
  */
-export async function getOrCreateFilingAnalysis(filingId: string, options: AnalyzeFilingOptions = {}) {
+export async function getOrCreateFilingAnalysis(
+  filingId: string,
+  options: AnalyzeFilingOptions = {},
+) {
   const existing = await db.filingAnalysis.findUnique({ where: { filingId } });
   if (existing && !options.regenerate) return existing;
 
@@ -352,7 +408,10 @@ export async function getOrCreateFilingAnalysis(filingId: string, options: Analy
   const company = await db.company.findUniqueOrThrow({ where: { id: filing.companyId } });
   const matchingPeriod = await findMatchingFinancialPeriod(filing.companyId, filing);
   const financialContext = matchingPeriod
-    ? buildFinancialContextText(matchingPeriod, await findPriorFinancialPeriod(filing.companyId, matchingPeriod))
+    ? buildFinancialContextText(
+        matchingPeriod,
+        await findPriorFinancialPeriod(filing.companyId, matchingPeriod),
+      )
     : undefined;
 
   try {
@@ -360,7 +419,11 @@ export async function getOrCreateFilingAnalysis(filingId: string, options: Analy
       companyName: company.name,
       formType: filing.formType,
       filingDate: filing.filingDate.toISOString().slice(0, 10),
-      sections: sections.map((s) => ({ sectionType: s.sectionType, title: s.title, content: s.content })),
+      sections: sections.map((s) => ({
+        sectionType: s.sectionType,
+        title: s.title,
+        content: s.content,
+      })),
       financialContext,
     });
 
@@ -424,7 +487,12 @@ export async function getOrCreateFilingAnalysis(filingId: string, options: Analy
  * comparison target ("2025 10-K vs. 2024 10-K"). */
 export async function findPreviousFiling(filing: PrismaSecFiling): Promise<PrismaSecFiling | null> {
   return db.secFiling.findFirst({
-    where: { companyId: filing.companyId, filingType: filing.filingType, filingDate: { lt: filing.filingDate }, id: { not: filing.id } },
+    where: {
+      companyId: filing.companyId,
+      filingType: filing.filingType,
+      filingDate: { lt: filing.filingDate },
+      id: { not: filing.id },
+    },
     orderBy: { filingDate: 'desc' },
   });
 }
@@ -466,7 +534,10 @@ export async function getOrCreateFilingComparison(
   // Cast once here — Prisma's Json input type requires an index signature a
   // hand-written interface doesn't structurally have, the same pattern
   // financialDataService.ts uses for its `warnings` Json column.
-  const financialChanges = computeFinancialChanges(toSnapshot(currentPeriod), toSnapshot(priorPeriod)) as unknown as Prisma.InputJsonValue;
+  const financialChanges = computeFinancialChanges(
+    toSnapshot(currentPeriod),
+    toSnapshot(priorPeriod),
+  ) as unknown as Prisma.InputJsonValue;
 
   try {
     const result = await runAiComparison({
@@ -475,8 +546,16 @@ export async function getOrCreateFilingComparison(
       currentFilingDate: current.filing.filingDate.toISOString().slice(0, 10),
       priorFormType: prior.filing.formType,
       priorFilingDate: prior.filing.filingDate.toISOString().slice(0, 10),
-      currentSections: current.sections.map((s) => ({ sectionType: s.sectionType, title: s.title, content: s.content })),
-      priorSections: prior.sections.map((s) => ({ sectionType: s.sectionType, title: s.title, content: s.content })),
+      currentSections: current.sections.map((s) => ({
+        sectionType: s.sectionType,
+        title: s.title,
+        content: s.content,
+      })),
+      priorSections: prior.sections.map((s) => ({
+        sectionType: s.sectionType,
+        title: s.title,
+        content: s.content,
+      })),
     });
 
     return db.filingComparison.upsert({
@@ -534,9 +613,17 @@ export async function getOrCreateFilingComparison(
 // ---------------------------------------------------------------------------
 
 export async function searchFiling(filingId: string, query: string): Promise<FilingSearchResult[]> {
-  const sections = await db.filingSection.findMany({ where: { filingId }, orderBy: { orderIndex: 'asc' } });
+  const sections = await db.filingSection.findMany({
+    where: { filingId },
+    orderBy: { orderIndex: 'asc' },
+  });
   return searchSections(
-    sections.map((s) => ({ sectionType: s.sectionType, title: s.title, anchor: s.anchor, content: s.content })),
+    sections.map((s) => ({
+      sectionType: s.sectionType,
+      title: s.title,
+      anchor: s.anchor,
+      content: s.content,
+    })),
     query,
   );
 }
@@ -551,7 +638,9 @@ export async function getExistingAnalysis(filingId: string) {
 }
 
 export async function getExistingComparison(filingId: string, previousFilingId: string) {
-  return db.filingComparison.findUnique({ where: { filingId_previousFilingId: { filingId, previousFilingId } } });
+  return db.filingComparison.findUnique({
+    where: { filingId_previousFilingId: { filingId, previousFilingId } },
+  });
 }
 
 // Re-exported so API routes can distinguish "SEC has no such filer" without

@@ -26,7 +26,9 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('sends only prepared-remarks and Q&A segments, excluding opening remarks', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
+    const spy = vi
+      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
       companyName: 'Acme Corp',
@@ -34,8 +36,22 @@ describe('analyzeEarningsCall', () => {
       fiscalQuarter: 3,
       callDate: '2025-08-01',
       segments: [
-        { section: 'OPENING_REMARKS', speakerName: 'Operator', speakerRole: null, speakerType: 'OPERATOR', text: 'Welcome everyone.', anchor: 'segment-0' },
-        { section: 'PREPARED_REMARKS', speakerName: 'Alex Chen', speakerRole: 'CEO', speakerType: 'EXECUTIVE', text: 'We had a strong quarter.', anchor: 'segment-1' },
+        {
+          section: 'OPENING_REMARKS',
+          speakerName: 'Operator',
+          speakerRole: null,
+          speakerType: 'OPERATOR',
+          text: 'Welcome everyone.',
+          anchor: 'segment-0',
+        },
+        {
+          section: 'PREPARED_REMARKS',
+          speakerName: 'Alex Chen',
+          speakerRole: 'CEO',
+          speakerType: 'EXECUTIVE',
+          text: 'We had a strong quarter.',
+          anchor: 'segment-1',
+        },
       ],
     });
 
@@ -45,7 +61,9 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('formats the speaker label with role for citation', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
+    const spy = vi
+      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
       companyName: 'Acme Corp',
@@ -53,7 +71,14 @@ describe('analyzeEarningsCall', () => {
       fiscalQuarter: 3,
       callDate: null,
       segments: [
-        { section: 'QA', speakerName: 'Sam Patel', speakerRole: 'Meridian Securities', speakerType: 'ANALYST', text: 'How is demand?', anchor: 'segment-5' },
+        {
+          section: 'QA',
+          speakerName: 'Sam Patel',
+          speakerRole: 'Meridian Securities',
+          speakerType: 'ANALYST',
+          text: 'How is demand?',
+          anchor: 'segment-5',
+        },
       ],
     });
 
@@ -62,14 +87,25 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('includes the computed financial context block when provided', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
+    const spy = vi
+      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
       companyName: 'Acme Corp',
       fiscalYear: 2025,
       fiscalQuarter: 3,
       callDate: null,
-      segments: [{ section: 'PREPARED_REMARKS', speakerName: 'Alex Chen', speakerRole: null, speakerType: 'EXECUTIVE', text: 'Revenue grew.', anchor: 'segment-1' }],
+      segments: [
+        {
+          section: 'PREPARED_REMARKS',
+          speakerName: 'Alex Chen',
+          speakerRole: null,
+          speakerType: 'EXECUTIVE',
+          text: 'Revenue grew.',
+          anchor: 'segment-1',
+        },
+      ],
       financialContext: 'Revenue: $4.2B (+14% YoY)',
     });
 
@@ -78,14 +114,25 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('returns the validated payload and token usage', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+      validAnalysisResponse(),
+    );
 
     const result = await analyzeEarningsCall({
       companyName: 'Acme Corp',
       fiscalYear: 2025,
       fiscalQuarter: 3,
       callDate: null,
-      segments: [{ section: 'PREPARED_REMARKS', speakerName: 'Alex Chen', speakerRole: null, speakerType: 'EXECUTIVE', text: 'Revenue grew.', anchor: 'segment-1' }],
+      segments: [
+        {
+          section: 'PREPARED_REMARKS',
+          speakerName: 'Alex Chen',
+          speakerRole: null,
+          speakerType: 'EXECUTIVE',
+          text: 'Revenue grew.',
+          anchor: 'segment-1',
+        },
+      ],
     });
 
     expect(result.payload.summary).toBe('Strong quarter with accelerating demand.');
@@ -93,7 +140,9 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('propagates AiNotConfiguredError untouched when no API key is set', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(new anthropicClient.AiNotConfiguredError());
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
+      new anthropicClient.AiNotConfiguredError(),
+    );
 
     await expect(
       analyzeEarningsCall({
@@ -101,7 +150,16 @@ describe('analyzeEarningsCall', () => {
         fiscalYear: 2025,
         fiscalQuarter: 3,
         callDate: null,
-        segments: [{ section: 'PREPARED_REMARKS', speakerName: 'Alex Chen', speakerRole: null, speakerType: 'EXECUTIVE', text: 'x', anchor: 'segment-1' }],
+        segments: [
+          {
+            section: 'PREPARED_REMARKS',
+            speakerName: 'Alex Chen',
+            speakerRole: null,
+            speakerType: 'EXECUTIVE',
+            text: 'x',
+            anchor: 'segment-1',
+          },
+        ],
       }),
     ).rejects.toBeInstanceOf(anthropicClient.AiNotConfiguredError);
   });

@@ -2,7 +2,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
 
-vi.mock('@/lib/services/researchEventDetectionService', () => ({ runResearchEventDetection: vi.fn().mockResolvedValue({ created: 0, updated: 0, unchanged: 0 }) }));
+vi.mock('@/lib/services/researchEventDetectionService', () => ({
+  runResearchEventDetection: vi.fn().mockResolvedValue({ created: 0, updated: 0, unchanged: 0 }),
+}));
 
 import { runResearchEventDetection } from '@/lib/services/researchEventDetectionService';
 import {
@@ -30,10 +32,23 @@ async function makeUser(suffix: string) {
 }
 
 async function makeCompany(ticker: string) {
-  return db.company.upsert({ where: { ticker }, create: { ticker, name: `${ticker} Inc.` }, update: { researchEventsSyncedAt: new Date() } });
+  return db.company.upsert({
+    where: { ticker },
+    create: { ticker, name: `${ticker} Inc.` },
+    update: { researchEventsSyncedAt: new Date() },
+  });
 }
 
-async function makeEvent(companyId: string, overrides: Partial<{ dedupeKey: string; category: 'SEC_FILING' | 'EARNINGS' | 'FINANCIAL' | 'VALUATION' | 'CORPORATE_EVENT'; type: 'NEW_FILING' | 'GUIDANCE_CHANGE'; materiality: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; eventDate: Date }> = {}) {
+async function makeEvent(
+  companyId: string,
+  overrides: Partial<{
+    dedupeKey: string;
+    category: 'SEC_FILING' | 'EARNINGS' | 'FINANCIAL' | 'VALUATION' | 'CORPORATE_EVENT';
+    type: 'NEW_FILING' | 'GUIDANCE_CHANGE';
+    materiality: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    eventDate: Date;
+  }> = {},
+) {
   return db.researchEvent.create({
     data: {
       companyId,
@@ -60,7 +75,9 @@ describe('researchEventFeedService', () => {
   afterAll(cleanup);
   afterEach(async () => {
     vi.mocked(runResearchEventDetection).mockClear();
-    await db.researchEvent.deleteMany({ where: { company: { ticker: { in: [TICKER_A, TICKER_B] } } } });
+    await db.researchEvent.deleteMany({
+      where: { company: { ticker: { in: [TICKER_A, TICKER_B] } } },
+    });
   });
 
   it('returns an empty feed for a user with no followed companies', async () => {
@@ -75,7 +92,9 @@ describe('researchEventFeedService', () => {
     await makeEvent(companyA.id);
 
     const watchlist = await db.watchlist.create({ data: { userId: userA.id, name: 'Watch' } });
-    await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: companyA.id, orderIndex: 0 } });
+    await db.watchlistCompany.create({
+      data: { watchlistId: watchlist.id, companyId: companyA.id, orderIndex: 0 },
+    });
 
     const feedA = await getResearchFeed(userA.id);
     const feedB = await getResearchFeed(userB.id);
@@ -89,10 +108,20 @@ describe('researchEventFeedService', () => {
     const user = await makeUser('filters');
     const company = await makeCompany(TICKER_A);
     const watchlist = await db.watchlist.create({ data: { userId: user.id, name: 'Watch' } });
-    await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 } });
+    await db.watchlistCompany.create({
+      data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 },
+    });
 
-    const low = await makeEvent(company.id, { materiality: 'LOW', category: 'SEC_FILING', type: 'NEW_FILING' });
-    const high = await makeEvent(company.id, { materiality: 'HIGH', category: 'EARNINGS', type: 'GUIDANCE_CHANGE' });
+    const low = await makeEvent(company.id, {
+      materiality: 'LOW',
+      category: 'SEC_FILING',
+      type: 'NEW_FILING',
+    });
+    const high = await makeEvent(company.id, {
+      materiality: 'HIGH',
+      category: 'EARNINGS',
+      type: 'GUIDANCE_CHANGE',
+    });
     await markResearchEventRead(user.id, low.id);
 
     const highOnly = await getResearchFeed(user.id, { minMateriality: 'HIGH' });
@@ -116,7 +145,9 @@ describe('researchEventFeedService', () => {
 
     for (const user of [userA, userB]) {
       const watchlist = await db.watchlist.create({ data: { userId: user.id, name: 'Watch' } });
-      await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 } });
+      await db.watchlistCompany.create({
+        data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 },
+      });
     }
 
     await markResearchEventRead(userA.id, event.id);
@@ -135,7 +166,9 @@ describe('researchEventFeedService', () => {
     const user = await makeUser('markall');
     const company = await makeCompany(TICKER_A);
     const watchlist = await db.watchlist.create({ data: { userId: user.id, name: 'Watch' } });
-    await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 } });
+    await db.watchlistCompany.create({
+      data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 },
+    });
 
     await makeEvent(company.id);
     await makeEvent(company.id);
@@ -162,8 +195,21 @@ describe('researchEventFeedService', () => {
         dedupeKey: `detail:${Math.random()}`,
         eventDate: new Date(),
         sources: { create: [{ type: 'VALUATION', label: 'Atlas DCF Model' }] },
-        changes: { create: [{ metric: 'DCF Implied Price (Base)', unit: 'usd_per_share', previousValue: 100, currentValue: 120, changeAbsolute: 20, changePercent: 0.2 }] },
-        impacts: { create: [{ area: 'DCF', note: 'Potentially affects DCF revenue assumptions.' }] },
+        changes: {
+          create: [
+            {
+              metric: 'DCF Implied Price (Base)',
+              unit: 'usd_per_share',
+              previousValue: 100,
+              currentValue: 120,
+              changeAbsolute: 20,
+              changePercent: 0.2,
+            },
+          ],
+        },
+        impacts: {
+          create: [{ area: 'DCF', note: 'Potentially affects DCF revenue assumptions.' }],
+        },
       },
     });
 
@@ -178,13 +224,19 @@ describe('researchEventFeedService', () => {
 
   it('triggers detection only for stale companies when reading a timeline', async () => {
     const freshCompany = await makeCompany(TICKER_A);
-    await db.company.update({ where: { id: freshCompany.id }, data: { researchEventsSyncedAt: new Date() } });
+    await db.company.update({
+      where: { id: freshCompany.id },
+      data: { researchEventsSyncedAt: new Date() },
+    });
 
     await getCompanyTimeline(TICKER_A);
     expect(runResearchEventDetection).not.toHaveBeenCalled();
 
     const staleCompany = await makeCompany(TICKER_B);
-    await db.company.update({ where: { id: staleCompany.id }, data: { researchEventsSyncedAt: null } });
+    await db.company.update({
+      where: { id: staleCompany.id },
+      data: { researchEventsSyncedAt: null },
+    });
 
     await getCompanyTimeline(TICKER_B);
     expect(runResearchEventDetection).toHaveBeenCalledWith(TICKER_B);

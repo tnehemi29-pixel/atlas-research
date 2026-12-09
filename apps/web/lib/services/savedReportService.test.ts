@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
-import { listSavedReports, saveReport, SavedReportTargetNotFoundError, unsaveReport } from './savedReportService';
+import {
+  listSavedReports,
+  saveReport,
+  SavedReportTargetNotFoundError,
+  unsaveReport,
+} from './savedReportService';
 
 const TEST_EMAIL = 'zz-saved-report-test@example.com';
 const TICKER = 'ZZSAVEDREPORT';
@@ -12,8 +17,15 @@ async function makeUser(suffix: string) {
 }
 
 async function makeReport() {
-  const company = await db.company.upsert({ where: { ticker: TICKER }, create: { ticker: TICKER, name: 'Saved Report Co.' }, update: {} });
-  const latest = await db.researchReport.findFirst({ where: { companyId: company.id }, orderBy: { version: 'desc' } });
+  const company = await db.company.upsert({
+    where: { ticker: TICKER },
+    create: { ticker: TICKER, name: 'Saved Report Co.' },
+    update: {},
+  });
+  const latest = await db.researchReport.findFirst({
+    where: { companyId: company.id },
+    orderBy: { version: 'desc' },
+  });
   return db.researchReport.create({
     data: {
       companyId: company.id,
@@ -69,7 +81,10 @@ describe('savedReportService', () => {
     expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
     const ids = new Set(
       results
-        .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof saveReport>>> => r.status === 'fulfilled')
+        .filter(
+          (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof saveReport>>> =>
+            r.status === 'fulfilled',
+        )
         .map((r) => r.value.id),
     );
     expect(ids.size).toBe(1);
@@ -78,7 +93,9 @@ describe('savedReportService', () => {
 
   it('throws for a nonexistent report id', async () => {
     const user = await makeUser('missing');
-    await expect(saveReport(user.id, 'does-not-exist')).rejects.toBeInstanceOf(SavedReportTargetNotFoundError);
+    await expect(saveReport(user.id, 'does-not-exist')).rejects.toBeInstanceOf(
+      SavedReportTargetNotFoundError,
+    );
   });
 
   it("never lets User B unsave User A's bookmark", async () => {

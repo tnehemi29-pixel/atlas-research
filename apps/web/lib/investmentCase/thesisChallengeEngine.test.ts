@@ -66,8 +66,24 @@ describe('evaluateAssumptionChallenge', () => {
 describe('evaluateThesisChallenges', () => {
   it('filters out non-firing assumptions and returns only real challenges', () => {
     const challenges = evaluateThesisChallenges([
-      { metric: 'REVENUE_GROWTH', label: 'Revenue Growth', assumptionValue: 0.15, unit: 'ratio', liveValue: 0.1, source: 'Guidance', affectedAreas: ['DCF'] },
-      { metric: 'FCF_MARGIN', label: 'FCF Margin', assumptionValue: 0.2, unit: 'ratio', liveValue: 0.201, source: 'Fundamentals', affectedAreas: ['DCF'] },
+      {
+        metric: 'REVENUE_GROWTH',
+        label: 'Revenue Growth',
+        assumptionValue: 0.15,
+        unit: 'ratio',
+        liveValue: 0.1,
+        source: 'Guidance',
+        affectedAreas: ['DCF'],
+      },
+      {
+        metric: 'FCF_MARGIN',
+        label: 'FCF Margin',
+        assumptionValue: 0.2,
+        unit: 'ratio',
+        liveValue: 0.201,
+        source: 'Fundamentals',
+        affectedAreas: ['DCF'],
+      },
     ]);
     expect(challenges).toHaveLength(1);
     expect(challenges[0]?.metric).toBe('REVENUE_GROWTH');

@@ -11,10 +11,14 @@ export async function GET(request: NextRequest) {
   const ticker = request.nextUrl.searchParams.get('ticker');
   const asOfDate = request.nextUrl.searchParams.get('asOfDate');
   if (!ticker || !asOfDate) {
-    return NextResponse.json({ error: 'ticker and asOfDate query parameters are required.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'ticker and asOfDate query parameters are required.' },
+      { status: 400 },
+    );
   }
 
   const snapshot = await getSnapshotAsOf(ticker, asOfDate);
-  if (!snapshot) return NextResponse.json({ error: `Unknown ticker "${ticker}".` }, { status: 404 });
+  if (!snapshot)
+    return NextResponse.json({ error: `Unknown ticker "${ticker}".` }, { status: 404 });
   return NextResponse.json(snapshot);
 }

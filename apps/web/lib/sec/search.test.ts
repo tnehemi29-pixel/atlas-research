@@ -40,8 +40,16 @@ describe('searchSections', () => {
 
   it('finds matches across multiple sections and preserves section identity', () => {
     const sections = [
-      section({ sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'A liquidity risk exists.' }),
-      section({ sectionType: 'LIQUIDITY', title: 'Liquidity and Capital Resources', content: 'Our liquidity position is strong.' }),
+      section({
+        sectionType: 'RISK_FACTORS',
+        title: 'Item 1A. Risk Factors',
+        content: 'A liquidity risk exists.',
+      }),
+      section({
+        sectionType: 'LIQUIDITY',
+        title: 'Liquidity and Capital Resources',
+        content: 'Our liquidity position is strong.',
+      }),
     ];
     const results = searchSections(sections, 'liquidity');
     expect(results).toHaveLength(2);

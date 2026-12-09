@@ -144,7 +144,12 @@ describe('buildValuationMetrics', () => {
   });
 
   it('carries the financialsAsOf timestamp through when provided', () => {
-    const metrics = buildValuationMetrics(makeOverview(), makePeriod(), null, '2024-03-01T00:00:00.000Z');
+    const metrics = buildValuationMetrics(
+      makeOverview(),
+      makePeriod(),
+      null,
+      '2024-03-01T00:00:00.000Z',
+    );
     expect(metrics.financialsAsOf).toBe('2024-03-01T00:00:00.000Z');
   });
 });

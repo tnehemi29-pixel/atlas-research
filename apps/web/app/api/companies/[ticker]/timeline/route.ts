@@ -4,7 +4,13 @@ import { getCompanyTimeline } from '@/lib/services/researchEventFeedService';
 
 export const dynamic = 'force-dynamic';
 
-const CATEGORIES: ResearchEventCategory[] = ['SEC_FILING', 'EARNINGS', 'FINANCIAL', 'VALUATION', 'CORPORATE_EVENT'];
+const CATEGORIES: ResearchEventCategory[] = [
+  'SEC_FILING',
+  'EARNINGS',
+  'FINANCIAL',
+  'VALUATION',
+  'CORPORATE_EVENT',
+];
 
 /** GET /api/companies/[ticker]/timeline?category= — every research event
  * detected for this company, global data (no auth required, matches every

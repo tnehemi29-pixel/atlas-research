@@ -15,7 +15,10 @@ export class InvestmentCaseRiskNotFoundError extends Error {
 
 export async function listRisks(userId: string, caseId: string): Promise<InvestmentCaseRisk[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseRisk.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { createdAt: 'desc' } });
+  return db.investmentCaseRisk.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 export interface CreateRiskInput {
@@ -27,7 +30,11 @@ export interface CreateRiskInput {
   mitigation?: string | null;
 }
 
-export async function createRisk(userId: string, caseId: string, input: CreateRiskInput): Promise<InvestmentCaseRisk> {
+export async function createRisk(
+  userId: string,
+  caseId: string,
+  input: CreateRiskInput,
+): Promise<InvestmentCaseRisk> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   return db.investmentCaseRisk.create({
     data: {
@@ -51,15 +58,24 @@ export interface UpdateRiskInput {
   mitigation?: string | null;
 }
 
-export async function updateRisk(userId: string, caseId: string, riskId: string, input: UpdateRiskInput): Promise<InvestmentCaseRisk> {
+export async function updateRisk(
+  userId: string,
+  caseId: string,
+  riskId: string,
+  input: UpdateRiskInput,
+): Promise<InvestmentCaseRisk> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const existing = await db.investmentCaseRisk.findFirst({ where: { id: riskId, investmentCaseId: investmentCase.id } });
+  const existing = await db.investmentCaseRisk.findFirst({
+    where: { id: riskId, investmentCaseId: investmentCase.id },
+  });
   if (!existing) throw new InvestmentCaseRiskNotFoundError();
   return db.investmentCaseRisk.update({ where: { id: riskId }, data: input });
 }
 
 export async function deleteRisk(userId: string, caseId: string, riskId: string): Promise<void> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const result = await db.investmentCaseRisk.deleteMany({ where: { id: riskId, investmentCaseId: investmentCase.id } });
+  const result = await db.investmentCaseRisk.deleteMany({
+    where: { id: riskId, investmentCaseId: investmentCase.id },
+  });
   if (result.count === 0) throw new InvestmentCaseRiskNotFoundError();
 }

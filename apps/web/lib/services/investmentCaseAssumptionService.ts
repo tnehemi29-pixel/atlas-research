@@ -1,4 +1,10 @@
-import type { ConfidenceLevel, ContentOrigin, InvestmentAssumptionMetric, InvestmentCaseAssumption, InvestmentScenario } from '@prisma/client';
+import type {
+  ConfidenceLevel,
+  ContentOrigin,
+  InvestmentAssumptionMetric,
+  InvestmentCaseAssumption,
+  InvestmentScenario,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { getOwnedInvestmentCase } from '@/lib/services/investmentCaseService';
 
@@ -17,9 +23,15 @@ export class InvestmentCaseAssumptionNotFoundError extends Error {
   }
 }
 
-export async function listAssumptions(userId: string, caseId: string): Promise<InvestmentCaseAssumption[]> {
+export async function listAssumptions(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseAssumption[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseAssumption.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: [{ scenario: 'asc' }, { metric: 'asc' }] });
+  return db.investmentCaseAssumption.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: [{ scenario: 'asc' }, { metric: 'asc' }],
+  });
 }
 
 export interface SetAssumptionInput {
@@ -39,12 +51,22 @@ export interface SetAssumptionInput {
  * UI's assumption editor always calls this, never a raw create, so editing
  * "Revenue CAGR — Base" twice is one row with its value replaced, not two
  * competing rows. */
-export async function setAssumption(userId: string, caseId: string, input: SetAssumptionInput): Promise<InvestmentCaseAssumption> {
+export async function setAssumption(
+  userId: string,
+  caseId: string,
+  input: SetAssumptionInput,
+): Promise<InvestmentCaseAssumption> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   const scenario = input.scenario ?? 'BASE';
 
   return db.investmentCaseAssumption.upsert({
-    where: { investmentCaseId_metric_scenario: { investmentCaseId: investmentCase.id, metric: input.metric, scenario } },
+    where: {
+      investmentCaseId_metric_scenario: {
+        investmentCaseId: investmentCase.id,
+        metric: input.metric,
+        scenario,
+      },
+    },
     create: {
       investmentCaseId: investmentCase.id,
       metric: input.metric,
@@ -71,8 +93,14 @@ export async function setAssumption(userId: string, caseId: string, input: SetAs
   });
 }
 
-export async function deleteAssumption(userId: string, caseId: string, assumptionId: string): Promise<void> {
+export async function deleteAssumption(
+  userId: string,
+  caseId: string,
+  assumptionId: string,
+): Promise<void> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const result = await db.investmentCaseAssumption.deleteMany({ where: { id: assumptionId, investmentCaseId: investmentCase.id } });
+  const result = await db.investmentCaseAssumption.deleteMany({
+    where: { id: assumptionId, investmentCaseId: investmentCase.id },
+  });
   if (result.count === 0) throw new InvestmentCaseAssumptionNotFoundError();
 }

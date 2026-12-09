@@ -6,7 +6,11 @@ import { SourceCitation } from './SourceCitation';
  * 'Buy'/'Sell'/'Strong Buy'/'Strong Sell'." The schema itself has no field
  * for a recommendation; this just labels the five required, non-directive
  * framings the spec asks for. */
-export function ConclusionSection({ conclusion }: { conclusion: ResearchReportAiPayload['conclusion'] }) {
+export function ConclusionSection({
+  conclusion,
+}: {
+  conclusion: ResearchReportAiPayload['conclusion'];
+}) {
   const rows: Array<{ label: string; value: string }> = [
     { label: 'What Is Working', value: conclusion.what_is_working },
     { label: 'What Is Deteriorating', value: conclusion.what_is_deteriorating },
@@ -23,7 +27,9 @@ export function ConclusionSection({ conclusion }: { conclusion: ResearchReportAi
       <dl className="space-y-2.5">
         {rows.map((row) => (
           <div key={row.label}>
-            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{row.label}</dt>
+            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+              {row.label}
+            </dt>
             <dd className="text-ink/80 text-sm leading-relaxed">{row.value}</dd>
           </div>
         ))}

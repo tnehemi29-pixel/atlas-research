@@ -135,7 +135,7 @@ describe('runComps — manually verified end-to-end case', () => {
     expect(fullResult.peerQuality.peerCount).toBe(8);
   });
 
-  it('recomputes each peer\'s multiples independently rather than trusting caller input', () => {
+  it("recomputes each peer's multiples independently rather than trusting caller input", () => {
     const result = runComps({ target, peers: makePeers(false) });
     const peer1 = result.peers.find((p) => p.metrics.ticker === 'PEER1');
     expect(peer1?.multiples.evToRevenue.value).toBeCloseTo(10, 6);

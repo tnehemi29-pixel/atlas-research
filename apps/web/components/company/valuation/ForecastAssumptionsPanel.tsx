@@ -56,7 +56,11 @@ interface ForecastAssumptionsPanelProps {
   averages: HistoricalAverages;
 }
 
-export function ForecastAssumptionsPanel({ assumptions, onChange, averages }: ForecastAssumptionsPanelProps) {
+export function ForecastAssumptionsPanel({
+  assumptions,
+  onChange,
+  averages,
+}: ForecastAssumptionsPanelProps) {
   const years = Array.from({ length: assumptions.forecastYears }, (_, i) => i + 1);
 
   function updateRevenue(patch: Partial<RevenueAssumptions>) {
@@ -78,22 +82,26 @@ export function ForecastAssumptionsPanel({ assumptions, onChange, averages }: Fo
         <div>
           <h2 className="text-ink font-serif text-lg font-semibold">Forecast Assumptions</h2>
           <p className="text-ink/50 mt-1 text-xs">
-            Every figure below is editable. Nothing here is a prediction the model makes on its
-            own — it&apos;s what you tell the model to assume.
+            Every figure below is editable. Nothing here is a prediction the model makes on its own
+            — it&apos;s what you tell the model to assume.
           </p>
         </div>
         <SelectField
           label="Forecast Horizon"
           value={String(assumptions.forecastYears) as '3' | '5' | '7' | '10'}
           options={HORIZON_OPTIONS}
-          onChange={(value) => onChange({ ...assumptions, forecastYears: Number(value) as ForecastHorizon })}
+          onChange={(value) =>
+            onChange({ ...assumptions, forecastYears: Number(value) as ForecastHorizon })
+          }
         />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-ink text-sm font-semibold">Revenue Growth</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">{referenceNote('Historical average', averages.growth)}</p>
+          <p className="text-ink/40 mt-0.5 text-xs">
+            {referenceNote('Historical average', averages.growth)}
+          </p>
           <div className="mt-3 flex flex-col gap-3">
             <SelectField
               label="Method"
@@ -136,7 +144,9 @@ export function ForecastAssumptionsPanel({ assumptions, onChange, averages }: Fo
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-ink text-sm font-semibold">EBIT Margin</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">{referenceNote('Historical average', averages.margin)}</p>
+          <p className="text-ink/40 mt-0.5 text-xs">
+            {referenceNote('Historical average', averages.margin)}
+          </p>
           <div className="mt-3 flex flex-col gap-3">
             <SelectField
               label="Method"
@@ -170,7 +180,9 @@ export function ForecastAssumptionsPanel({ assumptions, onChange, averages }: Fo
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-ink text-sm font-semibold">Tax Rate</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">{referenceNote('Historical effective rate', averages.taxRate)}</p>
+          <p className="text-ink/40 mt-0.5 text-xs">
+            {referenceNote('Historical effective rate', averages.taxRate)}
+          </p>
           <div className="mt-3 flex flex-col gap-3">
             <SelectField
               label="Method"
@@ -222,7 +234,9 @@ function DriverCard({ title, referenceValue, driver, onChange }: DriverCardProps
   return (
     <div className="border-ink/10 bg-paper rounded-xl border p-4">
       <h3 className="text-ink text-sm font-semibold">{title}</h3>
-      <p className="text-ink/40 mt-0.5 text-xs">{referenceNote('Historical average', referenceValue)}</p>
+      <p className="text-ink/40 mt-0.5 text-xs">
+        {referenceNote('Historical average', referenceValue)}
+      </p>
       <div className="mt-3 flex flex-col gap-3">
         <SelectField
           label="Method"

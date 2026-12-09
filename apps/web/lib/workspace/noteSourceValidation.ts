@@ -27,7 +27,15 @@ export type NoteSourceType = (typeof NOTE_SOURCE_TYPES)[number];
 // types (financial statements, DCF assumptions, a general "other") have no
 // single persisted row to point at — a human-readable label is all that's
 // required, the same distinction Milestone 13's evidence validation draws.
-const ROW_BACKED_TYPES = new Set<NoteSourceType>(['TEN_K', 'TEN_Q', 'EIGHT_K', 'EARNINGS_CALL', 'RESEARCH_EVENT', 'RESEARCH_REPORT', 'INVESTMENT_CASE']);
+const ROW_BACKED_TYPES = new Set<NoteSourceType>([
+  'TEN_K',
+  'TEN_Q',
+  'EIGHT_K',
+  'EARNINGS_CALL',
+  'RESEARCH_EVENT',
+  'RESEARCH_REPORT',
+  'INVESTMENT_CASE',
+]);
 
 export function isRowBackedSourceType(sourceType: NoteSourceType): boolean {
   return ROW_BACKED_TYPES.has(sourceType);
@@ -48,7 +56,10 @@ export interface NoteSourceValidationResult {
  * source type (and, where the source type is company-scoped, that it
  * belongs to the note's own company) — pass `null` only when the source
  * type isn't row-backed, in which case it's ignored. */
-export function validateNoteSource(candidate: NoteSourceCandidate, exists: boolean | null): NoteSourceValidationResult {
+export function validateNoteSource(
+  candidate: NoteSourceCandidate,
+  exists: boolean | null,
+): NoteSourceValidationResult {
   if (!candidate.sourceLabel || candidate.sourceLabel.trim().length === 0) {
     return { valid: false, reason: 'A source must include a human-readable label.' };
   }
@@ -58,7 +69,10 @@ export function validateNoteSource(candidate: NoteSourceCandidate, exists: boole
   }
 
   if (!candidate.sourceId) {
-    return { valid: false, reason: `A ${candidate.sourceType} source must reference a real record id.` };
+    return {
+      valid: false,
+      reason: `A ${candidate.sourceType} source must reference a real record id.`,
+    };
   }
   if (exists === null) {
     return { valid: false, reason: 'Could not verify the referenced source exists.' };

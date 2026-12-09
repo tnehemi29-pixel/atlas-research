@@ -13,7 +13,18 @@ import {
 import { ApiError } from '@/lib/api/companies';
 import { ASSUMPTION_METRIC_LABELS } from '@/lib/investmentCase/assumptionLabels';
 
-const METRICS: InvestmentAssumptionMetricValue[] = ['REVENUE_GROWTH', 'REVENUE_CAGR', 'OPERATING_MARGIN', 'FCF_MARGIN', 'WACC', 'TERMINAL_GROWTH', 'EXIT_MULTIPLE', 'EPS_GROWTH', 'DEBT', 'SHARE_COUNT'];
+const METRICS: InvestmentAssumptionMetricValue[] = [
+  'REVENUE_GROWTH',
+  'REVENUE_CAGR',
+  'OPERATING_MARGIN',
+  'FCF_MARGIN',
+  'WACC',
+  'TERMINAL_GROWTH',
+  'EXIT_MULTIPLE',
+  'EPS_GROWTH',
+  'DEBT',
+  'SHARE_COUNT',
+];
 const COMPARATORS: { value: InvalidationComparatorValue; label: string }[] = [
   { value: 'LESS_THAN', label: 'is below' },
   { value: 'LESS_THAN_OR_EQUAL', label: 'is at or below' },
@@ -92,42 +103,78 @@ export function InvalidationCriteriaPanel({
     <section>
       <div className="flex items-center justify-between">
         <h2 className="text-ink font-serif text-lg">Invalidation Criteria</h2>
-        <button type="button" onClick={() => setShowForm((s) => !s)} className="text-accent text-sm font-medium">
+        <button
+          type="button"
+          onClick={() => setShowForm((s) => !s)}
+          className="text-accent text-sm font-medium"
+        >
           {showForm ? 'Cancel' : '+ Add Criterion'}
         </button>
       </div>
       <p className="text-ink/50 mt-1 text-sm">
-        Written down in advance. A live &quot;Potentially Met&quot; flag is only ever advisory — it never auto-invalidates
-        the thesis; you decide how to resolve it.
+        Written down in advance. A live &quot;Potentially Met&quot; flag is only ever advisory — it
+        never auto-invalidates the thesis; you decide how to resolve it.
       </p>
 
       {showForm && (
-        <form onSubmit={handleAdd} className="border-ink/10 bg-ink/[0.02] mt-4 space-y-3 rounded-lg border p-4">
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="Describe the criterion…" className="border-ink/15 bg-paper text-ink w-full rounded-lg border px-3 py-2 text-sm" />
+        <form
+          onSubmit={handleAdd}
+          className="border-ink/10 bg-ink/[0.02] mt-4 space-y-3 rounded-lg border p-4"
+        >
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+            placeholder="Describe the criterion…"
+            className="border-ink/15 bg-paper text-ink w-full rounded-lg border px-3 py-2 text-sm"
+          />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={quantitative} onChange={(e) => setQuantitative(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={quantitative}
+              onChange={(e) => setQuantitative(e.target.checked)}
+            />
             Machine-checkable against a metric (optional — otherwise purely qualitative)
           </label>
           {quantitative && (
             <div className="grid gap-3 sm:grid-cols-3">
-              <select value={metric} onChange={(e) => setMetric(e.target.value as InvestmentAssumptionMetricValue)} className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm">
+              <select
+                value={metric}
+                onChange={(e) => setMetric(e.target.value as InvestmentAssumptionMetricValue)}
+                className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm"
+              >
                 {METRICS.map((m) => (
                   <option key={m} value={m}>
                     {ASSUMPTION_METRIC_LABELS[m]}
                   </option>
                 ))}
               </select>
-              <select value={comparator} onChange={(e) => setComparator(e.target.value as InvalidationComparatorValue)} className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm">
+              <select
+                value={comparator}
+                onChange={(e) => setComparator(e.target.value as InvalidationComparatorValue)}
+                className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm"
+              >
                 {COMPARATORS.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
                   </option>
                 ))}
               </select>
-              <input type="number" step="any" value={threshold} onChange={(e) => setThreshold(e.target.value)} placeholder="Threshold" className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm" />
+              <input
+                type="number"
+                step="any"
+                value={threshold}
+                onChange={(e) => setThreshold(e.target.value)}
+                placeholder="Threshold"
+                className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-2 text-sm"
+              />
             </div>
           )}
-          <button type="submit" disabled={saving} className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={saving}
+            className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
             {saving ? 'Saving…' : 'Add Criterion'}
           </button>
         </form>
@@ -142,10 +189,17 @@ export function InvalidationCriteriaPanel({
             const evaluation = evaluationByCriterion.get(c.id);
             const potentiallyMet = evaluation?.potentiallyMet ?? false;
             return (
-              <li key={c.id} className={`rounded-lg border p-3 text-sm ${potentiallyMet ? 'border-red-300 bg-red-50' : 'border-ink/10'}`}>
+              <li
+                key={c.id}
+                className={`rounded-lg border p-3 text-sm ${potentiallyMet ? 'border-red-300 bg-red-50' : 'border-ink/10'}`}
+              >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-ink">{c.description}</p>
-                  <button type="button" onClick={() => handleDelete(c.id)} className="text-ink/30 shrink-0 text-xs hover:text-red-700">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(c.id)}
+                    className="text-ink/30 shrink-0 text-xs hover:text-red-700"
+                  >
                     Remove
                   </button>
                 </div>
@@ -156,11 +210,17 @@ export function InvalidationCriteriaPanel({
                   </p>
                 )}
                 {potentiallyMet && c.status !== 'RESOLVED' && (
-                  <button type="button" onClick={() => handleResolve(c.id)} className="text-accent mt-2 text-xs font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleResolve(c.id)}
+                    className="text-accent mt-2 text-xs font-medium"
+                  >
                     Mark Reviewed / Resolved
                   </button>
                 )}
-                {c.status === 'RESOLVED' && <span className="text-ink/30 mt-2 block text-xs">Resolved.</span>}
+                {c.status === 'RESOLVED' && (
+                  <span className="text-ink/30 mt-2 block text-xs">Resolved.</span>
+                )}
               </li>
             );
           })}

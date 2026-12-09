@@ -34,7 +34,12 @@ export interface ReconciliationCheck {
   detail: string;
 }
 
-function withinTolerance(actual: number, expected: number, tolerancePercent: number, absoluteFloor: number): boolean {
+function withinTolerance(
+  actual: number,
+  expected: number,
+  tolerancePercent: number,
+  absoluteFloor: number,
+): boolean {
   const diff = Math.abs(actual - expected);
   const allowed = Math.max(Math.abs(expected) * tolerancePercent, absoluteFloor);
   return diff <= allowed;
@@ -84,27 +89,52 @@ export function buildCheck(
 }
 
 /** Assets ≈ Liabilities + Equity. */
-export function checkBalanceSheetReconciliation(input: { totalAssets: number | null; totalLiabilities: number | null; stockholdersEquity: number | null }): ReconciliationCheck {
-  const expected = input.totalLiabilities !== null && input.stockholdersEquity !== null ? input.totalLiabilities + input.stockholdersEquity : null;
+export function checkBalanceSheetReconciliation(input: {
+  totalAssets: number | null;
+  totalLiabilities: number | null;
+  stockholdersEquity: number | null;
+}): ReconciliationCheck {
+  const expected =
+    input.totalLiabilities !== null && input.stockholdersEquity !== null
+      ? input.totalLiabilities + input.stockholdersEquity
+      : null;
   return buildCheck('Balance sheet (Assets = Liabilities + Equity)', input.totalAssets, expected);
 }
 
 /** Gross Profit ≈ Revenue - COGS. */
-export function checkGrossProfitReconciliation(input: { revenue: number | null; costOfRevenue: number | null; grossProfit: number | null }): ReconciliationCheck {
-  const expected = input.revenue !== null && input.costOfRevenue !== null ? input.revenue - input.costOfRevenue : null;
+export function checkGrossProfitReconciliation(input: {
+  revenue: number | null;
+  costOfRevenue: number | null;
+  grossProfit: number | null;
+}): ReconciliationCheck {
+  const expected =
+    input.revenue !== null && input.costOfRevenue !== null
+      ? input.revenue - input.costOfRevenue
+      : null;
   return buildCheck('Gross profit (Revenue - COGS)', input.grossProfit, expected);
 }
 
 /** Operating Income ≈ Gross Profit - Operating Expenses. */
-export function checkOperatingIncomeReconciliation(input: { grossProfit: number | null; operatingExpenses: number | null; operatingIncome: number | null }): ReconciliationCheck {
-  const expected = input.grossProfit !== null && input.operatingExpenses !== null ? input.grossProfit - input.operatingExpenses : null;
+export function checkOperatingIncomeReconciliation(input: {
+  grossProfit: number | null;
+  operatingExpenses: number | null;
+  operatingIncome: number | null;
+}): ReconciliationCheck {
+  const expected =
+    input.grossProfit !== null && input.operatingExpenses !== null
+      ? input.grossProfit - input.operatingExpenses
+      : null;
   return buildCheck('Operating income (Gross Profit - OpEx)', input.operatingIncome, expected);
 }
 
 /** FCF ≈ Operating Cash Flow - Capex — reuses lib/analytics/ratios.ts's
  * calculateFreeCashFlow directly so this check and the number Atlas
  * displays everywhere else are always computed by the exact same formula. */
-export function checkFreeCashFlowReconciliation(input: { operatingCashFlow: number | null; capex: number | null; freeCashFlow: number | null }): ReconciliationCheck {
+export function checkFreeCashFlowReconciliation(input: {
+  operatingCashFlow: number | null;
+  capex: number | null;
+  freeCashFlow: number | null;
+}): ReconciliationCheck {
   const expected = calculateFreeCashFlow(input.operatingCashFlow, input.capex);
   return buildCheck('Free cash flow (OCF - Capex)', input.freeCashFlow, expected);
 }
@@ -120,11 +150,18 @@ export function checkCashRollForwardReconciliation(input: {
   financingCashFlow: number | null;
 }): ReconciliationCheck {
   const netChange =
-    input.operatingCashFlow !== null && input.investingCashFlow !== null && input.financingCashFlow !== null
+    input.operatingCashFlow !== null &&
+    input.investingCashFlow !== null &&
+    input.financingCashFlow !== null
       ? input.operatingCashFlow + input.investingCashFlow + input.financingCashFlow
       : null;
-  const expected = input.priorPeriodCash !== null && netChange !== null ? input.priorPeriodCash + netChange : null;
-  return buildCheck('Cash roll-forward (Beginning Cash + Net Change)', input.currentPeriodCash, expected);
+  const expected =
+    input.priorPeriodCash !== null && netChange !== null ? input.priorPeriodCash + netChange : null;
+  return buildCheck(
+    'Cash roll-forward (Beginning Cash + Net Change)',
+    input.currentPeriodCash,
+    expected,
+  );
 }
 
 /** Runs every statement-level check this module supports for one financial
@@ -150,7 +187,9 @@ export interface FinancialPeriodReconciliationInput {
   priorPeriodCashAndEquivalents: number | null;
 }
 
-export function runFinancialReconciliation(input: FinancialPeriodReconciliationInput): ReconciliationCheck[] {
+export function runFinancialReconciliation(
+  input: FinancialPeriodReconciliationInput,
+): ReconciliationCheck[] {
   return [
     checkBalanceSheetReconciliation(input),
     checkGrossProfitReconciliation(input),

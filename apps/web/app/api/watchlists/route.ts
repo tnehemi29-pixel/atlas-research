@@ -40,8 +40,10 @@ export async function POST(request: Request) {
     const watchlist = await createWatchlist(user.id, name);
     return NextResponse.json(watchlist, { status: 201 });
   } catch (error) {
-    if (error instanceof InvalidWatchlistNameError) return NextResponse.json({ error: error.message }, { status: 400 });
-    if (error instanceof DuplicateWatchlistNameError) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (error instanceof InvalidWatchlistNameError)
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof DuplicateWatchlistNameError)
+      return NextResponse.json({ error: error.message }, { status: 409 });
     throw error;
   }
 }

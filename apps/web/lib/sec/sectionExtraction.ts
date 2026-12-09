@@ -49,18 +49,23 @@ const TEN_K_PATTERNS: SectionPattern[] = [
   { type: 'MDA', regex: /^item\s+7\.?\s*management.s\s+discussion\s+and\s+analysis\b/i },
   {
     type: 'MARKET_RISK',
-    regex: /^item\s+7a\.?\s*quantitative\s+and\s+qualitative\s+disclosures?\s+about\s+market\s+risk\b/i,
+    regex:
+      /^item\s+7a\.?\s*quantitative\s+and\s+qualitative\s+disclosures?\s+about\s+market\s+risk\b/i,
   },
   { type: 'FINANCIAL_STATEMENTS', regex: /^item\s+8\.?\s*financial\s+statements/i },
   { type: 'CONTROLS_AND_PROCEDURES', regex: /^item\s+9a\.?\s*controls\s+and\s+procedures\b/i },
 ];
 
 const TEN_Q_PATTERNS: SectionPattern[] = [
-  { type: 'FINANCIAL_STATEMENTS', regex: /^item\s+1\.?\s*(condensed\s+)?(consolidated\s+)?financial\s+statements\b/i },
+  {
+    type: 'FINANCIAL_STATEMENTS',
+    regex: /^item\s+1\.?\s*(condensed\s+)?(consolidated\s+)?financial\s+statements\b/i,
+  },
   { type: 'MDA', regex: /^item\s+2\.?\s*management.s\s+discussion\s+and\s+analysis\b/i },
   {
     type: 'MARKET_RISK',
-    regex: /^item\s+3\.?\s*quantitative\s+and\s+qualitative\s+disclosures?\s+about\s+market\s+risk\b/i,
+    regex:
+      /^item\s+3\.?\s*quantitative\s+and\s+qualitative\s+disclosures?\s+about\s+market\s+risk\b/i,
   },
   { type: 'CONTROLS_AND_PROCEDURES', regex: /^item\s+4\.?\s*controls\s+and\s+procedures\b/i },
   // Part II items — distinguished from Part I's "Item 1" by the trailing
@@ -153,14 +158,20 @@ function buildSections(blocks: TextBlock[], matches: HeadingMatch[]): ExtractedS
  * MD&A (+ Liquidity carved out of it where present), Market Risk, Financial
  * Statements, Controls and Procedures. */
 export function extractTenKSections(blocks: TextBlock[]): ExtractedSection[] {
-  const matches = [...findAllMatches(blocks, TEN_K_PATTERNS), ...findAllMatches(blocks, [LIQUIDITY_PATTERN])];
+  const matches = [
+    ...findAllMatches(blocks, TEN_K_PATTERNS),
+    ...findAllMatches(blocks, [LIQUIDITY_PATTERN]),
+  ];
   return buildSections(blocks, matches);
 }
 
 /** Identifies 10-Q sections — the same idea as the 10-K, with 10-Q's item
  * numbering (Part I/Part II items disambiguated by heading text). */
 export function extractTenQSections(blocks: TextBlock[]): ExtractedSection[] {
-  const matches = [...findAllMatches(blocks, TEN_Q_PATTERNS), ...findAllMatches(blocks, [LIQUIDITY_PATTERN])];
+  const matches = [
+    ...findAllMatches(blocks, TEN_Q_PATTERNS),
+    ...findAllMatches(blocks, [LIQUIDITY_PATTERN]),
+  ];
   return buildSections(blocks, matches);
 }
 
@@ -180,7 +191,12 @@ export function extractEightKSections(blocks: TextBlock[]): ExtractedSection[] {
 
     const match = EIGHT_K_ITEM_REGEX.exec(block.text.trim());
     if (match) {
-      matches.push({ blockIndex: index, type: 'EIGHT_K_ITEM', itemCode: match[1] ?? null, title: block.text });
+      matches.push({
+        blockIndex: index,
+        type: 'EIGHT_K_ITEM',
+        itemCode: match[1] ?? null,
+        title: block.text,
+      });
     }
   });
 

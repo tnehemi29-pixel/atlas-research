@@ -64,8 +64,14 @@ export type FilingAnalysisPayload = z.infer<typeof filingAnalysisSchema>;
 const citationJsonSchema = {
   type: 'object',
   properties: {
-    section: { type: 'string', description: 'The filing section this claim is drawn from, e.g. "Risk Factors".' },
-    excerpt: { type: 'string', description: 'A short, verbatim supporting quote from that section (under ~600 characters).' },
+    section: {
+      type: 'string',
+      description: 'The filing section this claim is drawn from, e.g. "Risk Factors".',
+    },
+    excerpt: {
+      type: 'string',
+      description: 'A short, verbatim supporting quote from that section (under ~600 characters).',
+    },
   },
   required: ['section', 'excerpt'],
 } as const;
@@ -82,8 +88,15 @@ const citedItemJsonSchema = {
 export const FILING_ANALYSIS_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   type: 'object',
   properties: {
-    summary: { type: 'string', description: 'A concise executive summary of the filing\'s most important developments.' },
-    key_changes: { type: 'array', items: citedItemJsonSchema, description: 'Meaningful changes from the company\'s prior filings.' },
+    summary: {
+      type: 'string',
+      description: "A concise executive summary of the filing's most important developments.",
+    },
+    key_changes: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description: "Meaningful changes from the company's prior filings.",
+    },
     risks: {
       type: 'array',
       items: {
@@ -92,19 +105,50 @@ export const FILING_ANALYSIS_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
           description: { type: 'string' },
           category: {
             type: 'string',
-            enum: ['financial', 'operational', 'regulatory', 'legal', 'competitive', 'macroeconomic', 'liquidity', 'governance'],
+            enum: [
+              'financial',
+              'operational',
+              'regulatory',
+              'legal',
+              'competitive',
+              'macroeconomic',
+              'liquidity',
+              'governance',
+            ],
           },
           source: citationJsonSchema,
         },
         required: ['description', 'category', 'source'],
       },
-      description: 'Risks disclosed in the filing, categorized. Every risk must be traceable to the filing text — never invented.',
+      description:
+        'Risks disclosed in the filing, categorized. Every risk must be traceable to the filing text — never invented.',
     },
-    management_commentary: { type: 'array', items: citedItemJsonSchema, description: "Important management commentary from the MD&A." },
-    capital_allocation: { type: 'array', items: citedItemJsonSchema, description: 'Cash position, debt, capex, buybacks, dividends, acquisitions, debt issuance/repayment.' },
-    accounting_changes: { type: 'array', items: citedItemJsonSchema, description: 'Accounting policy/estimate changes, restatements, material weaknesses — only when supported by the filing.' },
+    management_commentary: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description: 'Important management commentary from the MD&A.',
+    },
+    capital_allocation: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description:
+        'Cash position, debt, capex, buybacks, dividends, acquisitions, debt issuance/repayment.',
+    },
+    accounting_changes: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description:
+        'Accounting policy/estimate changes, restatements, material weaknesses — only when supported by the filing.',
+    },
   },
-  required: ['summary', 'key_changes', 'risks', 'management_commentary', 'capital_allocation', 'accounting_changes'],
+  required: [
+    'summary',
+    'key_changes',
+    'risks',
+    'management_commentary',
+    'capital_allocation',
+    'accounting_changes',
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -141,7 +185,11 @@ export type FilingComparisonAiPayload = z.infer<typeof filingComparisonAiSchema>
 export const FILING_COMPARISON_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   type: 'object',
   properties: {
-    new_risks: { type: 'array', items: citedItemJsonSchema, description: 'Risk categories/topics present in the current filing but not the prior one.' },
+    new_risks: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description: 'Risk categories/topics present in the current filing but not the prior one.',
+    },
     removed_risks: {
       type: 'array',
       items: {
@@ -163,10 +211,25 @@ export const FILING_COMPARISON_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
         },
         required: ['description', 'note', 'currentSource', 'priorSource'],
       },
-      description: 'Wording changes worth a human\'s attention — label only, never assert business significance.',
+      description:
+        "Wording changes worth a human's attention — label only, never assert business significance.",
     },
-    guidance_changes: { type: 'array', items: citedItemJsonSchema, description: 'Changes to forward-looking guidance, if disclosed.' },
-    management_commentary_changes: { type: 'array', items: citedItemJsonSchema, description: 'How MD&A commentary differs from the prior filing.' },
+    guidance_changes: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description: 'Changes to forward-looking guidance, if disclosed.',
+    },
+    management_commentary_changes: {
+      type: 'array',
+      items: citedItemJsonSchema,
+      description: 'How MD&A commentary differs from the prior filing.',
+    },
   },
-  required: ['new_risks', 'removed_risks', 'changed_language', 'guidance_changes', 'management_commentary_changes'],
+  required: [
+    'new_risks',
+    'removed_risks',
+    'changed_language',
+    'guidance_changes',
+    'management_commentary_changes',
+  ],
 };

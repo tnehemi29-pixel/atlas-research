@@ -23,7 +23,9 @@ describe('compareFilings', () => {
   });
 
   it('sends only comparison-relevant sections (Risk Factors, MD&A, Liquidity) from both filings', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validComparisonResponse());
+    const spy = vi
+      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .mockResolvedValue(validComparisonResponse());
 
     await compareFilings({
       companyName: 'Acme Corp',
@@ -32,10 +34,24 @@ describe('compareFilings', () => {
       priorFormType: '10-K',
       priorFilingDate: '2024-11-01',
       currentSections: [
-        { sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'Current risk text.' },
-        { sectionType: 'BUSINESS', title: 'Item 1. Business', content: 'Business description not needed for comparison.' },
+        {
+          sectionType: 'RISK_FACTORS',
+          title: 'Item 1A. Risk Factors',
+          content: 'Current risk text.',
+        },
+        {
+          sectionType: 'BUSINESS',
+          title: 'Item 1. Business',
+          content: 'Business description not needed for comparison.',
+        },
       ],
-      priorSections: [{ sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'Prior risk text.' }],
+      priorSections: [
+        {
+          sectionType: 'RISK_FACTORS',
+          title: 'Item 1A. Risk Factors',
+          content: 'Prior risk text.',
+        },
+      ],
     });
 
     const userPrompt = spy.mock.calls[0]?.[0].user ?? '';
@@ -45,7 +61,9 @@ describe('compareFilings', () => {
   });
 
   it('labels the current vs. prior filings clearly in the prompt', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validComparisonResponse());
+    const spy = vi
+      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .mockResolvedValue(validComparisonResponse());
 
     await compareFilings({
       companyName: 'Acme Corp',
@@ -63,7 +81,9 @@ describe('compareFilings', () => {
   });
 
   it('returns the validated comparison payload', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validComparisonResponse());
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+      validComparisonResponse(),
+    );
 
     const result = await compareFilings({
       companyName: 'Acme Corp',
@@ -71,8 +91,12 @@ describe('compareFilings', () => {
       currentFilingDate: '2025-11-01',
       priorFormType: '10-K',
       priorFilingDate: '2024-11-01',
-      currentSections: [{ sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'x' }],
-      priorSections: [{ sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'y' }],
+      currentSections: [
+        { sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'x' },
+      ],
+      priorSections: [
+        { sectionType: 'RISK_FACTORS', title: 'Item 1A. Risk Factors', content: 'y' },
+      ],
     });
 
     expect(result.payload).toEqual({

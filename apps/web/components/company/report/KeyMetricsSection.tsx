@@ -10,7 +10,9 @@ export function KeyMetricsSection({ metrics }: { metrics: ResearchKeyMetric[] })
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {metrics.map((m) => (
           <div key={m.label}>
-            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{m.label}</dt>
+            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+              {m.label}
+            </dt>
             <dd className="text-ink text-sm font-medium">
               {m.value}
               {m.sourceId !== null && <SourceCitation sourceIds={[m.sourceId]} />}

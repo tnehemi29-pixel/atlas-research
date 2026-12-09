@@ -25,7 +25,11 @@ export default async function ProjectsPage({ params }: { params: { id: string } 
   }
 
   const projects = await listResearchProjects(user.id, params.id);
-  const serialized = projects.map((p) => ({ ...p, createdAt: p.createdAt.toISOString(), updatedAt: p.updatedAt.toISOString() }));
+  const serialized = projects.map((p) => ({
+    ...p,
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  }));
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
@@ -33,7 +37,11 @@ export default async function ProjectsPage({ params }: { params: { id: string } 
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Research Projects</h1>
       </header>
-      <ProjectsWorkspace workspaceId={params.id} initialProjects={serialized} canCreate={canManageProject(workspace.myRole)} />
+      <ProjectsWorkspace
+        workspaceId={params.id}
+        initialProjects={serialized}
+        canCreate={canManageProject(workspace.myRole)}
+      />
     </main>
   );
 }

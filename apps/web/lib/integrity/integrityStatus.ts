@@ -8,7 +8,12 @@
  * into one unexplained score."
  */
 
-export type ResearchIntegrityStatusValue = 'VERIFIED' | 'MINOR_ISSUES' | 'REVIEW_REQUIRED' | 'SIGNIFICANT_ISSUES' | 'CRITICAL';
+export type ResearchIntegrityStatusValue =
+  | 'VERIFIED'
+  | 'MINOR_ISSUES'
+  | 'REVIEW_REQUIRED'
+  | 'SIGNIFICANT_ISSUES'
+  | 'CRITICAL';
 
 export interface IntegrityStatusInput {
   criticalFindingCount: number;
@@ -26,11 +31,18 @@ export interface IntegrityStatusResult {
 export function computeIntegrityStatus(input: IntegrityStatusInput): IntegrityStatusResult {
   const reasons: string[] = [];
 
-  if (input.criticalFindingCount > 0) reasons.push(`${input.criticalFindingCount} critical finding(s) require immediate review.`);
-  if (input.highFindingCount > 0) reasons.push(`${input.highFindingCount} high-severity finding(s) detected.`);
-  if (input.mediumFindingCount > 0) reasons.push(`${input.mediumFindingCount} medium-severity finding(s) detected.`);
-  if (input.staleDatasetCount > 0) reasons.push(`${input.staleDatasetCount} dataset(s) are stale and may not reflect current information.`);
-  if (input.lowFindingCount > 0) reasons.push(`${input.lowFindingCount} low-severity finding(s) detected.`);
+  if (input.criticalFindingCount > 0)
+    reasons.push(`${input.criticalFindingCount} critical finding(s) require immediate review.`);
+  if (input.highFindingCount > 0)
+    reasons.push(`${input.highFindingCount} high-severity finding(s) detected.`);
+  if (input.mediumFindingCount > 0)
+    reasons.push(`${input.mediumFindingCount} medium-severity finding(s) detected.`);
+  if (input.staleDatasetCount > 0)
+    reasons.push(
+      `${input.staleDatasetCount} dataset(s) are stale and may not reflect current information.`,
+    );
+  if (input.lowFindingCount > 0)
+    reasons.push(`${input.lowFindingCount} low-severity finding(s) detected.`);
 
   let status: ResearchIntegrityStatusValue;
   if (input.criticalFindingCount > 0) {
@@ -43,7 +55,9 @@ export function computeIntegrityStatus(input: IntegrityStatusInput): IntegritySt
     status = 'MINOR_ISSUES';
   } else {
     status = 'VERIFIED';
-    reasons.push('No open findings across financial data, market data, models, or research for this company.');
+    reasons.push(
+      'No open findings across financial data, market data, models, or research for this company.',
+    );
   }
 
   return { status, reasons };

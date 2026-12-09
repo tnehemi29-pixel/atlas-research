@@ -16,7 +16,13 @@ interface ReportWorkspaceProps {
   initialSavedReportIds: string[];
 }
 
-export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn, initialSavedReportIds }: ReportWorkspaceProps) {
+export function ReportWorkspace({
+  ticker,
+  initialReports,
+  aiConfigured,
+  loggedIn,
+  initialSavedReportIds,
+}: ReportWorkspaceProps) {
   const [reports, setReports] = useState(initialReports);
   const [selectedId, setSelectedId] = useState<string | null>(initialReports[0]?.id ?? null);
   const [generating, setGenerating] = useState(false);
@@ -24,7 +30,10 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
   const [savedIds, setSavedIds] = useState(new Set(initialSavedReportIds));
   const [savingBookmark, setSavingBookmark] = useState(false);
 
-  const selected = useMemo(() => reports.find((r) => r.id === selectedId) ?? null, [reports, selectedId]);
+  const selected = useMemo(
+    () => reports.find((r) => r.id === selectedId) ?? null,
+    [reports, selectedId],
+  );
 
   // Same stale-failure discipline as the Milestone 8 fix: a FAILED version
   // cached from an earlier session (when a key may briefly have existed, or
@@ -78,10 +87,13 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
         <div>
           <h1 className="text-ink font-serif text-2xl">{ticker} Research Report</h1>
           <p className="text-ink/50 mt-1 max-w-xl text-sm">
-            Synthesizes Atlas&apos;s existing fundamentals, DCF, comparable-company, SEC filing, and earnings-call data
-            into one structured report. Every figure is computed by Atlas&apos;s own engines — the AI only organizes and
-            explains them.{' '}
-            <a href={`/company/${ticker}/report/methodology`} className="text-accent hover:underline">
+            Synthesizes Atlas&apos;s existing fundamentals, DCF, comparable-company, SEC filing, and
+            earnings-call data into one structured report. Every figure is computed by Atlas&apos;s
+            own engines — the AI only organizes and explains them.{' '}
+            <a
+              href={`/company/${ticker}/report/methodology`}
+              className="text-accent hover:underline"
+            >
               How this works →
             </a>
           </p>
@@ -96,7 +108,8 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
             >
               {reports.map((r) => (
                 <option key={r.id} value={r.id}>
-                  Version {r.version} — {r.status === 'SUCCESS' ? 'Generated' : 'Failed'} {new Date(r.createdAt).toLocaleDateString()}
+                  Version {r.version} — {r.status === 'SUCCESS' ? 'Generated' : 'Failed'}{' '}
+                  {new Date(r.createdAt).toLocaleDateString()}
                 </option>
               ))}
             </select>
@@ -127,7 +140,11 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
               disabled={generating}
               className="bg-accent rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
             >
-              {generating ? 'Generating…' : reports.length > 0 ? 'Regenerate Report' : 'Generate Research Report'}
+              {generating
+                ? 'Generating…'
+                : reports.length > 0
+                  ? 'Regenerate Report'
+                  : 'Generate Research Report'}
             </button>
           )}
         </div>
@@ -141,7 +158,9 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
             No research report has been generated for {ticker} yet.
           </p>
           {!aiConfigured && (
-            <p className="text-ink/50 mt-2 text-sm">AI-generated report analysis isn&apos;t enabled in this environment.</p>
+            <p className="text-ink/50 mt-2 text-sm">
+              AI-generated report analysis isn&apos;t enabled in this environment.
+            </p>
           )}
         </div>
       )}
@@ -149,7 +168,9 @@ export function ReportWorkspace({ ticker, initialReports, aiConfigured, loggedIn
       {selected && selected.status === 'FAILED' && (
         <div className="border-ink/10 bg-paper rounded-xl border p-8 text-center">
           <p className="text-ink/70 text-sm">
-            {showRawFailure ? `Report generation failed: ${selected.error ?? 'Unknown error.'}` : "AI-generated report analysis isn't enabled in this environment."}
+            {showRawFailure
+              ? `Report generation failed: ${selected.error ?? 'Unknown error.'}`
+              : "AI-generated report analysis isn't enabled in this environment."}
           </p>
         </div>
       )}

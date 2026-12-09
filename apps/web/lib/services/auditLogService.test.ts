@@ -20,8 +20,16 @@ describe('auditLogService', () => {
   afterEach(cleanup);
 
   it('writes an entry and reads it back', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Audit Log Test Co.' } });
-    const entry = await writeAuditLogEntry({ companyId: company.id, entityType: 'ResearchIntegrityIssue', entityId: 'issue-1', action: 'ISSUE_CREATED', detail: { severity: 'HIGH' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Audit Log Test Co.' },
+    });
+    const entry = await writeAuditLogEntry({
+      companyId: company.id,
+      entityType: 'ResearchIntegrityIssue',
+      entityId: 'issue-1',
+      action: 'ISSUE_CREATED',
+      detail: { severity: 'HIGH' },
+    });
     expect(entry.id).toBeTruthy();
 
     const log = await listAuditLog(company.id);
@@ -30,7 +38,9 @@ describe('auditLogService', () => {
   });
 
   it('returns entries newest-first', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Audit Log Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Audit Log Test Co.' },
+    });
     await writeAuditLogEntry({ companyId: company.id, entityType: 'X', action: 'CHECK_RUN' });
     await writeAuditLogEntry({ companyId: company.id, entityType: 'X', action: 'ISSUE_CREATED' });
 
@@ -40,9 +50,19 @@ describe('auditLogService', () => {
   });
 
   it('filters by entityType and action', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Audit Log Test Co.' } });
-    await writeAuditLogEntry({ companyId: company.id, entityType: 'ResearchClaim', action: 'CLAIM_CREATED' });
-    await writeAuditLogEntry({ companyId: company.id, entityType: 'ResearchIntegrityIssue', action: 'ISSUE_CREATED' });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Audit Log Test Co.' },
+    });
+    await writeAuditLogEntry({
+      companyId: company.id,
+      entityType: 'ResearchClaim',
+      action: 'CLAIM_CREATED',
+    });
+    await writeAuditLogEntry({
+      companyId: company.id,
+      entityType: 'ResearchIntegrityIssue',
+      action: 'ISSUE_CREATED',
+    });
 
     const claimsOnly = await listAuditLog(company.id, { entityType: 'ResearchClaim' });
     expect(claimsOnly).toHaveLength(1);
@@ -58,10 +78,27 @@ describe('auditLogService', () => {
   it('Milestone 15 - writes and reads back workspace-scoped entries, kept separate from company-scoped ones', async () => {
     const passwordHash = await hashPassword('irrelevant');
     const user = await db.user.create({ data: { email: WORKSPACE_EMAIL, passwordHash } });
-    const workspace = await db.workspace.create({ data: { name: 'Audit Log Test Workspace', slug: 'zz-audit-log-test', createdByUserId: user.id } });
+    const workspace = await db.workspace.create({
+      data: {
+        name: 'Audit Log Test Workspace',
+        slug: 'zz-audit-log-test',
+        createdByUserId: user.id,
+      },
+    });
 
-    await writeAuditLogEntry({ workspaceId: workspace.id, entityType: 'Workspace', entityId: workspace.id, action: 'WORKSPACE_CREATED', actorUserId: user.id });
-    await writeAuditLogEntry({ workspaceId: workspace.id, entityType: 'ResearchTask', action: 'TASK_CREATED', actorUserId: user.id });
+    await writeAuditLogEntry({
+      workspaceId: workspace.id,
+      entityType: 'Workspace',
+      entityId: workspace.id,
+      action: 'WORKSPACE_CREATED',
+      actorUserId: user.id,
+    });
+    await writeAuditLogEntry({
+      workspaceId: workspace.id,
+      entityType: 'ResearchTask',
+      action: 'TASK_CREATED',
+      actorUserId: user.id,
+    });
 
     const log = await listWorkspaceAuditLog(workspace.id);
     expect(log).toHaveLength(2);

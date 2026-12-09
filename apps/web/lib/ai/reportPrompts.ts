@@ -71,16 +71,35 @@ function renderFinancialPerformance(context: ResearchContext): string {
   }
 
   const lines = fp.metrics.map((metric) => {
-    const series = metric.values.map((v) => `FY${v.fiscalYear}: ${metric.changeKind === 'points' ? formatRatioAsPercent(v.value !== null ? v.value * 100 : null) : formatCompactCurrency(v.value)}`).join(', ');
-    const change = metric.changeKind === 'points' ? formatRatioAsPercent(metric.latestYoyChange !== null ? metric.latestYoyChange * 100 : null) : formatRatioAsPercent(metric.latestYoyChange !== null ? metric.latestYoyChange * 100 : null);
+    const series = metric.values
+      .map(
+        (v) =>
+          `FY${v.fiscalYear}: ${metric.changeKind === 'points' ? formatRatioAsPercent(v.value !== null ? v.value * 100 : null) : formatCompactCurrency(v.value)}`,
+      )
+      .join(', ');
+    const change =
+      metric.changeKind === 'points'
+        ? formatRatioAsPercent(
+            metric.latestYoyChange !== null ? metric.latestYoyChange * 100 : null,
+          )
+        : formatRatioAsPercent(
+            metric.latestYoyChange !== null ? metric.latestYoyChange * 100 : null,
+          );
     return `- ${metric.label}: ${series} (latest YoY change: ${change})`;
   });
 
-  return [`(cite as source ${fp.sourceId})`, ...lines, fp.stale ? 'Note: financial data is a stale cached snapshot.' : null].filter((l): l is string => l !== null).join('\n');
+  return [
+    `(cite as source ${fp.sourceId})`,
+    ...lines,
+    fp.stale ? 'Note: financial data is a stale cached snapshot.' : null,
+  ]
+    .filter((l): l is string => l !== null)
+    .join('\n');
 }
 
 function renderDcf(context: ResearchContext): string {
-  if (!context.dcfAnalysis) return 'No DCF model could be run for this company (insufficient historical financial data).';
+  if (!context.dcfAnalysis)
+    return 'No DCF model could be run for this company (insufficient historical financial data).';
   const dcf = context.dcfAnalysis;
   return [
     `(cite as source ${dcf.sourceId})`,
@@ -91,7 +110,8 @@ function renderDcf(context: ResearchContext): string {
 }
 
 function renderComps(context: ResearchContext): string {
-  if (!context.compsAnalysis) return 'No comparable-company peer set could be identified for this company.';
+  if (!context.compsAnalysis)
+    return 'No comparable-company peer set could be identified for this company.';
   const comps = context.compsAnalysis;
   const fmtMultiple = (v: number | null) => (v !== null ? `${v.toFixed(1)}x` : 'N/M');
   return [
@@ -107,10 +127,15 @@ function renderComps(context: ResearchContext): string {
 function renderSecFilingContext(context: ResearchContext): string {
   if (!context.secFilingContext) return 'No SEC filings are available for this company.';
   const sec = context.secFilingContext;
-  const lines = [`(cite as source ${sec.sourceId})`, `Filing: ${sec.filing.formType}, filed ${sec.filing.filingDate.slice(0, 10)}`];
+  const lines = [
+    `(cite as source ${sec.sourceId})`,
+    `Filing: ${sec.filing.formType}, filed ${sec.filing.filingDate.slice(0, 10)}`,
+  ];
 
   if (!sec.analysis) {
-    lines.push('No AI analysis has been generated for this filing yet — only the filing metadata above is available.');
+    lines.push(
+      'No AI analysis has been generated for this filing yet — only the filing metadata above is available.',
+    );
     return lines.join('\n');
   }
 
@@ -118,7 +143,8 @@ function renderSecFilingContext(context: ResearchContext): string {
   const keyChanges = truncateStringList(sec.analysis.keyChanges);
   if (keyChanges.length > 0) lines.push(`Key changes: ${keyChanges.join(' | ')}`);
   const risks = truncateDescriptionList(sec.analysis.risks);
-  if (risks.length > 0) lines.push(`Risks: ${risks.map((r) => `[${r.category}] ${r.description}`).join(' | ')}`);
+  if (risks.length > 0)
+    lines.push(`Risks: ${risks.map((r) => `[${r.category}] ${r.description}`).join(' | ')}`);
   const mgmt = truncateStringList(sec.analysis.managementCommentary);
   if (mgmt.length > 0) lines.push(`Management commentary: ${mgmt.join(' | ')}`);
   const capAlloc = truncateStringList(sec.analysis.capitalAllocation);
@@ -132,27 +158,40 @@ function renderSecFilingContext(context: ResearchContext): string {
 function renderEarningsContext(context: ResearchContext): string {
   if (!context.earningsContext) return 'No earnings calls are available for this company.';
   const earnings = context.earningsContext;
-  const lines = [`(cite as source ${earnings.sourceId})`, `Call: Q${earnings.call.fiscalQuarter} ${earnings.call.fiscalYear}${earnings.call.callDate ? ` (${earnings.call.callDate.slice(0, 10)})` : ''}`];
+  const lines = [
+    `(cite as source ${earnings.sourceId})`,
+    `Call: Q${earnings.call.fiscalQuarter} ${earnings.call.fiscalYear}${earnings.call.callDate ? ` (${earnings.call.callDate.slice(0, 10)})` : ''}`,
+  ];
 
   if (earnings.guidance.length > 0) {
     const guidanceLines = earnings.guidance.map(
-      (g) => `${g.metricLabel} (${g.period}): ${g.midpoint !== null ? g.midpoint.toLocaleString() : 'n/a'} midpoint, ${g.change}`,
+      (g) =>
+        `${g.metricLabel} (${g.period}): ${g.midpoint !== null ? g.midpoint.toLocaleString() : 'n/a'} midpoint, ${g.change}`,
     );
     lines.push(`Guidance: ${guidanceLines.join(' | ')}`);
   }
 
   if (!earnings.analysis) {
-    lines.push('No AI analysis has been generated for this call yet — only the call metadata and guidance above is available.');
+    lines.push(
+      'No AI analysis has been generated for this call yet — only the call metadata and guidance above is available.',
+    );
     return lines.join('\n');
   }
 
   lines.push(`Summary: ${earnings.analysis.summary}`);
   const trends = truncateDescriptionList(earnings.analysis.businessTrends);
-  if (trends.length > 0) lines.push(`Business trends: ${trends.map((t) => `[${t.category}] ${t.description}`).join(' | ')}`);
+  if (trends.length > 0)
+    lines.push(
+      `Business trends: ${trends.map((t) => `[${t.category}] ${t.description}`).join(' | ')}`,
+    );
   const risks = truncateDescriptionList(earnings.analysis.risks);
-  if (risks.length > 0) lines.push(`Risks: ${risks.map((r) => `[${r.category}] ${r.description}`).join(' | ')}`);
+  if (risks.length > 0)
+    lines.push(`Risks: ${risks.map((r) => `[${r.category}] ${r.description}`).join(' | ')}`);
   const capAlloc = truncateDescriptionList(earnings.analysis.capitalAllocation);
-  if (capAlloc.length > 0) lines.push(`Capital allocation: ${capAlloc.map((c) => `[${c.category}] ${c.description}`).join(' | ')}`);
+  if (capAlloc.length > 0)
+    lines.push(
+      `Capital allocation: ${capAlloc.map((c) => `[${c.category}] ${c.description}`).join(' | ')}`,
+    );
   if (earnings.analysis.managementLanguage.length > 0) {
     lines.push(
       `Management language (AI-based language analysis, not an objective measurement): ${earnings.analysis.managementLanguage
@@ -165,7 +204,9 @@ function renderEarningsContext(context: ResearchContext): string {
 }
 
 function renderSources(sources: ResearchSource[]): string {
-  return sources.map((s) => `[${s.id}] ${s.label}${s.detail ? ` — ${s.detail}` : ''} (${s.type})`).join('\n');
+  return sources
+    .map((s) => `[${s.id}] ${s.label}${s.detail ? ` — ${s.detail}` : ''} (${s.type})`)
+    .join('\n');
 }
 
 export function buildResearchReportUserPrompt(context: ResearchContext): string {
@@ -191,7 +232,9 @@ export function buildResearchReportUserPrompt(context: ResearchContext): string 
     `# AVAILABLE SOURCES (cite only these IDs)`,
     renderSources(context.sources),
     '',
-    context.warnings.length > 0 ? `# Known data gaps for this research context\n${context.warnings.map((w) => `- ${w}`).join('\n')}` : '',
+    context.warnings.length > 0
+      ? `# Known data gaps for this research context\n${context.warnings.map((w) => `- ${w}`).join('\n')}`
+      : '',
     '',
     'Synthesize the above into a structured research report and call the tool with your findings.',
   ].join('\n');

@@ -1,10 +1,25 @@
-import { Prisma, type IntegrityDatasetType, type IntegrityIssueCategory, type IntegrityIssueSeverity, type IntegritySnapshot } from '@prisma/client';
+import {
+  Prisma,
+  type IntegrityDatasetType,
+  type IntegrityIssueCategory,
+  type IntegrityIssueSeverity,
+  type IntegritySnapshot,
+} from '@prisma/client';
 import { db } from '@/lib/db';
-import { runDataQualityChecks, type DataQualityCheckOutcome } from '@/lib/services/dataQualityService';
+import {
+  runDataQualityChecks,
+  type DataQualityCheckOutcome,
+} from '@/lib/services/dataQualityService';
 import { runDcfModelAudit, runCompsModelAudit } from '@/lib/services/modelAuditService';
-import { syncIssuesFromFindings, type FindingForIssueSync } from '@/lib/services/integrityIssueService';
+import {
+  syncIssuesFromFindings,
+  type FindingForIssueSync,
+} from '@/lib/services/integrityIssueService';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
-import { computeIntegrityStatus, type ResearchIntegrityStatusValue } from '@/lib/integrity/integrityStatus';
+import {
+  computeIntegrityStatus,
+  type ResearchIntegrityStatusValue,
+} from '@/lib/integrity/integrityStatus';
 import type { IntegrityFinding } from '@/lib/integrity/types';
 
 /**
@@ -43,21 +58,30 @@ export interface IntegritySnapshotDimensions {
 function dataQualityIssueCategory(outcome: DataQualityCheckOutcome): IntegrityIssueCategory {
   if (outcome.dimension === 'FRESHNESS') return 'DATA_FRESHNESS';
   if (outcome.dimension === 'COMPLETENESS') return 'DATA_COMPLETENESS';
-  return outcome.datasetType === 'MARKET_DATA' ? 'MARKET_DATA_INTEGRITY' : 'FINANCIAL_RECONCILIATION';
+  return outcome.datasetType === 'MARKET_DATA'
+    ? 'MARKET_DATA_INTEGRITY'
+    : 'FINANCIAL_RECONCILIATION';
 }
 
 function dataQualityIssueSeverity(outcome: DataQualityCheckOutcome): IntegrityIssueSeverity {
-  if (outcome.dimension === 'FRESHNESS') return outcome.freshnessStatus === 'UNKNOWN' ? 'LOW' : 'MEDIUM';
+  if (outcome.dimension === 'FRESHNESS')
+    return outcome.freshnessStatus === 'UNKNOWN' ? 'LOW' : 'MEDIUM';
   if (outcome.dimension === 'COMPLETENESS') return 'MEDIUM';
   return 'HIGH';
 }
 
 function dataQualityDedupeKey(outcome: DataQualityCheckOutcome): string {
-  const checkName = typeof outcome.metadata?.checkName === 'string' ? outcome.metadata.checkName : outcome.detail.split(':')[0];
+  const checkName =
+    typeof outcome.metadata?.checkName === 'string'
+      ? outcome.metadata.checkName
+      : outcome.detail.split(':')[0];
   return `dq:${outcome.datasetType}:${outcome.dimension}:${checkName}`;
 }
 
-function modelFindingToIssue(modelType: 'DCF_MODEL' | 'COMPS_MODEL', finding: IntegrityFinding): FindingForIssueSync {
+function modelFindingToIssue(
+  modelType: 'DCF_MODEL' | 'COMPS_MODEL',
+  finding: IntegrityFinding,
+): FindingForIssueSync {
   return {
     category: modelType === 'DCF_MODEL' ? 'DCF_MODEL_ERROR' : 'COMPS_MODEL_ERROR',
     severity: finding.severity === 'INFO' ? 'LOW' : finding.severity,
@@ -69,23 +93,35 @@ function modelFindingToIssue(modelType: 'DCF_MODEL' | 'COMPS_MODEL', finding: In
   };
 }
 
-function dimensionFromOutcomes(datasetType: IntegrityDatasetType, outcomes: DataQualityCheckOutcome[]): DimensionSummary {
+function dimensionFromOutcomes(
+  datasetType: IntegrityDatasetType,
+  outcomes: DataQualityCheckOutcome[],
+): DimensionSummary {
   const relevant = outcomes.filter((o) => o.datasetType === datasetType);
-  if (relevant.length === 0) return { status: 'UNKNOWN', detail: 'No checks have been run for this dataset yet.' };
+  if (relevant.length === 0)
+    return { status: 'UNKNOWN', detail: 'No checks have been run for this dataset yet.' };
 
   const failing = relevant.filter((o) => !o.passed);
-  if (failing.length === 0) return { status: 'OK', detail: relevant.map((o) => o.detail).join(' ') };
+  if (failing.length === 0)
+    return { status: 'OK', detail: relevant.map((o) => o.detail).join(' ') };
 
   const hasHighSeverity = failing.some((o) => o.dimension === 'CALCULATION_INTEGRITY');
-  return { status: hasHighSeverity ? 'ERROR' : 'NEEDS_REVIEW', detail: failing.map((o) => o.detail).join(' ') };
+  return {
+    status: hasHighSeverity ? 'ERROR' : 'NEEDS_REVIEW',
+    detail: failing.map((o) => o.detail).join(' '),
+  };
 }
 
 function dimensionFromModelFindings(findings: IntegrityFinding[] | null): DimensionSummary {
-  if (findings === null) return { status: 'UNKNOWN', detail: 'Not enough data was available to audit this model.' };
+  if (findings === null)
+    return { status: 'UNKNOWN', detail: 'Not enough data was available to audit this model.' };
   const failing = findings.filter((f) => !f.passed);
   if (failing.length === 0) return { status: 'OK', detail: 'No issues detected.' };
   const hasCriticalOrHigh = failing.some((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH');
-  return { status: hasCriticalOrHigh ? 'ERROR' : 'NEEDS_REVIEW', detail: failing.map((f) => f.message).join(' ') };
+  return {
+    status: hasCriticalOrHigh ? 'ERROR' : 'NEEDS_REVIEW',
+    detail: failing.map((f) => f.message).join(' '),
+  };
 }
 
 export interface ComputeSnapshotResult {
@@ -105,15 +141,17 @@ export async function computeIntegritySnapshot(companyId: string): Promise<Compu
   ]);
 
   const findings: FindingForIssueSync[] = [
-    ...dataQualityOutcomes.map((o): FindingForIssueSync => ({
-      category: dataQualityIssueCategory(o),
-      severity: dataQualityIssueSeverity(o),
-      datasetType: o.datasetType,
-      description: o.detail,
-      source: 'dataQualityService',
-      dedupeKey: dataQualityDedupeKey(o),
-      passed: o.passed,
-    })),
+    ...dataQualityOutcomes.map(
+      (o): FindingForIssueSync => ({
+        category: dataQualityIssueCategory(o),
+        severity: dataQualityIssueSeverity(o),
+        datasetType: o.datasetType,
+        description: o.detail,
+        source: 'dataQualityService',
+        dedupeKey: dataQualityDedupeKey(o),
+        passed: o.passed,
+      }),
+    ),
     ...(dcfAudit?.findings.map((f) => modelFindingToIssue('DCF_MODEL', f)) ?? []),
     ...(compsAudit?.findings.map((f) => modelFindingToIssue('COMPS_MODEL', f)) ?? []),
   ];
@@ -121,8 +159,12 @@ export async function computeIntegritySnapshot(companyId: string): Promise<Compu
   await syncIssuesFromFindings(companyId, findings);
 
   const [openIssues, criticalIssues] = await Promise.all([
-    db.researchIntegrityIssue.count({ where: { companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] } } }),
-    db.researchIntegrityIssue.count({ where: { companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] }, severity: 'CRITICAL' } }),
+    db.researchIntegrityIssue.count({
+      where: { companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] } },
+    }),
+    db.researchIntegrityIssue.count({
+      where: { companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] }, severity: 'CRITICAL' },
+    }),
   ]);
 
   const openFindingsBySeverity = findings.filter((f) => !f.passed);
@@ -131,7 +173,9 @@ export async function computeIntegritySnapshot(companyId: string): Promise<Compu
     highFindingCount: openFindingsBySeverity.filter((f) => f.severity === 'HIGH').length,
     mediumFindingCount: openFindingsBySeverity.filter((f) => f.severity === 'MEDIUM').length,
     lowFindingCount: openFindingsBySeverity.filter((f) => f.severity === 'LOW').length,
-    staleDatasetCount: dataQualityOutcomes.filter((o) => o.dimension === 'FRESHNESS' && o.freshnessStatus === 'STALE').length,
+    staleDatasetCount: dataQualityOutcomes.filter(
+      (o) => o.dimension === 'FRESHNESS' && o.freshnessStatus === 'STALE',
+    ).length,
   };
   const { status, reasons } = computeIntegrityStatus(statusInput);
 
@@ -144,19 +188,50 @@ export async function computeIntegritySnapshot(companyId: string): Promise<Compu
     comps: dimensionFromModelFindings(compsAudit?.findings ?? null),
     investmentCase:
       investmentCaseCount > 0
-        ? { status: 'OK', detail: `${investmentCaseCount} investment case(s) tracked for this company. Thesis-vs-guidance conflicts are checked per-case by each case's own owner.` }
-        : { status: 'UNKNOWN', detail: 'No investment case has been created for this company yet.' },
+        ? {
+            status: 'OK',
+            detail: `${investmentCaseCount} investment case(s) tracked for this company. Thesis-vs-guidance conflicts are checked per-case by each case's own owner.`,
+          }
+        : {
+            status: 'UNKNOWN',
+            detail: 'No investment case has been created for this company yet.',
+          },
   };
 
   await db.integritySnapshot.upsert({
     where: { companyId },
-    create: { companyId, status, reasons: reasons as unknown as Prisma.InputJsonValue, dimensions: dimensions as unknown as Prisma.InputJsonValue, openIssueCount: openIssues, criticalIssueCount: criticalIssues },
-    update: { status, reasons: reasons as unknown as Prisma.InputJsonValue, dimensions: dimensions as unknown as Prisma.InputJsonValue, openIssueCount: openIssues, criticalIssueCount: criticalIssues, computedAt: new Date() },
+    create: {
+      companyId,
+      status,
+      reasons: reasons as unknown as Prisma.InputJsonValue,
+      dimensions: dimensions as unknown as Prisma.InputJsonValue,
+      openIssueCount: openIssues,
+      criticalIssueCount: criticalIssues,
+    },
+    update: {
+      status,
+      reasons: reasons as unknown as Prisma.InputJsonValue,
+      dimensions: dimensions as unknown as Prisma.InputJsonValue,
+      openIssueCount: openIssues,
+      criticalIssueCount: criticalIssues,
+      computedAt: new Date(),
+    },
   });
 
-  await writeAuditLogEntry({ companyId, entityType: 'IntegritySnapshot', action: 'SNAPSHOT_COMPUTED', detail: { status, openIssueCount: openIssues, criticalIssueCount: criticalIssues } });
+  await writeAuditLogEntry({
+    companyId,
+    entityType: 'IntegritySnapshot',
+    action: 'SNAPSHOT_COMPUTED',
+    detail: { status, openIssueCount: openIssues, criticalIssueCount: criticalIssues },
+  });
 
-  return { status, reasons, dimensions, openIssueCount: openIssues, criticalIssueCount: criticalIssues };
+  return {
+    status,
+    reasons,
+    dimensions,
+    openIssueCount: openIssues,
+    criticalIssueCount: criticalIssues,
+  };
 }
 
 /** Serves the cached snapshot when it's recent enough; recomputes on a
@@ -166,7 +241,10 @@ export async function computeIntegritySnapshot(companyId: string): Promise<Compu
  * queue in this codebase (by design, matching every prior milestone), so
  * "incremental" here means TTL-cached-and-recomputed-on-demand, not
  * continuously re-evaluated. */
-export type IntegritySnapshotWithParsedJson = Omit<IntegritySnapshot, 'dimensions' | 'reasons' | 'computingSince'> & { dimensions: IntegritySnapshotDimensions; reasons: string[] };
+export type IntegritySnapshotWithParsedJson = Omit<
+  IntegritySnapshot,
+  'dimensions' | 'reasons' | 'computingSince'
+> & { dimensions: IntegritySnapshotDimensions; reasons: string[] };
 
 /** How long a claimed computation is trusted before a later caller is
  * allowed to treat it as abandoned and reclaim it. Observed production
@@ -195,7 +273,11 @@ const CLAIM_WAIT_TIMEOUT_MS = 3_000;
 
 function parseSnapshotRow(row: IntegritySnapshot): IntegritySnapshotWithParsedJson {
   const { computingSince: _computingSince, ...rest } = row;
-  return { ...rest, dimensions: row.dimensions as unknown as IntegritySnapshotDimensions, reasons: row.reasons as unknown as string[] };
+  return {
+    ...rest,
+    dimensions: row.dimensions as unknown as IntegritySnapshotDimensions,
+    reasons: row.reasons as unknown as string[],
+  };
 }
 
 /**
@@ -327,23 +409,38 @@ async function claimFirstSnapshotComputation(companyId: string): Promise<Date | 
  *    is simply cleared, exactly as before this change — existing-row
  *    behavior is unmodified.
  */
-async function releaseSnapshotComputationClaim(companyId: string, myClaimTimestamp: Date): Promise<void> {
+async function releaseSnapshotComputationClaim(
+  companyId: string,
+  myClaimTimestamp: Date,
+): Promise<void> {
   const row = await db.integritySnapshot.findUnique({ where: { companyId } });
-  if (!row || row.computingSince === null || row.computingSince.getTime() !== myClaimTimestamp.getTime()) {
+  if (
+    !row ||
+    row.computingSince === null ||
+    row.computingSince.getTime() !== myClaimTimestamp.getTime()
+  ) {
     return;
   }
   if (isUnfulfilledPlaceholder(row)) {
-    await db.integritySnapshot.deleteMany({ where: { companyId, computingSince: myClaimTimestamp } });
+    await db.integritySnapshot.deleteMany({
+      where: { companyId, computingSince: myClaimTimestamp },
+    });
     return;
   }
-  await db.integritySnapshot.updateMany({ where: { companyId, computingSince: myClaimTimestamp }, data: { computingSince: null } });
+  await db.integritySnapshot.updateMany({
+    where: { companyId, computingSince: myClaimTimestamp },
+    data: { computingSince: null },
+  });
 }
 
 /** Runs the real computation under a held claim and always releases it
  * afterward, success or failure — the one place that actually calls
  * computeIntegritySnapshot() on behalf of a caller that owns the claim.
  * `claimTimestamp` is threaded straight through to releaseSnapshotComputationClaim. */
-async function computeAndReturnFreshSnapshot(companyId: string, claimTimestamp: Date): Promise<IntegritySnapshotWithParsedJson> {
+async function computeAndReturnFreshSnapshot(
+  companyId: string,
+  claimTimestamp: Date,
+): Promise<IntegritySnapshotWithParsedJson> {
   try {
     await computeIntegritySnapshot(companyId);
   } finally {
@@ -360,12 +457,20 @@ async function computeAndReturnFreshSnapshot(companyId: string, claimTimestamp: 
  * depth: releaseSnapshotComputationClaim is the actual guarantee that a
  * row is never left servable with empty `dimensions`, but this read path
  * doesn't have to trust that alone. */
-async function waitForFreshSnapshot(companyId: string, sinceComputedAt: Date | null): Promise<IntegritySnapshotWithParsedJson | null> {
+async function waitForFreshSnapshot(
+  companyId: string,
+  sinceComputedAt: Date | null,
+): Promise<IntegritySnapshotWithParsedJson | null> {
   const deadline = Date.now() + CLAIM_WAIT_TIMEOUT_MS;
   while (Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, CLAIM_WAIT_POLL_INTERVAL_MS));
     const row = await db.integritySnapshot.findUnique({ where: { companyId } });
-    if (row && row.computingSince === null && !isUnfulfilledPlaceholder(row) && (!sinceComputedAt || row.computedAt.getTime() > sinceComputedAt.getTime())) {
+    if (
+      row &&
+      row.computingSince === null &&
+      !isUnfulfilledPlaceholder(row) &&
+      (!sinceComputedAt || row.computedAt.getTime() > sinceComputedAt.getTime())
+    ) {
       return parseSnapshotRow(row);
     }
   }
@@ -394,7 +499,10 @@ async function waitForFreshSnapshot(companyId: string, sinceComputedAt: Date | n
  * this is now a fresh first-row race, handled via
  * claimFirstSnapshotComputation rather than a reclaim.
  */
-async function waitThenRecoverOwnership(companyId: string, sinceComputedAt: Date | null): Promise<IntegritySnapshotWithParsedJson> {
+async function waitThenRecoverOwnership(
+  companyId: string,
+  sinceComputedAt: Date | null,
+): Promise<IntegritySnapshotWithParsedJson> {
   for (;;) {
     const fresh = await waitForFreshSnapshot(companyId, sinceComputedAt);
     if (fresh) return fresh;
@@ -406,7 +514,9 @@ async function waitThenRecoverOwnership(companyId: string, sinceComputedAt: Date
       continue; // someone else won the first-row race a moment before us
     }
 
-    const leaseExpired = row.computingSince === null || Date.now() - row.computingSince.getTime() >= SNAPSHOT_COMPUTATION_LEASE_MS;
+    const leaseExpired =
+      row.computingSince === null ||
+      Date.now() - row.computingSince.getTime() >= SNAPSHOT_COMPUTATION_LEASE_MS;
     if (!leaseExpired) {
       continue; // owner is still legitimately within its lease — never compute merely because we've waited
     }
@@ -463,7 +573,10 @@ async function waitThenRecoverOwnership(companyId: string, sinceComputedAt: Date
  *    still the exact one its caller won, so even a computation that
  *    outlives its own lease can never clear a later reclaimer's work.
  */
-export async function getCompanyIntegritySnapshot(companyId: string, options: { maxAgeMs?: number; forceRefresh?: boolean } = {}): Promise<IntegritySnapshotWithParsedJson> {
+export async function getCompanyIntegritySnapshot(
+  companyId: string,
+  options: { maxAgeMs?: number; forceRefresh?: boolean } = {},
+): Promise<IntegritySnapshotWithParsedJson> {
   const maxAgeMs = options.maxAgeMs ?? DEFAULT_SNAPSHOT_MAX_AGE_MS;
   const existing = await db.integritySnapshot.findUnique({ where: { companyId } });
 
@@ -529,14 +642,16 @@ export async function getGlobalIntegrityDashboard(): Promise<GlobalIntegrityDash
     orderBy: [{ status: 'desc' }, { computedAt: 'desc' }],
   });
 
-  return snapshots.filter((s) => !isUnfulfilledPlaceholder(s)).map((s) => ({
-    companyId: s.companyId,
-    ticker: s.company.ticker,
-    name: s.company.name,
-    status: s.status as ResearchIntegrityStatusValue,
-    dimensions: s.dimensions as unknown as IntegritySnapshotDimensions,
-    openIssueCount: s.openIssueCount,
-    criticalIssueCount: s.criticalIssueCount,
-    computedAt: s.computedAt,
-  }));
+  return snapshots
+    .filter((s) => !isUnfulfilledPlaceholder(s))
+    .map((s) => ({
+      companyId: s.companyId,
+      ticker: s.company.ticker,
+      name: s.company.name,
+      status: s.status as ResearchIntegrityStatusValue,
+      dimensions: s.dimensions as unknown as IntegritySnapshotDimensions,
+      openIssueCount: s.openIssueCount,
+      criticalIssueCount: s.criticalIssueCount,
+      computedAt: s.computedAt,
+    }));
 }

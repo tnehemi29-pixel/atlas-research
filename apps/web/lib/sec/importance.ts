@@ -21,7 +21,10 @@ const MEDIUM_EIGHT_K_CATEGORIES = new Set(['EXECUTIVE_CHANGE', 'FINANCING', 'MAJ
  * the highest level implied by any of them, since a filing that includes
  * even one high-importance item deserves a researcher's attention.
  */
-export function classifyFilingImportance(filingType: SecFilingTypeValue, itemCodes: string[] = []): ImportanceLevel {
+export function classifyFilingImportance(
+  filingType: SecFilingTypeValue,
+  itemCodes: string[] = [],
+): ImportanceLevel {
   switch (filingType) {
     case 'TEN_K':
     case 'TEN_Q':

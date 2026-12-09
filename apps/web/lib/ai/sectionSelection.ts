@@ -76,5 +76,10 @@ export function selectSectionsForAnalysis(sections: SectionInput[]): SelectedSec
 }
 
 export function selectSectionsForComparison(sections: SectionInput[]): SelectedSection[] {
-  return selectWithBudget(sections, COMPARISON_SECTION_TYPES, MAX_CHARS_PER_SECTION, MAX_TOTAL_CHARS);
+  return selectWithBudget(
+    sections,
+    COMPARISON_SECTION_TYPES,
+    MAX_CHARS_PER_SECTION,
+    MAX_TOTAL_CHARS,
+  );
 }

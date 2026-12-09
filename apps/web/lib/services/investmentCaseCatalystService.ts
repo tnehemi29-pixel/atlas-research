@@ -15,9 +15,15 @@ export class InvestmentCaseCatalystNotFoundError extends Error {
   }
 }
 
-export async function listCatalysts(userId: string, caseId: string): Promise<InvestmentCaseCatalyst[]> {
+export async function listCatalysts(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseCatalyst[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseCatalyst.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { createdAt: 'desc' } });
+  return db.investmentCaseCatalyst.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 export interface CreateCatalystInput {
@@ -28,7 +34,11 @@ export interface CreateCatalystInput {
   status?: CatalystStatus;
 }
 
-export async function createCatalyst(userId: string, caseId: string, input: CreateCatalystInput): Promise<InvestmentCaseCatalyst> {
+export async function createCatalyst(
+  userId: string,
+  caseId: string,
+  input: CreateCatalystInput,
+): Promise<InvestmentCaseCatalyst> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   return db.investmentCaseCatalyst.create({
     data: {
@@ -50,15 +60,28 @@ export interface UpdateCatalystInput {
   status?: CatalystStatus;
 }
 
-export async function updateCatalyst(userId: string, caseId: string, catalystId: string, input: UpdateCatalystInput): Promise<InvestmentCaseCatalyst> {
+export async function updateCatalyst(
+  userId: string,
+  caseId: string,
+  catalystId: string,
+  input: UpdateCatalystInput,
+): Promise<InvestmentCaseCatalyst> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const existing = await db.investmentCaseCatalyst.findFirst({ where: { id: catalystId, investmentCaseId: investmentCase.id } });
+  const existing = await db.investmentCaseCatalyst.findFirst({
+    where: { id: catalystId, investmentCaseId: investmentCase.id },
+  });
   if (!existing) throw new InvestmentCaseCatalystNotFoundError();
   return db.investmentCaseCatalyst.update({ where: { id: catalystId }, data: input });
 }
 
-export async function deleteCatalyst(userId: string, caseId: string, catalystId: string): Promise<void> {
+export async function deleteCatalyst(
+  userId: string,
+  caseId: string,
+  catalystId: string,
+): Promise<void> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const result = await db.investmentCaseCatalyst.deleteMany({ where: { id: catalystId, investmentCaseId: investmentCase.id } });
+  const result = await db.investmentCaseCatalyst.deleteMany({
+    where: { id: catalystId, investmentCaseId: investmentCase.id },
+  });
   if (result.count === 0) throw new InvestmentCaseCatalystNotFoundError();
 }

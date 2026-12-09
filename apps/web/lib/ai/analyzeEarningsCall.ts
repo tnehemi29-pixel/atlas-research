@@ -1,6 +1,13 @@
-import { EARNINGS_ANALYSIS_SYSTEM_PROMPT, buildEarningsAnalysisUserPrompt } from './earningsPrompts';
+import {
+  EARNINGS_ANALYSIS_SYSTEM_PROMPT,
+  buildEarningsAnalysisUserPrompt,
+} from './earningsPrompts';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
-import { EARNINGS_ANALYSIS_TOOL_SCHEMA, earningsAnalysisSchema, type EarningsAnalysisPayload } from './earningsSchema';
+import {
+  EARNINGS_ANALYSIS_TOOL_SCHEMA,
+  earningsAnalysisSchema,
+  type EarningsAnalysisPayload,
+} from './earningsSchema';
 import { selectSegmentsForAnalysis, type TranscriptSegmentInput } from './earningsSectionSelection';
 
 const TOOL_NAME = 'submit_earnings_call_analysis';
@@ -31,7 +38,9 @@ export interface AnalyzeEarningsCallResult {
  * Only ever called on-demand (see earningsCallService's caching) — never
  * automatically when a call is merely viewed.
  */
-export async function analyzeEarningsCall(params: AnalyzeEarningsCallParams): Promise<AnalyzeEarningsCallResult> {
+export async function analyzeEarningsCall(
+  params: AnalyzeEarningsCallParams,
+): Promise<AnalyzeEarningsCallResult> {
   const selectedSegments = selectSegmentsForAnalysis(params.segments);
   const user = buildEarningsAnalysisUserPrompt({
     companyName: params.companyName,

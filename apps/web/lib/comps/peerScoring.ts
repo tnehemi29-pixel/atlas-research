@@ -108,11 +108,28 @@ export function scorePeerCandidate(
   candidate: CompanyValuationMetrics,
   weights: SimilarityWeights = DEFAULT_SIMILARITY_WEIGHTS,
 ): SimilarityScoreBreakdown {
-  const industry = industrySimilarity(target.industry, target.sector, candidate.industry, candidate.sector);
+  const industry = industrySimilarity(
+    target.industry,
+    target.sector,
+    candidate.industry,
+    candidate.sector,
+  );
   const revenue = logScaleSimilarity(target.revenue, candidate.revenue, REVENUE_MAX_LOG_DISTANCE);
-  const marketCap = logScaleSimilarity(target.marketCap, candidate.marketCap, MARKET_CAP_MAX_LOG_DISTANCE);
-  const growth = linearSimilarity(target.revenueGrowth, candidate.revenueGrowth, GROWTH_MAX_DISTANCE);
-  const margin = linearSimilarity(ebitdaMargin(target), ebitdaMargin(candidate), MARGIN_MAX_DISTANCE);
+  const marketCap = logScaleSimilarity(
+    target.marketCap,
+    candidate.marketCap,
+    MARKET_CAP_MAX_LOG_DISTANCE,
+  );
+  const growth = linearSimilarity(
+    target.revenueGrowth,
+    candidate.revenueGrowth,
+    GROWTH_MAX_DISTANCE,
+  );
+  const margin = linearSimilarity(
+    ebitdaMargin(target),
+    ebitdaMargin(candidate),
+    MARGIN_MAX_DISTANCE,
+  );
 
   const components = [
     { component: industry, weight: weights.industry },
@@ -122,12 +139,16 @@ export function scorePeerCandidate(
     { component: margin, weight: weights.margin },
   ];
 
-  const totalWeight = components.reduce((sum, { component, weight }) => sum + (component.computed ? weight : 0), 0);
+  const totalWeight = components.reduce(
+    (sum, { component, weight }) => sum + (component.computed ? weight : 0),
+    0,
+  );
   const weightedScore = components.reduce(
     (sum, { component, weight }) => sum + (component.computed ? component.score * weight : 0),
     0,
   );
-  const totalScore = totalWeight > 0 ? Math.round(((weightedScore / totalWeight) * 100) * 100) / 100 : 0;
+  const totalScore =
+    totalWeight > 0 ? Math.round((weightedScore / totalWeight) * 100 * 100) / 100 : 0;
 
   return {
     industryScore: industry.score,

@@ -35,7 +35,12 @@ function yearOf(dateStr: string): number {
  * window would extend past `fullEnd` — never generates a partial,
  * misleadingly-short final window.
  */
-export function buildWalkForwardWindows(fullStart: string, fullEnd: string, initialTrainYears: number, testYears: number): WalkForwardWindow[] {
+export function buildWalkForwardWindows(
+  fullStart: string,
+  fullEnd: string,
+  initialTrainYears: number,
+  testYears: number,
+): WalkForwardWindow[] {
   if (initialTrainYears <= 0 || testYears <= 0) return [];
 
   const windows: WalkForwardWindow[] = [];

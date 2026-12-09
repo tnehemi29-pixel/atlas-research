@@ -27,7 +27,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const detail = await getWatchlistDetail(user.id, params.id);
     return NextResponse.json(detail);
   } catch (error) {
-    if (error instanceof WatchlistNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof WatchlistNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -49,9 +50,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     const watchlist = await renameWatchlist(user.id, params.id, name);
     return NextResponse.json(watchlist);
   } catch (error) {
-    if (error instanceof WatchlistNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
-    if (error instanceof InvalidWatchlistNameError) return NextResponse.json({ error: error.message }, { status: 400 });
-    if (error instanceof DuplicateWatchlistNameError) return NextResponse.json({ error: error.message }, { status: 409 });
+    if (error instanceof WatchlistNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvalidWatchlistNameError)
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof DuplicateWatchlistNameError)
+      return NextResponse.json({ error: error.message }, { status: 409 });
     throw error;
   }
 }
@@ -70,7 +74,8 @@ export async function DELETE(_request: Request, { params }: { params: { id: stri
     await deleteWatchlist(user.id, params.id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    if (error instanceof WatchlistNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof WatchlistNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { ResearchEventType } from '@prisma/client';
-import { runResearchEventOutcomeValidation, segmentObservationsForRobustness } from '@/lib/services/backtestService';
+import {
+  runResearchEventOutcomeValidation,
+  segmentObservationsForRobustness,
+} from '@/lib/services/backtestService';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +23,10 @@ const VALID_RESEARCH_EVENT_TYPES: ResearchEventType[] = [
 
 function parseTickerList(value: string | null): string[] {
   if (!value) return [];
-  return value.split(',').map((t) => t.trim()).filter(Boolean);
+  return value
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
 }
 
 function parseHorizons(value: string | null): number[] | undefined {
@@ -42,15 +48,25 @@ export async function GET(request: NextRequest) {
   const tickers = parseTickerList(params.get('tickers'));
   const eventType = params.get('eventType') as ResearchEventType | null;
 
-  if (tickers.length === 0) return NextResponse.json({ error: 'tickers query parameter is required.' }, { status: 400 });
+  if (tickers.length === 0)
+    return NextResponse.json({ error: 'tickers query parameter is required.' }, { status: 400 });
   if (!eventType || !VALID_RESEARCH_EVENT_TYPES.includes(eventType)) {
-    return NextResponse.json({ error: `eventType must be one of: ${VALID_RESEARCH_EVENT_TYPES.join(', ')}.` }, { status: 400 });
+    return NextResponse.json(
+      { error: `eventType must be one of: ${VALID_RESEARCH_EVENT_TYPES.join(', ')}.` },
+      { status: 400 },
+    );
   }
 
   const horizons = parseHorizons(params.get('horizons'));
   const result = await runResearchEventOutcomeValidation(tickers, eventType, horizons);
   if (params.get('segment') !== 'true') return NextResponse.json(result);
 
-  const robustness = segmentObservationsForRobustness(result.observations.map((o) => ({ date: o.signalDate, marketCap: o.marketCap, forwardOutcomes: o.forwardOutcomes })));
+  const robustness = segmentObservationsForRobustness(
+    result.observations.map((o) => ({
+      date: o.signalDate,
+      marketCap: o.marketCap,
+      forwardOutcomes: o.forwardOutcomes,
+    })),
+  );
   return NextResponse.json({ ...result, robustness });
 }

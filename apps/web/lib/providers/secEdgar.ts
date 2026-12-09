@@ -275,7 +275,11 @@ export async function getSubmissions(cik10: string): Promise<SecSubmissions> {
 /** Builds the public sec.gov URL for a filing's primary document, following
  * SEC's Archives URL convention: CIK without leading zeros, accession number
  * without dashes. */
-export function buildFilingUrl(cik10: string, accessionNumber: string, primaryDocument: string): string {
+export function buildFilingUrl(
+  cik10: string,
+  accessionNumber: string,
+  primaryDocument: string,
+): string {
   const cikNoLeadingZeros = String(Number(cik10));
   const accessionNoDashes = accessionNumber.replace(/-/g, '');
   return `https://www.sec.gov/Archives/edgar/data/${cikNoLeadingZeros}/${accessionNoDashes}/${primaryDocument}`;

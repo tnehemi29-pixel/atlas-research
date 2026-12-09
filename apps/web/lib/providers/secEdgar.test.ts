@@ -91,7 +91,7 @@ describe('getSubmissions', () => {
     vi.unstubAllGlobals();
   });
 
-  it('reshapes SEC\'s columnar filings.recent arrays into one record per filing', async () => {
+  it("reshapes SEC's columnar filings.recent arrays into one record per filing", async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -156,16 +156,22 @@ describe('getFilingDocument', () => {
     const html = '<html><body><h1>Item 1A. Risk Factors</h1><p>Some risk.</p></body></html>';
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } })),
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } }),
+        ),
     );
-    const result = await getFilingDocument('https://www.sec.gov/Archives/edgar/data/320193/x/aapl.htm');
+    const result = await getFilingDocument(
+      'https://www.sec.gov/Archives/edgar/data/320193/x/aapl.htm',
+    );
     expect(result).toBe(html);
   });
 
   it('still applies the same 404/429 handling as the JSON fetch path', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('not found', { status: 404 })));
-    await expect(getFilingDocument('https://www.sec.gov/Archives/edgar/data/x/y/z.htm')).rejects.toBeInstanceOf(
-      SecNotFoundError,
-    );
+    await expect(
+      getFilingDocument('https://www.sec.gov/Archives/edgar/data/x/y/z.htm'),
+    ).rejects.toBeInstanceOf(SecNotFoundError);
   });
 });

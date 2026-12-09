@@ -1,6 +1,16 @@
 import Link from 'next/link';
 
-type WorkspaceTab = 'dashboard' | 'coverage' | 'projects' | 'tasks' | 'notes' | 'reviews' | 'committee' | 'meetings' | 'calendar' | 'members';
+type WorkspaceTab =
+  | 'dashboard'
+  | 'coverage'
+  | 'projects'
+  | 'tasks'
+  | 'notes'
+  | 'reviews'
+  | 'committee'
+  | 'meetings'
+  | 'calendar'
+  | 'members';
 
 interface WorkspaceNavProps {
   workspaceId: string;
@@ -31,7 +41,9 @@ export function WorkspaceNav({ workspaceId, active }: WorkspaceNavProps) {
           href={tab.href}
           aria-current={active === tab.key ? 'page' : undefined}
           className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-            active === tab.key ? 'bg-accent-soft text-accent' : 'text-ink/50 hover:bg-accent-soft/50 hover:text-ink/70'
+            active === tab.key
+              ? 'bg-accent-soft text-accent'
+              : 'text-ink/50 hover:bg-accent-soft/50 hover:text-ink/70'
           }`}
         >
           {tab.label}

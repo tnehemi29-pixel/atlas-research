@@ -25,7 +25,11 @@ export default async function NotesPage({ params }: { params: { id: string } }) 
   }
 
   const notes = await listResearchNotes(user.id, params.id);
-  const serialized = notes.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() }));
+  const serialized = notes.map((n) => ({
+    ...n,
+    createdAt: n.createdAt.toISOString(),
+    updatedAt: n.updatedAt.toISOString(),
+  }));
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
@@ -33,7 +37,11 @@ export default async function NotesPage({ params }: { params: { id: string } }) 
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Research Notes</h1>
       </header>
-      <NotesWorkspace workspaceId={params.id} initialNotes={serialized} canCreate={canCreateOrEditResearch(workspace.myRole)} />
+      <NotesWorkspace
+        workspaceId={params.id}
+        initialNotes={serialized}
+        canCreate={canCreateOrEditResearch(workspace.myRole)}
+      />
     </main>
   );
 }

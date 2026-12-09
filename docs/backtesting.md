@@ -22,14 +22,15 @@ The mechanism is deliberately simple and lives in one place —
 export function filterPeriodsAsOf(periods, asOfDate) {
   const normalizedAsOfDate = toDateOnly(asOfDate);
   return periods.filter(
-    (p) => p.periodType === 'annual'
-      && p.filingDate !== null
-      && toDateOnly(p.filingDate) <= normalizedAsOfDate
+    (p) =>
+      p.periodType === 'annual' &&
+      p.filingDate !== null &&
+      toDateOnly(p.filingDate) <= normalizedAsOfDate,
   );
 }
 ```
 
-A financial period is only visible as of a given date if its *filing date* — not its fiscal
+A financial period is only visible as of a given date if its _filing date_ — not its fiscal
 period-end date — is on or before that date. An analyst on January 3, 2022 could not have acted on a
 10-K covering fiscal year 2021 that wasn't actually filed until February. A period with an unknown
 (`null`) filing date is excluded too, conservatively: "might not have been available" is treated the
@@ -63,12 +64,12 @@ fixture data) and only surfaces when the full pipeline runs against real data �
 this milestone's final verification pass includes a live browser check against real SEC-filed data,
 not just a green test suite.
 
-### What this discipline does *not* solve
+### What this discipline does _not_ solve
 
 Excluding not-yet-filed **periods** is the load-bearing protection. It does not protect against a
 period being **restated** after the historical date being evaluated: Atlas's Milestone 3 ingestion
 pipeline is "latest-filed-wins, fully rebuilt on refresh," not an append-only fact history, so a
-period's stored *value* always reflects whichever filing Atlas currently has on record for it. If
+period's stored _value_ always reflects whichever filing Atlas currently has on record for it. If
 that period was restated after `asOfDate`, this system has no way to detect or exclude the
 restatement. This is disclosed everywhere a point-in-time result is shown — in code comments, in
 every historical snapshot's own `limitations` array, and in the UI's persistent Limitations panel —
@@ -97,15 +98,15 @@ specific feature — the general-purpose snapshot stays conservative.
 
 ## 3. Valuation validation & DCF forecast validation
 
-**Valuation validation** answers: *if you'd compared Atlas's DCF to the market price on some past
-date, what actually happened to the price afterward?* At each monthly-sampled date in a range, a full
+**Valuation validation** answers: _if you'd compared Atlas's DCF to the market price on some past
+date, what actually happened to the price afterward?_ At each monthly-sampled date in a range, a full
 DCF is recomputed using only periods filed by that date and the actual historical price on that date
 (reusing Milestone 5's engine completely unchanged — only the inputs differ). The result reports the
 premium/discount and the subsequent 1/3/6/12-month return — it never assumes the gap converges, it
 only reports what happened.
 
-**DCF forecast validation** answers a different question: *how accurate were Atlas's own forecasts,
-historically?* For every annual filing date a company has, a point-in-time DCF's forecast (revenue,
+**DCF forecast validation** answers a different question: _how accurate were Atlas's own forecasts,
+historically?_ For every annual filing date a company has, a point-in-time DCF's forecast (revenue,
 operating margin, unlevered free cash flow) is compared against what was later actually reported for
 that fiscal year: `Forecast Error = Actual - Forecast`, `Forecast Error % = Forecast Error / Forecast`.
 A forecast year is only scored once it has actually been reported — never against a fabricated
@@ -116,7 +117,7 @@ so the comparison is apples-to-apples.
 ## 4. Financial signals, event studies, and research-event outcomes
 
 **Financial signal validation** investigates historical relationships between eight signal types and
-subsequent returns: revenue acceleration/deceleration (a *growth-of-growth* comparison — this
+subsequent returns: revenue acceleration/deceleration (a _growth-of-growth_ comparison — this
 period's YoY growth rate against the prior period's, not simply "did revenue grow"), margin
 expansion/contraction, FCF growth, debt reduction, and guidance increase/decrease. A signal only
 fires once the underlying change clears Milestone 11's own centralized materiality thresholds — a
@@ -130,7 +131,7 @@ disclosed methodology choice, not a beta-adjusted market-model regression. Windo
 counting actual price rows around the event's own nearest trading day, so weekends and holidays never
 misalign the window the way calendar-day arithmetic would.
 
-**Research-event outcome validation** is the general-purpose version: it connects *any* Milestone 11
+**Research-event outcome validation** is the general-purpose version: it connects _any_ Milestone 11
 event type directly to subsequent market outcomes. Its methodology text is unit-tested to always
 phrase results as "companies experiencing this event had an average subsequent return of X% across N
 observations" and never imply causality ("this event causes stocks to move").
@@ -173,8 +174,8 @@ Any dated observation set can be segmented two ways: by calendar year, and by po
 market-cap bucket (small/mid/large/mega, matching the company's market cap at the time of the
 observation, not today's). These are the two axes Atlas can support "where data permits." Sector and
 market-regime (bull/bear/volatility) segmentation are **not implemented** — Atlas has no point-in-time
-sector classification or regime-label time series, and segmenting by a company's *current* sector or
-a *current* regime label would misrepresent historical conditions rather than genuinely test
+sector classification or regime-label time series, and segmenting by a company's _current_ sector or
+a _current_ regime label would misrepresent historical conditions rather than genuinely test
 robustness across them. This is a disclosed scope limitation, stated directly in the segmentation
 result's own methodology text, not a silent omission.
 
@@ -187,7 +188,7 @@ with (every materiality threshold, spread bucket boundary, and transaction-cost 
 disclosed configuration per the spec's "no strategy optimization" requirement) — there is nothing to
 fit on the training range in the first place.
 
-**Walk-forward mode** builds an *expanding* window schedule: the training window always starts at the
+**Walk-forward mode** builds an _expanding_ window schedule: the training window always starts at the
 full range's own beginning and only grows; the test window slides forward one step at a time. Each
 step reports only its own held-out test-window result — a training window's performance is never
 shown as if it were out-of-sample. Because there is no parameter that ever gets fit to a training

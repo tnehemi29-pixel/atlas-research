@@ -39,7 +39,11 @@ async function parseOrThrow<T>(response: Response, fallbackMessage: string): Pro
 }
 
 function json(method: string, body?: unknown): RequestInit {
-  return { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined, body: body !== undefined ? JSON.stringify(body) : undefined };
+  return {
+    method,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  };
 }
 
 export async function fetchWatchlists(signal?: AbortSignal): Promise<WatchlistListItem[]> {
@@ -52,13 +56,19 @@ export async function createWatchlist(name: string): Promise<WatchlistListItem> 
   return parseOrThrow<WatchlistListItem>(response, 'Failed to create watchlist.');
 }
 
-export async function fetchWatchlistDetail(id: string, signal?: AbortSignal): Promise<WatchlistDetailResponse> {
+export async function fetchWatchlistDetail(
+  id: string,
+  signal?: AbortSignal,
+): Promise<WatchlistDetailResponse> {
   const response = await fetch(`/api/watchlists/${encodeURIComponent(id)}`, { signal });
   return parseOrThrow<WatchlistDetailResponse>(response, 'Failed to load watchlist.');
 }
 
 export async function renameWatchlist(id: string, name: string): Promise<WatchlistListItem> {
-  const response = await fetch(`/api/watchlists/${encodeURIComponent(id)}`, json('PATCH', { name }));
+  const response = await fetch(
+    `/api/watchlists/${encodeURIComponent(id)}`,
+    json('PATCH', { name }),
+  );
   return parseOrThrow<WatchlistListItem>(response, 'Failed to rename watchlist.');
 }
 
@@ -68,16 +78,25 @@ export async function deleteWatchlist(id: string): Promise<void> {
 }
 
 export async function addCompanyToWatchlist(id: string, ticker: string): Promise<void> {
-  const response = await fetch(`/api/watchlists/${encodeURIComponent(id)}/companies`, json('POST', { ticker }));
+  const response = await fetch(
+    `/api/watchlists/${encodeURIComponent(id)}/companies`,
+    json('POST', { ticker }),
+  );
   await parseOrThrow<unknown>(response, 'Failed to add company.');
 }
 
 export async function removeCompanyFromWatchlist(id: string, ticker: string): Promise<void> {
-  const response = await fetch(`/api/watchlists/${encodeURIComponent(id)}/companies/${encodeURIComponent(ticker)}`, json('DELETE'));
+  const response = await fetch(
+    `/api/watchlists/${encodeURIComponent(id)}/companies/${encodeURIComponent(ticker)}`,
+    json('DELETE'),
+  );
   await parseOrThrow<{ ok: true }>(response, 'Failed to remove company.');
 }
 
 export async function reorderWatchlistCompanies(id: string, tickers: string[]): Promise<void> {
-  const response = await fetch(`/api/watchlists/${encodeURIComponent(id)}/reorder`, json('POST', { tickers }));
+  const response = await fetch(
+    `/api/watchlists/${encodeURIComponent(id)}/reorder`,
+    json('POST', { tickers }),
+  );
   await parseOrThrow<{ ok: true }>(response, 'Failed to reorder watchlist.');
 }

@@ -35,6 +35,8 @@ export async function saveReport(researchReportId: string): Promise<void> {
 }
 
 export async function unsaveReport(researchReportId: string): Promise<void> {
-  const response = await fetch(`/api/reports/saved/${encodeURIComponent(researchReportId)}`, { method: 'DELETE' });
+  const response = await fetch(`/api/reports/saved/${encodeURIComponent(researchReportId)}`, {
+    method: 'DELETE',
+  });
   await parseOrThrow<{ ok: true }>(response, 'Failed to unsave report.');
 }

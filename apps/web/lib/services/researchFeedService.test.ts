@@ -65,7 +65,13 @@ function makeContext(overrides: Partial<ResearchContext> = {}): ResearchContext 
       yearLow: null,
       quoteStale: false,
     },
-    financialPerformance: { periodType: 'annual', metrics: [], dataAsOf: null, stale: false, sourceId: 1 },
+    financialPerformance: {
+      periodType: 'annual',
+      metrics: [],
+      dataAsOf: null,
+      stale: false,
+      sourceId: 1,
+    },
     dcfAnalysis: null,
     compsAnalysis: null,
     secFilingContext: null,
@@ -93,13 +99,26 @@ function makePayload(overrides: Partial<ResearchReportAiPayload> = {}): Research
     risks: [],
     management_capital_allocation: { text: 'x', source_ids: [] },
     scenario_commentary: { text: 'x', source_ids: [] },
-    conclusion: { what_is_working: 'x', what_is_deteriorating: 'x', valuation_implication: 'x', key_assumptions: 'x', what_could_change_thesis: 'x', source_ids: [] },
+    conclusion: {
+      what_is_working: 'x',
+      what_is_deteriorating: 'x',
+      valuation_implication: 'x',
+      key_assumptions: 'x',
+      what_could_change_thesis: 'x',
+      source_ids: [],
+    },
     ...overrides,
   };
 }
 
 function makeReport(version: number, content: ResearchReportContent) {
-  return { id: `report-v${version}`, version, status: 'SUCCESS' as const, createdAt: new Date(`2026-0${version}-01`), content: content as never };
+  return {
+    id: `report-v${version}`,
+    version,
+    status: 'SUCCESS' as const,
+    createdAt: new Date(`2026-0${version}-01`),
+    content: content as never,
+  };
 }
 
 describe('getResearchFeed', () => {
@@ -108,22 +127,42 @@ describe('getResearchFeed', () => {
   });
 
   it('emits a filing item, a call item, and a new-research-report item for a company with no history', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date('2026-08-01') } as never]);
-    vi.mocked(listEarningsCalls).mockResolvedValue([{ id: 'c1', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-07-01') } as never]);
-    vi.mocked(listReports).mockResolvedValue([makeReport(1, { context: makeContext(), report: makePayload() }) as never]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
+    vi.mocked(listFilings).mockResolvedValue([
+      { id: 'f1', formType: '10-Q', filingDate: new Date('2026-08-01') } as never,
+    ]);
+    vi.mocked(listEarningsCalls).mockResolvedValue([
+      { id: 'c1', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-07-01') } as never,
+    ]);
+    vi.mocked(listReports).mockResolvedValue([
+      makeReport(1, { context: makeContext(), report: makePayload() }) as never,
+    ]);
 
     const feed = await getResearchFeed('user-1');
-    expect(feed.map((i) => i.type).sort()).toEqual(['NEW_EARNINGS_CALL', 'NEW_RESEARCH_REPORT', 'NEW_SEC_FILING']);
+    expect(feed.map((i) => i.type).sort()).toEqual([
+      'NEW_EARNINGS_CALL',
+      'NEW_RESEARCH_REPORT',
+      'NEW_SEC_FILING',
+    ]);
   });
 
   it('emits a VALUATION_CHANGE item when the DCF implied price moves materially between versions', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
     vi.mocked(listFilings).mockResolvedValue([]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
     vi.mocked(listReports).mockResolvedValue([
-      makeReport(2, { context: makeContext({ dcfAnalysis: makeDcf(120) }), report: makePayload() }) as never,
-      makeReport(1, { context: makeContext({ dcfAnalysis: makeDcf(100) }), report: makePayload() }) as never,
+      makeReport(2, {
+        context: makeContext({ dcfAnalysis: makeDcf(120) }),
+        report: makePayload(),
+      }) as never,
+      makeReport(1, {
+        context: makeContext({ dcfAnalysis: makeDcf(100) }),
+        report: makePayload(),
+      }) as never,
     ]);
 
     const feed = await getResearchFeed('user-1');
@@ -133,12 +172,20 @@ describe('getResearchFeed', () => {
   });
 
   it('does not emit VALUATION_CHANGE for a small, sub-threshold move', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
     vi.mocked(listFilings).mockResolvedValue([]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
     vi.mocked(listReports).mockResolvedValue([
-      makeReport(2, { context: makeContext({ dcfAnalysis: makeDcf(101) }), report: makePayload() }) as never,
-      makeReport(1, { context: makeContext({ dcfAnalysis: makeDcf(100) }), report: makePayload() }) as never,
+      makeReport(2, {
+        context: makeContext({ dcfAnalysis: makeDcf(101) }),
+        report: makePayload(),
+      }) as never,
+      makeReport(1, {
+        context: makeContext({ dcfAnalysis: makeDcf(100) }),
+        report: makePayload(),
+      }) as never,
     ]);
 
     const feed = await getResearchFeed('user-1');
@@ -146,13 +193,25 @@ describe('getResearchFeed', () => {
   });
 
   it('emits a FILING_RISK item for a new_risk insight in the latest report', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
     vi.mocked(listFilings).mockResolvedValue([]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
     vi.mocked(listReports).mockResolvedValue([
       makeReport(1, {
         context: makeContext(),
-        report: makePayload({ sec_analysis: { insights: [{ category: 'new_risk', description: 'New supply-chain risk disclosed.', source_ids: [] }] } }),
+        report: makePayload({
+          sec_analysis: {
+            insights: [
+              {
+                category: 'new_risk',
+                description: 'New supply-chain risk disclosed.',
+                source_ids: [],
+              },
+            ],
+          },
+        }),
       }) as never,
     ]);
 

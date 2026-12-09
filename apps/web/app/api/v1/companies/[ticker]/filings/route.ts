@@ -6,12 +6,21 @@ import { parseItemCodes, type SecFilingTypeValue } from '@/lib/sec/types';
 
 export const dynamic = 'force-dynamic';
 
-const SUPPORTED_TYPES: SecFilingTypeValue[] = ['TEN_K', 'TEN_Q', 'EIGHT_K', 'DEF_14A', 'TWENTY_F', 'OTHER'];
+const SUPPORTED_TYPES: SecFilingTypeValue[] = [
+  'TEN_K',
+  'TEN_Q',
+  'EIGHT_K',
+  'DEF_14A',
+  'TWENTY_F',
+  'OTHER',
+];
 
 function parseTypes(value: string | null): SecFilingTypeValue[] | undefined {
   if (!value) return undefined;
   const requested = value.split(',').map((t) => t.trim().toUpperCase());
-  const valid = requested.filter((t): t is SecFilingTypeValue => SUPPORTED_TYPES.includes(t as SecFilingTypeValue));
+  const valid = requested.filter((t): t is SecFilingTypeValue =>
+    SUPPORTED_TYPES.includes(t as SecFilingTypeValue),
+  );
   return valid.length > 0 ? valid : undefined;
 }
 
@@ -38,14 +47,21 @@ export async function GET(request: NextRequest, { params }: { params: { ticker: 
     // — filing lists are small enough (MAX_SYNCED_FILINGS) that this is
     // simpler than teaching the service an "IN" filter for one call site.
     const allFilings = await listFilings(params.ticker, { from, to });
-    const filtered = types ? allFilings.filter((f) => types.includes(f.filingType as SecFilingTypeValue)) : allFilings;
+    const filtered = types
+      ? allFilings.filter((f) => types.includes(f.filingType as SecFilingTypeValue))
+      : allFilings;
 
     const withImportance = filtered.map((filing) => ({
       ...filing,
-      importance: classifyFilingImportance(filing.filingType as SecFilingTypeValue, parseItemCodes(filing.items)),
+      importance: classifyFilingImportance(
+        filing.filingType as SecFilingTypeValue,
+        parseItemCodes(filing.items),
+      ),
     }));
 
-    const result = materialOnly ? withImportance.filter((f) => f.importance !== 'Low') : withImportance;
+    const result = materialOnly
+      ? withImportance.filter((f) => f.importance !== 'Low')
+      : withImportance;
 
     return NextResponse.json(result);
   } catch (error) {
@@ -53,11 +69,17 @@ export async function GET(request: NextRequest, { params }: { params: { ticker: 
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     if (error instanceof SecRateLimitError) {
-      return NextResponse.json({ error: 'SEC EDGAR rate limit reached — try again shortly.' }, { status: 429 });
+      return NextResponse.json(
+        { error: 'SEC EDGAR rate limit reached — try again shortly.' },
+        { status: 429 },
+      );
     }
     if (error instanceof SecRequestError) {
       return NextResponse.json({ error: 'SEC EDGAR is unavailable right now.' }, { status: 502 });
     }
-    return NextResponse.json({ error: 'Unexpected error while loading SEC filings.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unexpected error while loading SEC filings.' },
+      { status: 500 },
+    );
   }
 }

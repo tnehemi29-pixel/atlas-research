@@ -23,17 +23,20 @@ export const WORKSPACE_ASSISTANT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   properties: {
     answer: {
       type: 'string',
-      description: "The answer to the user's question, grounded only in the provided workspace context. Never invent a company, task, issue, or figure not present in the context. Never a buy/sell recommendation, never a ranking of analysts.",
+      description:
+        "The answer to the user's question, grounded only in the provided workspace context. Never invent a company, task, issue, or figure not present in the context. Never a buy/sell recommendation, never a ranking of analysts.",
     },
     cited_source_ids: {
       type: 'array',
       items: { type: 'string' },
-      description: 'The exact "id" values (e.g. "task:...", "issue:...", "case:...") from the context that support this answer. Only ids that literally appear in the context — never invent one.',
+      description:
+        'The exact "id" values (e.g. "task:...", "issue:...", "case:...") from the context that support this answer. Only ids that literally appear in the context — never invent one.',
     },
     caveats: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Anything relevant that could not be determined from the given context, or an important limitation of the answer (e.g. "no data available for that ticker in this workspace").',
+      description:
+        'Anything relevant that could not be determined from the given context, or an important limitation of the answer (e.g. "no data available for that ticker in this workspace").',
     },
   },
   required: ['answer', 'cited_source_ids', 'caveats'],

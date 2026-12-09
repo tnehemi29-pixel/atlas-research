@@ -121,7 +121,11 @@ describe('buildWaccResult — full tagged breakdown', () => {
   });
 
   it('switches to a user tag when costOfDebtMethod is "user"', () => {
-    const userResult = buildWaccResult({ ...assumptions, costOfDebtMethod: 'user', costOfDebtUser: 0.06 }, marketData, 0.25);
+    const userResult = buildWaccResult(
+      { ...assumptions, costOfDebtMethod: 'user', costOfDebtUser: 0.06 },
+      marketData,
+      0.25,
+    );
     expect(userResult.preTaxCostOfDebt.source).toBe('user');
     expect(userResult.preTaxCostOfDebt.value).toBe(0.06);
   });
@@ -162,7 +166,11 @@ describe('buildWaccResult — marketCapOverride ("allow the user to provide it" 
   });
 
   it('a user-supplied override unblocks the WACC calculation and is tagged "user", not "actual"', () => {
-    const result = buildWaccResult({ ...assumptions, marketCapOverride: 800 }, marketDataNoCap, 0.25);
+    const result = buildWaccResult(
+      { ...assumptions, marketCapOverride: 800 },
+      marketDataNoCap,
+      0.25,
+    );
     expect(result.marketCapitalization.value).toBe(800);
     expect(result.marketCapitalization.source).toBe('user');
     expect(result.wacc.value).not.toBeNull();
@@ -171,7 +179,11 @@ describe('buildWaccResult — marketCapOverride ("allow the user to provide it" 
 
   it('a null override falls back to the retrieved market cap, tagged "actual"', () => {
     const marketDataWithCap: DcfMarketData = { ...marketDataNoCap, marketCapitalization: 800 };
-    const result = buildWaccResult({ ...assumptions, marketCapOverride: null }, marketDataWithCap, 0.25);
+    const result = buildWaccResult(
+      { ...assumptions, marketCapOverride: null },
+      marketDataWithCap,
+      0.25,
+    );
     expect(result.marketCapitalization.source).toBe('actual');
     expect(result.marketCapitalization.value).toBe(800);
   });
@@ -208,7 +220,11 @@ describe('WACC when historical cost of debt is unavailable', () => {
   });
 
   it('switching to the user method with a manually-supplied cost of debt unblocks WACC — this is the existing, intended fallback, exercised explicitly rather than silently', () => {
-    const result = buildWaccResult({ ...assumptions, costOfDebtMethod: 'user', costOfDebtUser: 0.045 }, marketDataWithDebtNoInterestExpense, 0.25);
+    const result = buildWaccResult(
+      { ...assumptions, costOfDebtMethod: 'user', costOfDebtUser: 0.045 },
+      marketDataWithDebtNoInterestExpense,
+      0.25,
+    );
     expect(result.preTaxCostOfDebt.value).toBe(0.045);
     expect(result.preTaxCostOfDebt.source).toBe('user');
     expect(result.wacc.value).not.toBeNull();

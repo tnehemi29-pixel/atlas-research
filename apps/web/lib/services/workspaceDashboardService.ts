@@ -34,26 +34,44 @@ export interface WorkspaceDashboardSummary {
   recentResearchChanges: WorkspaceDashboardRecentChange[];
 }
 
-export async function getWorkspaceDashboard(userId: string, workspaceId: string): Promise<WorkspaceDashboardSummary> {
+export async function getWorkspaceDashboard(
+  userId: string,
+  workspaceId: string,
+): Promise<WorkspaceDashboardSummary> {
   await requireWorkspaceMember(userId, workspaceId);
 
-  const coverage = await db.companyCoverage.findMany({ where: { workspaceId }, select: { companyId: true } });
+  const coverage = await db.companyCoverage.findMany({
+    where: { workspaceId },
+    select: { companyId: true },
+  });
   const coveredCompanyIds = coverage.map((c) => c.companyId);
 
-  const [activeProjects, reportsInReview, openIntegrityIssues, overdueTasks, recentEvents] = await Promise.all([
-    db.researchProject.count({ where: { workspaceId, status: 'ACTIVE' } }),
-    db.researchReport.count({ where: { reviewStatus: 'IN_REVIEW', reviews: { some: { workspaceId } } } }),
-    coveredCompanyIds.length > 0 ? db.researchIntegrityIssue.count({ where: { companyId: { in: coveredCompanyIds }, status: { in: ['OPEN', 'ACKNOWLEDGED'] } } }) : 0,
-    db.researchTask.count({ where: { workspaceId, status: { not: 'COMPLETED' }, dueDate: { lt: new Date() } } }),
-    coveredCompanyIds.length > 0
-      ? db.researchEvent.findMany({
-          where: { companyId: { in: coveredCompanyIds } },
-          orderBy: { eventDate: 'desc' },
-          take: RECENT_CHANGES_LIMIT,
-          include: { company: { select: { ticker: true, name: true } } },
-        })
-      : [],
-  ]);
+  const [activeProjects, reportsInReview, openIntegrityIssues, overdueTasks, recentEvents] =
+    await Promise.all([
+      db.researchProject.count({ where: { workspaceId, status: 'ACTIVE' } }),
+      db.researchReport.count({
+        where: { reviewStatus: 'IN_REVIEW', reviews: { some: { workspaceId } } },
+      }),
+      coveredCompanyIds.length > 0
+        ? db.researchIntegrityIssue.count({
+            where: {
+              companyId: { in: coveredCompanyIds },
+              status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+            },
+          })
+        : 0,
+      db.researchTask.count({
+        where: { workspaceId, status: { not: 'COMPLETED' }, dueDate: { lt: new Date() } },
+      }),
+      coveredCompanyIds.length > 0
+        ? db.researchEvent.findMany({
+            where: { companyId: { in: coveredCompanyIds } },
+            orderBy: { eventDate: 'desc' },
+            take: RECENT_CHANGES_LIMIT,
+            include: { company: { select: { ticker: true, name: true } } },
+          })
+        : [],
+    ]);
 
   return {
     companiesCovered: coveredCompanyIds.length,

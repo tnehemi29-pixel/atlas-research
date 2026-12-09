@@ -27,9 +27,23 @@ export type InvestmentMemoNarrativePayload = z.infer<typeof investmentMemoNarrat
 const narrativeSectionToolSchema = {
   type: 'object' as const,
   properties: {
-    text: { type: 'string', description: 'Narrative prose only. Every number or fact referenced must already appear in the context below — never calculate, estimate, or invent a figure.' },
-    cited_evidence_ids: { type: 'array', items: { type: 'string' }, description: 'The exact evidence "id" values (from the context\'s Evidence section) that support this text. Only ids that literally appear in the context.' },
-    cited_research_event_ids: { type: 'array', items: { type: 'string' }, description: 'The exact research-event "id" values (from the context\'s Recent Research Events section) that support this text. Only ids that literally appear in the context.' },
+    text: {
+      type: 'string',
+      description:
+        'Narrative prose only. Every number or fact referenced must already appear in the context below — never calculate, estimate, or invent a figure.',
+    },
+    cited_evidence_ids: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'The exact evidence "id" values (from the context\'s Evidence section) that support this text. Only ids that literally appear in the context.',
+    },
+    cited_research_event_ids: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'The exact research-event "id" values (from the context\'s Recent Research Events section) that support this text. Only ids that literally appear in the context.',
+    },
   },
   required: ['text', 'cited_evidence_ids', 'cited_research_event_ids'],
 };
@@ -37,8 +51,16 @@ const narrativeSectionToolSchema = {
 export const INVESTMENT_MEMO_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   type: 'object',
   properties: {
-    executive_summary: { ...narrativeSectionToolSchema, description: 'A concise executive summary of the investment case: the thesis, the current valuation picture, and the most important supporting/contradicting evidence.' },
-    conclusion: { ...narrativeSectionToolSchema, description: 'A closing synthesis: what would need to be true for the thesis to play out, and what the biggest open questions are. Never a buy/sell recommendation or a claim that the thesis is confirmed or broken.' },
+    executive_summary: {
+      ...narrativeSectionToolSchema,
+      description:
+        'A concise executive summary of the investment case: the thesis, the current valuation picture, and the most important supporting/contradicting evidence.',
+    },
+    conclusion: {
+      ...narrativeSectionToolSchema,
+      description:
+        'A closing synthesis: what would need to be true for the thesis to play out, and what the biggest open questions are. Never a buy/sell recommendation or a claim that the thesis is confirmed or broken.',
+    },
   },
   required: ['executive_summary', 'conclusion'],
 };

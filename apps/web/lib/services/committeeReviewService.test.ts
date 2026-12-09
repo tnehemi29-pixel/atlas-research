@@ -33,21 +33,46 @@ describe('committeeReviewService', () => {
 
   it('rejects submitting a case with no linked project', async () => {
     const owner = await makeUser('noproj-owner');
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const investmentCase = await db.investmentCase.create({ data: { userId: owner.id, companyId: company.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const investmentCase = await db.investmentCase.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
 
-    await expect(submitCaseToCommitteeReview(owner.id, investmentCase.id)).rejects.toThrow(CommitteeReviewNotAvailableError);
+    await expect(submitCaseToCommitteeReview(owner.id, investmentCase.id)).rejects.toThrow(
+      CommitteeReviewNotAvailableError,
+    );
   });
 
   it('only the owner can submit their case, and only once linked to a project', async () => {
     const owner = await makeUser('submit-owner');
     const outsider = await makeUser('submit-outsider');
     const workspace = await createWorkspace(owner.id, { name: 'Committee Test WS' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Committee Project' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const investmentCase = await db.investmentCase.create({ data: { userId: owner.id, companyId: company.id, projectId: project.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Committee Project',
+    });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const investmentCase = await db.investmentCase.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        projectId: project.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
 
-    await expect(submitCaseToCommitteeReview(outsider.id, investmentCase.id)).rejects.toThrow(InvestmentCaseNotFoundError);
+    await expect(submitCaseToCommitteeReview(outsider.id, investmentCase.id)).rejects.toThrow(
+      InvestmentCaseNotFoundError,
+    );
 
     const submitted = await submitCaseToCommitteeReview(owner.id, investmentCase.id);
     expect(submitted.committeeReviewStatus).toBe('SUBMITTED');
@@ -59,11 +84,25 @@ describe('committeeReviewService', () => {
     const peer = await makeUser('visibility-peer');
     const workspace = await createWorkspace(owner.id, { name: 'Visibility Test WS' });
     await addWorkspaceMember(owner.id, workspace.id, { email: peer.email, role: 'ANALYST' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Visibility Project' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const investmentCase = await db.investmentCase.create({ data: { userId: owner.id, companyId: company.id, projectId: project.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Visibility Project',
+    });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const investmentCase = await db.investmentCase.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        projectId: project.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
 
-    await expect(getCommitteeReviewDetail(peer.id, investmentCase.id)).rejects.toThrow(InvestmentCaseNotFoundError);
+    await expect(getCommitteeReviewDetail(peer.id, investmentCase.id)).rejects.toThrow(
+      InvestmentCaseNotFoundError,
+    );
 
     await submitCaseToCommitteeReview(owner.id, investmentCase.id);
     const detail = await getCommitteeReviewDetail(peer.id, investmentCase.id);
@@ -74,9 +113,21 @@ describe('committeeReviewService', () => {
     const owner = await makeUser('outside-owner');
     const outsider = await makeUser('outside-outsider');
     const workspace = await createWorkspace(owner.id, { name: 'Outside Test WS' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Outside Project' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const investmentCase = await db.investmentCase.create({ data: { userId: owner.id, companyId: company.id, projectId: project.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Outside Project',
+    });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const investmentCase = await db.investmentCase.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        projectId: project.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
     await submitCaseToCommitteeReview(owner.id, investmentCase.id);
 
     // Denied either way (not a workspace member at all here) - the precise
@@ -91,16 +142,31 @@ describe('committeeReviewService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'React Test WS' });
     await addWorkspaceMember(owner.id, workspace.id, { email: peer.email, role: 'VIEWER' });
     const project = await createResearchProject(owner.id, workspace.id, { name: 'React Project' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const investmentCase = await db.investmentCase.create({ data: { userId: owner.id, companyId: company.id, projectId: project.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const investmentCase = await db.investmentCase.create({
+      data: {
+        userId: owner.id,
+        companyId: company.id,
+        projectId: project.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
 
     // Not submitted yet - even the owner cannot add a reaction.
-    await expect(addCommitteeReaction(owner.id, investmentCase.id, { reactionType: 'SUPPORT' })).rejects.toThrow(CommitteeReviewNotAvailableError);
+    await expect(
+      addCommitteeReaction(owner.id, investmentCase.id, { reactionType: 'SUPPORT' }),
+    ).rejects.toThrow(CommitteeReviewNotAvailableError);
 
     await submitCaseToCommitteeReview(owner.id, investmentCase.id);
 
     // A VIEWER can react - reactions are read/react, not edit.
-    const reaction = await addCommitteeReaction(peer.id, investmentCase.id, { reactionType: 'CONCERN', content: 'What about regulatory risk?' });
+    const reaction = await addCommitteeReaction(peer.id, investmentCase.id, {
+      reactionType: 'CONCERN',
+      content: 'What about regulatory risk?',
+    });
     expect(reaction.reactionType).toBe('CONCERN');
 
     const detail = await getCommitteeReviewDetail(owner.id, investmentCase.id);
@@ -115,8 +181,18 @@ describe('committeeReviewService', () => {
     const workspaceA = await createWorkspace(ownerA.id, { name: 'Committee List A' });
     const workspaceB = await createWorkspace(ownerB.id, { name: 'Committee List B' });
     const projectA = await createResearchProject(ownerA.id, workspaceA.id, { name: 'Project A' });
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Committee Test Co.' } });
-    const caseA = await db.investmentCase.create({ data: { userId: ownerA.id, companyId: company.id, projectId: projectA.id, horizon: '3-5 years', coreThesis: 'A thesis.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Committee Test Co.' },
+    });
+    const caseA = await db.investmentCase.create({
+      data: {
+        userId: ownerA.id,
+        companyId: company.id,
+        projectId: projectA.id,
+        horizon: '3-5 years',
+        coreThesis: 'A thesis.',
+      },
+    });
     await submitCaseToCommitteeReview(ownerA.id, caseA.id);
 
     const forA = await listCommitteeSubmissions(ownerA.id, workspaceA.id);

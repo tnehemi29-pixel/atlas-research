@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { validateClaimCitation, validateClaimNumber, validateResearchClaim } from './claimValidation';
+import {
+  validateClaimCitation,
+  validateClaimNumber,
+  validateResearchClaim,
+} from './claimValidation';
 
 describe('validateClaimNumber', () => {
   it('verifies a claim that matches its source within tolerance', () => {
@@ -7,7 +11,7 @@ describe('validateClaimNumber', () => {
     expect(result.status).toBe('VERIFIED');
   });
 
-  it('rejects a claim that materially disagrees with its source (the spec\'s own 18% vs 11% example)', () => {
+  it("rejects a claim that materially disagrees with its source (the spec's own 18% vs 11% example)", () => {
     const result = validateClaimNumber(0.18, 0.11);
     expect(result.status).toBe('REJECTED');
     expect(result.differenceAbsolute).toBeCloseTo(0.07);
@@ -41,27 +45,52 @@ describe('validateClaimCitation', () => {
 
 describe('validateResearchClaim', () => {
   it('is VERIFIED when the number matches and the citation is valid', () => {
-    const outcome = validateResearchClaim({ statedValue: 0.11, sourceValue: 0.108, citedSourceId: 'ev1', validSourceIds: new Set(['ev1']) });
+    const outcome = validateResearchClaim({
+      statedValue: 0.11,
+      sourceValue: 0.108,
+      citedSourceId: 'ev1',
+      validSourceIds: new Set(['ev1']),
+    });
     expect(outcome.status).toBe('VERIFIED');
   });
 
-  it('is REJECTED when the AI claim disagrees with source data — the spec\'s own required test', () => {
-    const outcome = validateResearchClaim({ statedValue: 0.25, sourceValue: 0.2, citedSourceId: 'ev1', validSourceIds: new Set(['ev1']) });
+  it("is REJECTED when the AI claim disagrees with source data — the spec's own required test", () => {
+    const outcome = validateResearchClaim({
+      statedValue: 0.25,
+      sourceValue: 0.2,
+      citedSourceId: 'ev1',
+      validSourceIds: new Set(['ev1']),
+    });
     expect(outcome.status).toBe('REJECTED');
   });
 
-  it('is REJECTED when the cited source id is invalid — the spec\'s own required test', () => {
-    const outcome = validateResearchClaim({ statedValue: 0.11, sourceValue: 0.108, citedSourceId: 'made-up-id', validSourceIds: new Set(['ev1']) });
+  it("is REJECTED when the cited source id is invalid — the spec's own required test", () => {
+    const outcome = validateResearchClaim({
+      statedValue: 0.11,
+      sourceValue: 0.108,
+      citedSourceId: 'made-up-id',
+      validSourceIds: new Set(['ev1']),
+    });
     expect(outcome.status).toBe('REJECTED');
   });
 
   it('rejects on an invalid citation even when the number happens to be correct', () => {
-    const outcome = validateResearchClaim({ statedValue: 0.11, sourceValue: 0.11, citedSourceId: 'nonexistent', validSourceIds: new Set([]) });
+    const outcome = validateResearchClaim({
+      statedValue: 0.11,
+      sourceValue: 0.11,
+      citedSourceId: 'nonexistent',
+      validSourceIds: new Set([]),
+    });
     expect(outcome.status).toBe('REJECTED');
   });
 
   it('is UNVERIFIED when there is nothing to check the number or citation against', () => {
-    const outcome = validateResearchClaim({ statedValue: 0.11, sourceValue: null, citedSourceId: null, validSourceIds: null });
+    const outcome = validateResearchClaim({
+      statedValue: 0.11,
+      sourceValue: null,
+      citedSourceId: null,
+      validSourceIds: null,
+    });
     expect(outcome.status).toBe('UNVERIFIED');
   });
 });

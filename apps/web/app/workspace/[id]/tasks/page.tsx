@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
-import { getWorkspaceDetail, listWorkspaceMembers, WorkspaceNotFoundError } from '@/lib/services/workspaceService';
+import {
+  getWorkspaceDetail,
+  listWorkspaceMembers,
+  WorkspaceNotFoundError,
+} from '@/lib/services/workspaceService';
 import { listResearchTasks } from '@/lib/services/researchTaskService';
 import { canCreateOrEditResearch } from '@/lib/workspace/permissions';
 import { WorkspaceNav } from '@/components/workspace/WorkspaceNav';
@@ -24,8 +28,17 @@ export default async function TasksPage({ params }: { params: { id: string } }) 
     throw error;
   }
 
-  const [tasks, members] = await Promise.all([listResearchTasks(user.id, params.id), listWorkspaceMembers(user.id, params.id)]);
-  const serialized = tasks.map((t) => ({ ...t, dueDate: t.dueDate?.toISOString() ?? null, completedAt: t.completedAt?.toISOString() ?? null, createdAt: t.createdAt.toISOString(), updatedAt: t.updatedAt.toISOString() }));
+  const [tasks, members] = await Promise.all([
+    listResearchTasks(user.id, params.id),
+    listWorkspaceMembers(user.id, params.id),
+  ]);
+  const serialized = tasks.map((t) => ({
+    ...t,
+    dueDate: t.dueDate?.toISOString() ?? null,
+    completedAt: t.completedAt?.toISOString() ?? null,
+    createdAt: t.createdAt.toISOString(),
+    updatedAt: t.updatedAt.toISOString(),
+  }));
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">

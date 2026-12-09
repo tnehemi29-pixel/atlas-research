@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { computeAllImpliedValuationRows, computeImpliedValuationRow, computeMedianImpliedSharePrice } from './impliedValuation';
+import {
+  computeAllImpliedValuationRows,
+  computeImpliedValuationRow,
+  computeMedianImpliedSharePrice,
+} from './impliedValuation';
 import type { CompanyValuationMetrics } from './types';
 
 function makeTarget(overrides: Partial<CompanyValuationMetrics> = {}): CompanyValuationMetrics {
@@ -70,7 +74,7 @@ describe('computeImpliedValuationRow — not meaningful cases', () => {
     expect(row.impliedSharePrice).toBeNull();
   });
 
-  it('is not meaningful when the target\'s own base metric is missing', () => {
+  it("is not meaningful when the target's own base metric is missing", () => {
     const row = computeImpliedValuationRow('evToEbitda', makeTarget({ ebitda: null }), 10);
     expect(row.isMeaningful).toBe(false);
   });
@@ -82,7 +86,11 @@ describe('computeImpliedValuationRow — not meaningful cases', () => {
   });
 
   it('is not meaningful when diluted shares outstanding is missing, even with a valid implied EV', () => {
-    const row = computeImpliedValuationRow('evToRevenue', makeTarget({ dilutedSharesOutstanding: null }), 3);
+    const row = computeImpliedValuationRow(
+      'evToRevenue',
+      makeTarget({ dilutedSharesOutstanding: null }),
+      3,
+    );
     expect(row.impliedEnterpriseValue).toBe(3000); // EV itself is still computable
     expect(row.impliedSharePrice).toBeNull();
     expect(row.isMeaningful).toBe(false);
@@ -99,7 +107,12 @@ describe('computeAllImpliedValuationRows + computeMedianImpliedSharePrice', () =
   });
 
   it('produces one row per methodology in a stable order', () => {
-    expect(rows.map((r) => r.methodology)).toEqual(['evToRevenue', 'evToEbitda', 'evToEbit', 'peRatio']);
+    expect(rows.map((r) => r.methodology)).toEqual([
+      'evToRevenue',
+      'evToEbitda',
+      'evToEbit',
+      'peRatio',
+    ]);
   });
 
   it('median of [28, 23, 22, 22.5] sorted [22, 22.5, 23, 28] = 22.75', () => {

@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { RESEARCH_EVENT_TOOL_SCHEMA, researchEventAiSchema, type ResearchEventAiPayload } from './researchEventSchema';
+import {
+  RESEARCH_EVENT_TOOL_SCHEMA,
+  researchEventAiSchema,
+  type ResearchEventAiPayload,
+} from './researchEventSchema';
 
 function validPayload(): ResearchEventAiPayload {
   return {
     summary: 'Management lowered full-year revenue guidance from $11.0B to $10.2B.',
-    why_it_matters: 'The revised guidance is below the revenue growth assumption used in the most recent research report.',
+    why_it_matters:
+      'The revised guidance is below the revenue growth assumption used in the most recent research report.',
     affected_research_areas: ['FINANCIALS', 'DCF', 'GROWTH', 'INVESTMENT_THESIS'],
-    questions_to_investigate: ['What specifically drove the guidance cut?', 'Does this affect the Q4 margin outlook?'],
+    questions_to_investigate: [
+      'What specifically drove the guidance cut?',
+      'Does this affect the Q4 margin outlook?',
+    ],
     confidence: 'high',
   };
 }

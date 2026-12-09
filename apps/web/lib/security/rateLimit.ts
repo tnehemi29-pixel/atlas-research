@@ -76,7 +76,11 @@ function sweepExpired(now: number): void {
  * `key` identifies the caller — an IP for unauthenticated routes, a user id
  * for authenticated ones (see getClientIp / route usage below).
  */
-export function checkRateLimit(bucket: string, key: string, config: RateLimitConfig): RateLimitResult {
+export function checkRateLimit(
+  bucket: string,
+  key: string,
+  config: RateLimitConfig,
+): RateLimitResult {
   try {
     const now = Date.now();
     sweepExpired(now);
@@ -90,7 +94,10 @@ export function checkRateLimit(bucket: string, key: string, config: RateLimitCon
     }
 
     if (entry.count >= config.limit) {
-      return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+      };
     }
 
     entry.count += 1;
@@ -109,6 +116,12 @@ export function getClientIp(request: Request): string {
   return first || 'unknown';
 }
 
-export function rateLimitResponse(retryAfterSeconds: number, message = 'Too many requests. Please try again shortly.'): NextResponse {
-  return NextResponse.json({ error: message }, { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } });
+export function rateLimitResponse(
+  retryAfterSeconds: number,
+  message = 'Too many requests. Please try again shortly.',
+): NextResponse {
+  return NextResponse.json(
+    { error: message },
+    { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } },
+  );
 }

@@ -30,7 +30,8 @@ export function resolveModelStatusView(result: DcfResult): ModelStatusView {
   if (result.isValid) return { label: 'Valid', tone: 'valid' };
 
   const errorIssues = result.issues.filter((i) => i.severity === 'ERROR');
-  const onlyNeedsAnalystInput = errorIssues.length > 0 && errorIssues.every((i) => i.assumptionRequired);
+  const onlyNeedsAnalystInput =
+    errorIssues.length > 0 && errorIssues.every((i) => i.assumptionRequired);
   if (onlyNeedsAnalystInput) return { label: 'Needs analyst input', tone: 'needs-input' };
 
   return { label: `${errorIssues.length} blocking issue(s)`, tone: 'blocking' };
@@ -51,7 +52,9 @@ export function ValuationHeader({ overview, result }: ValuationHeaderProps) {
   return (
     <header className="border-ink/10 border-b pb-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-ink font-serif text-2xl font-semibold">{overview.name} — DCF Valuation</h1>
+        <h1 className="text-ink font-serif text-2xl font-semibold">
+          {overview.name} — DCF Valuation
+        </h1>
         <span className="text-ink/50 font-mono text-sm">{overview.ticker}</span>
       </div>
 
@@ -91,7 +94,9 @@ export function ValuationHeader({ overview, result }: ValuationHeaderProps) {
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <div className="text-ink/40 text-xs uppercase tracking-wide">Model Status</div>
-          <div className={`mt-1 text-sm font-medium ${MODEL_STATUS_TEXT_CLASS[modelStatus.tone]}`}>{modelStatus.label}</div>
+          <div className={`mt-1 text-sm font-medium ${MODEL_STATUS_TEXT_CLASS[modelStatus.tone]}`}>
+            {modelStatus.label}
+          </div>
         </div>
       </div>
 

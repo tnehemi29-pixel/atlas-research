@@ -19,7 +19,14 @@ function makeWellBehavedGrid(): SensitivityGrid {
     columnLabel: 'Terminal Growth',
     rowValues,
     columnValues,
-    cells: rowValues.map((rowValue, r) => columnValues.map((columnValue, c) => ({ rowValue, columnValue, impliedSharePrice: priceTable[r]![c]!, isBaseCase: r === 1 && c === 1 }))),
+    cells: rowValues.map((rowValue, r) =>
+      columnValues.map((columnValue, c) => ({
+        rowValue,
+        columnValue,
+        impliedSharePrice: priceTable[r]![c]!,
+        isBaseCase: r === 1 && c === 1,
+      })),
+    ),
   };
 }
 
@@ -66,7 +73,10 @@ describe('checkAxisMonotonicity', () => {
 
 describe('auditDcfSensitivity', () => {
   it('passes for a well-behaved grid with WACC on rows and growth on columns', () => {
-    const result = auditDcfSensitivity(makeWellBehavedGrid(), { waccAxis: 'row', growthAxis: 'column' });
+    const result = auditDcfSensitivity(makeWellBehavedGrid(), {
+      waccAxis: 'row',
+      growthAxis: 'column',
+    });
     expect(result.passed).toBe(true);
     expect(result.waccViolations).toHaveLength(0);
     expect(result.growthViolations).toHaveLength(0);

@@ -79,7 +79,9 @@ describe('getCompanyIntegritySnapshot concurrency — existing row', () => {
   });
 
   it('[test 9] two simultaneous stale-cache callers on an existing snapshot never both become authoritative writers — only one computation actually runs', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Concurrency Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Concurrency Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
@@ -88,7 +90,13 @@ describe('getCompanyIntegritySnapshot concurrency — existing row', () => {
     // brand-new company's first-ever computation (covered separately below).
     const staleComputedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: REAL_DIMENSIONS, computedAt: staleComputedAt },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: REAL_DIMENSIONS,
+        computedAt: staleComputedAt,
+      },
     });
 
     const [first, second] = await Promise.all([
@@ -111,13 +119,22 @@ describe('getCompanyIntegritySnapshot concurrency — existing row', () => {
   });
 
   it('[test 9] stale-while-revalidate: a stale row is served immediately while another claim is held, without triggering a second computation', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Concurrency Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Concurrency Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
     const staleComputedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: REAL_DIMENSIONS, computedAt: staleComputedAt, computingSince: new Date() },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: REAL_DIMENSIONS,
+        computedAt: staleComputedAt,
+        computingSince: new Date(),
+      },
     });
 
     const result = await getCompanyIntegritySnapshot(company.id, { maxAgeMs: 1 });
@@ -127,14 +144,23 @@ describe('getCompanyIntegritySnapshot concurrency — existing row', () => {
   });
 
   it('[test 6] an abandoned claim on an existing real row (past its lease) is treated as expired and can be reclaimed', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Concurrency Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Concurrency Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
     const staleComputedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const abandonedClaim = new Date(Date.now() - 10 * 60 * 1000); // well past the 180s lease
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: REAL_DIMENSIONS, computedAt: staleComputedAt, computingSince: abandonedClaim },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: REAL_DIMENSIONS,
+        computedAt: staleComputedAt,
+        computingSince: abandonedClaim,
+      },
     });
 
     const result = await getCompanyIntegritySnapshot(company.id, { maxAgeMs: 1 });
@@ -146,13 +172,21 @@ describe('getCompanyIntegritySnapshot concurrency — existing row', () => {
   });
 
   it('[test 10] fresh-cache path returns the existing row immediately with no claim attempted', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Concurrency Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Concurrency Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
     const recentComputedAt = new Date();
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: REAL_DIMENSIONS, computedAt: recentComputedAt },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: REAL_DIMENSIONS,
+        computedAt: recentComputedAt,
+      },
     });
 
     const result = await getCompanyIntegritySnapshot(company.id); // default maxAgeMs (15 min)
@@ -183,11 +217,16 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 1] two simultaneous first-time requests for a brand-new company: computeIntegritySnapshot effectively runs once', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
-    const [first, second] = await Promise.all([getCompanyIntegritySnapshot(company.id), getCompanyIntegritySnapshot(company.id)]);
+    const [first, second] = await Promise.all([
+      getCompanyIntegritySnapshot(company.id),
+      getCompanyIntegritySnapshot(company.id),
+    ]);
 
     expect(vi.mocked(getCompanyOverview)).toHaveBeenCalledTimes(1);
     expect(first.computedAt.getTime()).toBe(second.computedAt.getTime());
@@ -200,7 +239,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('a single first-time request computes normally with no wait', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
@@ -213,12 +254,17 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     expect(elapsedMs).toBeLessThan(250); // no contention — must not fall into the poll-wait path at all
   });
 
-  it('[test 2] the losing request in a first-time race receives the winner\'s real completed result, not a placeholder', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+  it("[test 2] the losing request in a first-time race receives the winner's real completed result, not a placeholder", async () => {
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
-    const [first, second] = await Promise.all([getCompanyIntegritySnapshot(company.id), getCompanyIntegritySnapshot(company.id)]);
+    const [first, second] = await Promise.all([
+      getCompanyIntegritySnapshot(company.id),
+      getCompanyIntegritySnapshot(company.id),
+    ]);
 
     for (const result of [first, second]) {
       expect(result.status).toBeTruthy();
@@ -229,7 +275,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 3] a first-time computation that throws leaves no placeholder behind — the row is deleted, not left servable', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     // getPeerCandidates must return a non-empty list so runCompsModelAudit
     // proceeds to call fetchTargetAndPeers (its own early return on an
@@ -246,7 +294,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     // "does a failed first computation leave the placeholder visible,"
     // independent of any race — the reclaim-race tests above/below already
     // cover "which of several concurrent callers becomes the owner."
-    await expect(getCompanyIntegritySnapshot(company.id)).rejects.toThrow('simulated genuine failure');
+    await expect(getCompanyIntegritySnapshot(company.id)).rejects.toThrow(
+      'simulated genuine failure',
+    );
 
     // The row must not exist as an ordinary-looking, servable placeholder —
     // deleted, not merely left with computingSince cleared.
@@ -255,13 +305,19 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 4] after a first-time computation fails, the very next request recovers and produces a real, valid result', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([{ metrics: { ticker: 'PEER1' } }] as never);
     vi.mocked(fetchTargetAndPeers).mockRejectedValueOnce(new Error('simulated genuine failure'));
 
-    await expect(getCompanyIntegritySnapshot(company.id)).rejects.toThrow('simulated genuine failure');
-    const rowAfterFailure = await db.integritySnapshot.findUnique({ where: { companyId: company.id } });
+    await expect(getCompanyIntegritySnapshot(company.id)).rejects.toThrow(
+      'simulated genuine failure',
+    );
+    const rowAfterFailure = await db.integritySnapshot.findUnique({
+      where: { companyId: company.id },
+    });
     expect(rowAfterFailure).toBeNull(); // confirms recovery starts from a genuine first-row race, not a reclaim
 
     vi.mocked(fetchTargetAndPeers).mockResolvedValue({ target: null, peers: [] } as never); // succeeds this time
@@ -276,7 +332,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 5+6] a winner that crashed after claiming but before finishing (an abandoned placeholder, dimensions still empty) is recovered once its lease expires', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
@@ -285,7 +343,14 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     // empty, computingSince well past the lease.
     const abandonedClaim = new Date(Date.now() - 10 * 60 * 1000);
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: {}, computedAt: abandonedClaim, computingSince: abandonedClaim },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: {},
+        computedAt: abandonedClaim,
+        computingSince: abandonedClaim,
+      },
     });
 
     const result = await getCompanyIntegritySnapshot(company.id);
@@ -298,13 +363,22 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('after a winner crash/abandonment, a subsequent independent request also succeeds normally (fresh-cache hit)', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
     const abandonedClaim = new Date(Date.now() - 10 * 60 * 1000);
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: {}, computedAt: abandonedClaim, computingSince: abandonedClaim },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: {},
+        computedAt: abandonedClaim,
+        computingSince: abandonedClaim,
+      },
     });
 
     const recovered = await getCompanyIntegritySnapshot(company.id);
@@ -315,7 +389,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 8] a reclaim race between multiple losers on an abandoned first-row placeholder: exactly one becomes the new owner', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
@@ -323,7 +399,14 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     // race: by the time any caller checks, the lease has already elapsed.
     const abandonedClaim = new Date(Date.now() - 10 * 60 * 1000);
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: {}, computedAt: abandonedClaim, computingSince: abandonedClaim },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: {},
+        computedAt: abandonedClaim,
+        computingSince: abandonedClaim,
+      },
     });
 
     const results = await Promise.all([
@@ -344,11 +427,16 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
   });
 
   it('[test 7] a slow but healthy computation exceeding CLAIM_WAIT_TIMEOUT_MS (3s) is never duplicated — a loser must not compute merely because it waited past the poll window', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
     let releaseWinner: () => void = () => {};
     vi.mocked(getCompanyOverview).mockImplementation(
-      () => new Promise((resolve) => { releaseWinner = () => resolve(null); }),
+      () =>
+        new Promise((resolve) => {
+          releaseWinner = () => resolve(null);
+        }),
     );
 
     const winnerPromise = getCompanyIntegritySnapshot(company.id);
@@ -369,18 +457,25 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     expect(Object.keys(loserResult.dimensions).length).toBeGreaterThan(0);
   }, 15000);
 
-  it('a caller that could not win or reclaim the first-row race never releases the still-legitimate holder\'s claim', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'First Row Test Co.' } });
+  it("a caller that could not win or reclaim the first-row race never releases the still-legitimate holder's claim", async () => {
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'First Row Test Co.' },
+    });
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
     let releaseWinner: () => void = () => {};
     vi.mocked(getCompanyOverview).mockImplementation(
-      () => new Promise((resolve) => { releaseWinner = () => resolve(null); }),
+      () =>
+        new Promise((resolve) => {
+          releaseWinner = () => resolve(null);
+        }),
     );
 
     const winnerPromise = getCompanyIntegritySnapshot(company.id);
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    const midFlightRow = await db.integritySnapshot.findUnique({ where: { companyId: company.id } });
+    const midFlightRow = await db.integritySnapshot.findUnique({
+      where: { companyId: company.id },
+    });
     expect(midFlightRow).not.toBeNull();
     expect(midFlightRow!.computingSince).not.toBeNull();
     const claimTimestamp = midFlightRow!.computingSince!.getTime();
@@ -389,7 +484,9 @@ describe('getCompanyIntegritySnapshot first-row ownership', () => {
     // directly via the same atomicity already covered above) must not
     // touch this claim at all.
     await new Promise((resolve) => setTimeout(resolve, 200));
-    const rowStillMidFlight = await db.integritySnapshot.findUnique({ where: { companyId: company.id } });
+    const rowStillMidFlight = await db.integritySnapshot.findUnique({
+      where: { companyId: company.id },
+    });
     expect(rowStillMidFlight!.computingSince!.getTime()).toBe(claimTimestamp); // untouched by anyone else
 
     releaseWinner();

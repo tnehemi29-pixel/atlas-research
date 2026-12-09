@@ -2,11 +2,24 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import type { GlobalIntegrityDashboardRowResponse, ResearchIntegrityStatusValue } from '@/lib/api/integrity';
-import { DIMENSION_LABELS, RESEARCH_INTEGRITY_STATUS_LABELS, RESEARCH_INTEGRITY_STATUS_STYLE } from '@/lib/utils/integrityDisplay';
+import type {
+  GlobalIntegrityDashboardRowResponse,
+  ResearchIntegrityStatusValue,
+} from '@/lib/api/integrity';
+import {
+  DIMENSION_LABELS,
+  RESEARCH_INTEGRITY_STATUS_LABELS,
+  RESEARCH_INTEGRITY_STATUS_STYLE,
+} from '@/lib/utils/integrityDisplay';
 import { formatUpdatedAt } from '@/lib/utils/format';
 
-const STATUS_GROUP_ORDER: ResearchIntegrityStatusValue[] = ['CRITICAL', 'SIGNIFICANT_ISSUES', 'REVIEW_REQUIRED', 'MINOR_ISSUES', 'VERIFIED'];
+const STATUS_GROUP_ORDER: ResearchIntegrityStatusValue[] = [
+  'CRITICAL',
+  'SIGNIFICANT_ISSUES',
+  'REVIEW_REQUIRED',
+  'MINOR_ISSUES',
+  'VERIFIED',
+];
 
 type DimensionKey = keyof typeof DIMENSION_LABELS;
 
@@ -17,7 +30,11 @@ type DimensionKey = keyof typeof DIMENSION_LABELS;
  * here once its own page has computed a snapshot at least once, so an empty
  * dashboard on a fresh install is expected, not a bug.
  */
-export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: GlobalIntegrityDashboardRowResponse[] }) {
+export function IntegrityDashboardWorkspace({
+  initialRows,
+}: {
+  initialRows: GlobalIntegrityDashboardRowResponse[];
+}) {
   const [dimensionFilter, setDimensionFilter] = useState<DimensionKey | 'all'>('all');
 
   const filtered = useMemo(() => {
@@ -41,8 +58,9 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Research Integrity</h1>
         <p className="text-ink/50 mt-2 max-w-2xl text-sm">
-          Every company Atlas has checked for data completeness, internal consistency, currency, and traceability — grouped by how much attention each one needs. A company only appears here after
-          its own page has computed an integrity snapshot at least once.
+          Every company Atlas has checked for data completeness, internal consistency, currency, and
+          traceability — grouped by how much attention each one needs. A company only appears here
+          after its own page has computed an integrity snapshot at least once.
         </p>
       </header>
 
@@ -68,7 +86,8 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
 
       {initialRows.length === 0 ? (
         <div className="border-ink/10 bg-paper text-ink/50 mt-6 rounded-xl border p-6 text-center text-sm">
-          No companies have a computed integrity snapshot yet. Visit a company&apos;s page to compute one.
+          No companies have a computed integrity snapshot yet. Visit a company&apos;s page to
+          compute one.
         </div>
       ) : (
         <div className="mt-6 space-y-6">
@@ -78,7 +97,9 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
             return (
               <section key={status}>
                 <div className="flex items-center gap-2">
-                  <span className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${RESEARCH_INTEGRITY_STATUS_STYLE[status]}`}>
+                  <span
+                    className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${RESEARCH_INTEGRITY_STATUS_STYLE[status]}`}
+                  >
                     {RESEARCH_INTEGRITY_STATUS_LABELS[status]}
                   </span>
                   <span className="text-ink/40 text-xs">
@@ -88,7 +109,10 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
                 <ul className="border-ink/10 mt-2 divide-y divide-black/5 rounded-xl border">
                   {rows.map((row) => (
                     <li key={row.companyId}>
-                      <Link href={`/company/${row.ticker}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-black/[0.02]">
+                      <Link
+                        href={`/company/${row.ticker}`}
+                        className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-black/[0.02]"
+                      >
                         <div>
                           <span className="text-ink text-sm font-medium">{row.name}</span>
                           <span className="text-ink/40 ml-2 text-xs">{row.ticker}</span>
@@ -96,7 +120,10 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
                         <div className="flex items-center gap-3 text-xs">
                           {row.openIssueCount > 0 && (
                             <span className="text-ink/50">
-                              {row.openIssueCount} open{row.criticalIssueCount > 0 ? ` (${row.criticalIssueCount} critical)` : ''}
+                              {row.openIssueCount} open
+                              {row.criticalIssueCount > 0
+                                ? ` (${row.criticalIssueCount} critical)`
+                                : ''}
                             </span>
                           )}
                           <span className="text-ink/30">{formatUpdatedAt(row.computedAt)}</span>
@@ -109,7 +136,9 @@ export function IntegrityDashboardWorkspace({ initialRows }: { initialRows: Glob
             );
           })}
           {filtered.length === 0 && (
-            <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">No companies have an open issue in this category.</div>
+            <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+              No companies have an open issue in this category.
+            </div>
           )}
         </div>
       )}

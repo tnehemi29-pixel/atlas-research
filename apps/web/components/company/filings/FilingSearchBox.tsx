@@ -50,7 +50,9 @@ export function FilingSearchBox({ filingId, onQueryChange }: FilingSearchBoxProp
       {isQueryable && (
         <div className="mt-3">
           {isFetching && results.length === 0 && <p className="text-ink/40 text-xs">Searching…</p>}
-          {!isFetching && results.length === 0 && <p className="text-ink/40 text-xs">No matches found.</p>}
+          {!isFetching && results.length === 0 && (
+            <p className="text-ink/40 text-xs">No matches found.</p>
+          )}
           <ul className="mt-2 space-y-2">
             {results.map((result, index) => (
               <li key={index}>
@@ -59,7 +61,9 @@ export function FilingSearchBox({ filingId, onQueryChange }: FilingSearchBoxProp
                   onClick={() => jumpTo(result.anchor)}
                   className="border-ink/10 bg-paper hover:bg-accent-soft/40 w-full rounded-lg border p-2.5 text-left"
                 >
-                  <div className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{result.sectionTitle}</div>
+                  <div className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+                    {result.sectionTitle}
+                  </div>
                   <p className="text-ink mt-1 text-xs">
                     {result.before}
                     <mark className="bg-amber-200">{result.match}</mark>

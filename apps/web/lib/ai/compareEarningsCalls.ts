@@ -1,10 +1,21 @@
-import { buildEarningsComparisonUserPrompt, EARNINGS_COMPARISON_SYSTEM_PROMPT } from './earningsPrompts';
+import {
+  buildEarningsComparisonUserPrompt,
+  EARNINGS_COMPARISON_SYSTEM_PROMPT,
+} from './earningsPrompts';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
-import { EARNINGS_COMPARISON_TOOL_SCHEMA, earningsComparisonAiSchema, type EarningsComparisonAiPayload } from './earningsSchema';
-import { selectSegmentsForComparison, type TranscriptSegmentInput } from './earningsSectionSelection';
+import {
+  EARNINGS_COMPARISON_TOOL_SCHEMA,
+  earningsComparisonAiSchema,
+  type EarningsComparisonAiPayload,
+} from './earningsSchema';
+import {
+  selectSegmentsForComparison,
+  type TranscriptSegmentInput,
+} from './earningsSectionSelection';
 
 const TOOL_NAME = 'submit_earnings_comparison';
-const TOOL_DESCRIPTION = 'Submit the structured qualitative comparison between the two earnings calls.';
+const TOOL_DESCRIPTION =
+  'Submit the structured qualitative comparison between the two earnings calls.';
 
 export interface CompareEarningsCallsParams {
   companyName: string;
@@ -30,7 +41,9 @@ export interface CompareEarningsCallsResult {
  * and lib/earnings/guidance.ts — and combined with this result by
  * earningsCallService.compareEarningsCalls.
  */
-export async function compareEarningsCalls(params: CompareEarningsCallsParams): Promise<CompareEarningsCallsResult> {
+export async function compareEarningsCalls(
+  params: CompareEarningsCallsParams,
+): Promise<CompareEarningsCallsResult> {
   const currentSegments = selectSegmentsForComparison(params.currentSegments);
   const priorSegments = selectSegmentsForComparison(params.priorSegments);
 

@@ -34,7 +34,10 @@ describe('researchNoteService', () => {
   it('creates a note with no sources', async () => {
     const owner = await makeUser('create-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Note Test WS' });
-    const note = await createResearchNote(owner.id, workspace.id, { title: 'Competitive positioning', content: 'Some notes here.' });
+    const note = await createResearchNote(owner.id, workspace.id, {
+      title: 'Competitive positioning',
+      content: 'Some notes here.',
+    });
     expect(note.title).toBe('Competitive positioning');
   });
 
@@ -43,7 +46,9 @@ describe('researchNoteService', () => {
     const viewer = await makeUser('viewer-viewer');
     const workspace = await createWorkspace(owner.id, { name: 'Viewer Note Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
-    await expect(createResearchNote(viewer.id, workspace.id, { title: 'X', content: 'Y' })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      createResearchNote(viewer.id, workspace.id, { title: 'X', content: 'Y' }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
   });
 
   it('accepts a non-row-backed source with only a label', async () => {
@@ -66,7 +71,9 @@ describe('researchNoteService', () => {
       createResearchNote(owner.id, workspace.id, {
         title: 'Bad source',
         content: 'This should fail.',
-        sources: [{ sourceType: 'TEN_Q', sourceId: 'totally-made-up-id', sourceLabel: 'Q3 2026 10-Q' }],
+        sources: [
+          { sourceType: 'TEN_Q', sourceId: 'totally-made-up-id', sourceLabel: 'Q3 2026 10-Q' },
+        ],
       }),
     ).rejects.toThrow(InvalidResearchNoteInputError);
   });
@@ -76,7 +83,15 @@ describe('researchNoteService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Real Source Note Test' });
     const company = await db.company.create({ data: { ticker: TICKER, name: 'Note Test Co.' } });
     const filing = await db.secFiling.create({
-      data: { companyId: company.id, filingType: 'TEN_Q', formType: '10-Q', filingDate: new Date(), accessionNumber: '0000000000-26-000001', primaryDocument: 'doc.htm', secUrl: 'https://sec.gov/doc.htm' },
+      data: {
+        companyId: company.id,
+        filingType: 'TEN_Q',
+        formType: '10-Q',
+        filingDate: new Date(),
+        accessionNumber: '0000000000-26-000001',
+        primaryDocument: 'doc.htm',
+        secUrl: 'https://sec.gov/doc.htm',
+      },
     });
 
     const note = await createResearchNote(owner.id, workspace.id, {
@@ -92,10 +107,22 @@ describe('researchNoteService', () => {
   it('rejects a real filing that belongs to a DIFFERENT company than the note', async () => {
     const owner = await makeUser('mismatch-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Mismatch Source Note Test' });
-    const noteCompany = await db.company.create({ data: { ticker: TICKER, name: 'Note Test Co.' } });
-    const otherCompany = await db.company.create({ data: { ticker: OTHER_TICKER, name: 'Other Test Co.' } });
+    const noteCompany = await db.company.create({
+      data: { ticker: TICKER, name: 'Note Test Co.' },
+    });
+    const otherCompany = await db.company.create({
+      data: { ticker: OTHER_TICKER, name: 'Other Test Co.' },
+    });
     const filing = await db.secFiling.create({
-      data: { companyId: otherCompany.id, filingType: 'TEN_Q', formType: '10-Q', filingDate: new Date(), accessionNumber: '0000000000-26-000002', primaryDocument: 'doc.htm', secUrl: 'https://sec.gov/doc.htm' },
+      data: {
+        companyId: otherCompany.id,
+        filingType: 'TEN_Q',
+        formType: '10-Q',
+        filingDate: new Date(),
+        accessionNumber: '0000000000-26-000002',
+        primaryDocument: 'doc.htm',
+        secUrl: 'https://sec.gov/doc.htm',
+      },
     });
 
     await expect(
@@ -114,8 +141,13 @@ describe('researchNoteService', () => {
     const ownerB = await makeUser('cross-b');
     const workspaceA = await createWorkspace(ownerA.id, { name: 'Note Cross A' });
     const workspaceB = await createWorkspace(ownerB.id, { name: 'Note Cross B' });
-    const note = await createResearchNote(ownerA.id, workspaceA.id, { title: 'A only note', content: 'Content.' });
-    await expect(getResearchNoteDetail(ownerB.id, workspaceB.id, note.id)).rejects.toThrow(ResearchNoteNotFoundError);
+    const note = await createResearchNote(ownerA.id, workspaceA.id, {
+      title: 'A only note',
+      content: 'Content.',
+    });
+    await expect(getResearchNoteDetail(ownerB.id, workspaceB.id, note.id)).rejects.toThrow(
+      ResearchNoteNotFoundError,
+    );
   });
 
   it('only the author or an OWNER/ADMIN can edit a note', async () => {
@@ -124,22 +156,38 @@ describe('researchNoteService', () => {
     const otherAnalyst = await makeUser('edit-other-analyst');
     const workspace = await createWorkspace(owner.id, { name: 'Edit Note Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
-    await addWorkspaceMember(owner.id, workspace.id, { email: otherAnalyst.email, role: 'ANALYST' });
-    const note = await createResearchNote(analyst.id, workspace.id, { title: 'Analysts note', content: 'Content.' });
+    await addWorkspaceMember(owner.id, workspace.id, {
+      email: otherAnalyst.email,
+      role: 'ANALYST',
+    });
+    const note = await createResearchNote(analyst.id, workspace.id, {
+      title: 'Analysts note',
+      content: 'Content.',
+    });
 
-    await expect(updateResearchNote(otherAnalyst.id, workspace.id, note.id, { title: 'Hijacked' })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      updateResearchNote(otherAnalyst.id, workspace.id, note.id, { title: 'Hijacked' }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
 
-    const byAuthor = await updateResearchNote(analyst.id, workspace.id, note.id, { title: 'Updated by author' });
+    const byAuthor = await updateResearchNote(analyst.id, workspace.id, note.id, {
+      title: 'Updated by author',
+    });
     expect(byAuthor.title).toBe('Updated by author');
 
-    const byOwner = await updateResearchNote(owner.id, workspace.id, note.id, { title: 'Updated by owner' });
+    const byOwner = await updateResearchNote(owner.id, workspace.id, note.id, {
+      title: 'Updated by owner',
+    });
     expect(byOwner.title).toBe('Updated by owner');
   });
 
   it('listResearchNotes filters by tag', async () => {
     const owner = await makeUser('tag-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Tag Note Test' });
-    await createResearchNote(owner.id, workspace.id, { title: 'Tagged', content: 'C', tags: ['pricing', 'margins'] });
+    await createResearchNote(owner.id, workspace.id, {
+      title: 'Tagged',
+      content: 'C',
+      tags: ['pricing', 'margins'],
+    });
     await createResearchNote(owner.id, workspace.id, { title: 'Untagged', content: 'C' });
 
     const tagged = await listResearchNotes(owner.id, workspace.id, { tag: 'margins' });

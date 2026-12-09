@@ -30,24 +30,37 @@ export default async function CommitteePage({ params }: { params: { id: string }
       <WorkspaceNav workspaceId={params.id} active="committee" />
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">Investment Committee</h1>
-        <p className="text-ink/50 mt-2 text-sm">Cases submitted for committee review — reactions are internal review signals, never an automatic recommendation.</p>
+        <p className="text-ink/50 mt-2 text-sm">
+          Cases submitted for committee review — reactions are internal review signals, never an
+          automatic recommendation.
+        </p>
       </header>
 
       {submissions.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">No investment cases are currently submitted for committee review in this workspace.</p>
+        <p className="text-ink/40 mt-8 text-sm">
+          No investment cases are currently submitted for committee review in this workspace.
+        </p>
       ) : (
         <ul className="border-ink/10 mt-6 divide-y divide-black/5 rounded-xl border">
           {submissions.map((c) => (
             <li key={c.id}>
-              <Link href={`/workspace/${params.id}/committee/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-black/[0.02]">
+              <Link
+                href={`/workspace/${params.id}/committee/${c.id}`}
+                className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-black/[0.02]"
+              >
                 <div>
                   <span className="text-accent text-sm font-medium">{c.company.ticker}</span>
                   <span className="text-ink/70 ml-2 text-sm">{c.company.name}</span>
                   <p className="text-ink/40 mt-0.5 text-xs">
-                    Owner: {c.user.name ?? c.user.email} · {c.horizon} · {c._count.committeeReactions} reaction(s)
+                    Owner: {c.user.name ?? c.user.email} · {c.horizon} ·{' '}
+                    {c._count.committeeReactions} reaction(s)
                   </p>
                 </div>
-                <span className="text-ink/30 text-xs">{c.committeeSubmittedAt ? formatUpdatedAt(c.committeeSubmittedAt.toISOString()) : ''}</span>
+                <span className="text-ink/30 text-xs">
+                  {c.committeeSubmittedAt
+                    ? formatUpdatedAt(c.committeeSubmittedAt.toISOString())
+                    : ''}
+                </span>
               </Link>
             </li>
           ))}

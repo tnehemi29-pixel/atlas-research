@@ -1,7 +1,14 @@
 import { Prisma, type InvestmentCaseVersion } from '@prisma/client';
 import { db } from '@/lib/db';
-import { getInvestmentCaseDetail, getOwnedInvestmentCase } from '@/lib/services/investmentCaseService';
-import { getQuickComps, getQuickDcfScenarios, getQuickFundamentals } from '@/lib/valuation/quickValuation';
+import {
+  getInvestmentCaseDetail,
+  getOwnedInvestmentCase,
+} from '@/lib/services/investmentCaseService';
+import {
+  getQuickComps,
+  getQuickDcfScenarios,
+  getQuickFundamentals,
+} from '@/lib/valuation/quickValuation';
 import { ASSUMPTION_METRIC_LABELS } from '@/lib/investmentCase/assumptionLabels';
 import { diffCaseSnapshots, type VersionDiff } from '@/lib/investmentCase/versionDiff';
 import type { CaseSnapshot } from '@/lib/investmentCase/types';
@@ -29,7 +36,16 @@ export async function buildCaseSnapshot(userId: string, caseId: string): Promise
   const investmentCase = await getInvestmentCaseDetail(userId, caseId);
   const ticker = investmentCase.company.ticker;
 
-  const [assumptions, evidence, risks, catalysts, invalidationCriteria, dcfScenarios, comps, fundamentals] = await Promise.all([
+  const [
+    assumptions,
+    evidence,
+    risks,
+    catalysts,
+    invalidationCriteria,
+    dcfScenarios,
+    comps,
+    fundamentals,
+  ] = await Promise.all([
     db.investmentCaseAssumption.findMany({ where: { investmentCaseId: caseId } }),
     db.investmentCaseEvidence.findMany({ where: { investmentCaseId: caseId } }),
     db.investmentCaseRisk.findMany({ where: { investmentCaseId: caseId } }),
@@ -60,11 +76,43 @@ export async function buildCaseSnapshot(userId: string, caseId: string): Promise
     strengthenIndicators: investmentCase.strengthenIndicators,
     weakenIndicators: investmentCase.weakenIndicators,
     invalidateIndicators: investmentCase.invalidateIndicators,
-    assumptions: assumptions.map((a) => ({ metric: a.metric, scenario: a.scenario, label: ASSUMPTION_METRIC_LABELS[a.metric], value: a.value, unit: a.unit, confidence: a.confidence })),
-    evidence: evidence.map((e) => ({ id: e.id, claim: e.claim, evidence: e.evidence, date: e.date.toISOString(), category: e.category, direction: e.direction, strength: e.strength, sourceType: e.sourceType, sourceLabel: e.sourceLabel })),
-    risks: risks.map((r) => ({ id: r.id, risk: r.risk, probability: r.probability, impact: r.impact, status: r.status })),
-    catalysts: catalysts.map((c) => ({ id: c.id, catalyst: c.catalyst, timeframe: c.timeframe, potentialImpact: c.potentialImpact, status: c.status })),
-    invalidationCriteria: invalidationCriteria.map((c) => ({ id: c.id, description: c.description })),
+    assumptions: assumptions.map((a) => ({
+      metric: a.metric,
+      scenario: a.scenario,
+      label: ASSUMPTION_METRIC_LABELS[a.metric],
+      value: a.value,
+      unit: a.unit,
+      confidence: a.confidence,
+    })),
+    evidence: evidence.map((e) => ({
+      id: e.id,
+      claim: e.claim,
+      evidence: e.evidence,
+      date: e.date.toISOString(),
+      category: e.category,
+      direction: e.direction,
+      strength: e.strength,
+      sourceType: e.sourceType,
+      sourceLabel: e.sourceLabel,
+    })),
+    risks: risks.map((r) => ({
+      id: r.id,
+      risk: r.risk,
+      probability: r.probability,
+      impact: r.impact,
+      status: r.status,
+    })),
+    catalysts: catalysts.map((c) => ({
+      id: c.id,
+      catalyst: c.catalyst,
+      timeframe: c.timeframe,
+      potentialImpact: c.potentialImpact,
+      status: c.status,
+    })),
+    invalidationCriteria: invalidationCriteria.map((c) => ({
+      id: c.id,
+      description: c.description,
+    })),
     financials: {
       revenue: fundamentals?.revenue ?? null,
       revenueGrowth: fundamentals?.revenueGrowth ?? null,
@@ -99,17 +147,27 @@ const MAX_VERSION_CONFLICT_RETRIES = 5;
  * researchReportService.ts's identical version-numbering race fix), so on a
  * collision this re-reads the version and retries the insert rather than
  * discarding the loser's snapshot or raising a raw Prisma error. */
-export async function createVersion(userId: string, caseId: string): Promise<InvestmentCaseVersion> {
+export async function createVersion(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseVersion> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   const snapshot = await buildCaseSnapshot(userId, caseId);
 
   for (let attempt = 0; attempt < MAX_VERSION_CONFLICT_RETRIES; attempt++) {
-    const latest = await db.investmentCaseVersion.findFirst({ where: { investmentCaseId: investmentCase.id }, orderBy: { version: 'desc' } });
+    const latest = await db.investmentCaseVersion.findFirst({
+      where: { investmentCaseId: investmentCase.id },
+      orderBy: { version: 'desc' },
+    });
     const version = (latest?.version ?? 0) + 1;
 
     try {
       return await db.investmentCaseVersion.create({
-        data: { investmentCaseId: investmentCase.id, version, snapshot: snapshot as unknown as Prisma.InputJsonValue },
+        data: {
+          investmentCaseId: investmentCase.id,
+          version,
+          snapshot: snapshot as unknown as Prisma.InputJsonValue,
+        },
       });
     } catch (error) {
       if (isUniqueConstraintError(error) && attempt < MAX_VERSION_CONFLICT_RETRIES - 1) continue;
@@ -119,19 +177,42 @@ export async function createVersion(userId: string, caseId: string): Promise<Inv
   throw new Error('unreachable');
 }
 
-export async function listVersions(userId: string, caseId: string): Promise<InvestmentCaseVersion[]> {
+export async function listVersions(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseVersion[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseVersion.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { version: 'desc' } });
+  return db.investmentCaseVersion.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { version: 'desc' },
+  });
 }
 
-export async function getVersion(userId: string, caseId: string, version: number): Promise<InvestmentCaseVersion> {
+export async function getVersion(
+  userId: string,
+  caseId: string,
+  version: number,
+): Promise<InvestmentCaseVersion> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const row = await db.investmentCaseVersion.findUnique({ where: { investmentCaseId_version: { investmentCaseId: investmentCase.id, version } } });
+  const row = await db.investmentCaseVersion.findUnique({
+    where: { investmentCaseId_version: { investmentCaseId: investmentCase.id, version } },
+  });
   if (!row) throw new InvestmentCaseVersionNotFoundError();
   return row;
 }
 
-export async function compareVersions(userId: string, caseId: string, fromVersion: number, toVersion: number): Promise<VersionDiff> {
-  const [from, to] = await Promise.all([getVersion(userId, caseId, fromVersion), getVersion(userId, caseId, toVersion)]);
-  return diffCaseSnapshots(from.snapshot as unknown as CaseSnapshot, to.snapshot as unknown as CaseSnapshot);
+export async function compareVersions(
+  userId: string,
+  caseId: string,
+  fromVersion: number,
+  toVersion: number,
+): Promise<VersionDiff> {
+  const [from, to] = await Promise.all([
+    getVersion(userId, caseId, fromVersion),
+    getVersion(userId, caseId, toVersion),
+  ]);
+  return diffCaseSnapshots(
+    from.snapshot as unknown as CaseSnapshot,
+    to.snapshot as unknown as CaseSnapshot,
+  );
 }

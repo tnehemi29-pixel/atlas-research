@@ -15,14 +15,18 @@ export async function POST(request: Request, { params }: { params: { id: string 
   }
 
   const body = await request.json().catch(() => null);
-  const tickers = Array.isArray(body?.tickers) ? body.tickers.filter((t: unknown): t is string => typeof t === 'string') : null;
-  if (!tickers) return NextResponse.json({ error: 'tickers must be an array of strings.' }, { status: 400 });
+  const tickers = Array.isArray(body?.tickers)
+    ? body.tickers.filter((t: unknown): t is string => typeof t === 'string')
+    : null;
+  if (!tickers)
+    return NextResponse.json({ error: 'tickers must be an array of strings.' }, { status: 400 });
 
   try {
     await reorderWatchlistCompanies(user.id, params.id, tickers);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    if (error instanceof WatchlistNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof WatchlistNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

@@ -9,7 +9,11 @@ import {
 } from '@/lib/services/secFilingService';
 import { isAiConfigured } from '@/lib/ai/anthropicClient';
 import { FilingDetailWorkspace } from '@/components/company/filings/FilingDetailWorkspace';
-import type { FilingAnalysisResponse, FilingComparisonResponse, FilingDetailResponse } from '@/lib/api/filings';
+import type {
+  FilingAnalysisResponse,
+  FilingComparisonResponse,
+  FilingDetailResponse,
+} from '@/lib/api/filings';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,9 +77,12 @@ export default async function FilingDetailPage({ params }: FilingDetailPageProps
         summary: existingAnalysis.summary,
         keyChanges: existingAnalysis.keyChanges as FilingAnalysisResponse['keyChanges'],
         risks: existingAnalysis.risks as FilingAnalysisResponse['risks'],
-        managementCommentary: existingAnalysis.managementCommentary as FilingAnalysisResponse['managementCommentary'],
-        capitalAllocation: existingAnalysis.capitalAllocation as FilingAnalysisResponse['capitalAllocation'],
-        accountingChanges: existingAnalysis.accountingChanges as FilingAnalysisResponse['accountingChanges'],
+        managementCommentary:
+          existingAnalysis.managementCommentary as FilingAnalysisResponse['managementCommentary'],
+        capitalAllocation:
+          existingAnalysis.capitalAllocation as FilingAnalysisResponse['capitalAllocation'],
+        accountingChanges:
+          existingAnalysis.accountingChanges as FilingAnalysisResponse['accountingChanges'],
         inputTokens: existingAnalysis.inputTokens,
         outputTokens: existingAnalysis.outputTokens,
         generatedAt: existingAnalysis.generatedAt.toISOString(),
@@ -85,10 +92,16 @@ export default async function FilingDetailPage({ params }: FilingDetailPageProps
 
   const previousFilingRow = await findPreviousFiling(filing);
   const previousFiling = previousFilingRow
-    ? { id: previousFilingRow.id, formType: previousFilingRow.formType, filingDate: previousFilingRow.filingDate.toISOString() }
+    ? {
+        id: previousFilingRow.id,
+        formType: previousFilingRow.formType,
+        filingDate: previousFilingRow.filingDate.toISOString(),
+      }
     : null;
 
-  const existingComparison = previousFilingRow ? await getExistingComparison(filing.id, previousFilingRow.id) : null;
+  const existingComparison = previousFilingRow
+    ? await getExistingComparison(filing.id, previousFilingRow.id)
+    : null;
   const initialComparison: FilingComparisonResponse | null = existingComparison
     ? {
         id: existingComparison.id,
@@ -97,11 +110,15 @@ export default async function FilingDetailPage({ params }: FilingDetailPageProps
         status: existingComparison.status,
         model: existingComparison.model,
         error: existingComparison.error,
-        financialChanges: existingComparison.financialChanges as unknown as FilingComparisonResponse['financialChanges'],
+        financialChanges:
+          existingComparison.financialChanges as unknown as FilingComparisonResponse['financialChanges'],
         newRisks: existingComparison.newRisks as unknown as FilingComparisonResponse['newRisks'],
-        removedRisks: existingComparison.removedRisks as unknown as FilingComparisonResponse['removedRisks'],
-        changedLanguage: existingComparison.changedLanguage as unknown as FilingComparisonResponse['changedLanguage'],
-        guidanceChanges: existingComparison.guidanceChanges as unknown as FilingComparisonResponse['guidanceChanges'],
+        removedRisks:
+          existingComparison.removedRisks as unknown as FilingComparisonResponse['removedRisks'],
+        changedLanguage:
+          existingComparison.changedLanguage as unknown as FilingComparisonResponse['changedLanguage'],
+        guidanceChanges:
+          existingComparison.guidanceChanges as unknown as FilingComparisonResponse['guidanceChanges'],
         managementCommentaryChanges:
           existingComparison.managementCommentaryChanges as FilingComparisonResponse['managementCommentaryChanges'],
         generatedAt: existingComparison.generatedAt.toISOString(),

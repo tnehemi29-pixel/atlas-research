@@ -3,7 +3,11 @@ import { getFinancials } from '@/lib/services/financialDataService';
 import { listFilings } from '@/lib/services/secFilingService';
 import { listEarningsCalls } from '@/lib/services/earningsCallService';
 import { getPriceAsOf } from '@/lib/services/historicalPriceService';
-import { filterPeriodsAsOf, runPointInTimeDcf, type PointInTimeDcfResult } from '@/lib/backtest/pointInTimeValuation';
+import {
+  filterPeriodsAsOf,
+  runPointInTimeDcf,
+  type PointInTimeDcfResult,
+} from '@/lib/backtest/pointInTimeValuation';
 
 /**
  * Spec section 2: "What Atlas knew at this point in time." Assembles a
@@ -76,7 +80,10 @@ const STANDARD_LIMITATIONS = [
  * other missing piece (no price yet, no filings yet, DCF not computable)
  * degrades to an empty/null field within an otherwise-real snapshot,
  * exactly matching "what Atlas knew" for a company with a thin history. */
-export async function getSnapshotAsOf(rawTicker: string, asOfDate: string): Promise<HistoricalSnapshot | null> {
+export async function getSnapshotAsOf(
+  rawTicker: string,
+  asOfDate: string,
+): Promise<HistoricalSnapshot | null> {
   const ticker = rawTicker.trim().toUpperCase();
   const company = await db.company.findUnique({ where: { ticker } });
   if (!company) return null;
@@ -91,21 +98,37 @@ export async function getSnapshotAsOf(rawTicker: string, asOfDate: string): Prom
       .catch(() => []),
     listFilings(ticker).catch(() => []),
     listEarningsCalls(ticker).catch(() => []),
-    db.researchEvent.findMany({ where: { companyId: company.id, eventDate: { lte: asOfDateObj } }, orderBy: { eventDate: 'desc' } }),
+    db.researchEvent.findMany({
+      where: { companyId: company.id, eventDate: { lte: asOfDateObj } },
+      orderBy: { eventDate: 'desc' },
+    }),
   ]);
 
   const knownPeriods = filterPeriodsAsOf(allPeriods, asOfDate);
-  const latestKnownFiscalYear = knownPeriods.length > 0 ? Math.max(...knownPeriods.map((p) => p.fiscalYear)) : null;
-  const latestKnownShares = knownPeriods.find((p) => p.fiscalYear === latestKnownFiscalYear)?.incomeStatement.dilutedSharesOutstanding ?? null;
-  const marketCap = priceAsOf && latestKnownShares !== null ? priceAsOf.close * latestKnownShares : null;
+  const latestKnownFiscalYear =
+    knownPeriods.length > 0 ? Math.max(...knownPeriods.map((p) => p.fiscalYear)) : null;
+  const latestKnownShares =
+    knownPeriods.find((p) => p.fiscalYear === latestKnownFiscalYear)?.incomeStatement
+      .dilutedSharesOutstanding ?? null;
+  const marketCap =
+    priceAsOf && latestKnownShares !== null ? priceAsOf.close * latestKnownShares : null;
 
   const filings: HistoricalSnapshotFiling[] = allFilings
     .filter((f) => f.filingDate <= asOfDateObj)
-    .map((f) => ({ id: f.id, formType: f.formType, filingDate: f.filingDate.toISOString().slice(0, 10) }));
+    .map((f) => ({
+      id: f.id,
+      formType: f.formType,
+      filingDate: f.filingDate.toISOString().slice(0, 10),
+    }));
 
   const earningsCalls: HistoricalSnapshotEarningsCall[] = allCalls
     .filter((c) => (c.callDate ?? c.periodEndDate ?? asOfDateObj) <= asOfDateObj)
-    .map((c) => ({ id: c.id, fiscalYear: c.fiscalYear, fiscalQuarter: c.fiscalQuarter, callDate: c.callDate ? c.callDate.toISOString().slice(0, 10) : null }));
+    .map((c) => ({
+      id: c.id,
+      fiscalYear: c.fiscalYear,
+      fiscalQuarter: c.fiscalQuarter,
+      callDate: c.callDate ? c.callDate.toISOString().slice(0, 10) : null,
+    }));
 
   const researchEvents: HistoricalSnapshotResearchEvent[] = events.map((e) => ({
     id: e.id,

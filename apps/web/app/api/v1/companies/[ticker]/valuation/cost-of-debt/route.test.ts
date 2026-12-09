@@ -9,12 +9,19 @@ vi.mock('@/lib/services/valuationOverrideService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/services/valuationOverrideService')>();
   return { ...actual, saveCostOfDebtOverride: vi.fn(), clearCostOfDebtOverride: vi.fn() };
 });
-vi.mock('@/lib/services/integritySnapshotService', () => ({ getCompanyIntegritySnapshot: vi.fn() }));
+vi.mock('@/lib/services/integritySnapshotService', () => ({
+  getCompanyIntegritySnapshot: vi.fn(),
+}));
 vi.mock('@/lib/db', () => ({ db: { company: { findUnique: vi.fn() } } }));
 
 import { DELETE, PUT } from './route';
 import { requireUser } from '@/lib/auth/requireUser';
-import { CompanyNotFoundError, InvalidCostOfDebtOverrideError, clearCostOfDebtOverride, saveCostOfDebtOverride } from '@/lib/services/valuationOverrideService';
+import {
+  CompanyNotFoundError,
+  InvalidCostOfDebtOverrideError,
+  clearCostOfDebtOverride,
+  saveCostOfDebtOverride,
+} from '@/lib/services/valuationOverrideService';
 import { getCompanyIntegritySnapshot } from '@/lib/services/integritySnapshotService';
 import { db } from '@/lib/db';
 
@@ -49,9 +56,12 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
     vi.mocked(db.company.findUnique).mockResolvedValue({ id: 'company-1' } as never);
     vi.mocked(getCompanyIntegritySnapshot).mockResolvedValue({} as never);
 
-    const response = await PUT(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.0578 }), {
-      params: { ticker: 'AAPL' },
-    });
+    const response = await PUT(
+      makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.0578 }),
+      {
+        params: { ticker: 'AAPL' },
+      },
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ costOfDebtOverride: 0.0578 });
@@ -64,7 +74,9 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
     vi.mocked(db.company.findUnique).mockResolvedValue({ id: 'company-1' } as never);
     vi.mocked(getCompanyIntegritySnapshot).mockResolvedValue({} as never);
 
-    const response = await DELETE(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt'), { params: { ticker: 'AAPL' } });
+    const response = await DELETE(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt'), {
+      params: { ticker: 'AAPL' },
+    });
 
     expect(response.status).toBe(200);
     expect(getCompanyIntegritySnapshot).toHaveBeenCalledWith('company-1', { forceRefresh: true });
@@ -76,9 +88,12 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
     vi.mocked(db.company.findUnique).mockResolvedValue({ id: 'company-1' } as never);
     vi.mocked(getCompanyIntegritySnapshot).mockRejectedValue(new Error('transient DB blip'));
 
-    const response = await PUT(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }), {
-      params: { ticker: 'AAPL' },
-    });
+    const response = await PUT(
+      makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }),
+      {
+        params: { ticker: 'AAPL' },
+      },
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ costOfDebtOverride: 0.05 });
@@ -89,9 +104,12 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.05);
     vi.mocked(db.company.findUnique).mockResolvedValue(null);
 
-    const response = await PUT(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }), {
-      params: { ticker: 'AAPL' },
-    });
+    const response = await PUT(
+      makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }),
+      {
+        params: { ticker: 'AAPL' },
+      },
+    );
 
     expect(response.status).toBe(200);
     expect(getCompanyIntegritySnapshot).not.toHaveBeenCalled();
@@ -99,11 +117,16 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
 
   it('still maps InvalidCostOfDebtOverrideError to 400 and never attempts a snapshot recompute', async () => {
     vi.mocked(requireUser).mockResolvedValue({ id: 'user-1' } as never);
-    vi.mocked(saveCostOfDebtOverride).mockRejectedValue(new InvalidCostOfDebtOverrideError('bad rate'));
+    vi.mocked(saveCostOfDebtOverride).mockRejectedValue(
+      new InvalidCostOfDebtOverrideError('bad rate'),
+    );
 
-    const response = await PUT(makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 6.5 }), {
-      params: { ticker: 'AAPL' },
-    });
+    const response = await PUT(
+      makeRequest('/api/v1/companies/AAPL/valuation/cost-of-debt', { costOfDebtOverride: 6.5 }),
+      {
+        params: { ticker: 'AAPL' },
+      },
+    );
 
     expect(response.status).toBe(400);
     expect(getCompanyIntegritySnapshot).not.toHaveBeenCalled();
@@ -111,11 +134,16 @@ describe('PUT/DELETE /api/v1/companies/[ticker]/valuation/cost-of-debt', () => {
 
   it('still maps CompanyNotFoundError to 404 and never attempts a snapshot recompute', async () => {
     vi.mocked(requireUser).mockResolvedValue({ id: 'user-1' } as never);
-    vi.mocked(saveCostOfDebtOverride).mockRejectedValue(new CompanyNotFoundError('no such company'));
+    vi.mocked(saveCostOfDebtOverride).mockRejectedValue(
+      new CompanyNotFoundError('no such company'),
+    );
 
-    const response = await PUT(makeRequest('/api/v1/companies/ZZZ/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }), {
-      params: { ticker: 'ZZZ' },
-    });
+    const response = await PUT(
+      makeRequest('/api/v1/companies/ZZZ/valuation/cost-of-debt', { costOfDebtOverride: 0.05 }),
+      {
+        params: { ticker: 'ZZZ' },
+      },
+    );
 
     expect(response.status).toBe(404);
     expect(getCompanyIntegritySnapshot).not.toHaveBeenCalled();

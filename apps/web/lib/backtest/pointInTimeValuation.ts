@@ -63,29 +63,45 @@ export interface PointInTimeDcfResult {
  * — the one shared filter every point-in-time consumer in this milestone
  * should use, so "what was known as of date X" always means the same
  * thing everywhere. */
-export function filterPeriodsAsOf(periods: FinancialPeriodData[], asOfDate: string): FinancialPeriodData[] {
+export function filterPeriodsAsOf(
+  periods: FinancialPeriodData[],
+  asOfDate: string,
+): FinancialPeriodData[] {
   // financialDataService.ts's FinancialPeriodData.filingDate is a full ISO
   // timestamp (filingDate.toISOString()), not a plain "YYYY-MM-DD" — both
   // sides are normalized to date-only before comparing so a period filed on
   // the same calendar day as `asOfDate` compares correctly, and so callers
   // passing either format get the same, correct answer.
   const normalizedAsOfDate = toDateOnly(asOfDate);
-  return periods.filter((p) => p.periodType === 'annual' && p.filingDate !== null && toDateOnly(p.filingDate) <= normalizedAsOfDate);
+  return periods.filter(
+    (p) =>
+      p.periodType === 'annual' &&
+      p.filingDate !== null &&
+      toDateOnly(p.filingDate) <= normalizedAsOfDate,
+  );
 }
 
 function latestOf(periods: FinancialPeriodData[]): FinancialPeriodData {
   return periods.reduce((latest, p) => (p.fiscalYear > latest.fiscalYear ? p : latest));
 }
 
-function buildPointInTimeMarketData(asOfPrice: number, periods: FinancialPeriodData[], beta: number | null): DcfMarketData {
+function buildPointInTimeMarketData(
+  asOfPrice: number,
+  periods: FinancialPeriodData[],
+  beta: number | null,
+): DcfMarketData {
   const latest = latestOf(periods);
   const { shortTermDebt, longTermDebt } = latest.balanceSheet;
-  const totalDebt = shortTermDebt === null && longTermDebt === null ? null : (shortTermDebt ?? 0) + (longTermDebt ?? 0);
+  const totalDebt =
+    shortTermDebt === null && longTermDebt === null
+      ? null
+      : (shortTermDebt ?? 0) + (longTermDebt ?? 0);
   const dilutedSharesOutstanding = latest.incomeStatement.dilutedSharesOutstanding;
 
   return {
     currentSharePrice: asOfPrice,
-    marketCapitalization: dilutedSharesOutstanding !== null ? asOfPrice * dilutedSharesOutstanding : null,
+    marketCapitalization:
+      dilutedSharesOutstanding !== null ? asOfPrice * dilutedSharesOutstanding : null,
     totalDebt,
     cash: latest.balanceSheet.cashAndEquivalents,
     dilutedSharesOutstanding,
@@ -97,7 +113,10 @@ function buildPointInTimeMarketData(asOfPrice: number, periods: FinancialPeriodD
 /** Returns null when either the company can't be resolved, no annual
  * period had been filed yet as of `asOfDate`, or no historical price is
  * available for that date — never a DCF built on a fabricated baseline. */
-export async function runPointInTimeDcf(rawTicker: string, asOfDate: string): Promise<PointInTimeDcfResult | null> {
+export async function runPointInTimeDcf(
+  rawTicker: string,
+  asOfDate: string,
+): Promise<PointInTimeDcfResult | null> {
   const ticker = rawTicker.trim().toUpperCase();
 
   let allPeriods: FinancialPeriodData[];
@@ -116,7 +135,11 @@ export async function runPointInTimeDcf(rawTicker: string, asOfDate: string): Pr
 
   const overview = await getCompanyOverview(ticker);
   const historicals = deriveHistoricalYears(knownPeriods);
-  const marketData = buildPointInTimeMarketData(priceAsOf.close, knownPeriods, overview?.beta ?? null);
+  const marketData = buildPointInTimeMarketData(
+    priceAsOf.close,
+    knownPeriods,
+    overview?.beta ?? null,
+  );
   const assumptions = buildDefaultAssumptions(marketData);
   const result = runDcf({ historicals, marketData, assumptions });
 

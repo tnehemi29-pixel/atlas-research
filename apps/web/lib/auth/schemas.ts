@@ -22,5 +22,10 @@ export interface SafeUser {
 /** Never let `passwordHash` — or any future sensitive column — leak into an
  * API response. Every auth route returns through this, not the raw Prisma row. */
 export function toSafeUser(user: User): SafeUser {
-  return { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt.toISOString() };
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    createdAt: user.createdAt.toISOString(),
+  };
 }

@@ -75,12 +75,24 @@ function formatChangeValue(unit: string, value: number | null): string {
 function renderChange(change: ResearchEventChangeContext): string {
   const previous = formatChangeValue(change.unit, change.previousValue);
   const current = formatChangeValue(change.unit, change.currentValue);
-  const pct = change.changePercent !== null ? ` (${formatRatioAsPercent(change.changePercent * 100)})` : '';
+  const pct =
+    change.changePercent !== null ? ` (${formatRatioAsPercent(change.changePercent * 100)})` : '';
   return `- ${change.metric}: ${previous} → ${current}${pct}`;
 }
 
 export function buildResearchEventUserPrompt(input: ResearchEventPromptInput): string {
-  const allowedAreas = ['FINANCIALS', 'GROWTH', 'MARGINS', 'DCF', 'COMPS', 'RISKS', 'CATALYSTS', 'MANAGEMENT', 'CAPITAL_ALLOCATION', 'INVESTMENT_THESIS'];
+  const allowedAreas = [
+    'FINANCIALS',
+    'GROWTH',
+    'MARGINS',
+    'DCF',
+    'COMPS',
+    'RISKS',
+    'CATALYSTS',
+    'MANAGEMENT',
+    'CAPITAL_ALLOCATION',
+    'INVESTMENT_THESIS',
+  ];
 
   return [
     `Company: ${input.companyName} (${input.ticker})`,
@@ -93,13 +105,17 @@ export function buildResearchEventUserPrompt(input: ResearchEventPromptInput): s
     input.changes.length > 0 ? input.changes.map(renderChange).join('\n') : 'None recorded.',
     '',
     '# Deterministic Research-Area Impacts (rule-based, already determined)',
-    input.deterministicImpacts.length > 0 ? input.deterministicImpacts.map((i) => `- ${i.area}: ${i.note}`).join('\n') : 'None recorded.',
+    input.deterministicImpacts.length > 0
+      ? input.deterministicImpacts.map((i) => `- ${i.area}: ${i.note}`).join('\n')
+      : 'None recorded.',
     '',
     '# Allowed values for affected_research_areas',
     allowedAreas.join(', '),
     '',
     '# Sources',
-    input.sources.map((s) => `- [${s.type}] ${s.label}${s.detail ? ` — ${s.detail}` : ''}`).join('\n'),
+    input.sources
+      .map((s) => `- [${s.type}] ${s.label}${s.detail ? ` — ${s.detail}` : ''}`)
+      .join('\n'),
     '',
     'Explain this event and call the tool with your findings.',
   ].join('\n');

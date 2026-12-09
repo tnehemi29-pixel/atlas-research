@@ -19,7 +19,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const versions = await listVersions(user.id, params.id);
     return NextResponse.json(versions);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -40,7 +41,8 @@ export async function POST(_request: Request, { params }: { params: { id: string
     const version = await createVersion(user.id, params.id);
     return NextResponse.json(version, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

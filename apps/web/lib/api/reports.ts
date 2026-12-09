@@ -38,19 +38,29 @@ async function parseOrThrow<T>(response: Response, fallbackMessage: string): Pro
   return (await response.json()) as T;
 }
 
-export async function fetchReportList(ticker: string, signal?: AbortSignal): Promise<ResearchReportResponse[]> {
-  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/reports`, { signal });
+export async function fetchReportList(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<ResearchReportResponse[]> {
+  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/reports`, {
+    signal,
+  });
   return parseOrThrow<ResearchReportResponse[]>(response, 'Failed to load research reports.');
 }
 
 /** Aggregates the current research data and generates a NEW report version
  * — never overwrites a prior one. */
 export async function generateReport(ticker: string): Promise<ResearchReportResponse> {
-  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/reports`, { method: 'POST' });
+  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/reports`, {
+    method: 'POST',
+  });
   return parseOrThrow<ResearchReportResponse>(response, 'Failed to generate the research report.');
 }
 
-export async function fetchReport(reportId: string, signal?: AbortSignal): Promise<ResearchReportResponse> {
+export async function fetchReport(
+  reportId: string,
+  signal?: AbortSignal,
+): Promise<ResearchReportResponse> {
   const response = await fetch(`/api/v1/reports/${encodeURIComponent(reportId)}`, { signal });
   return parseOrThrow<ResearchReportResponse>(response, 'Failed to load the research report.');
 }

@@ -1,7 +1,18 @@
-import type { ConfidenceLevel, ContentOrigin, EvidenceDirection, EvidenceSourceType, InvestmentCaseEvidence } from '@prisma/client';
+import type {
+  ConfidenceLevel,
+  ContentOrigin,
+  EvidenceDirection,
+  EvidenceSourceType,
+  InvestmentCaseEvidence,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { getOwnedInvestmentCase } from '@/lib/services/investmentCaseService';
-import { requiredRowField, validateEvidenceSource, type EvidenceSourceCandidate, type RowBackedSourceResolution } from '@/lib/investmentCase/evidenceValidation';
+import {
+  requiredRowField,
+  validateEvidenceSource,
+  type EvidenceSourceCandidate,
+  type RowBackedSourceResolution,
+} from '@/lib/investmentCase/evidenceValidation';
 
 /**
  * Spec sections 7-9 — the Evidence Matrix. `createEvidence` is the ONLY
@@ -27,7 +38,10 @@ export class UnsupportedEvidenceSourceError extends Error {
   }
 }
 
-async function resolveRowBackedSource(candidate: EvidenceSourceCandidate, companyId: string): Promise<RowBackedSourceResolution | null> {
+async function resolveRowBackedSource(
+  candidate: EvidenceSourceCandidate,
+  companyId: string,
+): Promise<RowBackedSourceResolution | null> {
   const field = requiredRowField(candidate.sourceType);
   if (field === null) return null;
   const id = candidate[field];
@@ -45,9 +59,15 @@ async function resolveRowBackedSource(candidate: EvidenceSourceCandidate, compan
   return { exists: row !== null, belongsToCompany: row?.companyId === companyId };
 }
 
-export async function listEvidence(userId: string, caseId: string): Promise<InvestmentCaseEvidence[]> {
+export async function listEvidence(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentCaseEvidence[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseEvidence.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { date: 'desc' } });
+  return db.investmentCaseEvidence.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { date: 'desc' },
+  });
 }
 
 export interface CreateEvidenceInput {
@@ -68,7 +88,11 @@ export interface CreateEvidenceInput {
 /** Throws UnsupportedEvidenceSourceError — never silently drops the source
  * requirement — when the proposed evidence doesn't resolve to a real,
  * company-scoped Atlas source. */
-export async function createEvidence(userId: string, caseId: string, input: CreateEvidenceInput): Promise<InvestmentCaseEvidence> {
+export async function createEvidence(
+  userId: string,
+  caseId: string,
+  input: CreateEvidenceInput,
+): Promise<InvestmentCaseEvidence> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
 
   const candidate: EvidenceSourceCandidate = {
@@ -82,7 +106,9 @@ export async function createEvidence(userId: string, caseId: string, input: Crea
   const resolution = await resolveRowBackedSource(candidate, investmentCase.companyId);
   const validation = validateEvidenceSource(candidate, resolution);
   if (!validation.valid) {
-    throw new UnsupportedEvidenceSourceError(validation.reason ?? 'Evidence source could not be validated.');
+    throw new UnsupportedEvidenceSourceError(
+      validation.reason ?? 'Evidence source could not be validated.',
+    );
   }
 
   return db.investmentCaseEvidence.create({
@@ -104,8 +130,14 @@ export async function createEvidence(userId: string, caseId: string, input: Crea
   });
 }
 
-export async function deleteEvidence(userId: string, caseId: string, evidenceId: string): Promise<void> {
+export async function deleteEvidence(
+  userId: string,
+  caseId: string,
+  evidenceId: string,
+): Promise<void> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const result = await db.investmentCaseEvidence.deleteMany({ where: { id: evidenceId, investmentCaseId: investmentCase.id } });
+  const result = await db.investmentCaseEvidence.deleteMany({
+    where: { id: evidenceId, investmentCaseId: investmentCase.id },
+  });
   if (result.count === 0) throw new InvestmentCaseEvidenceNotFoundError();
 }

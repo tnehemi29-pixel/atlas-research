@@ -26,10 +26,19 @@ export interface CitationCoverageResult {
   coveragePercent: number | null;
 }
 
-const UNAVAILABLE: CitationCoverageResult = { available: false, totalClaims: 0, supportedClaims: 0, unsupportedClaims: 0, coveragePercent: null };
+const UNAVAILABLE: CitationCoverageResult = {
+  available: false,
+  totalClaims: 0,
+  supportedClaims: 0,
+  unsupportedClaims: 0,
+  coveragePercent: null,
+};
 
 export async function getCitationCoverage(reportId: string): Promise<CitationCoverageResult> {
-  const claims = await db.researchClaim.findMany({ where: { researchReportId: reportId }, select: { validationStatus: true } });
+  const claims = await db.researchClaim.findMany({
+    where: { researchReportId: reportId },
+    select: { validationStatus: true },
+  });
   if (claims.length === 0) return UNAVAILABLE;
 
   const supportedClaims = claims.filter((c) => c.validationStatus === 'VERIFIED').length;

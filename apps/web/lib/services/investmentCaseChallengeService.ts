@@ -3,8 +3,15 @@ import { db } from '@/lib/db';
 import { getInvestmentCaseDetail } from '@/lib/services/investmentCaseService';
 import { getQuickDcfScenarios, getQuickFundamentals } from '@/lib/valuation/quickValuation';
 import { ASSUMPTION_METRIC_LABELS } from '@/lib/investmentCase/assumptionLabels';
-import { evaluateThesisChallenges, type AssumptionChallengeInput, type ThesisChallenge } from '@/lib/investmentCase/thesisChallengeEngine';
-import { evaluateInvalidationCriteria, type InvalidationEvaluation } from '@/lib/investmentCase/invalidationMonitor';
+import {
+  evaluateThesisChallenges,
+  type AssumptionChallengeInput,
+  type ThesisChallenge,
+} from '@/lib/investmentCase/thesisChallengeEngine';
+import {
+  evaluateInvalidationCriteria,
+  type InvalidationEvaluation,
+} from '@/lib/investmentCase/invalidationMonitor';
 
 /**
  * Spec section 10 (Thesis Challenge Engine) and section 11 (Invalidation
@@ -50,26 +57,54 @@ interface LiveMetricValue {
   source: string;
 }
 
-async function buildLiveValuesByMetric(ticker: string): Promise<Partial<Record<InvestmentAssumptionMetric, LiveMetricValue>>> {
-  const [dcfScenarios, fundamentals] = await Promise.all([getQuickDcfScenarios(ticker).catch(() => null), getQuickFundamentals(ticker).catch(() => null)]);
+async function buildLiveValuesByMetric(
+  ticker: string,
+): Promise<Partial<Record<InvestmentAssumptionMetric, LiveMetricValue>>> {
+  const [dcfScenarios, fundamentals] = await Promise.all([
+    getQuickDcfScenarios(ticker).catch(() => null),
+    getQuickFundamentals(ticker).catch(() => null),
+  ]);
 
-  const fcfMargin = fundamentals && fundamentals.freeCashFlow !== null && fundamentals.revenue !== null && fundamentals.revenue !== 0 ? fundamentals.freeCashFlow / fundamentals.revenue : null;
+  const fcfMargin =
+    fundamentals &&
+    fundamentals.freeCashFlow !== null &&
+    fundamentals.revenue !== null &&
+    fundamentals.revenue !== 0
+      ? fundamentals.freeCashFlow / fundamentals.revenue
+      : null;
 
   return {
-    REVENUE_GROWTH: { value: fundamentals?.revenueGrowth ?? null, source: 'Current fundamentals (trailing revenue growth)' },
-    REVENUE_CAGR: { value: fundamentals?.revenueGrowth ?? null, source: 'Current fundamentals (trailing revenue growth, used as a CAGR proxy)' },
-    OPERATING_MARGIN: { value: fundamentals?.operatingMargin ?? null, source: 'Current fundamentals' },
+    REVENUE_GROWTH: {
+      value: fundamentals?.revenueGrowth ?? null,
+      source: 'Current fundamentals (trailing revenue growth)',
+    },
+    REVENUE_CAGR: {
+      value: fundamentals?.revenueGrowth ?? null,
+      source: 'Current fundamentals (trailing revenue growth, used as a CAGR proxy)',
+    },
+    OPERATING_MARGIN: {
+      value: fundamentals?.operatingMargin ?? null,
+      source: 'Current fundamentals',
+    },
     FCF_MARGIN: { value: fcfMargin, source: 'Current fundamentals' },
     WACC: { value: dcfScenarios?.base.wacc ?? null, source: 'Current DCF Base case' },
-    TERMINAL_GROWTH: { value: dcfScenarios?.base.terminalGrowthRate ?? null, source: 'Current DCF Base case' },
+    TERMINAL_GROWTH: {
+      value: dcfScenarios?.base.terminalGrowthRate ?? null,
+      source: 'Current DCF Base case',
+    },
   };
 }
 
 /** Returns only the assumptions that clear their own threshold — "no
  * challenges" is the common, expected result, not an error state. */
-export async function getThesisChallenges(userId: string, caseId: string): Promise<ThesisChallenge[]> {
+export async function getThesisChallenges(
+  userId: string,
+  caseId: string,
+): Promise<ThesisChallenge[]> {
   const investmentCase = await getInvestmentCaseDetail(userId, caseId);
-  const assumptions = await db.investmentCaseAssumption.findMany({ where: { investmentCaseId: investmentCase.id, scenario: 'BASE' } });
+  const assumptions = await db.investmentCaseAssumption.findMany({
+    where: { investmentCaseId: investmentCase.id, scenario: 'BASE' },
+  });
   if (assumptions.length === 0) return [];
 
   const liveValues = await buildLiveValuesByMetric(investmentCase.company.ticker);
@@ -94,9 +129,14 @@ export async function getThesisChallenges(userId: string, caseId: string): Promi
 
 /** Advisory only — see lib/investmentCase/invalidationMonitor.ts's own
  * header comment. Never writes InvestmentCaseInvalidationCriterion.status. */
-export async function getInvalidationEvaluations(userId: string, caseId: string): Promise<InvalidationEvaluation[]> {
+export async function getInvalidationEvaluations(
+  userId: string,
+  caseId: string,
+): Promise<InvalidationEvaluation[]> {
   const investmentCase = await getInvestmentCaseDetail(userId, caseId);
-  const criteria = await db.investmentCaseInvalidationCriterion.findMany({ where: { investmentCaseId: investmentCase.id } });
+  const criteria = await db.investmentCaseInvalidationCriterion.findMany({
+    where: { investmentCaseId: investmentCase.id },
+  });
   if (criteria.length === 0) return [];
 
   const liveValues = await buildLiveValuesByMetric(investmentCase.company.ticker);

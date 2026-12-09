@@ -31,7 +31,12 @@ export interface ModelAuditOutcome {
   findings: IntegrityFinding[];
 }
 
-async function persistModelAudit(companyId: string, modelType: IntegrityDatasetType, findings: IntegrityFinding[], inputsSnapshot: unknown): Promise<ModelAudit> {
+async function persistModelAudit(
+  companyId: string,
+  modelType: IntegrityDatasetType,
+  findings: IntegrityFinding[],
+  inputsSnapshot: unknown,
+): Promise<ModelAudit> {
   const passed = findings.every((f) => f.passed);
   return db.modelAudit.create({
     data: {
@@ -81,7 +86,14 @@ export async function runDcfModelAudit(companyId: string): Promise<ModelAuditOut
   // reconstructing a blocked default when one has been recorded.
   const assumptions: DcfAssumptions =
     company.costOfDebtOverride !== null
-      ? { ...defaultAssumptions, wacc: { ...defaultAssumptions.wacc, costOfDebtMethod: 'user', costOfDebtUser: company.costOfDebtOverride } }
+      ? {
+          ...defaultAssumptions,
+          wacc: {
+            ...defaultAssumptions.wacc,
+            costOfDebtMethod: 'user',
+            costOfDebtUser: company.costOfDebtOverride,
+          },
+        }
       : defaultAssumptions;
   const result = runDcf({ historicals, marketData, assumptions });
 
@@ -104,7 +116,12 @@ export async function runCompsModelAudit(companyId: string): Promise<ModelAuditO
   const { target, peers } = await fetchTargetAndPeers(company.ticker, peerTickers);
   if (peers.length === 0) return null;
 
-  const peerSelections: PeerSelection[] = peers.map((metrics) => ({ metrics, score: null, source: 'calculated', excluded: false }));
+  const peerSelections: PeerSelection[] = peers.map((metrics) => ({
+    metrics,
+    score: null,
+    source: 'calculated',
+    excluded: false,
+  }));
   const result = runComps({ target, peers: peerSelections });
 
   const findings = auditComps(result);
@@ -113,6 +130,12 @@ export async function runCompsModelAudit(companyId: string): Promise<ModelAuditO
   return { modelType: 'COMPS_MODEL', passed: findings.every((f) => f.passed), findings };
 }
 
-export async function getLatestModelAudit(companyId: string, modelType: IntegrityDatasetType): Promise<ModelAudit | null> {
-  return db.modelAudit.findFirst({ where: { companyId, modelType }, orderBy: { auditedAt: 'desc' } });
+export async function getLatestModelAudit(
+  companyId: string,
+  modelType: IntegrityDatasetType,
+): Promise<ModelAudit | null> {
+  return db.modelAudit.findFirst({
+    where: { companyId, modelType },
+    orderBy: { auditedAt: 'desc' },
+  });
 }

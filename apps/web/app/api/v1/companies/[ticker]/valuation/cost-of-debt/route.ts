@@ -40,7 +40,10 @@ export const dynamic = 'force-dynamic';
  */
 async function refreshIntegritySnapshot(ticker: string): Promise<void> {
   try {
-    const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() }, select: { id: true } });
+    const company = await db.company.findUnique({
+      where: { ticker: ticker.trim().toUpperCase() },
+      select: { id: true },
+    });
     if (company) await getCompanyIntegritySnapshot(company.id, { forceRefresh: true });
   } catch {
     // Best-effort — the override save/clear above already succeeded and is
@@ -68,12 +71,21 @@ export async function PUT(request: Request, { params }: { params: { ticker: stri
 
   try {
     const costOfDebtOverrideSource = normalizeCostOfDebtSource(body?.costOfDebtOverrideSource);
-    const costOfDebtOverride = await saveCostOfDebtOverride(params.ticker, body?.costOfDebtOverride, costOfDebtOverrideSource);
+    const costOfDebtOverride = await saveCostOfDebtOverride(
+      params.ticker,
+      body?.costOfDebtOverride,
+      costOfDebtOverrideSource,
+    );
     await refreshIntegritySnapshot(params.ticker);
-    return NextResponse.json({ costOfDebtOverride, costOfDebtOverrideSource: costOfDebtOverrideSource ?? undefined });
+    return NextResponse.json({
+      costOfDebtOverride,
+      costOfDebtOverrideSource: costOfDebtOverrideSource ?? undefined,
+    });
   } catch (error) {
-    if (error instanceof InvalidCostOfDebtOverrideError) return NextResponse.json({ error: error.message }, { status: 400 });
-    if (error instanceof CompanyNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvalidCostOfDebtOverrideError)
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof CompanyNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -94,7 +106,8 @@ export async function DELETE(_request: Request, { params }: { params: { ticker: 
     await refreshIntegritySnapshot(params.ticker);
     return NextResponse.json({ costOfDebtOverride: null });
   } catch (error) {
-    if (error instanceof CompanyNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof CompanyNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

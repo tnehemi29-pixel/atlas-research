@@ -62,6 +62,8 @@ describe('getCostOfDebtOverride retry/error-propagation behavior', () => {
     findUnique.mockRejectedValueOnce(new Error('Connection terminated unexpectedly'));
     findUnique.mockRejectedValueOnce(new Error('Connection terminated unexpectedly'));
 
-    await expect(getCostOfDebtOverride('AAPL')).rejects.toThrow('Connection terminated unexpectedly');
+    await expect(getCostOfDebtOverride('AAPL')).rejects.toThrow(
+      'Connection terminated unexpectedly',
+    );
   });
 });

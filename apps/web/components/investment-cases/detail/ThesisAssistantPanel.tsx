@@ -34,12 +34,20 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
     try {
       const result = await askInvestmentThesisAssistant(caseId, asked);
       setExchanges((prev) => [
-        { question: asked, answer: result.payload.answer, citedEvidenceIds: result.payload.cited_evidence_ids, citedResearchEventIds: result.payload.cited_research_event_ids, caveats: result.payload.caveats },
+        {
+          question: asked,
+          answer: result.payload.answer,
+          citedEvidenceIds: result.payload.cited_evidence_ids,
+          citedResearchEventIds: result.payload.cited_research_event_ids,
+          caveats: result.payload.caveats,
+        },
         ...prev,
       ]);
       setQuestion('');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The thesis assistant is unavailable right now.');
+      setError(
+        err instanceof ApiError ? err.message : 'The thesis assistant is unavailable right now.',
+      );
     } finally {
       setAsking(false);
     }
@@ -49,8 +57,8 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
     <section>
       <h2 className="text-ink font-serif text-lg">AI Thesis Assistant</h2>
       <p className="text-ink/50 mt-1 text-sm">
-        Synthesizes, compares, and surfaces questions from this case&apos;s own real data — it never predicts returns,
-        invents facts, or makes the investment decision for you.
+        Synthesizes, compares, and surfaces questions from this case&apos;s own real data — it never
+        predicts returns, invents facts, or makes the investment decision for you.
       </p>
 
       <form onSubmit={handleAsk} className="mt-4 flex gap-2">
@@ -59,9 +67,13 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="e.g. What evidence contradicts the core thesis?"
-          className="border-ink/15 bg-paper text-ink flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
         />
-        <button type="submit" disabled={asking || !question.trim()} className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={asking || !question.trim()}
+          className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
           {asking ? 'Asking…' : 'Ask'}
         </button>
       </form>
@@ -71,11 +83,14 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
         <ul className="mt-4 space-y-4">
           {exchanges.map((ex, i) => (
             <li key={i} className="border-ink/10 rounded-lg border p-4">
-              <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">Q: {ex.question}</p>
+              <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
+                Q: {ex.question}
+              </p>
               <p className="text-ink mt-2 text-sm">{ex.answer}</p>
               {(ex.citedEvidenceIds.length > 0 || ex.citedResearchEventIds.length > 0) && (
                 <p className="text-ink/40 mt-2 text-xs">
-                  Cited: {ex.citedEvidenceIds.length} evidence item(s), {ex.citedResearchEventIds.length} research event(s).
+                  Cited: {ex.citedEvidenceIds.length} evidence item(s),{' '}
+                  {ex.citedResearchEventIds.length} research event(s).
                 </p>
               )}
               {ex.caveats.length > 0 && (

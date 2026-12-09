@@ -20,7 +20,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const evaluations = await getInvalidationEvaluations(user.id, params.id);
     return NextResponse.json(evaluations);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

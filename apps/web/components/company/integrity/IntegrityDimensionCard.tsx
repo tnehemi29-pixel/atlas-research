@@ -1,7 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { fetchIntegrityIssues, type DimensionSummaryResponse, type IntegrityDatasetTypeValue, type IntegrityIssueResponse } from '@/lib/api/integrity';
+import {
+  fetchIntegrityIssues,
+  type DimensionSummaryResponse,
+  type IntegrityDatasetTypeValue,
+  type IntegrityIssueResponse,
+} from '@/lib/api/integrity';
 import { DIMENSION_STATUS_ICON, DIMENSION_STATUS_STYLE } from '@/lib/utils/integrityDisplay';
 import { IntegrityIssueRow } from './IntegrityIssueRow';
 
@@ -28,7 +33,10 @@ export function IntegrityDimensionCard({
     setLoading(true);
     try {
       const result = await fetchIntegrityIssues(ticker, { datasetType, status: 'OPEN' });
-      const acknowledged = await fetchIntegrityIssues(ticker, { datasetType, status: 'ACKNOWLEDGED' });
+      const acknowledged = await fetchIntegrityIssues(ticker, {
+        datasetType,
+        status: 'ACKNOWLEDGED',
+      });
       setIssues([...result, ...acknowledged]);
     } catch {
       setIssues([]);
@@ -49,9 +57,17 @@ export function IntegrityDimensionCard({
 
   return (
     <div className="border-ink/10 rounded-lg border">
-      <button type="button" onClick={handleToggle} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left">
+      <button
+        type="button"
+        onClick={handleToggle}
+        className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+      >
         <div className="flex items-center gap-2">
-          <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs font-bold ${DIMENSION_STATUS_STYLE[summary.status]}`}>{DIMENSION_STATUS_ICON[summary.status]}</span>
+          <span
+            className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs font-bold ${DIMENSION_STATUS_STYLE[summary.status]}`}
+          >
+            {DIMENSION_STATUS_ICON[summary.status]}
+          </span>
           <span className="text-ink text-sm font-medium">{label}</span>
         </div>
         <span className="text-ink/30 text-xs">{expanded ? '▲' : '▼'}</span>
@@ -70,7 +86,10 @@ export function IntegrityDimensionCard({
             </ul>
           )}
           {!loading && issues && issues.length === 0 && summary.status !== 'OK' && (
-            <p className="text-ink/40 mt-2 text-xs">No open issues recorded for this dimension yet — the summary above reflects the most recent check.</p>
+            <p className="text-ink/40 mt-2 text-xs">
+              No open issues recorded for this dimension yet — the summary above reflects the most
+              recent check.
+            </p>
           )}
         </div>
       )}

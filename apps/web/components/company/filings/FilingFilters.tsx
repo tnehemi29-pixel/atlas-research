@@ -66,7 +66,9 @@ export function FilingFilters({
             type="button"
             onClick={() => onPeriodFilterChange(option)}
             className={`rounded-lg border px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
-              periodFilter === option ? 'border-accent bg-accent-soft text-accent' : 'border-ink/15 text-ink/50 hover:bg-accent-soft/50'
+              periodFilter === option
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-ink/15 text-ink/50 hover:bg-accent-soft/50'
             }`}
           >
             {option}
@@ -92,7 +94,11 @@ export function FilingFilters({
       </div>
 
       <label className="text-ink/70 ml-auto flex items-center gap-1.5 text-xs">
-        <input type="checkbox" checked={materialOnly} onChange={(event) => onMaterialOnlyChange(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={materialOnly}
+          onChange={(event) => onMaterialOnlyChange(event.target.checked)}
+        />
         Material events only
       </label>
     </div>

@@ -28,7 +28,10 @@ export function parseCostOfDebtPercentInput(text: string): PercentParseResult {
     return { ok: false, error: 'Enter a pre-tax cost of debt as a percentage (for example 4.5).' };
   }
   if (trimmed.startsWith('-')) {
-    return { ok: false, error: 'Cost of debt can’t be negative. Enter a rate between 0% and 100%.' };
+    return {
+      ok: false,
+      error: 'Cost of debt can’t be negative. Enter a rate between 0% and 100%.',
+    };
   }
   if (!/^(\d+(\.\d*)?|\.\d+)$/.test(trimmed)) {
     return { ok: false, error: 'Enter a number, for example 4.5 for 4.5%.' };
@@ -41,23 +44,41 @@ export function parseCostOfDebtPercentInput(text: string): PercentParseResult {
   return { ok: true, ratio };
 }
 
-export type SourceValidationResult = { ok: true; source: string | null } | { ok: false; error: string };
+export type SourceValidationResult =
+  | { ok: true; source: string | null }
+  | { ok: false; error: string };
 
 /** Validates the free-text source of an analyst assumption. Absent/blank is
  * `null` (never a fabricated default) unless `required`. Trimmed on the way
  * out so what's stored and displayed is exactly what was typed. */
-export function validateCostOfDebtSource(value: unknown, options: { required: boolean }): SourceValidationResult {
+export function validateCostOfDebtSource(
+  value: unknown,
+  options: { required: boolean },
+): SourceValidationResult {
   if (value === undefined || value === null) {
-    return options.required ? { ok: false, error: 'Add where this rate comes from (for example a debt footnote or a market source).' } : { ok: true, source: null };
+    return options.required
+      ? {
+          ok: false,
+          error: 'Add where this rate comes from (for example a debt footnote or a market source).',
+        }
+      : { ok: true, source: null };
   }
   if (typeof value !== 'string') return { ok: false, error: 'Source must be text.' };
 
   const trimmed = value.trim();
   if (trimmed === '') {
-    return options.required ? { ok: false, error: 'Add where this rate comes from (for example a debt footnote or a market source).' } : { ok: true, source: null };
+    return options.required
+      ? {
+          ok: false,
+          error: 'Add where this rate comes from (for example a debt footnote or a market source).',
+        }
+      : { ok: true, source: null };
   }
   if (trimmed.length > MAX_COST_OF_DEBT_SOURCE_LENGTH) {
-    return { ok: false, error: `Source must be ${MAX_COST_OF_DEBT_SOURCE_LENGTH} characters or fewer.` };
+    return {
+      ok: false,
+      error: `Source must be ${MAX_COST_OF_DEBT_SOURCE_LENGTH} characters or fewer.`,
+    };
   }
   return { ok: true, source: trimmed };
 }
@@ -88,7 +109,10 @@ export function validateCostOfDebtAssumptionDraft(
  * analyst (a company with debt whose interest expense isn't broken out) —
  * not for a debt-free company, which resolves WACC without a cost of debt. */
 export function needsCostOfDebtAssumption(issues: ReadonlyArray<ValidationIssue>): boolean {
-  return issues.some((issue) => issue.field === 'wacc' && issue.severity === 'ERROR' && issue.assumptionRequired === true);
+  return issues.some(
+    (issue) =>
+      issue.field === 'wacc' && issue.severity === 'ERROR' && issue.assumptionRequired === true,
+  );
 }
 
 export type CostOfDebtProvenanceKind = 'analyst-assumption' | 'calculated' | 'unavailable';

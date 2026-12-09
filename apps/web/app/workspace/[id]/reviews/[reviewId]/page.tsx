@@ -11,7 +11,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Review Detail · Atlas Research' };
 
-export default async function ReviewDetailPage({ params }: { params: { id: string; reviewId: string } }) {
+export default async function ReviewDetailPage({
+  params,
+}: {
+  params: { id: string; reviewId: string };
+}) {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
 
@@ -35,15 +39,32 @@ export default async function ReviewDetailPage({ params }: { params: { id: strin
     ...review,
     submittedAt: review.submittedAt.toISOString(),
     approvedAt: review.approvedAt?.toISOString() ?? null,
-    researchReport: { ...review.researchReport, dataSnapshotAt: review.researchReport.dataSnapshotAt.toISOString() },
-    checklistItems: review.checklistItems.map((item) => ({ ...item, checkedAt: item.checkedAt?.toISOString() ?? null, createdAt: item.createdAt.toISOString() })),
-    sectionComments: review.sectionComments.map((c) => ({ ...c, resolvedAt: c.resolvedAt?.toISOString() ?? null, createdAt: c.createdAt.toISOString(), updatedAt: c.updatedAt.toISOString() })),
+    researchReport: {
+      ...review.researchReport,
+      dataSnapshotAt: review.researchReport.dataSnapshotAt.toISOString(),
+    },
+    checklistItems: review.checklistItems.map((item) => ({
+      ...item,
+      checkedAt: item.checkedAt?.toISOString() ?? null,
+      createdAt: item.createdAt.toISOString(),
+    })),
+    sectionComments: review.sectionComments.map((c) => ({
+      ...c,
+      resolvedAt: c.resolvedAt?.toISOString() ?? null,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
   };
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
       <WorkspaceNav workspaceId={params.id} active="reviews" />
-      <ReviewDetailWorkspace workspaceId={params.id} initialReview={serialized} canReview={canReviewReport(workspace.myRole)} canApprove={canApproveReport(workspace.myRole)} />
+      <ReviewDetailWorkspace
+        workspaceId={params.id}
+        initialReview={serialized}
+        canReview={canReviewReport(workspace.myRole)}
+        canApprove={canApproveReport(workspace.myRole)}
+      />
     </main>
   );
 }

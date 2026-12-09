@@ -1,4 +1,8 @@
-import { computeEquityValue, computeImpliedSharePrice, computeUpsideDownside } from '@/lib/valuation/bridge';
+import {
+  computeEquityValue,
+  computeImpliedSharePrice,
+  computeUpsideDownside,
+} from '@/lib/valuation/bridge';
 import { median } from './statistics';
 import type { CompanyValuationMetrics, ImpliedValuationRow, MultipleKey } from './types';
 
@@ -32,7 +36,10 @@ function targetMetricFor(methodology: MultipleKey, target: CompanyValuationMetri
   }
 }
 
-function notMeaningfulRow(methodology: MultipleKey, medianMultiple: number | null): ImpliedValuationRow {
+function notMeaningfulRow(
+  methodology: MultipleKey,
+  medianMultiple: number | null,
+): ImpliedValuationRow {
   return {
     methodology,
     label: METHODOLOGY_LABELS[methodology],
@@ -68,7 +75,10 @@ export function computeImpliedValuationRow(
   if (methodology === 'peRatio') {
     // P/E goes directly to equity value — there is no enterprise-value step.
     const impliedEquityValue = targetMetric * medianMultiple;
-    const impliedSharePrice = computeImpliedSharePrice(impliedEquityValue, target.dilutedSharesOutstanding);
+    const impliedSharePrice = computeImpliedSharePrice(
+      impliedEquityValue,
+      target.dilutedSharesOutstanding,
+    );
     // Reversing the equity bridge (EquityValue = EV + Cash - Debt) purely for
     // display symmetry with the EV-based rows — not an independent estimate.
     const impliedEnterpriseValue =
@@ -89,8 +99,15 @@ export function computeImpliedValuationRow(
   }
 
   const impliedEnterpriseValue = targetMetric * medianMultiple;
-  const impliedEquityValue = computeEquityValue(impliedEnterpriseValue, target.cash, target.totalDebt);
-  const impliedSharePrice = computeImpliedSharePrice(impliedEquityValue, target.dilutedSharesOutstanding);
+  const impliedEquityValue = computeEquityValue(
+    impliedEnterpriseValue,
+    target.cash,
+    target.totalDebt,
+  );
+  const impliedSharePrice = computeImpliedSharePrice(
+    impliedEquityValue,
+    target.dilutedSharesOutstanding,
+  );
 
   return {
     methodology,

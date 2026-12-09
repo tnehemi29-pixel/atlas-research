@@ -11,7 +11,7 @@ describe('computeTrendDirection', () => {
   });
 
   it('treats a flat sequence as STABLE', () => {
-    expect(computeTrendDirection([0.250, 0.2505, 0.2502, 0.2508])).toBe('STABLE');
+    expect(computeTrendDirection([0.25, 0.2505, 0.2502, 0.2508])).toBe('STABLE');
   });
 
   it('treats a mixed (up then down) sequence as STABLE, not a confident direction', () => {

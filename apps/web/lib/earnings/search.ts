@@ -27,7 +27,10 @@ const CONTEXT_RADIUS = 120;
 const MAX_RESULTS_PER_SEGMENT = 5;
 const MAX_TOTAL_RESULTS = 50;
 
-export function searchTranscript(segments: SearchableSegment[], rawQuery: string): TranscriptSearchResult[] {
+export function searchTranscript(
+  segments: SearchableSegment[],
+  rawQuery: string,
+): TranscriptSearchResult[] {
   const query = rawQuery.trim();
   if (query.length === 0) return [];
 
@@ -49,7 +52,10 @@ export function searchTranscript(segments: SearchableSegment[], rawQuery: string
         anchor: segment.anchor,
         before: segment.text.slice(Math.max(0, matchIndex - CONTEXT_RADIUS), matchIndex),
         match: segment.text.slice(matchIndex, matchIndex + query.length),
-        after: segment.text.slice(matchIndex + query.length, matchIndex + query.length + CONTEXT_RADIUS),
+        after: segment.text.slice(
+          matchIndex + query.length,
+          matchIndex + query.length + CONTEXT_RADIUS,
+        ),
       });
 
       searchFrom = matchIndex + query.length;

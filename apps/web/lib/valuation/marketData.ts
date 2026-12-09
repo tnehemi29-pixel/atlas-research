@@ -12,7 +12,9 @@ import type { DcfMarketData } from './types';
 function latestAnnualPeriod(periods: FinancialPeriodData[]): FinancialPeriodData | null {
   const annual = periods.filter((period) => period.periodType === 'annual');
   if (annual.length === 0) return null;
-  return annual.reduce((latest, period) => (period.fiscalYear > latest.fiscalYear ? period : latest));
+  return annual.reduce((latest, period) =>
+    period.fiscalYear > latest.fiscalYear ? period : latest,
+  );
 }
 
 /** Total debt = short-term + long-term debt from the latest balance sheet.
@@ -26,7 +28,10 @@ function totalDebtFrom(period: FinancialPeriodData | null): number | null {
   return (shortTermDebt ?? 0) + (longTermDebt ?? 0);
 }
 
-export function buildMarketData(overview: CompanyOverview, periods: FinancialPeriodData[]): DcfMarketData {
+export function buildMarketData(
+  overview: CompanyOverview,
+  periods: FinancialPeriodData[],
+): DcfMarketData {
   const latest = latestAnnualPeriod(periods);
 
   return {

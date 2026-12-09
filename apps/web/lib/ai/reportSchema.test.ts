@@ -1,20 +1,67 @@
 import { describe, expect, it } from 'vitest';
-import { RESEARCH_REPORT_TOOL_SCHEMA, researchReportAiSchema, type ResearchReportAiPayload } from './reportSchema';
+import {
+  RESEARCH_REPORT_TOOL_SCHEMA,
+  researchReportAiSchema,
+  type ResearchReportAiPayload,
+} from './reportSchema';
 
 function validPayload(): ResearchReportAiPayload {
   return {
-    executive_summary: { text: 'The company delivered steady growth with expanding margins.', source_ids: [1] },
-    company_overview_narrative: { text: 'A diversified technology company.', source_ids: [1] },
-    financial_analysis_narrative: { text: 'Revenue accelerated while margins expanded year over year.', source_ids: [1] },
-    growth_analysis: {
-      drivers: [{ category: 'new_products', description: 'New product launches drove incremental revenue.', source_ids: [4] }],
+    executive_summary: {
+      text: 'The company delivered steady growth with expanding margins.',
+      source_ids: [1],
     },
-    valuation_commentary: { text: 'DCF and comps outputs are broadly consistent.', source_ids: [2, 3] },
-    dcf_commentary: { text: 'The Base case implies modest upside driven by WACC assumptions.', source_ids: [2] },
-    comps_commentary: { text: 'The company trades near the peer median EV/EBITDA multiple.', source_ids: [3] },
-    sec_analysis: { insights: [{ category: 'new_risk', description: 'A new supply-chain risk was disclosed.', source_ids: [4] }] },
-    earnings_analysis: { insights: [{ category: 'guidance_change', description: 'Management raised full-year guidance.', source_ids: [5] }] },
-    catalysts: [{ category: 'new_products', description: 'Potential catalyst: an upcoming product launch.', source_ids: [5] }],
+    company_overview_narrative: { text: 'A diversified technology company.', source_ids: [1] },
+    financial_analysis_narrative: {
+      text: 'Revenue accelerated while margins expanded year over year.',
+      source_ids: [1],
+    },
+    growth_analysis: {
+      drivers: [
+        {
+          category: 'new_products',
+          description: 'New product launches drove incremental revenue.',
+          source_ids: [4],
+        },
+      ],
+    },
+    valuation_commentary: {
+      text: 'DCF and comps outputs are broadly consistent.',
+      source_ids: [2, 3],
+    },
+    dcf_commentary: {
+      text: 'The Base case implies modest upside driven by WACC assumptions.',
+      source_ids: [2],
+    },
+    comps_commentary: {
+      text: 'The company trades near the peer median EV/EBITDA multiple.',
+      source_ids: [3],
+    },
+    sec_analysis: {
+      insights: [
+        {
+          category: 'new_risk',
+          description: 'A new supply-chain risk was disclosed.',
+          source_ids: [4],
+        },
+      ],
+    },
+    earnings_analysis: {
+      insights: [
+        {
+          category: 'guidance_change',
+          description: 'Management raised full-year guidance.',
+          source_ids: [5],
+        },
+      ],
+    },
+    catalysts: [
+      {
+        category: 'new_products',
+        description: 'Potential catalyst: an upcoming product launch.',
+        source_ids: [5],
+      },
+    ],
     risks: [
       {
         category: 'competitive',
@@ -24,8 +71,14 @@ function validPayload(): ResearchReportAiPayload {
         source_ids: [5],
       },
     ],
-    management_capital_allocation: { text: 'Management emphasized continued buybacks and R&D investment.', source_ids: [4, 5] },
-    scenario_commentary: { text: 'The Bull case assumes faster margin expansion than the Base case.', source_ids: [2] },
+    management_capital_allocation: {
+      text: 'Management emphasized continued buybacks and R&D investment.',
+      source_ids: [4, 5],
+    },
+    scenario_commentary: {
+      text: 'The Bull case assumes faster margin expansion than the Base case.',
+      source_ids: [2],
+    },
     conclusion: {
       what_is_working: 'Revenue growth and margin expansion.',
       what_is_deteriorating: 'Insufficient data to determine.',
@@ -50,7 +103,9 @@ describe('researchReportAiSchema', () => {
 
   it('rejects an invalid growth-driver category', () => {
     const payload = validPayload();
-    payload.growth_analysis.drivers = [{ ...payload.growth_analysis.drivers[0]!, category: 'magic' as never }];
+    payload.growth_analysis.drivers = [
+      { ...payload.growth_analysis.drivers[0]!, category: 'magic' as never },
+    ];
     expect(researchReportAiSchema.safeParse(payload).success).toBe(false);
   });
 

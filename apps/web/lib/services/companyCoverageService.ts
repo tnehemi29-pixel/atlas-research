@@ -22,11 +22,24 @@ export class InvalidCompanyCoverageInputError extends Error {
   }
 }
 
-export async function assignCompanyCoverage(userId: string, workspaceId: string, ticker: string, analystUserId: string): Promise<CompanyCoverage> {
-  await requireWorkspaceRole(userId, workspaceId, canAssignCoverage, 'You do not have permission to assign coverage in this workspace.');
+export async function assignCompanyCoverage(
+  userId: string,
+  workspaceId: string,
+  ticker: string,
+  analystUserId: string,
+): Promise<CompanyCoverage> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canAssignCoverage,
+    'You do not have permission to assign coverage in this workspace.',
+  );
 
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-  if (!company) throw new InvalidCompanyCoverageInputError(`Atlas has no company on record for ticker "${ticker}".`);
+  if (!company)
+    throw new InvalidCompanyCoverageInputError(
+      `Atlas has no company on record for ticker "${ticker}".`,
+    );
 
   // The analyst being assigned must actually be a member of this workspace
   // - never trust a frontend-supplied user id without checking.
@@ -62,9 +75,21 @@ export async function listCompanyCoverage(userId: string, workspaceId: string) {
   });
 }
 
-export async function removeCompanyCoverage(userId: string, workspaceId: string, ticker: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canAssignCoverage, 'You do not have permission to manage coverage in this workspace.');
+export async function removeCompanyCoverage(
+  userId: string,
+  workspaceId: string,
+  ticker: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canAssignCoverage,
+    'You do not have permission to manage coverage in this workspace.',
+  );
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-  if (!company) throw new InvalidCompanyCoverageInputError(`Atlas has no company on record for ticker "${ticker}".`);
+  if (!company)
+    throw new InvalidCompanyCoverageInputError(
+      `Atlas has no company on record for ticker "${ticker}".`,
+    );
   await db.companyCoverage.deleteMany({ where: { workspaceId, companyId: company.id } });
 }

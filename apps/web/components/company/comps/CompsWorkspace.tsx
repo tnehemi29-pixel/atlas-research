@@ -34,18 +34,31 @@ interface CompsWorkspaceProps {
 
 export function CompsWorkspace({ ticker, target, initialCandidates }: CompsWorkspaceProps) {
   const [candidates] = useState<PeerCandidate[]>(initialCandidates);
-  const [selectedPeers, setSelectedPeers] = useState<PeerSelection[]>(() => defaultSelection(initialCandidates));
+  const [selectedPeers, setSelectedPeers] = useState<PeerSelection[]>(() =>
+    defaultSelection(initialCandidates),
+  );
   const [isAddingManual, setIsAddingManual] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
-  const selectedTickers = useMemo(() => new Set(selectedPeers.map((p) => p.metrics.ticker)), [selectedPeers]);
+  const selectedTickers = useMemo(
+    () => new Set(selectedPeers.map((p) => p.metrics.ticker)),
+    [selectedPeers],
+  );
 
   const result = useMemo(() => runComps({ target, peers: selectedPeers }), [target, selectedPeers]);
 
   function acceptCandidate(candidate: PeerCandidate) {
     setSelectedPeers((prev) => {
       if (prev.some((p) => p.metrics.ticker === candidate.metrics.ticker)) return prev;
-      return [...prev, { metrics: candidate.metrics, score: candidate.score, source: 'calculated', excluded: false }];
+      return [
+        ...prev,
+        {
+          metrics: candidate.metrics,
+          score: candidate.score,
+          source: 'calculated',
+          excluded: false,
+        },
+      ];
     });
   }
 
@@ -88,7 +101,10 @@ export function CompsWorkspace({ ticker, target, initialCandidates }: CompsWorks
     <main className="mx-auto max-w-6xl px-6 py-12">
       <div className="mb-2 flex items-center justify-between">
         <CompanyNav ticker={ticker} active="comps" />
-        <Link href={`/company/${ticker}/comps/methodology`} className="text-accent text-sm hover:underline">
+        <Link
+          href={`/company/${ticker}/comps/methodology`}
+          className="text-accent text-sm hover:underline"
+        >
           Methodology →
         </Link>
       </div>
@@ -119,7 +135,11 @@ export function CompsWorkspace({ ticker, target, initialCandidates }: CompsWorks
         onRemove={removePeer}
       />
 
-      <OutlierPanel statistics={result.statistics} peers={result.peers} onToggleExclude={toggleExcludePeer} />
+      <OutlierPanel
+        statistics={result.statistics}
+        peers={result.peers}
+        onToggleExclude={toggleExcludePeer}
+      />
 
       <ValuationSummaryTable
         impliedValuation={result.impliedValuation}

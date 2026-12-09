@@ -51,7 +51,10 @@ export function FilingsWorkspace({ ticker, initialFilings }: FilingsWorkspacePro
     <main className="mx-auto max-w-6xl px-6 py-12">
       <div className="mb-2 flex items-center justify-between">
         <CompanyNav ticker={ticker} active="filings" />
-        <Link href={`/company/${ticker}/filings/methodology`} className="text-accent text-sm hover:underline">
+        <Link
+          href={`/company/${ticker}/filings/methodology`}
+          className="text-accent text-sm hover:underline"
+        >
           Methodology →
         </Link>
       </div>
@@ -59,8 +62,9 @@ export function FilingsWorkspace({ ticker, initialFilings }: FilingsWorkspacePro
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">SEC Filing Intelligence</h1>
         <p className="text-ink/50 mt-2 max-w-2xl text-sm">
-          A chronological feed of {ticker}&apos;s SEC filings, retrieved directly from SEC EDGAR. Select a filing to
-          extract its key sections and generate a structured, source-cited analysis.
+          A chronological feed of {ticker}&apos;s SEC filings, retrieved directly from SEC EDGAR.
+          Select a filing to extract its key sections and generate a structured, source-cited
+          analysis.
         </p>
       </header>
 

@@ -1,8 +1,20 @@
 import { Prisma, type Portfolio } from '@prisma/client';
 import { db } from '@/lib/db';
 import { ensureCompanyByTicker } from '@/lib/services/companyService';
-import { getQuickComps, getQuickDcf, getQuickFundamentals, type QuickFundamentals } from '@/lib/valuation/quickValuation';
-import { costBasisOf, marketValue, portfolioWeight, unrealizedGainLoss, unrealizedReturn, weightedAverage } from '@/lib/portfolio/calculations';
+import {
+  getQuickComps,
+  getQuickDcf,
+  getQuickFundamentals,
+  type QuickFundamentals,
+} from '@/lib/valuation/quickValuation';
+import {
+  costBasisOf,
+  marketValue,
+  portfolioWeight,
+  unrealizedGainLoss,
+  unrealizedReturn,
+  weightedAverage,
+} from '@/lib/portfolio/calculations';
 import { computeAllocation, type AllocationSlice } from '@/lib/portfolio/allocation';
 
 /**
@@ -56,14 +68,19 @@ function isUniqueConstraintError(error: unknown): boolean {
  * rather than propagate a raw Prisma error — same P2002-recovery pattern as
  * lib/services/integritySnapshotService.ts's claim-then-recover. */
 export async function getOrCreateDefaultPortfolio(userId: string): Promise<Portfolio> {
-  const existing = await db.portfolio.findFirst({ where: { userId }, orderBy: { createdAt: 'asc' } });
+  const existing = await db.portfolio.findFirst({
+    where: { userId },
+    orderBy: { createdAt: 'asc' },
+  });
   if (existing) return existing;
 
   try {
     return await db.portfolio.create({ data: { userId, name: DEFAULT_PORTFOLIO_NAME } });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
-      const winner = await db.portfolio.findUnique({ where: { userId_name: { userId, name: DEFAULT_PORTFOLIO_NAME } } });
+      const winner = await db.portfolio.findUnique({
+        where: { userId_name: { userId, name: DEFAULT_PORTFOLIO_NAME } },
+      });
       if (winner) return winner;
     }
     throw error;
@@ -71,17 +88,22 @@ export async function getOrCreateDefaultPortfolio(userId: string): Promise<Portf
 }
 
 async function getOwnedHolding(userId: string, holdingId: string) {
-  const holding = await db.portfolioHolding.findUnique({ where: { id: holdingId }, include: { portfolio: true, company: true } });
+  const holding = await db.portfolioHolding.findUnique({
+    where: { id: holdingId },
+    include: { portfolio: true, company: true },
+  });
   if (!holding || holding.portfolio.userId !== userId) throw new HoldingNotFoundError();
   return holding;
 }
 
 function validateShares(shares: number): void {
-  if (!Number.isFinite(shares) || shares <= 0) throw new InvalidHoldingInputError('Shares must be a positive number.');
+  if (!Number.isFinite(shares) || shares <= 0)
+    throw new InvalidHoldingInputError('Shares must be a positive number.');
 }
 
 function validateAverageCost(averageCost: number): void {
-  if (!Number.isFinite(averageCost) || averageCost < 0) throw new InvalidHoldingInputError('Average cost cannot be negative.');
+  if (!Number.isFinite(averageCost) || averageCost < 0)
+    throw new InvalidHoldingInputError('Average cost cannot be negative.');
 }
 
 export interface AddHoldingInput {
@@ -101,7 +123,9 @@ export async function addHolding(userId: string, input: AddHoldingInput) {
   const company = await ensureCompanyByTicker(ticker);
 
   const duplicateMessage = `${ticker} is already a holding — edit it instead of adding it again.`;
-  const existing = await db.portfolioHolding.findUnique({ where: { portfolioId_companyId: { portfolioId: portfolio.id, companyId: company.id } } });
+  const existing = await db.portfolioHolding.findUnique({
+    where: { portfolioId_companyId: { portfolioId: portfolio.id, companyId: company.id } },
+  });
   if (existing) throw new DuplicateHoldingError(duplicateMessage);
 
   try {
@@ -178,7 +202,9 @@ interface EnrichedHolding {
   returnPct: number | null;
 }
 
-async function getEnrichedHoldings(userId: string): Promise<{ portfolio: Portfolio; holdings: EnrichedHolding[] }> {
+async function getEnrichedHoldings(
+  userId: string,
+): Promise<{ portfolio: Portfolio; holdings: EnrichedHolding[] }> {
   const portfolio = await getOrCreateDefaultPortfolio(userId);
   const rows = await db.portfolioHolding.findMany({
     where: { portfolioId: portfolio.id },
@@ -254,7 +280,9 @@ export async function getPortfolioDetail(userId: string): Promise<PortfolioDetai
   const { portfolio, holdings } = await getEnrichedHoldings(userId);
 
   const anyKnownValue = holdings.some((h) => h.marketValue !== null);
-  const totalMarketValue = anyKnownValue ? holdings.reduce((sum, h) => sum + (h.marketValue ?? 0), 0) : null;
+  const totalMarketValue = anyKnownValue
+    ? holdings.reduce((sum, h) => sum + (h.marketValue ?? 0), 0)
+    : null;
   const totalCostBasis = holdings.reduce((sum, h) => sum + h.costBasis, 0);
   const totalGainLoss = unrealizedGainLoss(totalMarketValue, totalCostBasis);
   const totalReturn = unrealizedReturn(totalGainLoss, totalCostBasis);
@@ -280,7 +308,13 @@ export async function getPortfolioDetail(userId: string): Promise<PortfolioDetai
 
   return {
     portfolio,
-    summary: { totalMarketValue, totalCostBasis, totalUnrealizedGainLoss: totalGainLoss, totalUnrealizedReturn: totalReturn, hasMissingPrices },
+    summary: {
+      totalMarketValue,
+      totalCostBasis,
+      totalUnrealizedGainLoss: totalGainLoss,
+      totalUnrealizedReturn: totalReturn,
+      hasMissingPrices,
+    },
     holdings: rows,
   };
 }
@@ -322,13 +356,27 @@ export interface PortfolioAnalytics {
 export async function getPortfolioAnalytics(userId: string): Promise<PortfolioAnalytics> {
   const { holdings } = await getEnrichedHoldings(userId);
 
-  const sectorAllocation = computeAllocation(holdings.map((h) => ({ label: h.sector, marketValue: h.marketValue })));
-  const industryAllocation = computeAllocation(holdings.map((h) => ({ label: h.industry, marketValue: h.marketValue })));
+  const sectorAllocation = computeAllocation(
+    holdings.map((h) => ({ label: h.sector, marketValue: h.marketValue })),
+  );
+  const industryAllocation = computeAllocation(
+    holdings.map((h) => ({ label: h.industry, marketValue: h.marketValue })),
+  );
 
-  const weights = holdings.map((h) => ({ marketValue: h.marketValue, fundamentals: h.fundamentals }));
+  const weights = holdings.map((h) => ({
+    marketValue: h.marketValue,
+    fundamentals: h.fundamentals,
+  }));
   const weightedFundamentals: WeightedFundamentals = {
-    revenueGrowth: weightedAverage(weights.map((w) => ({ value: w.fundamentals?.revenueGrowth ?? null, weight: w.marketValue }))),
-    operatingMargin: weightedAverage(weights.map((w) => ({ value: w.fundamentals?.operatingMargin ?? null, weight: w.marketValue }))),
+    revenueGrowth: weightedAverage(
+      weights.map((w) => ({ value: w.fundamentals?.revenueGrowth ?? null, weight: w.marketValue })),
+    ),
+    operatingMargin: weightedAverage(
+      weights.map((w) => ({
+        value: w.fundamentals?.operatingMargin ?? null,
+        weight: w.marketValue,
+      })),
+    ),
     fcfMargin: weightedAverage(
       weights.map((w) => {
         const fcf = w.fundamentals?.freeCashFlow ?? null;
@@ -337,13 +385,20 @@ export async function getPortfolioAnalytics(userId: string): Promise<PortfolioAn
         return { value: margin, weight: w.marketValue };
       }),
     ),
-    evToEbitda: weightedAverage(weights.map((w) => ({ value: w.fundamentals?.evToEbitda ?? null, weight: w.marketValue }))),
-    peRatio: weightedAverage(weights.map((w) => ({ value: w.fundamentals?.peRatio ?? null, weight: w.marketValue }))),
+    evToEbitda: weightedAverage(
+      weights.map((w) => ({ value: w.fundamentals?.evToEbitda ?? null, weight: w.marketValue })),
+    ),
+    peRatio: weightedAverage(
+      weights.map((w) => ({ value: w.fundamentals?.peRatio ?? null, weight: w.marketValue })),
+    ),
   };
 
   const valuationMonitor = await Promise.all(
     holdings.map(async (h): Promise<ValuationMonitorRow> => {
-      const [dcf, comps] = await Promise.all([getQuickDcf(h.ticker).catch(() => null), getQuickComps(h.ticker).catch(() => null)]);
+      const [dcf, comps] = await Promise.all([
+        getQuickDcf(h.ticker).catch(() => null),
+        getQuickComps(h.ticker).catch(() => null),
+      ]);
       return {
         ticker: h.ticker,
         currentPrice: h.currentPrice,

@@ -1,4 +1,8 @@
-import { Prisma, type AnalysisStatus as PrismaAnalysisStatus, type ResearchReport as PrismaResearchReport } from '@prisma/client';
+import {
+  Prisma,
+  type AnalysisStatus as PrismaAnalysisStatus,
+  type ResearchReport as PrismaResearchReport,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { ensureCompanyByTicker } from '@/lib/services/companyService';
 import { aggregateResearchContext } from '@/lib/research/aggregateResearchContext';
@@ -58,7 +62,10 @@ const MAX_VERSION_CONFLICT_RETRIES = 5;
  * the winner's row — every call did its own real aggregation/AI work and is
  * entitled to its own row (see the module doc comment) — so on a version
  * collision this re-reads the version and retries the insert. */
-async function createReportWithNextVersion(companyId: string, buildData: (version: number) => ReportCreateData): Promise<PrismaResearchReport> {
+async function createReportWithNextVersion(
+  companyId: string,
+  buildData: (version: number) => ReportCreateData,
+): Promise<PrismaResearchReport> {
   for (let attempt = 0; attempt < MAX_VERSION_CONFLICT_RETRIES; attempt++) {
     const version = await nextVersion(companyId);
     try {
@@ -122,12 +129,16 @@ export async function listReports(rawTicker: string): Promise<PrismaResearchRepo
   const ticker = rawTicker.trim().toUpperCase();
   const company = await db.company.findUnique({ where: { ticker } });
   if (!company) return [];
-  return db.researchReport.findMany({ where: { companyId: company.id }, orderBy: { version: 'desc' } });
+  return db.researchReport.findMany({
+    where: { companyId: company.id },
+    orderBy: { version: 'desc' },
+  });
 }
 
 export async function getReport(reportId: string): Promise<PrismaResearchReport> {
   const report = await db.researchReport.findUnique({ where: { id: reportId } });
-  if (!report) throw new ResearchReportNotFoundError(`No research report found for id "${reportId}".`);
+  if (!report)
+    throw new ResearchReportNotFoundError(`No research report found for id "${reportId}".`);
   return report;
 }
 
@@ -137,5 +148,8 @@ export async function getLatestReport(rawTicker: string): Promise<PrismaResearch
   const ticker = rawTicker.trim().toUpperCase();
   const company = await db.company.findUnique({ where: { ticker } });
   if (!company) return null;
-  return db.researchReport.findFirst({ where: { companyId: company.id }, orderBy: { version: 'desc' } });
+  return db.researchReport.findFirst({
+    where: { companyId: company.id },
+    orderBy: { version: 'desc' },
+  });
 }

@@ -12,7 +12,10 @@ import { ApiError } from './companies';
  * genuinely isomorphic) but aren't fetched from the UI.
  */
 
-export async function fetchPeerCandidates(ticker: string, signal?: AbortSignal): Promise<PeerCandidate[]> {
+export async function fetchPeerCandidates(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<PeerCandidate[]> {
   const url = `/api/v1/companies/${encodeURIComponent(ticker)}/peer-candidates`;
   const response = await fetch(url, { signal });
 

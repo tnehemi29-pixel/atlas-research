@@ -32,19 +32,48 @@ export function renderWorkspaceAssistantContext(context: WorkspaceAssistantConte
     `# Workspace: ${context.workspaceName}`,
     `Your role: ${context.callerRole}`,
     '',
-    renderList('Covered companies', context.coveredCompanies, (c) => `[${c.id}] ${c.ticker} (${c.name}) — analyst: ${c.analystName ?? 'unassigned'}`),
+    renderList(
+      'Covered companies',
+      context.coveredCompanies,
+      (c) => `[${c.id}] ${c.ticker} (${c.name}) — analyst: ${c.analystName ?? 'unassigned'}`,
+    ),
     '',
-    renderList('Open tasks', context.openTasks, (t) => `[${t.id}] "${t.title}"${t.ticker ? ` (${t.ticker})` : ''} — priority ${t.priority}, status ${t.status}, assignee: ${t.assignee ?? 'unassigned'}${t.dueDate ? `, due ${t.dueDate.slice(0, 10)}` : ''}`),
+    renderList(
+      'Open tasks',
+      context.openTasks,
+      (t) =>
+        `[${t.id}] "${t.title}"${t.ticker ? ` (${t.ticker})` : ''} — priority ${t.priority}, status ${t.status}, assignee: ${t.assignee ?? 'unassigned'}${t.dueDate ? `, due ${t.dueDate.slice(0, 10)}` : ''}`,
+    ),
     '',
-    renderList('Reports currently in review', context.reportsInReview, (r) => `[${r.id}] ${r.ticker} v${r.version} — submitted ${r.submittedAt.slice(0, 10)}`),
+    renderList(
+      'Reports currently in review',
+      context.reportsInReview,
+      (r) => `[${r.id}] ${r.ticker} v${r.version} — submitted ${r.submittedAt.slice(0, 10)}`,
+    ),
     '',
-    renderList('Open research integrity issues (covered companies)', context.openIntegrityIssues, (i) => `[${i.id}] ${i.ticker} — ${i.category} (${i.severity}): ${i.description}`),
+    renderList(
+      'Open research integrity issues (covered companies)',
+      context.openIntegrityIssues,
+      (i) => `[${i.id}] ${i.ticker} — ${i.category} (${i.severity}): ${i.description}`,
+    ),
     '',
-    renderList('Recent research changes (covered companies)', context.recentResearchChanges, (e) => `[${e.id}] ${e.ticker} — ${e.title} (${e.materiality}, ${e.eventDate.slice(0, 10)})`),
+    renderList(
+      'Recent research changes (covered companies)',
+      context.recentResearchChanges,
+      (e) => `[${e.id}] ${e.ticker} — ${e.title} (${e.materiality}, ${e.eventDate.slice(0, 10)})`,
+    ),
     '',
-    renderList('Investment cases submitted for committee review', context.committeeSubmissions, (c) => `[${c.id}] ${c.ticker} — owner: ${c.ownerName ?? 'unknown'}, horizon: ${c.horizon}`),
+    renderList(
+      'Investment cases submitted for committee review',
+      context.committeeSubmissions,
+      (c) => `[${c.id}] ${c.ticker} — owner: ${c.ownerName ?? 'unknown'}, horizon: ${c.horizon}`,
+    ),
     '',
-    renderList('Your own investment cases in this workspace', context.callerOwnCases, (c) => `[${c.id}] ${c.ticker} — status ${c.status}: ${c.coreThesis}`),
+    renderList(
+      'Your own investment cases in this workspace',
+      context.callerOwnCases,
+      (c) => `[${c.id}] ${c.ticker} — status ${c.status}: ${c.coreThesis}`,
+    ),
   ].join('\n');
 }
 
@@ -54,5 +83,12 @@ export interface WorkspaceAssistantPromptInput {
 }
 
 export function buildWorkspaceAssistantUserPrompt(input: WorkspaceAssistantPromptInput): string {
-  return [renderWorkspaceAssistantContext(input.context), '', '# Question', input.question, '', 'Answer the question using only the context above, and call the tool with your findings.'].join('\n');
+  return [
+    renderWorkspaceAssistantContext(input.context),
+    '',
+    '# Question',
+    input.question,
+    '',
+    'Answer the question using only the context above, and call the tool with your findings.',
+  ].join('\n');
 }

@@ -18,7 +18,15 @@ export function yearsAgoIso(years: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function Card({ title, children, className = '' }: { title?: string; children: React.ReactNode; className?: string }) {
+export function Card({
+  title,
+  children,
+  className = '',
+}: {
+  title?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={`border-ink/10 bg-paper rounded-xl border p-4 ${className}`}>
       {title && <h3 className="text-ink font-serif text-sm font-semibold">{title}</h3>}
@@ -29,18 +37,29 @@ export function Card({ title, children, className = '' }: { title?: string; chil
 
 export function ErrorState({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+    <div
+      className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      role="alert"
+    >
       {message}
     </div>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
-  return <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">{message}</div>;
+  return (
+    <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+      {message}
+    </div>
+  );
 }
 
 export function LoadingState() {
-  return <div className="border-ink/10 bg-paper text-ink/40 rounded-xl border p-6 text-center text-sm">Loading…</div>;
+  return (
+    <div className="border-ink/10 bg-paper text-ink/40 rounded-xl border p-6 text-center text-sm">
+      Loading…
+    </div>
+  );
 }
 
 function pct(value: number | null): string {
@@ -65,23 +84,40 @@ export function StatBlock({ label, stats }: { label: string; stats: Distribution
     <div className="border-ink/10 rounded-lg border p-3">
       <div className="text-ink/50 text-xs font-medium uppercase tracking-wide">{label}</div>
       {stats.insufficientData ? (
-        <p className="text-ink/40 mt-2 text-xs leading-relaxed">Insufficient observations for meaningful statistical inference. (N={stats.count})</p>
+        <p className="text-ink/40 mt-2 text-xs leading-relaxed">
+          Insufficient observations for meaningful statistical inference. (N={stats.count})
+        </p>
       ) : (
         <dl className="mt-2 space-y-1 text-sm">
           <Row label="Observations" value={String(stats.count)} />
           <Row label="Average" value={pct(stats.mean)} />
           <Row label="Median" value={pct(stats.median)} />
           <Row label="Std Dev" value={pct(stats.stdDev)} />
-          <Row label="Positive Rate" value={stats.positiveRate === null ? '—' : `${(stats.positiveRate * 100).toFixed(0)}%`} />
-          <Row label="95% CI" value={stats.confidenceInterval95 ? `${pct(stats.confidenceInterval95[0])} to ${pct(stats.confidenceInterval95[1])}` : '—'} />
+          <Row
+            label="Positive Rate"
+            value={stats.positiveRate === null ? '—' : `${(stats.positiveRate * 100).toFixed(0)}%`}
+          />
+          <Row
+            label="95% CI"
+            value={
+              stats.confidenceInterval95
+                ? `${pct(stats.confidenceInterval95[0])} to ${pct(stats.confidenceInterval95[1])}`
+                : '—'
+            }
+          />
         </dl>
       )}
     </div>
   );
 }
 
-export function StatsGrid({ entries }: { entries: { label: string; stats: DistributionStatsResponse }[] }) {
-  if (entries.length === 0) return <EmptyState message="No statistics available for this selection." />;
+export function StatsGrid({
+  entries,
+}: {
+  entries: { label: string; stats: DistributionStatsResponse }[];
+}) {
+  if (entries.length === 0)
+    return <EmptyState message="No statistics available for this selection." />;
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {entries.map((e) => (
@@ -122,11 +158,18 @@ export function Field({ label, children }: { label: string; children: React.Reac
 
 /** Standard, capped-run disclosure — spec section 4's "capped, not silently
  * truncated" requirement. */
-export function CappedNotice({ wasCapped, sampledDates }: { wasCapped: boolean; sampledDates: number }) {
+export function CappedNotice({
+  wasCapped,
+  sampledDates,
+}: {
+  wasCapped: boolean;
+  sampledDates: number;
+}) {
   if (!wasCapped) return null;
   return (
     <p className="text-ink/50 text-xs">
-      Showing the first {sampledDates} sampled dates in this range (capped) — narrow the date range to see later dates.
+      Showing the first {sampledDates} sampled dates in this range (capped) — narrow the date range
+      to see later dates.
     </p>
   );
 }

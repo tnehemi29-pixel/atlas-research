@@ -4,7 +4,13 @@ import { requiredRowField, validateEvidenceSource } from './evidenceValidation';
 describe('validateEvidenceSource', () => {
   it('rejects evidence with no source label at all', () => {
     const result = validateEvidenceSource(
-      { sourceType: 'DCF', sourceLabel: '', secFilingId: null, earningsCallId: null, researchEventId: null },
+      {
+        sourceType: 'DCF',
+        sourceLabel: '',
+        secFilingId: null,
+        earningsCallId: null,
+        researchEventId: null,
+      },
       null,
     );
     expect(result.valid).toBe(false);
@@ -16,7 +22,13 @@ describe('validateEvidenceSource', () => {
     // AI (or anyone) proposes evidence sourced from a 10-K but supplies no
     // actual filing reference — rejected because no valid source exists.
     const result = validateEvidenceSource(
-      { sourceType: 'TEN_K', sourceLabel: 'The 10-K discusses margin pressure.', secFilingId: null, earningsCallId: null, researchEventId: null },
+      {
+        sourceType: 'TEN_K',
+        sourceLabel: 'The 10-K discusses margin pressure.',
+        secFilingId: null,
+        earningsCallId: null,
+        researchEventId: null,
+      },
       null,
     );
     expect(result.valid).toBe(false);
@@ -25,7 +37,13 @@ describe('validateEvidenceSource', () => {
 
   it('rejects a row-backed source whose id does not resolve to a real row', () => {
     const result = validateEvidenceSource(
-      { sourceType: 'EARNINGS_CALL', sourceLabel: 'Q2 call discussion', secFilingId: null, earningsCallId: 'fake-id', researchEventId: null },
+      {
+        sourceType: 'EARNINGS_CALL',
+        sourceLabel: 'Q2 call discussion',
+        secFilingId: null,
+        earningsCallId: 'fake-id',
+        researchEventId: null,
+      },
       { exists: false, belongsToCompany: false },
     );
     expect(result.valid).toBe(false);
@@ -34,7 +52,13 @@ describe('validateEvidenceSource', () => {
 
   it('rejects a row-backed source that exists but belongs to a different company', () => {
     const result = validateEvidenceSource(
-      { sourceType: 'RESEARCH_EVENT', sourceLabel: 'Guidance cut', secFilingId: null, earningsCallId: null, researchEventId: 'real-id' },
+      {
+        sourceType: 'RESEARCH_EVENT',
+        sourceLabel: 'Guidance cut',
+        secFilingId: null,
+        earningsCallId: null,
+        researchEventId: 'real-id',
+      },
       { exists: true, belongsToCompany: false },
     );
     expect(result.valid).toBe(false);
@@ -43,7 +67,13 @@ describe('validateEvidenceSource', () => {
 
   it('accepts a row-backed source that resolves and belongs to the right company', () => {
     const result = validateEvidenceSource(
-      { sourceType: 'EIGHT_K', sourceLabel: 'Material event disclosure', secFilingId: 'real-filing-id', earningsCallId: null, researchEventId: null },
+      {
+        sourceType: 'EIGHT_K',
+        sourceLabel: 'Material event disclosure',
+        secFilingId: 'real-filing-id',
+        earningsCallId: null,
+        researchEventId: null,
+      },
       { exists: true, belongsToCompany: true },
     );
     expect(result.valid).toBe(true);
@@ -51,9 +81,20 @@ describe('validateEvidenceSource', () => {
   });
 
   it('accepts a non-row-backed source type (DCF/Comps/Financial Statement/Historical Validation) with only a descriptive label', () => {
-    for (const sourceType of ['FINANCIAL_STATEMENT', 'DCF', 'COMPS', 'HISTORICAL_VALIDATION'] as const) {
+    for (const sourceType of [
+      'FINANCIAL_STATEMENT',
+      'DCF',
+      'COMPS',
+      'HISTORICAL_VALIDATION',
+    ] as const) {
       const result = validateEvidenceSource(
-        { sourceType, sourceLabel: 'FY2024 income statement, operating margin line', secFilingId: null, earningsCallId: null, researchEventId: null },
+        {
+          sourceType,
+          sourceLabel: 'FY2024 income statement, operating margin line',
+          secFilingId: null,
+          earningsCallId: null,
+          researchEventId: null,
+        },
         null,
       );
       expect(result.valid).toBe(true);

@@ -1,6 +1,11 @@
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials, CompanyNotFoundError } from '@/lib/services/financialDataService';
-import { getCompanyValuationMetrics, getPeerCandidates, fetchTargetAndPeers, CompsTargetNotFoundError } from '@/lib/services/compsDataService';
+import {
+  getCompanyValuationMetrics,
+  getPeerCandidates,
+  fetchTargetAndPeers,
+  CompsTargetNotFoundError,
+} from '@/lib/services/compsDataService';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
 import { buildMarketData } from '@/lib/valuation/marketData';
 import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
@@ -166,11 +171,23 @@ export async function getQuickDcfScenarios(rawTicker: string): Promise<QuickDcfS
   const assumptions = buildDefaultAssumptions(marketData);
 
   const base = runDcf({ historicals, marketData, assumptions });
-  const bear = runDcf({ historicals, marketData, assumptions, scenarioDeltas: DEFAULT_BEAR_DELTAS });
-  const bull = runDcf({ historicals, marketData, assumptions, scenarioDeltas: DEFAULT_BULL_DELTAS });
+  const bear = runDcf({
+    historicals,
+    marketData,
+    assumptions,
+    scenarioDeltas: DEFAULT_BEAR_DELTAS,
+  });
+  const bull = runDcf({
+    historicals,
+    marketData,
+    assumptions,
+    scenarioDeltas: DEFAULT_BULL_DELTAS,
+  });
 
   const terminalGrowthRate =
-    assumptions.terminalValue.method === 'perpetuityGrowth' ? assumptions.terminalValue.perpetuityGrowthRate : base.terminalValue.impliedPerpetuityGrowth;
+    assumptions.terminalValue.method === 'perpetuityGrowth'
+      ? assumptions.terminalValue.perpetuityGrowthRate
+      : base.terminalValue.impliedPerpetuityGrowth;
 
   const toScenario = (label: QuickDcfScenario['label'], result: DcfResult): QuickDcfScenario => {
     const finalYear = result.forecast[result.forecast.length - 1] ?? null;
@@ -189,7 +206,11 @@ export async function getQuickDcfScenarios(rawTicker: string): Promise<QuickDcfS
     };
   };
 
-  return { bear: toScenario('Bear', bear), base: toScenario('Base', base), bull: toScenario('Bull', bull) };
+  return {
+    bear: toScenario('Bear', bear),
+    base: toScenario('Base', base),
+    bull: toScenario('Bull', bull),
+  };
 }
 
 export interface QuickComps {
@@ -229,7 +250,10 @@ export async function getQuickComps(rawTicker: string): Promise<QuickComps | nul
 
     return {
       impliedSharePrice,
-      upsideDownside: impliedSharePrice !== null && currentPrice !== null ? growthRate(impliedSharePrice, currentPrice) : null,
+      upsideDownside:
+        impliedSharePrice !== null && currentPrice !== null
+          ? growthRate(impliedSharePrice, currentPrice)
+          : null,
       evToEbitda: result.targetMultiples.evToEbitda.value,
       peerMedianEvToEbitda: result.statistics.evToEbitda.adjusted.median,
     };

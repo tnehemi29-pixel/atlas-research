@@ -11,7 +11,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Research Calendar · Atlas Research' };
 
-const TYPE_LABELS: Record<string, string> = { TASK_DUE: 'Task Due', MEETING: 'Meeting', EARNINGS_ESTIMATE: 'Earnings (est.)' };
+const TYPE_LABELS: Record<string, string> = {
+  TASK_DUE: 'Task Due',
+  MEETING: 'Meeting',
+  EARNINGS_ESTIMATE: 'Earnings (est.)',
+};
 const TYPE_STYLE: Record<string, string> = {
   TASK_DUE: 'border-orange-300 bg-orange-50 text-orange-800',
   MEETING: 'border-accent bg-accent-soft text-accent',
@@ -42,15 +46,25 @@ export default async function CalendarPage({ params }: { params: { id: string } 
       </header>
 
       {entries.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">Nothing upcoming — no open task deadlines, scheduled meetings, or estimated earnings dates for covered companies.</p>
+        <p className="text-ink/40 mt-8 text-sm">
+          Nothing upcoming — no open task deadlines, scheduled meetings, or estimated earnings dates
+          for covered companies.
+        </p>
       ) : (
         <ul className="border-ink/10 mt-6 divide-y divide-black/5 rounded-xl border">
           {entries.map((entry, i) => (
             <li key={i} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TYPE_STYLE[entry.type]}`}>{TYPE_LABELS[entry.type]}</span>
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TYPE_STYLE[entry.type]}`}
+                >
+                  {TYPE_LABELS[entry.type]}
+                </span>
                 {entry.ticker && (
-                  <Link href={`/company/${entry.ticker}`} className="text-accent text-xs font-medium hover:underline">
+                  <Link
+                    href={`/company/${entry.ticker}`}
+                    className="text-accent text-xs font-medium hover:underline"
+                  >
                     {entry.ticker}
                   </Link>
                 )}

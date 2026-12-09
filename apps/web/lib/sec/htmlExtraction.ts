@@ -18,15 +18,28 @@ const IGNORED_TAGS = new Set(['script', 'style', 'noscript', 'head']);
 // `body`/`html` are included as a safety net for the rare filing that
 // dumps text directly under <body> with no wrapping block element at all.
 const BLOCK_TAGS = new Set([
-  'p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'body', 'html',
+  'p',
+  'div',
+  'li',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'blockquote',
+  'body',
+  'html',
 ]);
 
-export type TextBlock =
-  | { type: 'text'; text: string }
-  | { type: 'table'; text: string };
+export type TextBlock = { type: 'text'; text: string } | { type: 'table'; text: string };
 
 function normalizeWhitespace(text: string): string {
-  return text.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  return text
+    .replace(/ /g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\s*\n\s*/g, '\n')
+    .trim();
 }
 
 /** Converts a `<table>` into a simple, readable text grid — one line per

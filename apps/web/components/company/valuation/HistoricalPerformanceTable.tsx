@@ -10,11 +10,37 @@ interface HistoricalRow {
 }
 
 const ROWS: HistoricalRow[] = [
-  { key: 'revenue', label: 'Revenue', get: (y) => y.revenue, format: formatCompactCurrency, emphasis: true },
-  { key: 'revenueGrowth', label: 'Revenue growth', get: (y) => y.revenueGrowth, format: formatRatioAsPercent },
-  { key: 'ebit', label: 'EBIT (Operating Income)', get: (y) => y.ebit, format: formatCompactCurrency },
-  { key: 'ebitMargin', label: 'EBIT margin', get: (y) => y.ebitMargin, format: formatRatioAsPercent },
-  { key: 'taxRate', label: 'Effective tax rate', get: (y) => y.taxRate, format: formatRatioAsPercent },
+  {
+    key: 'revenue',
+    label: 'Revenue',
+    get: (y) => y.revenue,
+    format: formatCompactCurrency,
+    emphasis: true,
+  },
+  {
+    key: 'revenueGrowth',
+    label: 'Revenue growth',
+    get: (y) => y.revenueGrowth,
+    format: formatRatioAsPercent,
+  },
+  {
+    key: 'ebit',
+    label: 'EBIT (Operating Income)',
+    get: (y) => y.ebit,
+    format: formatCompactCurrency,
+  },
+  {
+    key: 'ebitMargin',
+    label: 'EBIT margin',
+    get: (y) => y.ebitMargin,
+    format: formatRatioAsPercent,
+  },
+  {
+    key: 'taxRate',
+    label: 'Effective tax rate',
+    get: (y) => y.taxRate,
+    format: formatRatioAsPercent,
+  },
   {
     key: 'taxes',
     label: 'Taxes on EBIT (NOPAT basis)',
@@ -23,7 +49,12 @@ const ROWS: HistoricalRow[] = [
   },
   { key: 'da', label: 'D&A', get: (y) => y.da, format: formatCompactCurrency },
   { key: 'capex', label: 'CapEx', get: (y) => y.capex, format: formatCompactCurrency },
-  { key: 'changeInNwc', label: 'Change in NWC', get: (y) => y.changeInNwc, format: formatCompactCurrency },
+  {
+    key: 'changeInNwc',
+    label: 'Change in NWC',
+    get: (y) => y.changeInNwc,
+    format: formatCompactCurrency,
+  },
   {
     key: 'fcf',
     label: 'Unlevered FCF',
@@ -37,8 +68,8 @@ export function HistoricalPerformanceTable({ historicals }: { historicals: Histo
   if (historicals.length === 0) {
     return (
       <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
-        No historical annual financial data is available — the DCF baseline can&apos;t be built until
-        financials are synced for this company.
+        No historical annual financial data is available — the DCF baseline can&apos;t be built
+        until financials are synced for this company.
       </div>
     );
   }

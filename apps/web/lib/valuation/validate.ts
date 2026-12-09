@@ -1,4 +1,11 @@
-import type { DcfAssumptions, DcfMarketData, ForecastYear, HistoricalYear, ValidationIssue, WaccResult } from './types';
+import type {
+  DcfAssumptions,
+  DcfMarketData,
+  ForecastYear,
+  HistoricalYear,
+  ValidationIssue,
+  WaccResult,
+} from './types';
 
 const MAX_SANE_PERPETUITY_GROWTH = 0.06; // above long-run GDP/inflation growth is a red flag, not a hard error
 
@@ -27,19 +34,35 @@ interface MissingWaccInputsDescription {
  * and never changes whether WACC is valid — only how the failure is worded. */
 function describeMissingWaccInputs(wacc: WaccResult): MissingWaccInputsDescription {
   if (wacc.marketCapitalization.value === null) {
-    return { message: 'WACC could not be calculated — market capitalization is unavailable; provide a value to continue.', assumptionRequired: false };
+    return {
+      message:
+        'WACC could not be calculated — market capitalization is unavailable; provide a value to continue.',
+      assumptionRequired: false,
+    };
   }
   if (wacc.totalDebt.value === null) {
-    return { message: 'WACC could not be calculated — total debt is unavailable; provide a value (0 if the company is genuinely debt-free) to continue.', assumptionRequired: false };
+    return {
+      message:
+        'WACC could not be calculated — total debt is unavailable; provide a value (0 if the company is genuinely debt-free) to continue.',
+      assumptionRequired: false,
+    };
   }
-  if (wacc.debtWeight.value !== null && wacc.debtWeight.value > 0 && wacc.afterTaxCostOfDebt.value === null) {
+  if (
+    wacc.debtWeight.value !== null &&
+    wacc.debtWeight.value > 0 &&
+    wacc.afterTaxCostOfDebt.value === null
+  ) {
     return {
       message:
         'Analyst assumption required — historical cost of debt is unavailable in the latest filing (interest expense is not broken out). Enter a sourced pre-tax cost-of-debt assumption to complete WACC.',
       assumptionRequired: true,
     };
   }
-  return { message: 'WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.', assumptionRequired: false };
+  return {
+    message:
+      'WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.',
+    assumptionRequired: false,
+  };
 }
 
 export function validateDcfInputs(
@@ -55,7 +78,8 @@ export function validateDcfInputs(
     issues.push({
       severity: 'ERROR',
       field: 'historicals',
-      message: 'No historical revenue data is available for this company — a DCF needs a revenue baseline to forecast from.',
+      message:
+        'No historical revenue data is available for this company — a DCF needs a revenue baseline to forecast from.',
     });
   }
 
@@ -63,7 +87,8 @@ export function validateDcfInputs(
     issues.push({
       severity: 'ERROR',
       field: 'dilutedSharesOutstanding',
-      message: 'Diluted shares outstanding is unavailable — provide a value to compute an implied share price.',
+      message:
+        'Diluted shares outstanding is unavailable — provide a value to compute an implied share price.',
     });
   }
 
@@ -71,7 +96,8 @@ export function validateDcfInputs(
     issues.push({
       severity: 'ERROR',
       field: 'totalDebt',
-      message: 'Total debt is unavailable — provide a value (0 if the company is genuinely debt-free) to compute equity value.',
+      message:
+        'Total debt is unavailable — provide a value (0 if the company is genuinely debt-free) to compute equity value.',
     });
   }
 
@@ -87,18 +113,27 @@ export function validateDcfInputs(
     issues.push({
       severity: 'WARNING',
       field: 'currentSharePrice',
-      message: 'Current share price is unavailable — the implied price will show, but upside/downside cannot.',
+      message:
+        'Current share price is unavailable — the implied price will show, but upside/downside cannot.',
     });
   }
 
   if (![3, 5, 7, 10].includes(assumptions.forecastYears)) {
-    issues.push({ severity: 'ERROR', field: 'forecastYears', message: 'Forecast horizon must be 3, 5, 7, or 10 years.' });
+    issues.push({
+      severity: 'ERROR',
+      field: 'forecastYears',
+      message: 'Forecast horizon must be 3, 5, 7, or 10 years.',
+    });
   }
 
   if (waccValue === null) {
     const description = wacc
       ? describeMissingWaccInputs(wacc)
-      : { message: 'WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.', assumptionRequired: false };
+      : {
+          message:
+            'WACC could not be calculated — check that market cap, total debt, and cost of equity/debt inputs are all provided.',
+          assumptionRequired: false,
+        };
     issues.push({
       severity: 'ERROR',
       field: 'wacc',
@@ -129,8 +164,15 @@ export function validateDcfInputs(
     }
   }
 
-  if (assumptions.terminalValue.method === 'exitMultiple' && assumptions.terminalValue.exitMultiple <= 0) {
-    issues.push({ severity: 'ERROR', field: 'terminalValue.exitMultiple', message: 'Exit EV/EBITDA multiple must be positive.' });
+  if (
+    assumptions.terminalValue.method === 'exitMultiple' &&
+    assumptions.terminalValue.exitMultiple <= 0
+  ) {
+    issues.push({
+      severity: 'ERROR',
+      field: 'terminalValue.exitMultiple',
+      message: 'Exit EV/EBITDA multiple must be positive.',
+    });
   }
 
   return issues;

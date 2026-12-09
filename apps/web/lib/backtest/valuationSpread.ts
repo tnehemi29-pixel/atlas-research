@@ -20,7 +20,12 @@ export function classifyValuationSpread(
   peerMedianMultiple: number,
   thresholds: { discountAt: number; premiumAt: number } = VALUATION_SPREAD_THRESHOLDS,
 ): ValuationSpreadClassification | null {
-  if (peerMedianMultiple === 0 || !Number.isFinite(companyMultiple) || !Number.isFinite(peerMedianMultiple)) return null;
+  if (
+    peerMedianMultiple === 0 ||
+    !Number.isFinite(companyMultiple) ||
+    !Number.isFinite(peerMedianMultiple)
+  )
+    return null;
 
   const spreadPct = companyMultiple / peerMedianMultiple - 1;
   let bucket: ValuationSpreadBucket = 'NEUTRAL';

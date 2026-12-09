@@ -185,7 +185,11 @@ const historicalPriceBarSchema = z.object({
  * than kept with a fabricated value, matching every other FMP parser in
  * this file. Ordering is whatever FMP returns — callers sort themselves.
  */
-export async function getHistoricalPricesFmp(ticker: string, from: string, to: string): Promise<FmpHistoricalPriceBar[]> {
+export async function getHistoricalPricesFmp(
+  ticker: string,
+  from: string,
+  to: string,
+): Promise<FmpHistoricalPriceBar[]> {
   const raw = await fetchFmp<unknown>('/historical-price-eod/full', { symbol: ticker, from, to });
   const rows = Array.isArray(raw) ? raw : ((raw as { historical?: unknown[] })?.historical ?? []);
   if (!Array.isArray(rows)) return [];
@@ -267,7 +271,9 @@ function parseQuarter(value: unknown): number | null {
  * drive the call feed without fetching every transcript's full text. Returns
  * an empty array (never fabricated) if the endpoint is unavailable on the
  * current plan or the company has no transcripts on file. */
-export async function getEarningsCallTranscriptDatesFmp(ticker: string): Promise<FmpTranscriptDate[]> {
+export async function getEarningsCallTranscriptDatesFmp(
+  ticker: string,
+): Promise<FmpTranscriptDate[]> {
   const raw = await fetchFmp<unknown[]>('/earning-call-transcript-dates', { symbol: ticker });
   if (!Array.isArray(raw)) return [];
 
@@ -279,7 +285,9 @@ export async function getEarningsCallTranscriptDatesFmp(ticker: string): Promise
       quarter: parseQuarter(data.quarter ?? data.period) ?? 0,
       date: data.date ?? null,
     }))
-    .filter((entry) => Number.isInteger(entry.fiscalYear) && entry.quarter >= 1 && entry.quarter <= 4);
+    .filter(
+      (entry) => Number.isInteger(entry.fiscalYear) && entry.quarter >= 1 && entry.quarter <= 4,
+    );
 }
 
 export interface FmpTranscript {

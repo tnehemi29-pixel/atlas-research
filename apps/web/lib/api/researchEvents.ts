@@ -7,7 +7,12 @@ import { ApiError } from './companies';
  * exactly, so the API route handlers stay thin pass-throughs.
  */
 
-export type ResearchEventCategoryValue = 'SEC_FILING' | 'EARNINGS' | 'FINANCIAL' | 'VALUATION' | 'CORPORATE_EVENT';
+export type ResearchEventCategoryValue =
+  | 'SEC_FILING'
+  | 'EARNINGS'
+  | 'FINANCIAL'
+  | 'VALUATION'
+  | 'CORPORATE_EVENT';
 export type MaterialityLevelValue = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type ConfidenceLevelValue = 'LOW' | 'MEDIUM' | 'HIGH';
 
@@ -46,7 +51,14 @@ export interface ResearchEventDetailResponse extends ResearchFeedEventSummaryRes
   aiQuestionsToInvestigate: string[] | null;
   aiConfidence: ConfidenceLevelValue | null;
   aiError: string | null;
-  changes: { metric: string; unit: string; previousValue: number | null; currentValue: number | null; changeAbsolute: number | null; changePercent: number | null }[];
+  changes: {
+    metric: string;
+    unit: string;
+    previousValue: number | null;
+    currentValue: number | null;
+    changeAbsolute: number | null;
+    changePercent: number | null;
+  }[];
   impacts: { area: string; note: string }[];
   sources: ResearchEventSourceResponse[];
 }
@@ -101,7 +113,10 @@ export interface ResearchFeedFilterParams {
   unreadOnly?: boolean;
 }
 
-export async function fetchResearchFeed(filters: ResearchFeedFilterParams = {}, signal?: AbortSignal): Promise<ResearchFeedResponse> {
+export async function fetchResearchFeed(
+  filters: ResearchFeedFilterParams = {},
+  signal?: AbortSignal,
+): Promise<ResearchFeedResponse> {
   const params = new URLSearchParams();
   if (filters.minMateriality) params.set('minMateriality', filters.minMateriality);
   if (filters.category) params.set('category', filters.category);
@@ -112,18 +127,25 @@ export async function fetchResearchFeed(filters: ResearchFeedFilterParams = {}, 
   return parseOrThrow<ResearchFeedResponse>(response, 'Failed to load the research feed.');
 }
 
-export async function fetchResearchEventDetail(eventId: string, signal?: AbortSignal): Promise<ResearchEventDetailResponse> {
+export async function fetchResearchEventDetail(
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<ResearchEventDetailResponse> {
   const response = await fetch(`/api/research-feed/${encodeURIComponent(eventId)}`, { signal });
   return parseOrThrow<ResearchEventDetailResponse>(response, 'Failed to load the event.');
 }
 
 export async function markResearchEventRead(eventId: string): Promise<void> {
-  const response = await fetch(`/api/research-feed/${encodeURIComponent(eventId)}/read`, { method: 'POST' });
+  const response = await fetch(`/api/research-feed/${encodeURIComponent(eventId)}/read`, {
+    method: 'POST',
+  });
   await parseOrThrow<{ ok: true }>(response, 'Failed to mark the event read.');
 }
 
 export async function markResearchEventUnread(eventId: string): Promise<void> {
-  const response = await fetch(`/api/research-feed/${encodeURIComponent(eventId)}/unread`, { method: 'POST' });
+  const response = await fetch(`/api/research-feed/${encodeURIComponent(eventId)}/unread`, {
+    method: 'POST',
+  });
   await parseOrThrow<{ ok: true }>(response, 'Failed to mark the event unread.');
 }
 
@@ -132,19 +154,36 @@ export async function markAllResearchEventsRead(): Promise<{ markedCount: number
   return parseOrThrow<{ markedCount: number }>(response, 'Failed to mark all events read.');
 }
 
-export async function fetchCompanyTimeline(ticker: string, category?: ResearchEventCategoryValue, signal?: AbortSignal): Promise<CompanyTimelineEventResponse[]> {
+export async function fetchCompanyTimeline(
+  ticker: string,
+  category?: ResearchEventCategoryValue,
+  signal?: AbortSignal,
+): Promise<CompanyTimelineEventResponse[]> {
   const query = category ? `?category=${encodeURIComponent(category)}` : '';
-  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/timeline${query}`, { signal });
-  return parseOrThrow<CompanyTimelineEventResponse[]>(response, 'Failed to load the company timeline.');
+  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/timeline${query}`, {
+    signal,
+  });
+  return parseOrThrow<CompanyTimelineEventResponse[]>(
+    response,
+    'Failed to load the company timeline.',
+  );
 }
 
-export async function fetchCompanyRecentChanges(ticker: string, signal?: AbortSignal): Promise<CompanyTimelineEventResponse[]> {
+export async function fetchCompanyRecentChanges(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<CompanyTimelineEventResponse[]> {
   const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/changes`, { signal });
   return parseOrThrow<CompanyTimelineEventResponse[]>(response, 'Failed to load recent changes.');
 }
 
-export async function fetchThesisMonitor(ticker: string, signal?: AbortSignal): Promise<ThesisMonitorResponse | null> {
-  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/thesis-monitor`, { signal });
+export async function fetchThesisMonitor(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<ThesisMonitorResponse | null> {
+  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/thesis-monitor`, {
+    signal,
+  });
   if (response.status === 404) return null;
   return parseOrThrow<ThesisMonitorResponse>(response, 'Failed to load the thesis monitor.');
 }
@@ -163,7 +202,12 @@ export interface AssumptionChangeResponse {
   researchEventId: string | null;
 }
 
-export async function fetchAssumptionChanges(ticker: string, signal?: AbortSignal): Promise<AssumptionChangeResponse[]> {
-  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/assumption-changes`, { signal });
+export async function fetchAssumptionChanges(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<AssumptionChangeResponse[]> {
+  const response = await fetch(`/api/companies/${encodeURIComponent(ticker)}/assumption-changes`, {
+    signal,
+  });
   return parseOrThrow<AssumptionChangeResponse[]>(response, 'Failed to load assumption changes.');
 }

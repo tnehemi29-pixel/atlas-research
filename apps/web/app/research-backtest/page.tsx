@@ -16,14 +16,20 @@ export default async function ResearchBacktestPage() {
     <main className="mx-auto max-w-6xl px-6 py-12">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-ink font-serif text-2xl font-semibold">Historical Backtesting & Research Validation</h1>
+          <h1 className="text-ink font-serif text-2xl font-semibold">
+            Historical Backtesting & Research Validation
+          </h1>
           <p className="text-ink/60 mt-2 max-w-2xl text-sm leading-relaxed">
-            A research and validation tool — not an automated trading system. It tests whether Atlas&apos;s signals,
-            valuations, and research events would have been useful historically, using only information that would
-            actually have been available at each point in time.
+            A research and validation tool — not an automated trading system. It tests whether
+            Atlas&apos;s signals, valuations, and research events would have been useful
+            historically, using only information that would actually have been available at each
+            point in time.
           </p>
         </div>
-        <Link href="/research-backtest/methodology" className="text-accent shrink-0 text-sm hover:underline">
+        <Link
+          href="/research-backtest/methodology"
+          className="text-accent shrink-0 text-sm hover:underline"
+        >
           Methodology →
         </Link>
       </div>

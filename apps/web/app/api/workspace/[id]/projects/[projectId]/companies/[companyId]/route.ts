@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** DELETE /api/workspace/[id]/projects/[projectId]/companies/[companyId] */
-export async function DELETE(_request: Request, { params }: { params: { id: string; projectId: string; companyId: string } }) {
+export async function DELETE(
+  _request: Request,
+  { params }: { params: { id: string; projectId: string; companyId: string } },
+) {
   let user;
   try {
     user = await requireUser();

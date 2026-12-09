@@ -1,6 +1,10 @@
 import type { ResearchTask, TaskPriority, TaskStatus } from '@prisma/client';
 import { db } from '@/lib/db';
-import { requireWorkspaceMember, requireWorkspaceRole, WorkspaceForbiddenError } from '@/lib/services/workspaceService';
+import {
+  requireWorkspaceMember,
+  requireWorkspaceRole,
+  WorkspaceForbiddenError,
+} from '@/lib/services/workspaceService';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 import { canCreateOrEditResearch } from '@/lib/workspace/permissions';
 
@@ -31,7 +35,10 @@ function assertNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
-export async function getOwnedWorkspaceTask(workspaceId: string, taskId: string): Promise<ResearchTask> {
+export async function getOwnedWorkspaceTask(
+  workspaceId: string,
+  taskId: string,
+): Promise<ResearchTask> {
   const task = await db.researchTask.findUnique({ where: { id: taskId } });
   if (!task || task.workspaceId !== workspaceId) throw new ResearchTaskNotFoundError();
   return task;
@@ -40,14 +47,21 @@ export async function getOwnedWorkspaceTask(workspaceId: string, taskId: string)
 async function resolveCompanyId(ticker: string | undefined): Promise<string | null> {
   if (!ticker) return null;
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-  if (!company) throw new InvalidResearchTaskInputError(`Atlas has no company on record for ticker "${ticker}".`);
+  if (!company)
+    throw new InvalidResearchTaskInputError(
+      `Atlas has no company on record for ticker "${ticker}".`,
+    );
   return company.id;
 }
 
-async function resolveProjectId(workspaceId: string, projectId: string | undefined): Promise<string | null> {
+async function resolveProjectId(
+  workspaceId: string,
+  projectId: string | undefined,
+): Promise<string | null> {
   if (!projectId) return null;
   const project = await db.researchProject.findUnique({ where: { id: projectId } });
-  if (!project || project.workspaceId !== workspaceId) throw new InvalidResearchTaskInputError('That project does not exist in this workspace.');
+  if (!project || project.workspaceId !== workspaceId)
+    throw new InvalidResearchTaskInputError('That project does not exist in this workspace.');
   return project.id;
 }
 
@@ -62,8 +76,17 @@ export interface CreateResearchTaskInput {
   dueDate?: Date;
 }
 
-export async function createResearchTask(userId: string, workspaceId: string, input: CreateResearchTaskInput): Promise<ResearchTask> {
-  await requireWorkspaceRole(userId, workspaceId, canCreateOrEditResearch, 'You do not have permission to create research tasks in this workspace.');
+export async function createResearchTask(
+  userId: string,
+  workspaceId: string,
+  input: CreateResearchTaskInput,
+): Promise<ResearchTask> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canCreateOrEditResearch,
+    'You do not have permission to create research tasks in this workspace.',
+  );
 
   const title = assertNonEmpty(input.title, 'Title');
   const companyId = await resolveCompanyId(input.ticker);
@@ -86,9 +109,24 @@ export async function createResearchTask(userId: string, workspaceId: string, in
     },
   });
 
-  await writeAuditLogEntry({ workspaceId, companyId: companyId ?? undefined, entityType: 'ResearchTask', entityId: task.id, action: 'TASK_CREATED', actorUserId: userId, detail: { title, priority: task.priority } });
+  await writeAuditLogEntry({
+    workspaceId,
+    companyId: companyId ?? undefined,
+    entityType: 'ResearchTask',
+    entityId: task.id,
+    action: 'TASK_CREATED',
+    actorUserId: userId,
+    detail: { title, priority: task.priority },
+  });
   if (task.assignedUserId) {
-    await writeAuditLogEntry({ workspaceId, entityType: 'ResearchTask', entityId: task.id, action: 'TASK_ASSIGNED', actorUserId: userId, detail: { assignedUserId: task.assignedUserId } });
+    await writeAuditLogEntry({
+      workspaceId,
+      entityType: 'ResearchTask',
+      entityId: task.id,
+      action: 'TASK_ASSIGNED',
+      actorUserId: userId,
+      detail: { assignedUserId: task.assignedUserId },
+    });
   }
   return task;
 }
@@ -101,10 +139,21 @@ export interface ListResearchTasksFilters {
   projectId?: string;
 }
 
-export async function listResearchTasks(userId: string, workspaceId: string, filters: ListResearchTasksFilters = {}) {
+export async function listResearchTasks(
+  userId: string,
+  workspaceId: string,
+  filters: ListResearchTasksFilters = {},
+) {
   await requireWorkspaceMember(userId, workspaceId);
   return db.researchTask.findMany({
-    where: { workspaceId, status: filters.status, priority: filters.priority, assignedUserId: filters.assignedUserId, companyId: filters.companyId, projectId: filters.projectId },
+    where: {
+      workspaceId,
+      status: filters.status,
+      priority: filters.priority,
+      assignedUserId: filters.assignedUserId,
+      companyId: filters.companyId,
+      projectId: filters.projectId,
+    },
     include: {
       company: { select: { id: true, ticker: true, name: true } },
       project: { select: { id: true, name: true } },
@@ -140,7 +189,12 @@ export interface UpdateResearchTaskInput {
 /** Any ANALYST+ member can edit, and so can the task's own assignee even if
  * their role alone wouldn't otherwise permit it (e.g. completing their own
  * task) — the one deliberate exception to the flat role gate. */
-export async function updateResearchTask(userId: string, workspaceId: string, taskId: string, input: UpdateResearchTaskInput): Promise<ResearchTask> {
+export async function updateResearchTask(
+  userId: string,
+  workspaceId: string,
+  taskId: string,
+  input: UpdateResearchTaskInput,
+): Promise<ResearchTask> {
   const member = await requireWorkspaceMember(userId, workspaceId);
   const task = await getOwnedWorkspaceTask(workspaceId, taskId);
 
@@ -161,15 +215,32 @@ export async function updateResearchTask(userId: string, workspaceId: string, ta
       priority: input.priority,
       status: input.status,
       dueDate: input.dueDate,
-      completedAt: nowCompleting ? new Date() : input.status && input.status !== 'COMPLETED' ? null : undefined,
+      completedAt: nowCompleting
+        ? new Date()
+        : input.status && input.status !== 'COMPLETED'
+          ? null
+          : undefined,
     },
   });
 
   if (input.assignedUserId && input.assignedUserId !== task.assignedUserId) {
-    await writeAuditLogEntry({ workspaceId, entityType: 'ResearchTask', entityId: task.id, action: 'TASK_ASSIGNED', actorUserId: userId, detail: { assignedUserId: input.assignedUserId } });
+    await writeAuditLogEntry({
+      workspaceId,
+      entityType: 'ResearchTask',
+      entityId: task.id,
+      action: 'TASK_ASSIGNED',
+      actorUserId: userId,
+      detail: { assignedUserId: input.assignedUserId },
+    });
   }
   if (nowCompleting) {
-    await writeAuditLogEntry({ workspaceId, entityType: 'ResearchTask', entityId: task.id, action: 'TASK_COMPLETED', actorUserId: userId });
+    await writeAuditLogEntry({
+      workspaceId,
+      entityType: 'ResearchTask',
+      entityId: task.id,
+      action: 'TASK_COMPLETED',
+      actorUserId: userId,
+    });
   }
   return updated;
 }

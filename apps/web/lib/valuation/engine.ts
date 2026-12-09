@@ -17,7 +17,12 @@ import {
   perpetuityGrowthTerminalValue,
 } from './terminalValue';
 import { buildWaccResult } from './wacc';
-import { computeEnterpriseValue, computeEquityValue, computeImpliedSharePrice, computeUpsideDownside } from './bridge';
+import {
+  computeEnterpriseValue,
+  computeEquityValue,
+  computeImpliedSharePrice,
+  computeUpsideDownside,
+} from './bridge';
 import { validateDcfInputs, validateForecast } from './validate';
 import { shiftSeries, type ScenarioDeltas } from './scenarios';
 import type {
@@ -76,8 +81,16 @@ export function runDcf(params: RunDcfParams): DcfResult {
   } = computeHistoricalAverages(historicals);
 
   // --- Revenue & margin (scenario deltas apply here) -----------------------
-  let growthRates = forecastRevenueGrowthRates(assumptions.revenue, assumptions.forecastYears, historicalAverageGrowth);
-  let margins = forecastMargins(assumptions.margin, assumptions.forecastYears, historicalAverageMargin);
+  let growthRates = forecastRevenueGrowthRates(
+    assumptions.revenue,
+    assumptions.forecastYears,
+    historicalAverageGrowth,
+  );
+  let margins = forecastMargins(
+    assumptions.margin,
+    assumptions.forecastYears,
+    historicalAverageMargin,
+  );
   let waccAssumptions = assumptions.wacc;
 
   if (params.scenarioDeltas) {
@@ -85,14 +98,19 @@ export function runDcf(params: RunDcfParams): DcfResult {
     margins = shiftSeries(margins, params.scenarioDeltas.marginDelta);
     waccAssumptions = {
       ...assumptions.wacc,
-      equityRiskPremium: assumptions.wacc.equityRiskPremium + params.scenarioDeltas.equityRiskPremiumDelta,
+      equityRiskPremium:
+        assumptions.wacc.equityRiskPremium + params.scenarioDeltas.equityRiskPremiumDelta,
     };
   }
 
   const revenues = projectRevenue(baseRevenue, growthRates);
   const taxRate = forecastTaxRate(assumptions.tax, historicalAverageTaxRate);
   const daValues = forecastDriverValues(assumptions.da, revenues, historicalAverageDaPercent);
-  const capexValues = forecastDriverValues(assumptions.capex, revenues, historicalAverageCapexPercent);
+  const capexValues = forecastDriverValues(
+    assumptions.capex,
+    revenues,
+    historicalAverageCapexPercent,
+  );
   const nwcLevels = forecastNwcLevels(assumptions.nwc, revenues, historicalAverageNwcPercent);
   const changeInNwcValues = computeForecastChangeInNwc(nwcLevels, lastHistoricalNwc);
 
@@ -160,10 +178,16 @@ export function runDcf(params: RunDcfParams): DcfResult {
   }
 
   const finalYear = forecast[forecast.length - 1];
-  const pvOfForecastFcf = forecast.length > 0 ? sumPresentValues(forecast.map((year) => year.presentValueOfFcf)) : null;
+  const pvOfForecastFcf =
+    forecast.length > 0 ? sumPresentValues(forecast.map((year) => year.presentValueOfFcf)) : null;
 
   // --- Terminal value --------------------------------------------------------
-  const terminalValue = buildTerminalValueResult(assumptions, finalYear, waccValue, forecast.length);
+  const terminalValue = buildTerminalValueResult(
+    assumptions,
+    finalYear,
+    waccValue,
+    forecast.length,
+  );
   const discountedTerminalValue = presentValue(
     terminalValue.undiscountedValue,
     finalYear ? discountFactor(waccValue, finalYear.yearIndex) : null,
@@ -173,7 +197,10 @@ export function runDcf(params: RunDcfParams): DcfResult {
   // --- Enterprise value -> Equity value -> Implied share price ---------------
   const enterpriseValue = computeEnterpriseValue(pvOfForecastFcf, terminalValue.presentValue);
   const equityValue = computeEquityValue(enterpriseValue, marketData.cash, marketData.totalDebt);
-  const impliedSharePrice = computeImpliedSharePrice(equityValue, marketData.dilutedSharesOutstanding);
+  const impliedSharePrice = computeImpliedSharePrice(
+    equityValue,
+    marketData.dilutedSharesOutstanding,
+  );
   const upsideDownside = computeUpsideDownside(impliedSharePrice, marketData.currentSharePrice);
 
   // --- Validation --------------------------------------------------------
@@ -229,13 +256,21 @@ function buildTerminalValueResult(
     };
   }
 
-  const undiscountedValue = exitMultipleTerminalValue(finalYear.ebit, finalYear.da, assumptions.terminalValue.exitMultiple);
+  const undiscountedValue = exitMultipleTerminalValue(
+    finalYear.ebit,
+    finalYear.da,
+    assumptions.terminalValue.exitMultiple,
+  );
   return {
     method: 'exitMultiple',
     undiscountedValue,
     presentValue: null,
     impliedExitMultiple: null,
-    impliedPerpetuityGrowth: impliedPerpetuityGrowthRate(undiscountedValue, finalYear.unleveredFcf, waccValue),
+    impliedPerpetuityGrowth: impliedPerpetuityGrowthRate(
+      undiscountedValue,
+      finalYear.unleveredFcf,
+      waccValue,
+    ),
   };
 }
 
@@ -248,8 +283,18 @@ function buildTerminalValueResult(
 export function buildDefaultAssumptions(marketData: DcfMarketData): DcfAssumptions {
   return {
     forecastYears: 5,
-    revenue: { method: 'historicalGrowth', userGrowthRates: [], fadeStartGrowth: 0.05, fadeEndGrowth: 0.025 },
-    margin: { method: 'historicalAverage', userMargin: 0.15, gradualStartMargin: 0.15, gradualEndMargin: 0.15 },
+    revenue: {
+      method: 'historicalGrowth',
+      userGrowthRates: [],
+      fadeStartGrowth: 0.05,
+      fadeEndGrowth: 0.025,
+    },
+    margin: {
+      method: 'historicalAverage',
+      userMargin: 0.15,
+      gradualStartMargin: 0.15,
+      gradualEndMargin: 0.15,
+    },
     tax: { method: 'historical', userRate: 0.21 },
     da: { method: 'historicalAverage', percentOfRevenue: 0.03, flatAmount: 0 },
     capex: { method: 'historicalAverage', percentOfRevenue: 0.04, flatAmount: 0 },

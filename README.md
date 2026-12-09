@@ -132,7 +132,7 @@ layout, design decisions, and known limitations in detail.
   input is missing rather than silently guessing one.
 - Comparable companies: open `http://localhost:3000/company/AAPL/comps` — real SEC-derived
   revenue/EBITDA/EBIT/net income for the target; try `curl
-  "http://localhost:3000/api/v1/companies/AAPL/valuation-multiples?peers=JPM"` directly to see the
+"http://localhost:3000/api/v1/companies/AAPL/valuation-multiples?peers=JPM"` directly to see the
   comps engine run against two real companies' real financials (JPM's EBIT/EBITDA correctly come
   back `missingData` — a bank's income statement has no operating-income line to derive it from).
 - SEC Filing Intelligence: open `http://localhost:3000/company/AAPL/filings` — a real, current
@@ -349,22 +349,22 @@ architectural pattern as `lib/xbrl/` (Milestone 3) and `lib/analytics/` (Milesto
 function takes plain data in and returns plain data out, so `runDcf()` is testable and callable
 without a browser or database:
 
-| Module                | Responsibility                                                             |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `types.ts`             | `Tagged<T>` provenance wrapper + every assumption/result shape             |
-| `historicals.ts`       | Derives the historical baseline from Milestone 3/4's normalized financials |
-| `historicalAverages.ts`| Single source of truth for "historical average" figures (engine + UI both read this — never two independently-computed numbers) |
-| `forecast.ts`          | Revenue/margin/tax/driver forecasting (3 methods each, see below)          |
-| `fcf.ts`               | NOPAT and unlevered FCF — the one formula, applied identically everywhere  |
-| `discounting.ts`       | Discount factors and present value                                        |
-| `terminalValue.ts`     | Perpetuity growth and exit multiple, each cross-checking the other        |
-| `wacc.ts`               | Cost of equity, cost of debt, capital weights, WACC                        |
-| `bridge.ts`             | Enterprise Value → Equity Value → Implied Share Price                      |
-| `validate.ts`           | Every blocking/warning condition — WACC ≤ g, missing shares/debt/cash, etc. |
-| `sensitivity.ts`        | A generic, dynamically-centered 2D grid (takes a `recompute` callback — no knowledge of the DCF internals) |
-| `scenarios.ts`          | Bear/Base/Bull deltas applied to resolved forecast series                  |
-| `marketData.ts`         | The boundary that turns a `CompanyOverview` + `FinancialPeriodData[]` into the engine's `DcfMarketData` |
-| `engine.ts`             | `runDcf()` — the single entry point that wires everything above together   |
+| Module                  | Responsibility                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`              | `Tagged<T>` provenance wrapper + every assumption/result shape                                                                  |
+| `historicals.ts`        | Derives the historical baseline from Milestone 3/4's normalized financials                                                      |
+| `historicalAverages.ts` | Single source of truth for "historical average" figures (engine + UI both read this — never two independently-computed numbers) |
+| `forecast.ts`           | Revenue/margin/tax/driver forecasting (3 methods each, see below)                                                               |
+| `fcf.ts`                | NOPAT and unlevered FCF — the one formula, applied identically everywhere                                                       |
+| `discounting.ts`        | Discount factors and present value                                                                                              |
+| `terminalValue.ts`      | Perpetuity growth and exit multiple, each cross-checking the other                                                              |
+| `wacc.ts`               | Cost of equity, cost of debt, capital weights, WACC                                                                             |
+| `bridge.ts`             | Enterprise Value → Equity Value → Implied Share Price                                                                           |
+| `validate.ts`           | Every blocking/warning condition — WACC ≤ g, missing shares/debt/cash, etc.                                                     |
+| `sensitivity.ts`        | A generic, dynamically-centered 2D grid (takes a `recompute` callback — no knowledge of the DCF internals)                      |
+| `scenarios.ts`          | Bear/Base/Bull deltas applied to resolved forecast series                                                                       |
+| `marketData.ts`         | The boundary that turns a `CompanyOverview` + `FinancialPeriodData[]` into the engine's `DcfMarketData`                         |
+| `engine.ts`             | `runDcf()` — the single entry point that wires everything above together                                                        |
 
 ### The `Tagged<T>` provenance pattern
 
@@ -451,7 +451,7 @@ through to both scenarios.
 A grid of implied share price across WACC (columns, always) and either terminal growth or the
 exit multiple (rows, depending on the selected terminal value method), dynamically centered on the
 current base-case values — `buildSensitivityGrid()` takes a `recompute` callback and has no
-knowledge of the DCF internals, so it's reusable and trivially testable. WACC is varied *directly*
+knowledge of the DCF internals, so it's reusable and trivially testable. WACC is varied _directly_
 for this grid via `runDcf()`'s `waccOverride` parameter, rather than back-solved through the
 equity risk premium, matching how a real sensitivity table is built.
 
@@ -470,7 +470,7 @@ pnpm test
   (144.00) — verified against `runDcf()`'s output to 4-6 decimal places. It also covers
   scenario-delta ordering (Bear < Base < Bull), `waccOverride` behavior, and every blocking
   validation path (WACC ≤ g, missing shares/debt/cash, empty historicals) propagating correctly
-  through the *whole* pipeline, not just the isolated function that first detects them.
+  through the _whole_ pipeline, not just the isolated function that first detects them.
 - `wacc.test.ts` and `terminalValue.test.ts` each include their own hand-verified cases
   (e.g. Rf 4% + beta 1.2 × ERP 5.5% = 10.6% cost of equity, cross-checked against 80/20 debt
   weighting to a WACC of 9.23%).
@@ -504,16 +504,16 @@ wherever possible. Workflow: **Company → Valuation → Comparable Companies**,
 
 Same architectural pattern as `lib/valuation/` — pure, deterministic, no React/Prisma/fetch:
 
-| Module               | Responsibility                                                                 |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `types.ts`             | `CompanyValuationMetrics`, `Multiple`, `CompanyMultiples`, `PeerCandidate`, `CompsResult`, etc. |
-| `metrics.ts`           | Builds a company's metrics snapshot from `CompanyOverview` + `FinancialPeriodData` (EBITDA derivation) |
-| `multiples.ts`         | EV, EV/Revenue, EV/EBITDA, EV/EBIT, P/E, P/S, P/B — with N/M status handling     |
-| `statistics.ts`        | median/mean/min/max                                                             |
-| `outliers.ts`          | Tukey's IQR outlier flagging                                                    |
-| `peerScoring.ts`       | The documented, weighted similarity-scoring formula                             |
-| `impliedValuation.ts`  | Target Metric × Peer Median Multiple → implied EV/equity/share price (reuses `lib/valuation/bridge.ts`) |
-| `engine.ts`            | `runComps()` — the single entry point wiring everything above together          |
+| Module                | Responsibility                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `types.ts`            | `CompanyValuationMetrics`, `Multiple`, `CompanyMultiples`, `PeerCandidate`, `CompsResult`, etc.         |
+| `metrics.ts`          | Builds a company's metrics snapshot from `CompanyOverview` + `FinancialPeriodData` (EBITDA derivation)  |
+| `multiples.ts`        | EV, EV/Revenue, EV/EBITDA, EV/EBIT, P/E, P/S, P/B — with N/M status handling                            |
+| `statistics.ts`       | median/mean/min/max                                                                                     |
+| `outliers.ts`         | Tukey's IQR outlier flagging                                                                            |
+| `peerScoring.ts`      | The documented, weighted similarity-scoring formula                                                     |
+| `impliedValuation.ts` | Target Metric × Peer Median Multiple → implied EV/equity/share price (reuses `lib/valuation/bridge.ts`) |
+| `engine.ts`           | `runComps()` — the single entry point wiring everything above together                                  |
 
 `Tagged<T>`/`AssumptionSource`/`ValidationIssue` were extracted from `lib/valuation/types.ts` into
 `lib/shared/tagged.ts` (Milestone 5's file still re-exports them unchanged — no existing import
@@ -847,15 +847,14 @@ fabricated; the UI states this explicitly rather than silently hiding the gap.
 
 ### Guidance methodology (`lib/earnings/guidance.ts`)
 
-The AI extracts guidance *candidates* only — metric, period, and the low/high figures management
+The AI extracts guidance _candidates_ only — metric, period, and the low/high figures management
 actually said — from prepared remarks and Q&A, explicitly instructed not to compute a midpoint or
 compare against prior guidance itself. Midpoint (`(Low + High) / 2`, or the single stated value
 for a one-sided guide) and the change label are always computed afterward in plain TypeScript,
-matched against the *previous call's* `GuidanceObservation` rows for the same metric + period
+matched against the _previous call's_ `GuidanceObservation` rows for the same metric + period
 (exact string match). Verified end-to-end in `lib/services/earningsCallService.test.ts` against a
 real Postgres database: a first call's revenue guidance ($400–410B midpoint 405) resolves to
-`NEW` (no prior to compare against), and the next quarter's revised guidance ($410–420B midpoint
-415) resolves to `INCREASED` against it — exactly the spec's worked example
+`NEW` (no prior to compare against), and the next quarter's revised guidance ($410–420B midpoint 415) resolves to `INCREASED` against it — exactly the spec's worked example
 ("$10.0–10.5B → $10.5–11.0B ⇒ Guidance increased"), reproduced with real values through the full
 sync → process → analyze → resolve pipeline, not just in isolation.
 
@@ -900,7 +899,7 @@ transcript's useful unit of traceability is who said it, not a coarse document s
 
 `lib/earnings/qaSeparation.ts` pairs each analyst turn in the Q&A section with the management
 turn(s) that follow it — pure code, no AI. The AI is only asked to summarize each already-paired
-exchange and assign it a short topic label; the per-topic *question counts* shown in the UI are
+exchange and assign it a short topic label; the per-topic _question counts_ shown in the UI are
 always a deterministic rollup grouped from those labels in the `/qa` API route, never counted by
 the model itself.
 
@@ -1260,7 +1259,7 @@ learn "that id exists, you just don't own it."
 
 Row data (current price, market cap, revenue growth, operating margin, FCF, EV/EBITDA, P/E, DCF
 implied price, DCF upside/downside) is never computed in this file — it's entirely delegated to the
-new `lib/valuation/quickValuation.ts`, a thin reuse layer that calls the *exact same* engine
+new `lib/valuation/quickValuation.ts`, a thin reuse layer that calls the _exact same_ engine
 functions (`runDcf`, `computeCompanyMultiples`) and services (`getCompanyOverview`, `getFinancials`,
 `getCompanyValuationMetrics`) the Valuation/Comps/Research Report pages already call — nothing here
 is a second, competing calculation.
@@ -1337,7 +1336,7 @@ own `sec_analysis` insights, never a fresh AI call).
 **`compareReports.ts` is fully deterministic** — every numeric change is a plain subtraction/
 division over numbers Milestone 9's aggregator already computed; the LLM is never involved. New/
 removed risks and catalysts are identified by **exact-text set difference** (see Known Limitations
-for why a fuzzier match wasn't attempted). An optional LLM layer to *explain* (not calculate)
+for why a fuzzier match wasn't attempted). An optional LLM layer to _explain_ (not calculate)
 meaningful qualitative differences was deliberately scoped out of this milestone — see Known
 Limitations; the diff object it would consume is already fully shaped for exactly that purpose.
 
@@ -1360,7 +1359,7 @@ for "doesn't exist" and "exists but isn't yours" — never leaking existence to 
   `alertService.getOwnedAlert` — `findUnique` by ID, then compare `.userId`, throw the same
   `*NotFoundError` either way.
 - `savedReportService` needs no separate check at all — every query is directly `WHERE userId = ...
-  AND researchReportId = ...`, so an unsaving call for someone else's bookmark simply matches zero
+AND researchReportId = ...`, so an unsaving call for someone else's bookmark simply matches zero
   rows (an idempotent no-op, not an information-leaking error).
 - `followedCompaniesService.getFollowedCompanies` filters through the `watchlist.userId`/
   `portfolio.userId` relations at the query level — there is no code path that can return another
@@ -1441,7 +1440,7 @@ from the existing per-company `CompanyNav`.
   similarity — a risk reworded between report versions shows as one "removed" + one "new" item
   rather than "changed."
 - **No LLM-generated qualitative explanation of research changes** — the deterministic diff
-  (`compareReports.ts`) is fully implemented and tested; a narrative layer explaining *why* a change
+  (`compareReports.ts`) is fully implemented and tested; a narrative layer explaining _why_ a change
   might matter (explicitly optional per the spec: "use the LLM only to explain") was scoped out to
   keep this already-large milestone shippable. The diff object is already shaped for exactly this
   extension.
@@ -1452,7 +1451,7 @@ from the existing per-company `CompanyNav`.
 ## Automated Research Change Detection & Intelligence Feed architecture (Milestone 11)
 
 A change-detection layer on top of Milestones 1-10 — not a second data pipeline. Every detector
-reuses an already-built Milestone 1-10 service or engine; this milestone's own code only *compares*
+reuses an already-built Milestone 1-10 service or engine; this milestone's own code only _compares_
 two already-known states and decides whether the difference clears a configurable materiality bar.
 The pipeline is **Company → New Data Detected → Data Classification → Change Detection → Materiality
 Assessment → Source Verification → (optional) AI Explanation → Personalized Feed → Alert**, and it
@@ -1464,17 +1463,17 @@ CONNECT**.
 `lib/services/researchEventDetectionService.ts` runs eight independent detectors per company, each
 comparing a fresh read of an existing service against the last known state:
 
-| Detector | Reuses | Compares |
-|---|---|---|
-| Financial change | `financialDataService.getFinancials` | Revenue/EPS/FCF/debt/cash/shares, latest vs. prior annual period |
-| Margin change | same financial periods | Gross/operating/net margin, in bps |
-| Guidance change | `earningsCallService.getGuidanceObservations` (Milestone 8) | Guidance midpoint vs. `priorMidpoint`, already computed |
-| DCF valuation change | `valuation/quickValuation.getQuickDcf` (Milestone 10's own reuse layer over the Milestone 5 engine) | Implied share price vs. the last *recorded* value (see below) |
-| Comps valuation change | `valuation/quickValuation.getQuickComps` | Peer median EV/EBITDA vs. the last recorded value |
-| New filing / corporate event | `secFilingService.listFilings` + `sec/eightKItems.categorizeEightKItem` (Milestone 7) | New filings since last check; an 8-K whose item codes fall outside {EARNINGS, OTHER} becomes a `CORPORATE_EVENT`, not just a `NEW_FILING` |
-| New earnings call | `earningsCallService.listEarningsCalls` | A call becoming available is itself an event |
-| New risk | `secFilingService.getExistingComparison`'s already-AI-identified `newRisks` (Milestone 7) | Read-only — never triggers a new AI filing comparison |
-| Research report version | `researchReportService.listReports` + Milestone 10's `compareReports.ts` | New/updated report version |
+| Detector                     | Reuses                                                                                              | Compares                                                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Financial change             | `financialDataService.getFinancials`                                                                | Revenue/EPS/FCF/debt/cash/shares, latest vs. prior annual period                                                                          |
+| Margin change                | same financial periods                                                                              | Gross/operating/net margin, in bps                                                                                                        |
+| Guidance change              | `earningsCallService.getGuidanceObservations` (Milestone 8)                                         | Guidance midpoint vs. `priorMidpoint`, already computed                                                                                   |
+| DCF valuation change         | `valuation/quickValuation.getQuickDcf` (Milestone 10's own reuse layer over the Milestone 5 engine) | Implied share price vs. the last _recorded_ value (see below)                                                                             |
+| Comps valuation change       | `valuation/quickValuation.getQuickComps`                                                            | Peer median EV/EBITDA vs. the last recorded value                                                                                         |
+| New filing / corporate event | `secFilingService.listFilings` + `sec/eightKItems.categorizeEightKItem` (Milestone 7)               | New filings since last check; an 8-K whose item codes fall outside {EARNINGS, OTHER} becomes a `CORPORATE_EVENT`, not just a `NEW_FILING` |
+| New earnings call            | `earningsCallService.listEarningsCalls`                                                             | A call becoming available is itself an event                                                                                              |
+| New risk                     | `secFilingService.getExistingComparison`'s already-AI-identified `newRisks` (Milestone 7)           | Read-only — never triggers a new AI filing comparison                                                                                     |
+| Research report version      | `researchReportService.listReports` + Milestone 10's `compareReports.ts`                            | New/updated report version                                                                                                                |
 
 Every percent change uses `lib/analytics/ratios.ts`'s established `growthRate()` convention
 (`current/previous - 1`) — deliberately the same formula used everywhere else in the codebase rather
@@ -1497,13 +1496,13 @@ No detector inlines its own magic number — "how big a guidance change has to b
 a one-line edit in that file, never a hunt through detection code. Four tiers (LOW/MEDIUM/HIGH/
 CRITICAL), each expressed as the minimum magnitude a change must reach:
 
-| Signal | MEDIUM | HIGH | CRITICAL |
-|---|---|---|---|
-| Financial % change (revenue/EPS/FCF/debt/cash/shares) | 5% | 15% | 30% |
-| Margin change (bps) | 100 | 300 | 600 |
-| Guidance midpoint % change | 3% | 7% | 20% |
-| DCF implied price % change | 5% | 12% | 25% |
-| Comps multiple % change | 5% | 15% | 25% |
+| Signal                                                | MEDIUM | HIGH | CRITICAL |
+| ----------------------------------------------------- | ------ | ---- | -------- |
+| Financial % change (revenue/EPS/FCF/debt/cash/shares) | 5%     | 15%  | 30%      |
+| Margin change (bps)                                   | 100    | 300  | 600      |
+| Guidance midpoint % change                            | 3%     | 7%   | 20%      |
+| DCF implied price % change                            | 5%     | 12%  | 25%      |
+| Comps multiple % change                               | 5%     | 15%  | 25%      |
 
 SEC filings/8-Ks reuse Milestone 7's own rule-based `lib/sec/importance.ts` classification (mapped
 onto this milestone's 4-tier scale) rather than inventing a second one; an 8-K item category like
@@ -1549,7 +1548,7 @@ against a zod schema whose `affected_research_areas` enum is the same closed lis
 impact mapping already uses.
 
 **AI failure can never remove a source-backed event.** The `ResearchEvent` row — with its sources,
-deterministic changes, and deterministic impacts — is fully created in the database *before* the AI
+deterministic changes, and deterministic impacts — is fully created in the database _before_ the AI
 is ever called; a caught `AiNotConfiguredError`/`AiRequestError` only sets `aiStatus: 'FAILED'` on the
 already-persisted row. `researchEventDetectionService.test.ts`'s "keeps a source-backed event fully
 available when the AI call fails" test proves this directly. Every AI call's model, input/output
@@ -1704,8 +1703,8 @@ comparing incorrectly, and code that fed a raw `filingDate` into date arithmetic
 with an "Invalid time value" error). Historical price data uses the same convention: `getPriceAsOf()`
 returns the nearest trading-day close on or before a date, never a future or current price.
 
-**Known, disclosed limitation:** excluding not-yet-filed *periods* is the load-bearing protection —
-guarding against a later *restatement* of an already-filed period would require an append-only fact
+**Known, disclosed limitation:** excluding not-yet-filed _periods_ is the load-bearing protection —
+guarding against a later _restatement_ of an already-filed period would require an append-only fact
 history, which Atlas's Milestone 3 ingestion pipeline does not persist (it is "latest-filed-wins,
 fully rebuilt on refresh"). This is surfaced in every point-in-time result's own limitations, never
 silently accepted as solved. DCF WACC also still uses the company's **current** beta, since no
@@ -1795,7 +1794,7 @@ Results panel depends on these fields existing.
 year and by point-in-time market-cap bucket — the two axes Atlas can support "where data permits"
 (spec section 12). Sector and market-regime (bull/bear/volatility) segmentation are explicitly **not**
 implemented: Atlas has no point-in-time sector classification or regime-label series, and segmenting
-by a company's *current* sector or a *current* regime label would misrepresent historical conditions
+by a company's _current_ sector or a _current_ regime label would misrepresent historical conditions
 — a disclosed scope limitation, not a silent omission.
 
 `runValuationValidationOutOfSample`/`runValuationSpreadOutOfSample` run the exact same fixed
@@ -1806,7 +1805,7 @@ per spec section 18's "no strategy optimization"). `runValuationValidationWalkFo
 `runValuationSpreadWalkForward` build an **expanding**-window schedule (`lib/backtest/walkForward.ts`
 — training always starts at the full range's own start and only the test window slides forward,
 matching the spec's own worked example) and report only each step's held-out test-window result,
-never a training window's own performance. Because there is no parameter here that ever gets *fit* to
+never a training window's own performance. Because there is no parameter here that ever gets _fit_ to
 data, walk-forward in this system validates the temporal **stability** of one fixed methodology across
 periods, not classical protection against parameter overfitting in the usual sense — documented
 explicitly in code and here rather than left implicit.
@@ -1858,7 +1857,7 @@ percent-scaling bug that inflated DCF-forecast and valuation-spread percentages 
 
 ### Known limitations (Milestone 12)
 
-- **Restatement-vintage gap**: a financial period's stored *value* reflects Atlas's latest-known
+- **Restatement-vintage gap**: a financial period's stored _value_ reflects Atlas's latest-known
   filing for that period; if it was restated after the historical `asOfDate`, this system cannot
   detect or exclude the restatement (see "Preventing look-ahead bias" above).
 - **DCF WACC uses the company's current beta**, not a point-in-time historical beta series.

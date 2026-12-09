@@ -22,7 +22,9 @@ interface EarningsComparePanelProps {
 
 function formatChange(value: number | null, kind: 'growth' | 'points'): string {
   if (value === null) return '—';
-  return kind === 'points' ? `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}pp` : formatPercent(value * 100);
+  return kind === 'points'
+    ? `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}pp`
+    : formatPercent(value * 100);
 }
 
 const CHANGE_TYPE_STYLE: Record<string, string> = {
@@ -47,7 +49,8 @@ export function EarningsComparePanel({
   // ever configured) is treated as if nothing had been generated — a
   // visitor never sees an API-key failure message. A SUCCESS row is always
   // shown regardless of current configuration.
-  const displayComparison = comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
+  const displayComparison =
+    comparison && (aiConfigured || comparison.status === 'SUCCESS') ? comparison : null;
 
   async function handleGenerate(regenerate: boolean) {
     if (!previousCall) return;
@@ -68,11 +71,14 @@ export function EarningsComparePanel({
       <h2 className="text-ink font-serif text-lg font-semibold">Compare with Previous Quarter</h2>
 
       {!previousCall ? (
-        <p className="text-ink/50 mt-2 text-sm">No prior quarter&apos;s call was found for this company to compare against.</p>
+        <p className="text-ink/50 mt-2 text-sm">
+          No prior quarter&apos;s call was found for this company to compare against.
+        </p>
       ) : (
         <>
           <p className="text-ink/50 mt-1 text-sm">
-            Q{currentFiscalQuarter} {currentFiscalYear} vs. Q{previousCall.fiscalQuarter} {previousCall.fiscalYear}
+            Q{currentFiscalQuarter} {currentFiscalYear} vs. Q{previousCall.fiscalQuarter}{' '}
+            {previousCall.fiscalYear}
           </p>
 
           {aiConfigured && !displayComparison && (
@@ -87,8 +93,8 @@ export function EarningsComparePanel({
           )}
           {!aiConfigured && !displayComparison && (
             <p className="text-ink/50 mt-2 text-sm">
-              AI-generated comparison isn&apos;t enabled in this environment — see the Financial Results section
-              above for this quarter&apos;s QoQ figures.
+              AI-generated comparison isn&apos;t enabled in this environment — see the Financial
+              Results section above for this quarter&apos;s QoQ figures.
             </p>
           )}
 
@@ -107,9 +113,15 @@ export function EarningsComparePanel({
                 <table className="w-full min-w-max border-collapse text-sm">
                   <thead>
                     <tr className="border-ink/10 border-b">
-                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Metric</th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Actual</th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">QoQ Change</th>
+                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                        Metric
+                      </th>
+                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                        Actual
+                      </th>
+                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                        QoQ Change
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -127,7 +139,8 @@ export function EarningsComparePanel({
                   </tbody>
                 </table>
                 <p className="text-ink/40 border-ink/10 border-t px-4 py-2 text-xs">
-                  Computed directly from Atlas&apos;s stored financial statements — not AI-generated.
+                  Computed directly from Atlas&apos;s stored financial statements — not
+                  AI-generated.
                 </p>
               </div>
 
@@ -158,7 +171,9 @@ export function EarningsComparePanel({
                         {displayComparison.languageChanges.map((item, i) => (
                           <li key={i}>
                             <div className="flex items-center gap-2">
-                              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">{item.topic}</span>
+                              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+                                {item.topic}
+                              </span>
                               <span
                                 className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${CHANGE_TYPE_STYLE[item.change_type] ?? ''}`}
                               >
@@ -174,14 +189,18 @@ export function EarningsComparePanel({
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
                     <h3 className="text-ink text-sm font-semibold">Tone Comparison</h3>
-                    <p className="text-ink/40 mt-1 text-xs">AI-based language analysis — an interpretation, not a measurement.</p>
+                    <p className="text-ink/40 mt-1 text-xs">
+                      AI-based language analysis — an interpretation, not a measurement.
+                    </p>
                     {displayComparison.toneComparison.length === 0 ? (
                       <p className="text-ink/40 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.toneComparison.map((item, i) => (
                           <li key={i}>
-                            <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">{item.dimension}</span>
+                            <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+                              {item.dimension}
+                            </span>
                             <p className="text-ink">{item.note}</p>
                           </li>
                         ))}

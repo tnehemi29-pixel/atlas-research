@@ -20,12 +20,21 @@ export async function POST(request: Request, { params }: { params: { id: string 
   }
 
   const body = await request.json().catch(() => null);
-  if (typeof body?.reactionType !== 'string' || !VALID_REACTIONS.includes(body.reactionType as CommitteeReactionType)) {
-    return NextResponse.json({ error: `reactionType must be one of: ${VALID_REACTIONS.join(', ')}` }, { status: 400 });
+  if (
+    typeof body?.reactionType !== 'string' ||
+    !VALID_REACTIONS.includes(body.reactionType as CommitteeReactionType)
+  ) {
+    return NextResponse.json(
+      { error: `reactionType must be one of: ${VALID_REACTIONS.join(', ')}` },
+      { status: 400 },
+    );
   }
 
   try {
-    const reaction = await addCommitteeReaction(user.id, params.id, { reactionType: body.reactionType as CommitteeReactionType, content: typeof body?.content === 'string' ? body.content : undefined });
+    const reaction = await addCommitteeReaction(user.id, params.id, {
+      reactionType: body.reactionType as CommitteeReactionType,
+      content: typeof body?.content === 'string' ? body.content : undefined,
+    });
     return NextResponse.json(reaction, { status: 201 });
   } catch (error) {
     const mapped = mapWorkspaceServiceError(error);

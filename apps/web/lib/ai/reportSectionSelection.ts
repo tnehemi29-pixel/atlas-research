@@ -9,13 +9,20 @@
 export const MAX_LIST_ITEMS = 12;
 export const MAX_CHARS_PER_ITEM = 400;
 
-export function truncateText(text: string, maxChars: number = MAX_CHARS_PER_ITEM): { text: string; truncated: boolean } {
+export function truncateText(
+  text: string,
+  maxChars: number = MAX_CHARS_PER_ITEM,
+): { text: string; truncated: boolean } {
   if (text.length <= maxChars) return { text, truncated: false };
   return { text: text.slice(0, maxChars), truncated: true };
 }
 
 /** Truncates a plain string list to at most `maxItems`, each capped at `maxCharsEach`. */
-export function truncateStringList(items: string[], maxItems: number = MAX_LIST_ITEMS, maxCharsEach: number = MAX_CHARS_PER_ITEM): string[] {
+export function truncateStringList(
+  items: string[],
+  maxItems: number = MAX_LIST_ITEMS,
+  maxCharsEach: number = MAX_CHARS_PER_ITEM,
+): string[] {
   return items.slice(0, maxItems).map((item) => truncateText(item, maxCharsEach).text);
 }
 
@@ -26,5 +33,7 @@ export function truncateDescriptionList<T extends { description: string }>(
   maxItems: number = MAX_LIST_ITEMS,
   maxCharsEach: number = MAX_CHARS_PER_ITEM,
 ): T[] {
-  return items.slice(0, maxItems).map((item) => ({ ...item, description: truncateText(item.description, maxCharsEach).text }));
+  return items
+    .slice(0, maxItems)
+    .map((item) => ({ ...item, description: truncateText(item.description, maxCharsEach).text }));
 }

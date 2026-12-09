@@ -5,7 +5,15 @@ import { MIN_OBSERVATIONS_FOR_STATS } from './backtestConfig';
 describe('summarizeDistribution', () => {
   it('returns all-null stats and insufficientData for an empty sample', () => {
     const result = summarizeDistribution([]);
-    expect(result).toEqual({ count: 0, mean: null, median: null, stdDev: null, positiveRate: null, confidenceInterval95: null, insufficientData: true });
+    expect(result).toEqual({
+      count: 0,
+      mean: null,
+      median: null,
+      stdDev: null,
+      positiveRate: null,
+      confidenceInterval95: null,
+      insufficientData: true,
+    });
   });
 
   it('computes mean, median, positive rate for a small (below-minimum) sample without a confidence interval', () => {

@@ -9,7 +9,10 @@ export const dynamic = 'force-dynamic';
 const VALID_PRIORITIES: TaskPriority[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 /** POST /api/workspace/[id]/meetings/[meetingId]/action-items — { description, assignedUserId?, createTask?, ticker?, priority?, dueDate? } */
-export async function POST(request: Request, { params }: { params: { id: string; meetingId: string } }) {
+export async function POST(
+  request: Request,
+  { params }: { params: { id: string; meetingId: string } },
+) {
   let user;
   try {
     user = await requireUser();
@@ -20,7 +23,11 @@ export async function POST(request: Request, { params }: { params: { id: string;
 
   const body = await request.json().catch(() => null);
   const description = typeof body?.description === 'string' ? body.description : '';
-  if (body?.priority !== undefined && !VALID_PRIORITIES.includes(body.priority as TaskPriority)) return NextResponse.json({ error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` }, { status: 400 });
+  if (body?.priority !== undefined && !VALID_PRIORITIES.includes(body.priority as TaskPriority))
+    return NextResponse.json(
+      { error: `priority must be one of: ${VALID_PRIORITIES.join(', ')}` },
+      { status: 400 },
+    );
 
   try {
     const actionItem = await addMeetingActionItem(user.id, params.id, params.meetingId, {

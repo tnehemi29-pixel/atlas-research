@@ -5,7 +5,11 @@ import Link from 'next/link';
 import { createWatchlist, deleteWatchlist, type WatchlistListItem } from '@/lib/api/watchlists';
 import { ApiError } from '@/lib/api/companies';
 
-export function WatchlistsWorkspace({ initialWatchlists }: { initialWatchlists: WatchlistListItem[] }) {
+export function WatchlistsWorkspace({
+  initialWatchlists,
+}: {
+  initialWatchlists: WatchlistListItem[];
+}) {
   const [watchlists, setWatchlists] = useState(initialWatchlists);
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -40,8 +44,8 @@ export function WatchlistsWorkspace({ initialWatchlists }: { initialWatchlists: 
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-ink font-serif text-2xl">Watchlists</h1>
       <p className="text-ink/50 mt-1 text-sm">
-        Track companies you&apos;re researching — split by theme (Long-Term Ideas, M&amp;A Candidates, Technology, Research
-        Queue, or anything else useful to you).
+        Track companies you&apos;re researching — split by theme (Long-Term Ideas, M&amp;A
+        Candidates, Technology, Research Queue, or anything else useful to you).
       </p>
 
       <form onSubmit={handleCreate} className="mt-6 flex gap-2">
@@ -50,9 +54,13 @@ export function WatchlistsWorkspace({ initialWatchlists }: { initialWatchlists: 
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="New watchlist name…"
-          className="border-ink/15 bg-paper text-ink flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
         />
-        <button type="submit" disabled={creating || !name.trim()} className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={creating || !name.trim()}
+          className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
           {creating ? 'Creating…' : 'Create'}
         </button>
       </form>
@@ -70,7 +78,11 @@ export function WatchlistsWorkspace({ initialWatchlists }: { initialWatchlists: 
                   {w._count.companies} {w._count.companies === 1 ? 'company' : 'companies'}
                 </span>
               </Link>
-              <button type="button" onClick={() => handleDelete(w.id)} className="text-ink/40 text-sm hover:text-red-700">
+              <button
+                type="button"
+                onClick={() => handleDelete(w.id)}
+                className="text-ink/40 text-sm hover:text-red-700"
+              >
                 Delete
               </button>
             </li>

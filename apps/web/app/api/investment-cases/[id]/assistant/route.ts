@@ -29,7 +29,11 @@ export async function POST(request: Request, { params }: { params: { id: string 
   }
 
   const { allowed, retryAfterSeconds } = checkRateLimit('ai', user.id, AI_RATE_LIMIT);
-  if (!allowed) return rateLimitResponse(retryAfterSeconds, 'Too many assistant questions. Please try again shortly.');
+  if (!allowed)
+    return rateLimitResponse(
+      retryAfterSeconds,
+      'Too many assistant questions. Please try again shortly.',
+    );
 
   const body = await request.json().catch(() => null);
   const question = typeof body?.question === 'string' ? body.question.trim() : '';
@@ -41,9 +45,12 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const result = await askInvestmentThesisAssistant({ context, question }, validIds);
     return NextResponse.json(result);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
-    if (error instanceof AiNotConfiguredError) return NextResponse.json({ error: error.message }, { status: 503 });
-    if (error instanceof AiRequestError) return NextResponse.json({ error: error.message }, { status: 502 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof AiNotConfiguredError)
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    if (error instanceof AiRequestError)
+      return NextResponse.json({ error: error.message }, { status: 502 });
     throw error;
   }
 }

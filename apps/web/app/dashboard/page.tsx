@@ -30,22 +30,39 @@ export default async function DashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
       <h1 className="text-ink font-serif text-2xl">Dashboard</h1>
-      <p className="text-ink/50 mt-1 text-sm">A personalized research terminal across your watchlists and portfolio.</p>
+      <p className="text-ink/50 mt-1 text-sm">
+        A personalized research terminal across your watchlists and portfolio.
+      </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Link href="/portfolio" className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4">
-          <p className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Portfolio Value</p>
-          <p className="text-ink mt-1 text-xl font-medium">{formatCompactCurrency(portfolio.summary.totalMarketValue)}</p>
+        <Link
+          href="/portfolio"
+          className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4"
+        >
+          <p className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            Portfolio Value
+          </p>
+          <p className="text-ink mt-1 text-xl font-medium">
+            {formatCompactCurrency(portfolio.summary.totalMarketValue)}
+          </p>
           <p className="text-ink/50 mt-0.5 text-xs">
             Return: {formatRatioAsPercent(portfolio.summary.totalUnrealizedReturn)}
           </p>
         </Link>
-        <Link href="/earnings-calendar" className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4">
-          <p className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Upcoming Earnings</p>
+        <Link
+          href="/earnings-calendar"
+          className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4"
+        >
+          <p className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            Upcoming Earnings
+          </p>
           <p className="text-ink mt-1 text-xl font-medium">{upcomingCalendar.length}</p>
           <p className="text-ink/50 mt-0.5 text-xs">Estimated dates for followed companies</p>
         </Link>
-        <Link href="/alerts" className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4">
+        <Link
+          href="/alerts"
+          className="border-ink/10 bg-paper hover:border-accent/40 rounded-xl border p-4"
+        >
           <p className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Alerts</p>
           <p className="text-ink mt-1 text-xl font-medium">
             {triggeredAlerts.length} / {alerts.length}
@@ -57,9 +74,14 @@ export default async function DashboardPage() {
       <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <h2 className="text-ink font-serif text-lg font-medium">Research Feed</h2>
-          <p className="text-ink/50 mt-1 text-xs">New filings, calls, research reports, and research changes across everything you follow.</p>
+          <p className="text-ink/50 mt-1 text-xs">
+            New filings, calls, research reports, and research changes across everything you follow.
+          </p>
           <div className="mt-3">
-            <FeedList items={feed} emptyMessage="No recent activity — add companies to a watchlist or your portfolio to start building a feed." />
+            <FeedList
+              items={feed}
+              emptyMessage="No recent activity — add companies to a watchlist or your portfolio to start building a feed."
+            />
           </div>
         </section>
 
@@ -79,7 +101,10 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             )}
-            <Link href="/earnings-calendar" className="text-accent mt-2 inline-block text-xs hover:underline">
+            <Link
+              href="/earnings-calendar"
+              className="text-accent mt-2 inline-block text-xs hover:underline"
+            >
               View full calendar →
             </Link>
           </section>

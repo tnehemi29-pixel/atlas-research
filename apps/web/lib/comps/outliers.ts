@@ -41,7 +41,9 @@ const EMPTY_ANALYSIS: OutlierAnalysis = {
   outlierTickers: [],
 };
 
-export function detectOutliersIQR(entries: Array<{ ticker: string; value: number }>): OutlierAnalysis {
+export function detectOutliersIQR(
+  entries: Array<{ ticker: string; value: number }>,
+): OutlierAnalysis {
   if (entries.length < MIN_SAMPLE_SIZE) return EMPTY_ANALYSIS;
 
   const sorted = [...entries].sort((a, b) => a.value - b.value);

@@ -78,7 +78,9 @@ export interface ThesisChallenge {
 
 /** Returns null when the gap doesn't clear this metric's own threshold —
  * "no challenge" is the common case, not an edge case to special-case away. */
-export function evaluateAssumptionChallenge(input: AssumptionChallengeInput): ThesisChallenge | null {
+export function evaluateAssumptionChallenge(
+  input: AssumptionChallengeInput,
+): ThesisChallenge | null {
   const isRatio = RATIO_METRICS.has(input.metric);
   const change = computeChange(input.assumptionValue, input.liveValue);
   const difference = isRatio ? change.changeAbsolute : change.changePercent;
@@ -87,7 +89,9 @@ export function evaluateAssumptionChallenge(input: AssumptionChallengeInput): Th
   const threshold = CHALLENGE_THRESHOLDS[input.metric];
   if (Math.abs(difference) < threshold) return null;
 
-  const differenceKind: ChallengeDifferenceKind = isRatio ? 'PERCENTAGE_POINTS' : 'RELATIVE_PERCENT';
+  const differenceKind: ChallengeDifferenceKind = isRatio
+    ? 'PERCENTAGE_POINTS'
+    : 'RELATIVE_PERCENT';
   return {
     trigger: `${input.label} moved from an assumed ${input.assumptionValue} to a live ${input.liveValue} (${input.source}).`,
     metric: input.metric,

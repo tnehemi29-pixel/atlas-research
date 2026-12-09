@@ -66,13 +66,13 @@ auditable in one place rather than scattered across eight detectors.
 The general rule: a magnitude is classified against three cutoffs (`mediumAt`, `highAt`,
 `criticalAt`); below `mediumAt` it's LOW (recorded, but never triggers AI or an alert).
 
-| Signal | Unit | MEDIUM at | HIGH at | CRITICAL at |
-|---|---|---|---|---|
-| Revenue / EPS / FCF / debt / cash / shares | % change | 5% | 15% | 30% |
-| Gross / operating / net margin | bps change | 100 | 300 | 600 |
-| Guidance midpoint | % change | 3% | 7% | 20% |
-| DCF implied share price (Base case) | % change | 5% | 12% | 25% |
-| Peer-median EV/EBITDA | % change | 5% | 15% | 25% |
+| Signal                                     | Unit       | MEDIUM at | HIGH at | CRITICAL at |
+| ------------------------------------------ | ---------- | --------- | ------- | ----------- |
+| Revenue / EPS / FCF / debt / cash / shares | % change   | 5%        | 15%     | 30%         |
+| Gross / operating / net margin             | bps change | 100       | 300     | 600         |
+| Guidance midpoint                          | % change   | 3%        | 7%      | 20%         |
+| DCF implied share price (Base case)        | % change   | 5%        | 12%     | 25%         |
+| Peer-median EV/EBITDA                      | % change   | 5%        | 15%     | 25%         |
 
 SEC filings and 8-Ks don't use magnitude thresholds — they reuse Milestone 7's own rule-based
 `lib/sec/importance.ts` (Low/Medium/High by form type and item codes) and
@@ -153,14 +153,14 @@ world still look like what this report assumed?**
 **Extraction** (`lib/services/thesisMonitorService.ts`'s `deriveThesisAssumptions`) is a pure function
 over the report's own already-stored content — no new calculation, no LLM. It reads:
 
-| Assumption | Read from |
-|---|---|
-| Revenue CAGR | Implied from the DCF Base case's final-year revenue vs. the report's own latest historical revenue, over the DCF's own forecast horizon |
-| Operating Margin | DCF Base case, final forecast year |
-| FCF Margin | DCF Base case final-year unlevered FCF ÷ final-year revenue |
-| WACC | DCF Base case |
-| Terminal Growth Rate | DCF Base case (backfilled from the exit multiple's implied growth when that terminal-value method was used) |
-| Revenue Guidance | The report's own aggregated latest earnings-call guidance, matched by metric label containing "revenue" |
+| Assumption           | Read from                                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Revenue CAGR         | Implied from the DCF Base case's final-year revenue vs. the report's own latest historical revenue, over the DCF's own forecast horizon |
+| Operating Margin     | DCF Base case, final forecast year                                                                                                      |
+| FCF Margin           | DCF Base case final-year unlevered FCF ÷ final-year revenue                                                                             |
+| WACC                 | DCF Base case                                                                                                                           |
+| Terminal Growth Rate | DCF Base case (backfilled from the exit multiple's implied growth when that terminal-value method was used)                             |
+| Revenue Guidance     | The report's own aggregated latest earnings-call guidance, matched by metric label containing "revenue"                                 |
 
 Any assumption whose inputs aren't present in a particular report — no revenue history, no DCF, no
 guidance — is simply **omitted from the list**, never filled in with a guessed or zero value.
@@ -177,9 +177,9 @@ percent difference, and a boolean `flagged` — true when the drift clears a per
 in `materialityConfig.ts`'s `ASSUMPTION_FLAG_THRESHOLDS` (e.g. WACC moving ≥50bps, revenue guidance
 moving ≥3%). The `note` text is programmatically generated from one of exactly two templates:
 
-- Flagged: *"Potentially inconsistent with a prior research assumption: {label} was assumed at
-  {value}, live data now shows {value}."*
-- Not flagged: *"Consistent with the prior research assumption for {label}."*
+- Flagged: _"Potentially inconsistent with a prior research assumption: {label} was assumed at
+  {value}, live data now shows {value}."_
+- Not flagged: _"Consistent with the prior research assumption for {label}."_
 
 Neither template — nor any other code path in this service — can produce the phrase "thesis broken"
 or any other verdict on whether the original research call was correct. The underlying DCF, comps, or
@@ -198,6 +198,6 @@ the complete list. The most consequential for anyone extending this milestone:
   isn't implemented — Atlas's DCF/comps engines don't currently expose a per-input attribution for a
   period-over-period delta, only the final output number.
 - **Exit Multiple isn't a tracked thesis assumption** — the underlying report snapshot only ever
-  stores a terminal *growth rate* (even when the DCF used an exit-multiple method internally), so
+  stores a terminal _growth rate_ (even when the DCF used an exit-multiple method internally), so
   extracting the raw multiple honestly would require a Milestone 9 schema change that was out of
   scope here.

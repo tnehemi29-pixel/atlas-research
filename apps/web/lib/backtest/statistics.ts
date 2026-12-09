@@ -51,7 +51,15 @@ export function summarizeDistribution(values: number[]): DistributionStats {
   const insufficientData = count < MIN_OBSERVATIONS_FOR_STATS;
 
   if (count === 0) {
-    return { count, mean: null, median: null, stdDev: null, positiveRate: null, confidenceInterval95: null, insufficientData };
+    return {
+      count,
+      mean: null,
+      median: null,
+      stdDev: null,
+      positiveRate: null,
+      confidenceInterval95: null,
+      insufficientData,
+    };
   }
 
   const meanValue = mean(values);
@@ -66,5 +74,13 @@ export function summarizeDistribution(values: number[]): DistributionStats {
     confidenceInterval95 = [meanValue - margin, meanValue + margin];
   }
 
-  return { count, mean: meanValue, median: medianValue, stdDev, positiveRate, confidenceInterval95, insufficientData };
+  return {
+    count,
+    mean: meanValue,
+    median: medianValue,
+    stdDev,
+    positiveRate,
+    confidenceInterval95,
+    insufficientData,
+  };
 }

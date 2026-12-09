@@ -20,11 +20,17 @@ export async function GET(_request: Request, { params }: { params: { filingId: s
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     if (error instanceof SecRateLimitError) {
-      return NextResponse.json({ error: 'SEC EDGAR rate limit reached — try again shortly.' }, { status: 429 });
+      return NextResponse.json(
+        { error: 'SEC EDGAR rate limit reached — try again shortly.' },
+        { status: 429 },
+      );
     }
     if (error instanceof SecRequestError) {
       return NextResponse.json({ error: 'SEC EDGAR is unavailable right now.' }, { status: 502 });
     }
-    return NextResponse.json({ error: 'Unexpected error while loading the filing.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unexpected error while loading the filing.' },
+      { status: 500 },
+    );
   }
 }

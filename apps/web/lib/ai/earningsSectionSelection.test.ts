@@ -7,7 +7,11 @@ import {
 } from './earningsSectionSelection';
 import type { TranscriptSegmentInput } from './earningsSectionSelection';
 
-function segment(section: string, length: number, speakerType = 'EXECUTIVE'): TranscriptSegmentInput {
+function segment(
+  section: string,
+  length: number,
+  speakerType = 'EXECUTIVE',
+): TranscriptSegmentInput {
   return {
     section,
     speakerName: 'Alex Chen',
@@ -20,7 +24,11 @@ function segment(section: string, length: number, speakerType = 'EXECUTIVE'): Tr
 
 describe('selectSegmentsForAnalysis', () => {
   it('excludes OPENING_REMARKS — procedural boilerplate with no analytical value', () => {
-    const segments = [segment('OPENING_REMARKS', 50), segment('PREPARED_REMARKS', 50), segment('QA', 50)];
+    const segments = [
+      segment('OPENING_REMARKS', 50),
+      segment('PREPARED_REMARKS', 50),
+      segment('QA', 50),
+    ];
     const selected = selectSegmentsForAnalysis(segments);
     expect(selected.map((s) => s.section)).toEqual(['PREPARED_REMARKS', 'QA']);
   });
@@ -32,7 +40,9 @@ describe('selectSegmentsForAnalysis', () => {
   });
 
   it('truncates a single segment that exceeds the per-segment budget', () => {
-    const selected = selectSegmentsForAnalysis([segment('PREPARED_REMARKS', MAX_CHARS_PER_SEGMENT + 1000)]);
+    const selected = selectSegmentsForAnalysis([
+      segment('PREPARED_REMARKS', MAX_CHARS_PER_SEGMENT + 1000),
+    ]);
     expect(selected[0]?.truncated).toBe(true);
     expect(selected[0]?.text).toHaveLength(MAX_CHARS_PER_SEGMENT);
     expect(selected[0]?.originalCharCount).toBe(MAX_CHARS_PER_SEGMENT + 1000);
@@ -53,7 +63,7 @@ describe('selectSegmentsForAnalysis', () => {
 });
 
 describe('selectSegmentsForComparison', () => {
-  it('also excludes OPENING_REMARKS and uses a smaller total budget (two calls\' worth of text)', () => {
+  it("also excludes OPENING_REMARKS and uses a smaller total budget (two calls' worth of text)", () => {
     const segments = [segment('OPENING_REMARKS', 50), segment('PREPARED_REMARKS', 50)];
     const selected = selectSegmentsForComparison(segments);
     expect(selected.map((s) => s.section)).toEqual(['PREPARED_REMARKS']);

@@ -1,7 +1,10 @@
 import { db } from '@/lib/db';
 import { getInvestmentCaseDetail } from '@/lib/services/investmentCaseService';
 import { ASSUMPTION_METRIC_LABELS } from '@/lib/investmentCase/assumptionLabels';
-import { auditThesisAssumptionAgainstGuidance, computeGuidanceImpliedGrowthRange } from '@/lib/integrity/thesisIntegrityAudit';
+import {
+  auditThesisAssumptionAgainstGuidance,
+  computeGuidanceImpliedGrowthRange,
+} from '@/lib/integrity/thesisIntegrityAudit';
 import type { IntegrityFinding } from '@/lib/integrity/types';
 
 /**
@@ -18,20 +21,35 @@ import type { IntegrityFinding } from '@/lib/integrity/types';
 
 const GROWTH_METRICS = new Set(['REVENUE_GROWTH', 'REVENUE_CAGR']);
 
-export async function auditInvestmentCaseThesis(userId: string, caseId: string): Promise<IntegrityFinding[]> {
+export async function auditInvestmentCaseThesis(
+  userId: string,
+  caseId: string,
+): Promise<IntegrityFinding[]> {
   const investmentCase = await getInvestmentCaseDetail(userId, caseId);
 
   const [assumptions, latestGuidance, latestPeriod] = await Promise.all([
-    db.investmentCaseAssumption.findMany({ where: { investmentCaseId: investmentCase.id, scenario: 'BASE' } }),
-    db.guidanceObservation.findFirst({ where: { earningsCall: { companyId: investmentCase.companyId }, metric: 'REVENUE' }, orderBy: { createdAt: 'desc' } }),
-    db.financialPeriod.findFirst({ where: { companyId: investmentCase.companyId, periodType: 'ANNUAL' }, orderBy: { fiscalYear: 'desc' }, include: { incomeStatement: true } }),
+    db.investmentCaseAssumption.findMany({
+      where: { investmentCaseId: investmentCase.id, scenario: 'BASE' },
+    }),
+    db.guidanceObservation.findFirst({
+      where: { earningsCall: { companyId: investmentCase.companyId }, metric: 'REVENUE' },
+      orderBy: { createdAt: 'desc' },
+    }),
+    db.financialPeriod.findFirst({
+      where: { companyId: investmentCase.companyId, periodType: 'ANNUAL' },
+      orderBy: { fiscalYear: 'desc' },
+      include: { incomeStatement: true },
+    }),
   ]);
 
   const growthAssumptions = assumptions.filter((a) => GROWTH_METRICS.has(a.metric));
   if (growthAssumptions.length === 0) return [];
 
   const guidanceImpliedRange = latestGuidance
-    ? computeGuidanceImpliedGrowthRange({ low: latestGuidance.low, high: latestGuidance.high, midpoint: latestGuidance.midpoint }, latestPeriod?.incomeStatement?.revenue ?? null)
+    ? computeGuidanceImpliedGrowthRange(
+        { low: latestGuidance.low, high: latestGuidance.high, midpoint: latestGuidance.midpoint },
+        latestPeriod?.incomeStatement?.revenue ?? null,
+      )
     : null;
 
   return growthAssumptions.map((assumption) =>

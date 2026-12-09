@@ -28,14 +28,21 @@ export async function AppNav() {
   return (
     <header className="border-ink/10 bg-paper border-b">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-        <Link href="/" className="text-ink font-serif text-lg font-semibold shrink-0">
+        <Link href="/" className="text-ink shrink-0 font-serif text-lg font-semibold">
           Atlas Research
         </Link>
 
         {user ? (
-          <nav aria-label="Primary" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          <nav
+            aria-label="Primary"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+          >
             {LOGGED_IN_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="text-ink/60 hover:bg-accent-soft hover:text-accent shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-ink/60 hover:bg-accent-soft hover:text-accent shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium"
+              >
                 {link.label}
               </Link>
             ))}
@@ -47,7 +54,9 @@ export async function AppNav() {
         <div className="flex shrink-0 items-center gap-3">
           {user ? (
             <>
-              <span className="text-ink/50 hidden text-sm sm:inline">{user.name ?? user.email}</span>
+              <span className="text-ink/50 hidden text-sm sm:inline">
+                {user.name ?? user.email}
+              </span>
               <LogoutButton />
             </>
           ) : (
@@ -55,7 +64,10 @@ export async function AppNav() {
               <Link href="/login" className="text-ink/60 hover:text-ink text-sm font-medium">
                 Log in
               </Link>
-              <Link href="/register" className="bg-accent rounded-lg px-3 py-1.5 text-sm font-medium text-white">
+              <Link
+                href="/register"
+                className="bg-accent rounded-lg px-3 py-1.5 text-sm font-medium text-white"
+              >
                 Sign up
               </Link>
             </>

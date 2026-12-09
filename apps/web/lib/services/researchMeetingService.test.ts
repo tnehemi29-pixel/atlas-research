@@ -33,7 +33,10 @@ describe('researchMeetingService', () => {
   it('creates a meeting with the creator auto-included as a participant', async () => {
     const owner = await makeUser('create-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Meeting Test WS' });
-    const meeting = await createResearchMeeting(owner.id, workspace.id, { title: 'NVDA Earnings Review', date: new Date() });
+    const meeting = await createResearchMeeting(owner.id, workspace.id, {
+      title: 'NVDA Earnings Review',
+      date: new Date(),
+    });
 
     const detail = await getResearchMeetingDetail(owner.id, workspace.id, meeting.id);
     expect(detail.participants.some((p) => p.userId === owner.id)).toBe(true);
@@ -44,16 +47,28 @@ describe('researchMeetingService', () => {
     const viewer = await makeUser('viewer-viewer');
     const workspace = await createWorkspace(owner.id, { name: 'Viewer Meeting Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
-    await expect(createResearchMeeting(viewer.id, workspace.id, { title: 'X', date: new Date() })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      createResearchMeeting(viewer.id, workspace.id, { title: 'X', date: new Date() }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
   });
 
   it('resolves discussed companies by ticker and rejects a fake one', async () => {
     const owner = await makeUser('company-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Company Meeting Test' });
-    await expect(createResearchMeeting(owner.id, workspace.id, { title: 'X', date: new Date(), tickers: [TICKER] })).rejects.toThrow(InvalidResearchMeetingInputError);
+    await expect(
+      createResearchMeeting(owner.id, workspace.id, {
+        title: 'X',
+        date: new Date(),
+        tickers: [TICKER],
+      }),
+    ).rejects.toThrow(InvalidResearchMeetingInputError);
 
     await db.company.create({ data: { ticker: TICKER, name: 'Meeting Test Co.' } });
-    const meeting = await createResearchMeeting(owner.id, workspace.id, { title: 'X', date: new Date(), tickers: [TICKER] });
+    const meeting = await createResearchMeeting(owner.id, workspace.id, {
+      title: 'X',
+      date: new Date(),
+      tickers: [TICKER],
+    });
     const detail = await getResearchMeetingDetail(owner.id, workspace.id, meeting.id);
     expect(detail.companies[0]!.company.ticker).toBe(TICKER);
   });
@@ -61,10 +76,18 @@ describe('researchMeetingService', () => {
   it('appends decisions without overwriting prior ones', async () => {
     const owner = await makeUser('decision-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Decision Meeting Test' });
-    const meeting = await createResearchMeeting(owner.id, workspace.id, { title: 'X', date: new Date() });
+    const meeting = await createResearchMeeting(owner.id, workspace.id, {
+      title: 'X',
+      date: new Date(),
+    });
 
     await addResearchMeetingDecision(owner.id, workspace.id, meeting.id, 'Update DCF');
-    const updated = await addResearchMeetingDecision(owner.id, workspace.id, meeting.id, 'Review capex assumptions');
+    const updated = await addResearchMeetingDecision(
+      owner.id,
+      workspace.id,
+      meeting.id,
+      'Review capex assumptions',
+    );
     expect(updated.decisions).toEqual(['Update DCF', 'Review capex assumptions']);
   });
 
@@ -73,9 +96,17 @@ describe('researchMeetingService', () => {
     const analyst = await makeUser('action-analyst');
     const workspace = await createWorkspace(owner.id, { name: 'Action Meeting Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
-    const meeting = await createResearchMeeting(owner.id, workspace.id, { title: 'X', date: new Date() });
+    const meeting = await createResearchMeeting(owner.id, workspace.id, {
+      title: 'X',
+      date: new Date(),
+    });
 
-    const actionItem = await addMeetingActionItem(owner.id, workspace.id, meeting.id, { description: 'Update DCF assumptions', assignedUserId: analyst.id, createTask: true, priority: 'HIGH' });
+    const actionItem = await addMeetingActionItem(owner.id, workspace.id, meeting.id, {
+      description: 'Update DCF assumptions',
+      assignedUserId: analyst.id,
+      createTask: true,
+      priority: 'HIGH',
+    });
     expect(actionItem.taskId).not.toBeNull();
 
     const task = await db.researchTask.findUniqueOrThrow({ where: { id: actionItem.taskId! } });
@@ -87,9 +118,14 @@ describe('researchMeetingService', () => {
   it('addMeetingActionItem without createTask leaves it task-less', async () => {
     const owner = await makeUser('notask-owner');
     const workspace = await createWorkspace(owner.id, { name: 'No Task Meeting Test' });
-    const meeting = await createResearchMeeting(owner.id, workspace.id, { title: 'X', date: new Date() });
+    const meeting = await createResearchMeeting(owner.id, workspace.id, {
+      title: 'X',
+      date: new Date(),
+    });
 
-    const actionItem = await addMeetingActionItem(owner.id, workspace.id, meeting.id, { description: 'Monitor gross margin' });
+    const actionItem = await addMeetingActionItem(owner.id, workspace.id, meeting.id, {
+      description: 'Monitor gross margin',
+    });
     expect(actionItem.taskId).toBeNull();
   });
 

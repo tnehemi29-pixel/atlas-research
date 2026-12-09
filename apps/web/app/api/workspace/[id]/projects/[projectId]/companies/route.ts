@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** POST /api/workspace/[id]/projects/[projectId]/companies — { ticker } */
-export async function POST(request: Request, { params }: { params: { id: string; projectId: string } }) {
+export async function POST(
+  request: Request,
+  { params }: { params: { id: string; projectId: string } },
+) {
   let user;
   try {
     user = await requireUser();

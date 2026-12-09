@@ -30,10 +30,18 @@ export function ValuationSummaryTable({
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-ink/10 bg-paper border-b">
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Methodology</th>
-              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Peer Median Multiple</th>
-              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Implied Share Price</th>
-              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Upside / Downside</th>
+              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                Methodology
+              </th>
+              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                Peer Median Multiple
+              </th>
+              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                Implied Share Price
+              </th>
+              <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                Upside / Downside
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -45,15 +53,19 @@ export function ValuationSummaryTable({
                 </td>
                 <td className="px-4 py-2.5 text-right font-mono tabular-nums">
                   {row.isMeaningful ? (
-                    <span className="text-ink font-semibold">{formatPrice(row.impliedSharePrice)}</span>
+                    <span className="text-ink font-semibold">
+                      {formatPrice(row.impliedSharePrice)}
+                    </span>
                   ) : (
                     <span className="text-ink/40">N/M</span>
                   )}
                 </td>
                 <td className="px-4 py-2.5 text-right font-mono tabular-nums">
-                  {row.isMeaningful && row.upsideDownside !== null
-                    ? formatPercent(row.upsideDownside * 100)
-                    : <span className="text-ink/40">—</span>}
+                  {row.isMeaningful && row.upsideDownside !== null ? (
+                    formatPercent(row.upsideDownside * 100)
+                  ) : (
+                    <span className="text-ink/40">—</span>
+                  )}
                 </td>
               </tr>
             ))}
@@ -64,21 +76,33 @@ export function ValuationSummaryTable({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <div className="text-ink/40 text-xs uppercase tracking-wide">Current Share Price</div>
-          <div className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">{formatPrice(currentSharePrice)}</div>
+          <div className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">
+            {formatPrice(currentSharePrice)}
+          </div>
         </div>
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <div className="text-ink/40 text-xs uppercase tracking-wide">Median Implied Price</div>
-          <div className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">{formatPrice(medianImpliedSharePrice)}</div>
+          <div className="text-ink mt-1 font-mono text-xl font-semibold tabular-nums">
+            {formatPrice(medianImpliedSharePrice)}
+          </div>
         </div>
         <div
           className={`rounded-xl border p-4 ${
-            medianUpside === null ? 'border-ink/10 bg-paper' : medianUpside >= 0 ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'
+            medianUpside === null
+              ? 'border-ink/10 bg-paper'
+              : medianUpside >= 0
+                ? 'border-emerald-200 bg-emerald-50'
+                : 'border-red-200 bg-red-50'
           }`}
         >
           <div className="text-ink/40 text-xs uppercase tracking-wide">Upside / Downside</div>
           <div
             className={`mt-1 font-mono text-xl font-semibold tabular-nums ${
-              medianUpside === null ? 'text-ink' : medianUpside >= 0 ? 'text-emerald-700' : 'text-red-700'
+              medianUpside === null
+                ? 'text-ink'
+                : medianUpside >= 0
+                  ? 'text-emerald-700'
+                  : 'text-red-700'
             }`}
           >
             {formatPercent(medianUpside)}

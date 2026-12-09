@@ -1,6 +1,9 @@
 import { db } from '@/lib/db';
 import { listInvestmentCases } from '@/lib/services/investmentCaseService';
-import { buildInvestmentCaseContext, type ContextResearchEvent } from '@/lib/investmentCase/context';
+import {
+  buildInvestmentCaseContext,
+  type ContextResearchEvent,
+} from '@/lib/investmentCase/context';
 import { computeThesisHealth, type ThesisHealthResult } from '@/lib/investmentCase/thesisHealth';
 import type { InvestmentCaseStatus } from '@prisma/client';
 
@@ -41,7 +44,9 @@ function daysBetween(from: Date, to: Date): number {
   return Math.floor((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-export async function getInvestmentCaseDashboard(userId: string): Promise<InvestmentCaseDashboardRow[]> {
+export async function getInvestmentCaseDashboard(
+  userId: string,
+): Promise<InvestmentCaseDashboardRow[]> {
   const cases = await listInvestmentCases(userId);
   const now = new Date();
 
@@ -49,11 +54,18 @@ export async function getInvestmentCaseDashboard(userId: string): Promise<Invest
     cases.map(async (investmentCase): Promise<InvestmentCaseDashboardRow> => {
       const [context, lastReview] = await Promise.all([
         buildInvestmentCaseContext(userId, investmentCase.id).catch(() => null),
-        db.investmentCaseReview.findFirst({ where: { investmentCaseId: investmentCase.id }, orderBy: { reviewedAt: 'desc' } }),
+        db.investmentCaseReview.findFirst({
+          where: { investmentCaseId: investmentCase.id },
+          orderBy: { reviewedAt: 'desc' },
+        }),
       ]);
 
       const daysSinceLastReview = lastReview ? daysBetween(lastReview.reviewedAt, now) : null;
-      const nextReviewDueAt = lastReview ? new Date(lastReview.reviewedAt.getTime() + REVIEW_OVERDUE_DAYS * 24 * 60 * 60 * 1000).toISOString() : null;
+      const nextReviewDueAt = lastReview
+        ? new Date(
+            lastReview.reviewedAt.getTime() + REVIEW_OVERDUE_DAYS * 24 * 60 * 60 * 1000,
+          ).toISOString()
+        : null;
 
       if (!context) {
         return {
@@ -79,9 +91,13 @@ export async function getInvestmentCaseDashboard(userId: string): Promise<Invest
         };
       }
 
-      const highImpactOpenRiskCount = context.risks.filter((r) => r.impact === 'HIGH' && r.status !== 'MITIGATED').length;
+      const highImpactOpenRiskCount = context.risks.filter(
+        (r) => r.impact === 'HIGH' && r.status !== 'MITIGATED',
+      ).length;
       const failedCatalystCount = context.catalysts.filter((c) => c.status === 'FAILED').length;
-      const potentiallyMetInvalidationCount = context.invalidationEvaluations.filter((e) => e.potentiallyMet).length;
+      const potentiallyMetInvalidationCount = context.invalidationEvaluations.filter(
+        (e) => e.potentiallyMet,
+      ).length;
 
       const thesisHealth = computeThesisHealth({
         challengeCount: context.challenges.length,
@@ -99,7 +115,10 @@ export async function getInvestmentCaseDashboard(userId: string): Promise<Invest
         status: context.status,
         horizon: context.horizon,
         updatedAt: investmentCase.updatedAt.toISOString(),
-        valuation: { currentSharePrice: context.valuation.currentSharePrice, dcfBase: context.valuation.dcfBase },
+        valuation: {
+          currentSharePrice: context.valuation.currentSharePrice,
+          dcfBase: context.valuation.dcfBase,
+        },
         thesisHealth,
         mostRecentResearchEvent: context.recentResearchEvents[0] ?? null,
         lastReviewedAt: lastReview?.reviewedAt.toISOString() ?? null,

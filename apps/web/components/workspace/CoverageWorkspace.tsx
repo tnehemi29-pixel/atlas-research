@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { assignCompanyCoverage, type AnalystCoverageRowResponse, type CoverageTableRowResponse } from '@/lib/api/workspace';
+import {
+  assignCompanyCoverage,
+  type AnalystCoverageRowResponse,
+  type CoverageTableRowResponse,
+} from '@/lib/api/workspace';
 import { ApiError } from '@/lib/api/companies';
 import { formatUpdatedAt } from '@/lib/utils/format';
 
@@ -45,7 +49,17 @@ export function CoverageWorkspace({
       setCoverage((prev) => {
         const withoutExisting = prev.filter((row) => row.ticker !== ticker.trim().toUpperCase());
         return [
-          { ticker: ticker.trim().toUpperCase(), companyName: ticker.trim().toUpperCase(), sector: null, analyst, lastResearchUpdate: null, lastReviewApprovedAt: null, openTasks: 0, openIntegrityIssues: 0, investmentCaseStatus: null },
+          {
+            ticker: ticker.trim().toUpperCase(),
+            companyName: ticker.trim().toUpperCase(),
+            sector: null,
+            analyst,
+            lastResearchUpdate: null,
+            lastReviewApprovedAt: null,
+            openTasks: 0,
+            openIntegrityIssues: 0,
+            investmentCaseStatus: null,
+          },
           ...withoutExisting,
         ];
       });
@@ -60,14 +74,26 @@ export function CoverageWorkspace({
   return (
     <div className="mt-6 space-y-8">
       {canAssign && (
-        <form onSubmit={handleAssign} className="border-ink/10 bg-paper flex flex-wrap items-end gap-3 rounded-xl border p-4">
+        <form
+          onSubmit={handleAssign}
+          className="border-ink/10 bg-paper flex flex-wrap items-end gap-3 rounded-xl border p-4"
+        >
           <div>
             <label className="text-ink/60 text-xs font-medium">Ticker</label>
-            <input value={ticker} onChange={(e) => setTicker(e.target.value.toUpperCase())} placeholder="NVDA" className="border-ink/15 bg-paper text-ink mt-1 block w-32 rounded-lg border px-3 py-2 text-sm" />
+            <input
+              value={ticker}
+              onChange={(e) => setTicker(e.target.value.toUpperCase())}
+              placeholder="NVDA"
+              className="border-ink/15 bg-paper text-ink mt-1 block w-32 rounded-lg border px-3 py-2 text-sm"
+            />
           </div>
           <div>
             <label className="text-ink/60 text-xs font-medium">Analyst</label>
-            <select value={analystUserId} onChange={(e) => setAnalystUserId(e.target.value)} className="border-ink/15 bg-paper text-ink mt-1 block rounded-lg border px-3 py-2 text-sm">
+            <select
+              value={analystUserId}
+              onChange={(e) => setAnalystUserId(e.target.value)}
+              className="border-ink/15 bg-paper text-ink mt-1 block rounded-lg border px-3 py-2 text-sm"
+            >
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name ?? m.email}
@@ -75,7 +101,11 @@ export function CoverageWorkspace({
               ))}
             </select>
           </div>
-          <button type="submit" disabled={assigning || !ticker.trim()} className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={assigning || !ticker.trim()}
+            className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
             {assigning ? 'Assigning…' : 'Assign Coverage'}
           </button>
           {error && <p className="w-full text-sm text-red-700">{error}</p>}
@@ -85,7 +115,9 @@ export function CoverageWorkspace({
       <section>
         <h2 className="text-ink font-serif text-lg">Companies</h2>
         {coverage.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">No companies are assigned coverage in this workspace yet.</p>
+          <p className="text-ink/40 mt-2 text-sm">
+            No companies are assigned coverage in this workspace yet.
+          </p>
         ) : (
           <div className="border-ink/10 mt-2 overflow-x-auto rounded-xl border">
             <table className="w-full text-sm">
@@ -103,15 +135,28 @@ export function CoverageWorkspace({
                 {coverage.map((row) => (
                   <tr key={row.ticker}>
                     <td className="px-4 py-2.5">
-                      <Link href={`/company/${row.ticker}`} className="text-accent font-medium hover:underline">
+                      <Link
+                        href={`/company/${row.ticker}`}
+                        className="text-accent font-medium hover:underline"
+                      >
                         {row.ticker}
                       </Link>
                       <span className="text-ink/40 ml-1">{row.companyName}</span>
                     </td>
                     <td className="text-ink/60 px-4 py-2.5">{row.sector ?? '—'}</td>
-                    <td className="text-ink/70 px-4 py-2.5">{row.analyst?.name ?? row.analyst?.email ?? '—'}</td>
-                    <td className="text-ink/40 px-4 py-2.5 text-xs">{row.lastResearchUpdate ? formatUpdatedAt(row.lastResearchUpdate) : '—'}</td>
-                    <td className="px-4 py-2.5">{row.openIntegrityIssues > 0 ? <span className="font-medium text-red-700">{row.openIntegrityIssues}</span> : row.openIntegrityIssues}</td>
+                    <td className="text-ink/70 px-4 py-2.5">
+                      {row.analyst?.name ?? row.analyst?.email ?? '—'}
+                    </td>
+                    <td className="text-ink/40 px-4 py-2.5 text-xs">
+                      {row.lastResearchUpdate ? formatUpdatedAt(row.lastResearchUpdate) : '—'}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      {row.openIntegrityIssues > 0 ? (
+                        <span className="font-medium text-red-700">{row.openIntegrityIssues}</span>
+                      ) : (
+                        row.openIntegrityIssues
+                      )}
+                    </td>
                     <td className="px-4 py-2.5">{row.openTasks}</td>
                   </tr>
                 ))}
@@ -123,7 +168,9 @@ export function CoverageWorkspace({
 
       <section>
         <h2 className="text-ink font-serif text-lg">Analyst Coverage</h2>
-        <p className="text-ink/40 mt-1 text-xs">Workflow visibility only — not a performance ranking.</p>
+        <p className="text-ink/40 mt-1 text-xs">
+          Workflow visibility only — not a performance ranking.
+        </p>
         <div className="border-ink/10 mt-2 overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead>
@@ -137,7 +184,9 @@ export function CoverageWorkspace({
             <tbody className="divide-y divide-black/5">
               {initialAnalystSummary.map((row) => (
                 <tr key={row.analyst.id}>
-                  <td className="text-ink px-4 py-2.5 font-medium">{row.analyst.name ?? row.analyst.email}</td>
+                  <td className="text-ink px-4 py-2.5 font-medium">
+                    {row.analyst.name ?? row.analyst.email}
+                  </td>
                   <td className="px-4 py-2.5">{row.companies}</td>
                   <td className="px-4 py-2.5">{row.reports}</td>
                   <td className="px-4 py-2.5">{row.openTasks}</td>

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { computeIntegrityStatus } from './integrityStatus';
 
-const CLEAN = { criticalFindingCount: 0, highFindingCount: 0, mediumFindingCount: 0, lowFindingCount: 0, staleDatasetCount: 0 };
+const CLEAN = {
+  criticalFindingCount: 0,
+  highFindingCount: 0,
+  mediumFindingCount: 0,
+  lowFindingCount: 0,
+  staleDatasetCount: 0,
+};
 
 describe('computeIntegrityStatus', () => {
   it('is VERIFIED with no findings — and says so explicitly, never a bare label', () => {
@@ -33,12 +39,24 @@ describe('computeIntegrityStatus', () => {
   });
 
   it('is CRITICAL when any critical finding exists, regardless of other counts', () => {
-    const result = computeIntegrityStatus({ criticalFindingCount: 1, highFindingCount: 5, mediumFindingCount: 5, lowFindingCount: 5, staleDatasetCount: 5 });
+    const result = computeIntegrityStatus({
+      criticalFindingCount: 1,
+      highFindingCount: 5,
+      mediumFindingCount: 5,
+      lowFindingCount: 5,
+      staleDatasetCount: 5,
+    });
     expect(result.status).toBe('CRITICAL');
   });
 
   it('every non-VERIFIED status includes a specific, explainable reason', () => {
-    const result = computeIntegrityStatus({ criticalFindingCount: 2, highFindingCount: 1, mediumFindingCount: 0, lowFindingCount: 0, staleDatasetCount: 0 });
+    const result = computeIntegrityStatus({
+      criticalFindingCount: 2,
+      highFindingCount: 1,
+      mediumFindingCount: 0,
+      lowFindingCount: 0,
+      staleDatasetCount: 0,
+    });
     expect(result.reasons).toContain('2 critical finding(s) require immediate review.');
     expect(result.reasons).toContain('1 high-severity finding(s) detected.');
   });

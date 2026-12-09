@@ -46,27 +46,37 @@ describe('valuationOverrideService', () => {
 
     it('rejects NaN', async () => {
       await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
-      await expect(saveCostOfDebtOverride(TICKER, NaN)).rejects.toThrow(InvalidCostOfDebtOverrideError);
+      await expect(saveCostOfDebtOverride(TICKER, NaN)).rejects.toThrow(
+        InvalidCostOfDebtOverrideError,
+      );
     });
 
     it('rejects Infinity', async () => {
       await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
-      await expect(saveCostOfDebtOverride(TICKER, Infinity)).rejects.toThrow(InvalidCostOfDebtOverrideError);
+      await expect(saveCostOfDebtOverride(TICKER, Infinity)).rejects.toThrow(
+        InvalidCostOfDebtOverrideError,
+      );
     });
 
     it('rejects a non-numeric value', async () => {
       await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
-      await expect(saveCostOfDebtOverride(TICKER, '0.05' as unknown as number)).rejects.toThrow(InvalidCostOfDebtOverrideError);
+      await expect(saveCostOfDebtOverride(TICKER, '0.05' as unknown as number)).rejects.toThrow(
+        InvalidCostOfDebtOverrideError,
+      );
     });
 
     it('rejects a negative rate', async () => {
       await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
-      await expect(saveCostOfDebtOverride(TICKER, -0.01)).rejects.toThrow(InvalidCostOfDebtOverrideError);
+      await expect(saveCostOfDebtOverride(TICKER, -0.01)).rejects.toThrow(
+        InvalidCostOfDebtOverrideError,
+      );
     });
 
     it('rejects an obviously invalid rate above 100% (a likely percent/decimal mistake)', async () => {
       await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
-      await expect(saveCostOfDebtOverride(TICKER, 6.5)).rejects.toThrow(InvalidCostOfDebtOverrideError);
+      await expect(saveCostOfDebtOverride(TICKER, 6.5)).rejects.toThrow(
+        InvalidCostOfDebtOverrideError,
+      );
     });
 
     it('throws CompanyNotFoundError for a nonexistent company and does not create one', async () => {

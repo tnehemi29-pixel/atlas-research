@@ -2,7 +2,12 @@
 
 import type { DcfResult } from '@/lib/valuation/types';
 import type { ScenarioDeltas } from '@/lib/valuation/scenarios';
-import { formatCompactCurrency, formatPercent, formatPrice, formatRatioAsPercent } from '@/lib/utils/format';
+import {
+  formatCompactCurrency,
+  formatPercent,
+  formatPrice,
+  formatRatioAsPercent,
+} from '@/lib/utils/format';
 import { PercentField } from './fields';
 
 interface ScenarioColumn {
@@ -35,7 +40,15 @@ function ScenarioRow({ label, values }: { label: string; values: [string, string
   );
 }
 
-export function ScenarioPanel({ base, bear, bull, bearDeltas, bullDeltas, onChangeBearDeltas, onChangeBullDeltas }: ScenarioPanelProps) {
+export function ScenarioPanel({
+  base,
+  bear,
+  bull,
+  bearDeltas,
+  bullDeltas,
+  onChangeBearDeltas,
+  onChangeBullDeltas,
+}: ScenarioPanelProps) {
   const columns: ScenarioColumn[] = [
     { key: 'bear', label: 'Bear', result: bear, accent: 'text-red-700' },
     { key: 'base', label: 'Base', result: base, accent: 'text-ink' },
@@ -47,8 +60,8 @@ export function ScenarioPanel({ base, bear, bull, bearDeltas, bullDeltas, onChan
       <h2 className="text-ink font-serif text-lg font-semibold">Scenarios</h2>
       <p className="text-ink/50 mt-1 text-xs">
         Bear and Bull apply an editable delta on top of the Base case&apos;s own assumptions —
-        shifting resolved revenue growth, EBIT margin, and the equity risk premium (which flows
-        into WACC). They are not independently re-forecast from scratch, so a change to any Base
+        shifting resolved revenue growth, EBIT margin, and the equity risk premium (which flows into
+        WACC). They are not independently re-forecast from scratch, so a change to any Base
         assumption above automatically carries through to both.
       </p>
 
@@ -56,17 +69,41 @@ export function ScenarioPanel({ base, bear, bull, bearDeltas, bullDeltas, onChan
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-sm font-semibold text-red-700">Bear Case Deltas</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <PercentField label="Growth" value={bearDeltas.revenueGrowthDelta} onChange={(v) => onChangeBearDeltas({ ...bearDeltas, revenueGrowthDelta: v })} />
-            <PercentField label="Margin" value={bearDeltas.marginDelta} onChange={(v) => onChangeBearDeltas({ ...bearDeltas, marginDelta: v })} />
-            <PercentField label="ERP" value={bearDeltas.equityRiskPremiumDelta} onChange={(v) => onChangeBearDeltas({ ...bearDeltas, equityRiskPremiumDelta: v })} />
+            <PercentField
+              label="Growth"
+              value={bearDeltas.revenueGrowthDelta}
+              onChange={(v) => onChangeBearDeltas({ ...bearDeltas, revenueGrowthDelta: v })}
+            />
+            <PercentField
+              label="Margin"
+              value={bearDeltas.marginDelta}
+              onChange={(v) => onChangeBearDeltas({ ...bearDeltas, marginDelta: v })}
+            />
+            <PercentField
+              label="ERP"
+              value={bearDeltas.equityRiskPremiumDelta}
+              onChange={(v) => onChangeBearDeltas({ ...bearDeltas, equityRiskPremiumDelta: v })}
+            />
           </div>
         </div>
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-sm font-semibold text-emerald-700">Bull Case Deltas</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <PercentField label="Growth" value={bullDeltas.revenueGrowthDelta} onChange={(v) => onChangeBullDeltas({ ...bullDeltas, revenueGrowthDelta: v })} />
-            <PercentField label="Margin" value={bullDeltas.marginDelta} onChange={(v) => onChangeBullDeltas({ ...bullDeltas, marginDelta: v })} />
-            <PercentField label="ERP" value={bullDeltas.equityRiskPremiumDelta} onChange={(v) => onChangeBullDeltas({ ...bullDeltas, equityRiskPremiumDelta: v })} />
+            <PercentField
+              label="Growth"
+              value={bullDeltas.revenueGrowthDelta}
+              onChange={(v) => onChangeBullDeltas({ ...bullDeltas, revenueGrowthDelta: v })}
+            />
+            <PercentField
+              label="Margin"
+              value={bullDeltas.marginDelta}
+              onChange={(v) => onChangeBullDeltas({ ...bullDeltas, marginDelta: v })}
+            />
+            <PercentField
+              label="ERP"
+              value={bullDeltas.equityRiskPremiumDelta}
+              onChange={(v) => onChangeBullDeltas({ ...bullDeltas, equityRiskPremiumDelta: v })}
+            />
           </div>
         </div>
       </div>
@@ -79,7 +116,10 @@ export function ScenarioPanel({ base, bear, bull, bearDeltas, bullDeltas, onChan
                 Output
               </th>
               {columns.map((column) => (
-                <th key={column.key} className={`px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide ${column.accent}`}>
+                <th
+                  key={column.key}
+                  className={`px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide ${column.accent}`}
+                >
                   {column.label}
                 </th>
               ))}
@@ -88,25 +128,51 @@ export function ScenarioPanel({ base, bear, bull, bearDeltas, bullDeltas, onChan
           <tbody>
             <ScenarioRow
               label="WACC"
-              values={columns.map((c) => formatRatioAsPercent(c.result.wacc.wacc.value)) as [string, string, string]}
+              values={
+                columns.map((c) => formatRatioAsPercent(c.result.wacc.wacc.value)) as [
+                  string,
+                  string,
+                  string,
+                ]
+              }
             />
             <ScenarioRow
               label="Enterprise Value"
-              values={columns.map((c) => formatCompactCurrency(c.result.enterpriseValue)) as [string, string, string]}
+              values={
+                columns.map((c) => formatCompactCurrency(c.result.enterpriseValue)) as [
+                  string,
+                  string,
+                  string,
+                ]
+              }
             />
             <ScenarioRow
               label="Equity Value"
-              values={columns.map((c) => formatCompactCurrency(c.result.equityValue)) as [string, string, string]}
+              values={
+                columns.map((c) => formatCompactCurrency(c.result.equityValue)) as [
+                  string,
+                  string,
+                  string,
+                ]
+              }
             />
             <ScenarioRow
               label="Implied Share Price"
-              values={columns.map((c) => formatPrice(c.result.impliedSharePrice)) as [string, string, string]}
+              values={
+                columns.map((c) => formatPrice(c.result.impliedSharePrice)) as [
+                  string,
+                  string,
+                  string,
+                ]
+              }
             />
             <ScenarioRow
               label="Upside / Downside"
               values={
                 columns.map((c) =>
-                  formatPercent(c.result.upsideDownside === null ? null : c.result.upsideDownside * 100),
+                  formatPercent(
+                    c.result.upsideDownside === null ? null : c.result.upsideDownside * 100,
+                  ),
                 ) as [string, string, string]
               }
             />

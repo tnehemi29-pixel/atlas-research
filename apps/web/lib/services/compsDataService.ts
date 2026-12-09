@@ -2,7 +2,11 @@ import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials } from '@/lib/services/financialDataService';
-import { getPeerTickersFmp, ProviderNotConfiguredError, ProviderRequestError } from '@/lib/providers/fmp';
+import {
+  getPeerTickersFmp,
+  ProviderNotConfiguredError,
+  ProviderRequestError,
+} from '@/lib/providers/fmp';
 import { buildValuationMetrics } from '@/lib/comps/metrics';
 import { scorePeerCandidate } from '@/lib/comps/peerScoring';
 import type { CompanyValuationMetrics, PeerCandidate } from '@/lib/comps/types';
@@ -38,7 +42,9 @@ export class CompsTargetNotFoundError extends Error {
  * but has no synced SEC financials yet still returns a snapshot — just with
  * revenue/EBIT/etc. as null, exactly like any other missing-data case.
  */
-export async function getCompanyValuationMetrics(rawTicker: string): Promise<CompanyValuationMetrics | null> {
+export async function getCompanyValuationMetrics(
+  rawTicker: string,
+): Promise<CompanyValuationMetrics | null> {
   const ticker = rawTicker.trim().toUpperCase();
   if (ticker.length === 0) return null;
 
@@ -65,7 +71,10 @@ export async function getCompanyValuationMetrics(rawTicker: string): Promise<Com
  * FMP's stock-peers endpoint, when configured. Never invents a candidate —
  * an empty result here (e.g. no FMP key and a sparsely-populated local DB)
  * is an honest reflection of what Atlas actually knows, not a bug. */
-async function discoverCandidateTickers(ticker: string, target: CompanyValuationMetrics): Promise<Set<string>> {
+async function discoverCandidateTickers(
+  ticker: string,
+  target: CompanyValuationMetrics,
+): Promise<Set<string>> {
   const candidates = new Set<string>();
 
   const orConditions: Prisma.CompanyWhereInput[] = [];
@@ -88,7 +97,8 @@ async function discoverCandidateTickers(ticker: string, target: CompanyValuation
     // FMP not configured, or unreachable — proceed with whatever the local
     // database found. This is the expected path in an environment with no
     // FMP_API_KEY, not an error condition worth surfacing to the user.
-    if (!(error instanceof ProviderNotConfiguredError) && !(error instanceof ProviderRequestError)) throw error;
+    if (!(error instanceof ProviderNotConfiguredError) && !(error instanceof ProviderRequestError))
+      throw error;
   }
 
   candidates.delete(ticker);
@@ -107,7 +117,10 @@ export async function getPeerCandidates(rawTicker: string): Promise<PeerCandidat
     throw new CompsTargetNotFoundError(`No company found for "${ticker}".`);
   }
 
-  const candidateTickers = [...(await discoverCandidateTickers(ticker, target))].slice(0, MAX_CANDIDATE_UNIVERSE);
+  const candidateTickers = [...(await discoverCandidateTickers(ticker, target))].slice(
+    0,
+    MAX_CANDIDATE_UNIVERSE,
+  );
 
   const fetched = await Promise.all(
     candidateTickers.map(async (candidateTicker) => {
@@ -144,16 +157,19 @@ export interface TargetAndPeers {
  * the shared data-fetch used by the /comps, /valuation-multiples, and
  * /implied-valuation routes so none of them duplicate this logic.
  */
-export async function fetchTargetAndPeers(rawTicker: string, peerTickers: string[]): Promise<TargetAndPeers> {
+export async function fetchTargetAndPeers(
+  rawTicker: string,
+  peerTickers: string[],
+): Promise<TargetAndPeers> {
   const ticker = rawTicker.trim().toUpperCase();
   const target = await getCompanyValuationMetrics(ticker);
   if (!target) {
     throw new CompsTargetNotFoundError(`No company found for "${ticker}".`);
   }
 
-  const uniquePeerTickers = [...new Set(peerTickers.map((t) => t.trim().toUpperCase()).filter(Boolean))].filter(
-    (t) => t !== ticker,
-  );
+  const uniquePeerTickers = [
+    ...new Set(peerTickers.map((t) => t.trim().toUpperCase()).filter(Boolean)),
+  ].filter((t) => t !== ticker);
 
   const results = await Promise.all(
     uniquePeerTickers.map(async (peerTicker) => {
@@ -167,7 +183,9 @@ export async function fetchTargetAndPeers(rawTicker: string, peerTickers: string
   );
 
   const peers = results
-    .filter((r): r is { peerTicker: string; metrics: CompanyValuationMetrics } => r.metrics !== null)
+    .filter(
+      (r): r is { peerTicker: string; metrics: CompanyValuationMetrics } => r.metrics !== null,
+    )
     .map((r) => r.metrics);
   const failedTickers = results.filter((r) => r.metrics === null).map((r) => r.peerTicker);
 

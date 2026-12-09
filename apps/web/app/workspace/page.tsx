@@ -13,7 +13,13 @@ export default async function WorkspacesPage() {
   if (!user) redirect('/login');
 
   const workspaces = await listUserWorkspaces(user.id);
-  const serialized = workspaces.map((w) => ({ id: w.id, name: w.name, slug: w.slug, role: w.role, createdAt: w.createdAt.toISOString() }));
+  const serialized = workspaces.map((w) => ({
+    id: w.id,
+    name: w.name,
+    slug: w.slug,
+    role: w.role,
+    createdAt: w.createdAt.toISOString(),
+  }));
 
   return <WorkspacePicker initialWorkspaces={serialized} />;
 }

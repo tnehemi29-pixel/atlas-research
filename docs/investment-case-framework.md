@@ -45,7 +45,9 @@ report version. The Thesis Challenge Engine (`lib/investmentCase/thesisChallenge
 only **BASE**-scenario assumptions against live data:
 
 ```ts
-export function evaluateAssumptionChallenge(input: AssumptionChallengeInput): ThesisChallenge | null {
+export function evaluateAssumptionChallenge(
+  input: AssumptionChallengeInput,
+): ThesisChallenge | null {
   const isRatio = RATIO_METRICS.has(input.metric);
   const change = computeChange(input.assumptionValue, input.liveValue);
   const difference = isRatio ? change.changeAbsolute : change.changePercent;
@@ -107,11 +109,11 @@ the milestone for AI-originated content.
 Row-backed source types require the referenced record to actually exist **and** belong to the case's
 own company:
 
-| Source type | Required field | Resolved against |
-|---|---|---|
-| `TEN_K` / `TEN_Q` / `EIGHT_K` | `secFilingId` | a real `SecFiling` row |
-| `EARNINGS_CALL` | `earningsCallId` | a real `EarningsCall` row |
-| `RESEARCH_EVENT` | `researchEventId` | a real `ResearchEvent` row |
+| Source type                   | Required field    | Resolved against           |
+| ----------------------------- | ----------------- | -------------------------- |
+| `TEN_K` / `TEN_Q` / `EIGHT_K` | `secFilingId`     | a real `SecFiling` row     |
+| `EARNINGS_CALL`               | `earningsCallId`  | a real `EarningsCall` row  |
+| `RESEARCH_EVENT`              | `researchEventId` | a real `ResearchEvent` row |
 
 Non-row-backed types (`FINANCIAL_STATEMENT`, `DCF`, `COMPS`, `HISTORICAL_VALIDATION`) require only a
 non-empty `sourceLabel` — there's no single database row to point at for "the DCF model" or "current
@@ -120,7 +122,7 @@ lookup (`resolveRowBackedSource()`) lives in the service layer; the validator it
 function over an already-resolved result, which is what makes it cheap to unit-test exhaustively.
 Two tests specifically prove the failure modes the spec calls out by name: evidence with no source at
 all (the AI-invented-evidence case) is rejected, and evidence pointing at a real filing id that
-belongs to a *different* company is also rejected.
+belongs to a _different_ company is also rejected.
 
 ## 6. AI Thesis Assistant — synthesize, never decide
 
@@ -223,9 +225,9 @@ well as the happy paths:
 
 1. Created an investment case for AAPL with a core thesis.
 2. Added a `REVENUE_GROWTH` / `BASE` assumption of `0.2` — the Thesis Challenge Engine correctly
-   compared it against AAPL's live trailing revenue growth (`0.0643`) and surfaced: *"Potential
+   compared it against AAPL's live trailing revenue growth (`0.0643`) and surfaced: _"Potential
    Challenge — Revenue Growth: Revenue Growth moved from an assumed 0.2 to a live 0.0643 (Current
-   fundamentals). Difference: -13.6 percentage points."* — the exact percentage-point framing the spec's
+   fundamentals). Difference: -13.6 percentage points."_ — the exact percentage-point framing the spec's
    own worked example describes, computed from real, live data, not a fixture.
 3. Added an evidence item with a non-row-backed `FINANCIAL_STATEMENT` source — accepted immediately
    since only a label was required.
@@ -234,7 +236,7 @@ well as the happy paths:
    scored against 78 actual reported fiscal-year outcomes"), pulled live from Milestone 12. Confirmed
    it with outcome `CONTINUE_MONITORING`.
 5. Asked the AI Thesis Assistant a question — it correctly surfaced `ANTHROPIC_API_KEY is not
-   configured` as a clear, specific error rather than a silent failure or a generic 500.
+configured` as a clear, specific error rather than a silent failure or a generic 500.
 6. Generated an Investment Memo — it was created with `status: FAILED` (the AI narrative sections
    couldn't be written), but opening the memo document confirmed all 14 deterministic sections were
    fully populated: business overview, the real thesis text, live financials, live valuation, the one

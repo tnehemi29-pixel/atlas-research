@@ -1,4 +1,10 @@
-import type { Company, MaterialityLevel, Prisma, ResearchEventCategory, ResearchEventType } from '@prisma/client';
+import type {
+  Company,
+  MaterialityLevel,
+  Prisma,
+  ResearchEventCategory,
+  ResearchEventType,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { getFollowedCompanies } from '@/lib/services/followedCompaniesService';
 import { runResearchEventDetection } from '@/lib/services/researchEventDetectionService';
@@ -23,9 +29,13 @@ import { materialityAtLeast } from '@/lib/researchEvents/materialityConfig';
 
 const REFRESH_TTL_MS = 24 * 60 * 60 * 1000;
 
-async function ensureFreshResearchEvents(companies: Pick<Company, 'id' | 'ticker' | 'researchEventsSyncedAt'>[]): Promise<void> {
+async function ensureFreshResearchEvents(
+  companies: Pick<Company, 'id' | 'ticker' | 'researchEventsSyncedAt'>[],
+): Promise<void> {
   const now = Date.now();
-  const stale = companies.filter((c) => !c.researchEventsSyncedAt || now - c.researchEventsSyncedAt.getTime() >= REFRESH_TTL_MS);
+  const stale = companies.filter(
+    (c) => !c.researchEventsSyncedAt || now - c.researchEventsSyncedAt.getTime() >= REFRESH_TTL_MS,
+  );
 
   await Promise.all(
     stale.map(async (company) => {
@@ -35,7 +45,9 @@ async function ensureFreshResearchEvents(companies: Pick<Company, 'id' | 'ticker
         // Detection degrading for one company must never take down the
         // whole feed — the user still sees whatever was already stored.
       } finally {
-        await db.company.update({ where: { id: company.id }, data: { researchEventsSyncedAt: new Date() } }).catch(() => undefined);
+        await db.company
+          .update({ where: { id: company.id }, data: { researchEventsSyncedAt: new Date() } })
+          .catch(() => undefined);
       }
     }),
   );
@@ -71,7 +83,10 @@ export interface ResearchFeedResult {
 
 /** Returns an empty feed (never throws) for a user with no followed
  * companies — mirrors researchFeedService.ts's own graceful-empty pattern. */
-export async function getResearchFeed(userId: string, filters: ResearchFeedFilters = {}): Promise<ResearchFeedResult> {
+export async function getResearchFeed(
+  userId: string,
+  filters: ResearchFeedFilters = {},
+): Promise<ResearchFeedResult> {
   const followed = await getFollowedCompanies(userId);
   if (followed.length === 0) return { items: [], unreadCount: 0 };
 
@@ -82,8 +97,14 @@ export async function getResearchFeed(userId: string, filters: ResearchFeedFilte
   if (filters.category) where.category = filters.category;
 
   const [events, states] = await Promise.all([
-    db.researchEvent.findMany({ where, orderBy: { eventDate: 'desc' }, include: { company: true } }),
-    db.userResearchEventState.findMany({ where: { userId, event: { companyId: { in: followed.map((f) => f.id) } } } }),
+    db.researchEvent.findMany({
+      where,
+      orderBy: { eventDate: 'desc' },
+      include: { company: true },
+    }),
+    db.userResearchEventState.findMany({
+      where: { userId, event: { companyId: { in: followed.map((f) => f.id) } } },
+    }),
   ]);
 
   const readByEventId = new Map(states.map((s) => [s.eventId, s.isRead]));
@@ -104,7 +125,8 @@ export async function getResearchFeed(userId: string, filters: ResearchFeedFilte
     aiSummary: e.aiSummary,
   }));
 
-  if (filters.minMateriality) items = items.filter((i) => materialityAtLeast(i.materiality, filters.minMateriality!));
+  if (filters.minMateriality)
+    items = items.filter((i) => materialityAtLeast(i.materiality, filters.minMateriality!));
   if (filters.unreadOnly) items = items.filter((i) => !i.isRead);
 
   const unreadCount = events.filter((e) => !(readByEventId.get(e.id) ?? false)).length;
@@ -126,21 +148,38 @@ export interface ResearchEventDetail extends ResearchFeedEventSummary {
   aiQuestionsToInvestigate: string[] | null;
   aiConfidence: 'LOW' | 'MEDIUM' | 'HIGH' | null;
   aiError: string | null;
-  changes: { metric: string; unit: string; previousValue: number | null; currentValue: number | null; changeAbsolute: number | null; changePercent: number | null }[];
+  changes: {
+    metric: string;
+    unit: string;
+    previousValue: number | null;
+    currentValue: number | null;
+    changeAbsolute: number | null;
+    changePercent: number | null;
+  }[];
   impacts: { area: string; note: string }[];
   sources: ResearchEventSourceView[];
 }
 
-function buildSourceHref(ticker: string, eventType: ResearchEventType, source: { type: string; secFilingId: string | null; earningsCallId: string | null }): string {
+function buildSourceHref(
+  ticker: string,
+  eventType: ResearchEventType,
+  source: { type: string; secFilingId: string | null; earningsCallId: string | null },
+): string {
   switch (source.type) {
     case 'SEC_FILING':
-      return source.secFilingId ? `/company/${ticker}/filings/${source.secFilingId}` : `/company/${ticker}/filings`;
+      return source.secFilingId
+        ? `/company/${ticker}/filings/${source.secFilingId}`
+        : `/company/${ticker}/filings`;
     case 'EARNINGS_CALL':
-      return source.earningsCallId ? `/company/${ticker}/earnings/${source.earningsCallId}` : `/company/${ticker}/earnings`;
+      return source.earningsCallId
+        ? `/company/${ticker}/earnings/${source.earningsCallId}`
+        : `/company/${ticker}/earnings`;
     case 'RESEARCH_REPORT':
       return `/company/${ticker}/report`;
     case 'VALUATION':
-      return eventType === 'COMPS_VALUATION_CHANGE' ? `/company/${ticker}/comps` : `/company/${ticker}/valuation`;
+      return eventType === 'COMPS_VALUATION_CHANGE'
+        ? `/company/${ticker}/comps`
+        : `/company/${ticker}/valuation`;
     default:
       return `/company/${ticker}`;
   }
@@ -149,14 +188,19 @@ function buildSourceHref(ticker: string, eventType: ResearchEventType, source: {
 /** Event detail is global (any authenticated user can view it, matching
  * every other Milestone 1-10 detail page) — only `isRead` is scoped to the
  * calling `userId`. Returns null if the event doesn't exist. */
-export async function getResearchEventDetail(userId: string, eventId: string): Promise<ResearchEventDetail | null> {
+export async function getResearchEventDetail(
+  userId: string,
+  eventId: string,
+): Promise<ResearchEventDetail | null> {
   const event = await db.researchEvent.findUnique({
     where: { id: eventId },
     include: { company: true, sources: true, changes: true, impacts: true },
   });
   if (!event) return null;
 
-  const state = await db.userResearchEventState.findUnique({ where: { userId_eventId: { userId, eventId } } });
+  const state = await db.userResearchEventState.findUnique({
+    where: { userId_eventId: { userId, eventId } },
+  });
 
   return {
     id: event.id,
@@ -178,9 +222,21 @@ export async function getResearchEventDetail(userId: string, eventId: string): P
     aiQuestionsToInvestigate: (event.aiQuestionsToInvestigate as string[] | null) ?? null,
     aiConfidence: event.aiConfidence,
     aiError: event.aiError,
-    changes: event.changes.map((c) => ({ metric: c.metric, unit: c.unit, previousValue: c.previousValue, currentValue: c.currentValue, changeAbsolute: c.changeAbsolute, changePercent: c.changePercent })),
+    changes: event.changes.map((c) => ({
+      metric: c.metric,
+      unit: c.unit,
+      previousValue: c.previousValue,
+      currentValue: c.currentValue,
+      changeAbsolute: c.changeAbsolute,
+      changePercent: c.changePercent,
+    })),
     impacts: event.impacts.map((i) => ({ area: i.area, note: i.note })),
-    sources: event.sources.map((s) => ({ type: s.type, label: s.label, detail: s.detail, href: buildSourceHref(event.company.ticker, event.type, s) })),
+    sources: event.sources.map((s) => ({
+      type: s.type,
+      label: s.label,
+      detail: s.detail,
+      href: buildSourceHref(event.company.ticker, event.type, s),
+    })),
   };
 }
 
@@ -206,18 +262,33 @@ export async function markAllResearchEventsRead(userId: string): Promise<number>
   const followed = await getFollowedCompanies(userId);
   if (followed.length === 0) return 0;
 
-  const events = await db.researchEvent.findMany({ where: { companyId: { in: followed.map((f) => f.id) } }, select: { id: true } });
+  const events = await db.researchEvent.findMany({
+    where: { companyId: { in: followed.map((f) => f.id) } },
+    select: { id: true },
+  });
   const eventIds = events.map((e) => e.id);
   if (eventIds.length === 0) return 0;
 
-  const existing = await db.userResearchEventState.findMany({ where: { userId, eventId: { in: eventIds } }, select: { eventId: true } });
+  const existing = await db.userResearchEventState.findMany({
+    where: { userId, eventId: { in: eventIds } },
+    select: { eventId: true },
+  });
   const existingIds = new Set(existing.map((s) => s.eventId));
   const missingIds = eventIds.filter((id) => !existingIds.has(id));
   const now = new Date();
 
   await db.$transaction([
-    db.userResearchEventState.updateMany({ where: { userId, eventId: { in: eventIds } }, data: { isRead: true, readAt: now } }),
-    ...(missingIds.length > 0 ? [db.userResearchEventState.createMany({ data: missingIds.map((eventId) => ({ userId, eventId, isRead: true, readAt: now })) })] : []),
+    db.userResearchEventState.updateMany({
+      where: { userId, eventId: { in: eventIds } },
+      data: { isRead: true, readAt: now },
+    }),
+    ...(missingIds.length > 0
+      ? [
+          db.userResearchEventState.createMany({
+            data: missingIds.map((eventId) => ({ userId, eventId, isRead: true, readAt: now })),
+          }),
+        ]
+      : []),
   ]);
 
   return eventIds.length;
@@ -242,7 +313,10 @@ export interface CompanyTimelineEvent {
  * follows (matches every other Milestone 1-10 company sub-page). Also
  * lazily refreshes this one company's events, so viewing a company page
  * directly (without following it) still surfaces up-to-date changes. */
-export async function getCompanyTimeline(ticker: string, filters: CompanyTimelineFilters = {}): Promise<CompanyTimelineEvent[]> {
+export async function getCompanyTimeline(
+  ticker: string,
+  filters: CompanyTimelineFilters = {},
+): Promise<CompanyTimelineEvent[]> {
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
   if (!company) return [];
 
@@ -252,7 +326,16 @@ export async function getCompanyTimeline(ticker: string, filters: CompanyTimelin
   if (filters.category) where.category = filters.category;
 
   const events = await db.researchEvent.findMany({ where, orderBy: { eventDate: 'desc' } });
-  return events.map((e) => ({ id: e.id, category: e.category, type: e.type, title: e.title, description: e.description, materiality: e.materiality, confidence: e.confidence, eventDate: e.eventDate.toISOString() }));
+  return events.map((e) => ({
+    id: e.id,
+    category: e.category,
+    type: e.type,
+    title: e.title,
+    description: e.description,
+    materiality: e.materiality,
+    confidence: e.confidence,
+    eventDate: e.eventDate.toISOString(),
+  }));
 }
 
 const RECENT_CHANGES_LIMIT = 5;

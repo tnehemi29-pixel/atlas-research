@@ -63,7 +63,9 @@ describe('session', () => {
     });
 
     expect(await resolveSessionToken(token)).toBeNull();
-    expect(await db.session.findUnique({ where: { tokenHash: hashSessionToken(token) } })).toBeNull();
+    expect(
+      await db.session.findUnique({ where: { tokenHash: hashSessionToken(token) } }),
+    ).toBeNull();
 
     await db.user.delete({ where: { id: user.id } });
   });

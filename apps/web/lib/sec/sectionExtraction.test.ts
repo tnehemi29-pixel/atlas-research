@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { extractTextBlocks } from './htmlExtraction';
-import { extractEightKSections, extractTenKSections, extractTenQSections } from './sectionExtraction';
+import {
+  extractEightKSections,
+  extractTenKSections,
+  extractTenQSections,
+} from './sectionExtraction';
 import type { TextBlock } from './htmlExtraction';
 
 function textBlocks(...texts: string[]): TextBlock[] {
@@ -87,7 +91,11 @@ describe('extractTenQSections', () => {
       'No material legal proceedings.',
     );
     const sections = extractTenQSections(blocks);
-    expect(sections.map((s) => s.sectionType)).toEqual(['FINANCIAL_STATEMENTS', 'MDA', 'LEGAL_PROCEEDINGS']);
+    expect(sections.map((s) => s.sectionType)).toEqual([
+      'FINANCIAL_STATEMENTS',
+      'MDA',
+      'LEGAL_PROCEEDINGS',
+    ]);
     expect(sections[2]?.content).toBe('No material legal proceedings.');
   });
 });

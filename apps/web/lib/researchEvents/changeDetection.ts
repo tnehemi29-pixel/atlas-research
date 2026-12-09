@@ -1,5 +1,11 @@
 import type { FinancialPeriodData } from '@erp/types';
-import { fcfMargin, grossMargin, growthRate, netMargin, operatingMargin } from '@/lib/analytics/ratios';
+import {
+  fcfMargin,
+  grossMargin,
+  growthRate,
+  netMargin,
+  operatingMargin,
+} from '@/lib/analytics/ratios';
 
 /**
  * Deterministic change computation — no LLM anywhere in this file. Every
@@ -33,7 +39,10 @@ export interface MarginChange {
   changeBps: number | null;
 }
 
-export function computeMarginChangeBps(previous: number | null, current: number | null): MarginChange {
+export function computeMarginChangeBps(
+  previous: number | null,
+  current: number | null,
+): MarginChange {
   const changeBps = previous !== null && current !== null ? (current - previous) * 10000 : null;
   return { previous, current, changeBps };
 }
@@ -62,23 +71,53 @@ function periodTotalDebt(period: FinancialPeriodData): number | null {
  * is null for a company's very first tracked period — every change then
  * comes back null (never a fabricated 0%/0bps), matching
  * lib/analytics/ratios.ts's own "no prior period" convention. */
-export function computeFinancialPeriodChanges(previous: FinancialPeriodData | null, current: FinancialPeriodData): FinancialPeriodChangeSet {
-  const prevGrossMargin = previous ? grossMargin(previous.incomeStatement.grossProfit, previous.incomeStatement.revenue) : null;
-  const currGrossMargin = grossMargin(current.incomeStatement.grossProfit, current.incomeStatement.revenue);
-  const prevOperatingMargin = previous ? operatingMargin(previous.incomeStatement.operatingIncome, previous.incomeStatement.revenue) : null;
-  const currOperatingMargin = operatingMargin(current.incomeStatement.operatingIncome, current.incomeStatement.revenue);
-  const prevNetMargin = previous ? netMargin(previous.incomeStatement.netIncome, previous.incomeStatement.revenue) : null;
-  const currNetMargin = netMargin(current.incomeStatement.netIncome, current.incomeStatement.revenue);
+export function computeFinancialPeriodChanges(
+  previous: FinancialPeriodData | null,
+  current: FinancialPeriodData,
+): FinancialPeriodChangeSet {
+  const prevGrossMargin = previous
+    ? grossMargin(previous.incomeStatement.grossProfit, previous.incomeStatement.revenue)
+    : null;
+  const currGrossMargin = grossMargin(
+    current.incomeStatement.grossProfit,
+    current.incomeStatement.revenue,
+  );
+  const prevOperatingMargin = previous
+    ? operatingMargin(previous.incomeStatement.operatingIncome, previous.incomeStatement.revenue)
+    : null;
+  const currOperatingMargin = operatingMargin(
+    current.incomeStatement.operatingIncome,
+    current.incomeStatement.revenue,
+  );
+  const prevNetMargin = previous
+    ? netMargin(previous.incomeStatement.netIncome, previous.incomeStatement.revenue)
+    : null;
+  const currNetMargin = netMargin(
+    current.incomeStatement.netIncome,
+    current.incomeStatement.revenue,
+  );
 
   return {
-    revenue: computeChange(previous?.incomeStatement.revenue ?? null, current.incomeStatement.revenue),
-    dilutedEps: computeChange(previous?.incomeStatement.dilutedEps ?? null, current.incomeStatement.dilutedEps),
+    revenue: computeChange(
+      previous?.incomeStatement.revenue ?? null,
+      current.incomeStatement.revenue,
+    ),
+    dilutedEps: computeChange(
+      previous?.incomeStatement.dilutedEps ?? null,
+      current.incomeStatement.dilutedEps,
+    ),
     grossMargin: computeMarginChangeBps(prevGrossMargin, currGrossMargin),
     operatingMargin: computeMarginChangeBps(prevOperatingMargin, currOperatingMargin),
     netMargin: computeMarginChangeBps(prevNetMargin, currNetMargin),
-    freeCashFlow: computeChange(previous?.cashFlow.freeCashFlow ?? null, current.cashFlow.freeCashFlow),
+    freeCashFlow: computeChange(
+      previous?.cashFlow.freeCashFlow ?? null,
+      current.cashFlow.freeCashFlow,
+    ),
     totalDebt: computeChange(previous ? periodTotalDebt(previous) : null, periodTotalDebt(current)),
-    cash: computeChange(previous?.balanceSheet.cashAndEquivalents ?? null, current.balanceSheet.cashAndEquivalents),
+    cash: computeChange(
+      previous?.balanceSheet.cashAndEquivalents ?? null,
+      current.balanceSheet.cashAndEquivalents,
+    ),
     dilutedSharesOutstanding: computeChange(
       previous?.incomeStatement.dilutedSharesOutstanding ?? null,
       current.incomeStatement.dilutedSharesOutstanding,
@@ -89,8 +128,13 @@ export function computeFinancialPeriodChanges(previous: FinancialPeriodData | nu
 /** Free-cash-flow margin as its own bps change — kept separate from
  * computeFinancialPeriodChanges since it needs both statements' revenue and
  * isn't always requested alongside the other margins. */
-export function computeFcfMarginChangeBps(previous: FinancialPeriodData | null, current: FinancialPeriodData): MarginChange {
-  const prev = previous ? fcfMargin(previous.cashFlow.freeCashFlow, previous.incomeStatement.revenue) : null;
+export function computeFcfMarginChangeBps(
+  previous: FinancialPeriodData | null,
+  current: FinancialPeriodData,
+): MarginChange {
+  const prev = previous
+    ? fcfMargin(previous.cashFlow.freeCashFlow, previous.incomeStatement.revenue)
+    : null;
   const curr = fcfMargin(current.cashFlow.freeCashFlow, current.incomeStatement.revenue);
   return computeMarginChangeBps(prev, curr);
 }

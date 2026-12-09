@@ -7,7 +7,11 @@ import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
 import { DEFAULT_BEAR_DELTAS, DEFAULT_BULL_DELTAS } from '@/lib/valuation/scenarios';
 import type { DcfResult } from '@/lib/valuation/types';
 import { runComps } from '@/lib/comps/engine';
-import { CompsTargetNotFoundError, fetchTargetAndPeers, getPeerCandidates } from '@/lib/services/compsDataService';
+import {
+  CompsTargetNotFoundError,
+  fetchTargetAndPeers,
+  getPeerCandidates,
+} from '@/lib/services/compsDataService';
 import type { PeerSelection } from '@/lib/comps/types';
 import {
   listFilings,
@@ -18,7 +22,13 @@ import {
   getExistingAnalysis as getExistingEarningsAnalysis,
   getGuidanceObservations,
 } from '@/lib/services/earningsCallService';
-import { grossMargin, growthRate, netMargin, operatingMargin, totalDebt as sumTotalDebt } from '@/lib/analytics/ratios';
+import {
+  grossMargin,
+  growthRate,
+  netMargin,
+  operatingMargin,
+  totalDebt as sumTotalDebt,
+} from '@/lib/analytics/ratios';
 import { formatCompactCurrency, formatRatioAsPercent } from '@/lib/utils/format';
 import type {
   FinancialChangeKind,
@@ -64,7 +74,12 @@ const DEFAULT_PEER_COUNT = 6; // matches components/company/comps/CompsWorkspace
 
 function createSourceRegistry() {
   const sources: ResearchSource[] = [];
-  function add(type: ResearchSourceType, label: string, detail?: string | null, extra?: Partial<ResearchSource>): number {
+  function add(
+    type: ResearchSourceType,
+    label: string,
+    detail?: string | null,
+    extra?: Partial<ResearchSource>,
+  ): number {
     const id = sources.length + 1;
     sources.push({ id, type, label, detail: detail ?? null, ...extra });
     return id;
@@ -102,13 +117,21 @@ function buildFinancialPerformance(
   stale: boolean,
   sourceId: number,
 ): ResearchFinancialPerformance {
-  const annual = periods.filter((p) => p.periodType === 'annual').sort((a, b) => a.fiscalYear - b.fiscalYear);
+  const annual = periods
+    .filter((p) => p.periodType === 'annual')
+    .sort((a, b) => a.fiscalYear - b.fiscalYear);
 
   const metrics: ResearchFinancialMetricSeries[] = [
     buildMetricSeries(annual, 'Revenue', 'growth', (p) => p.incomeStatement.revenue),
-    buildMetricSeries(annual, 'Gross Margin', 'points', (p) => grossMargin(p.incomeStatement.grossProfit, p.incomeStatement.revenue)),
-    buildMetricSeries(annual, 'Operating Margin', 'points', (p) => operatingMargin(p.incomeStatement.operatingIncome, p.incomeStatement.revenue)),
-    buildMetricSeries(annual, 'Net Margin', 'points', (p) => netMargin(p.incomeStatement.netIncome, p.incomeStatement.revenue)),
+    buildMetricSeries(annual, 'Gross Margin', 'points', (p) =>
+      grossMargin(p.incomeStatement.grossProfit, p.incomeStatement.revenue),
+    ),
+    buildMetricSeries(annual, 'Operating Margin', 'points', (p) =>
+      operatingMargin(p.incomeStatement.operatingIncome, p.incomeStatement.revenue),
+    ),
+    buildMetricSeries(annual, 'Net Margin', 'points', (p) =>
+      netMargin(p.incomeStatement.netIncome, p.incomeStatement.revenue),
+    ),
     buildMetricSeries(annual, 'Diluted EPS', 'growth', (p) => p.incomeStatement.dilutedEps),
     buildMetricSeries(annual, 'Operating Cash Flow', 'growth', (p) => p.cashFlow.operatingCashFlow),
     buildMetricSeries(annual, 'Free Cash Flow', 'growth', (p) => p.cashFlow.freeCashFlow),
@@ -122,10 +145,16 @@ function buildFinancialPerformance(
 // never a new calculation invented for this report.
 // ---------------------------------------------------------------------------
 
-function toDcfScenario(label: ResearchDcfScenario['label'], result: DcfResult, terminalGrowthRate: number | null): ResearchDcfScenario {
+function toDcfScenario(
+  label: ResearchDcfScenario['label'],
+  result: DcfResult,
+  terminalGrowthRate: number | null,
+): ResearchDcfScenario {
   const finalYear = result.forecast[result.forecast.length - 1] ?? null;
   const terminalValueSharePct =
-    result.enterpriseValue !== null && result.enterpriseValue !== 0 && result.terminalValue.presentValue !== null
+    result.enterpriseValue !== null &&
+    result.enterpriseValue !== 0 &&
+    result.terminalValue.presentValue !== null
       ? result.terminalValue.presentValue / result.enterpriseValue
       : null;
 
@@ -146,14 +175,28 @@ function toDcfScenario(label: ResearchDcfScenario['label'], result: DcfResult, t
   };
 }
 
-function buildDcfAnalysis(periods: FinancialPeriodData[], overview: NonNullable<Awaited<ReturnType<typeof getCompanyOverview>>>, sourceId: number): ResearchDcfAnalysis {
+function buildDcfAnalysis(
+  periods: FinancialPeriodData[],
+  overview: NonNullable<Awaited<ReturnType<typeof getCompanyOverview>>>,
+  sourceId: number,
+): ResearchDcfAnalysis {
   const historicals = deriveHistoricalYears(periods);
   const marketData = buildMarketData(overview, periods);
   const assumptions = buildDefaultAssumptions(marketData);
 
   const base = runDcf({ historicals, marketData, assumptions });
-  const bear = runDcf({ historicals, marketData, assumptions, scenarioDeltas: DEFAULT_BEAR_DELTAS });
-  const bull = runDcf({ historicals, marketData, assumptions, scenarioDeltas: DEFAULT_BULL_DELTAS });
+  const bear = runDcf({
+    historicals,
+    marketData,
+    assumptions,
+    scenarioDeltas: DEFAULT_BEAR_DELTAS,
+  });
+  const bull = runDcf({
+    historicals,
+    marketData,
+    assumptions,
+    scenarioDeltas: DEFAULT_BULL_DELTAS,
+  });
 
   const terminalGrowthRate =
     assumptions.terminalValue.method === 'perpetuityGrowth'
@@ -178,7 +221,12 @@ function buildDcfAnalysis(periods: FinancialPeriodData[], overview: NonNullable<
 // the top DEFAULT_PEER_COUNT candidates the same way the comps page's UI does.
 // ---------------------------------------------------------------------------
 
-function toCompsMultiples(m: { evToRevenue: { value: number | null }; evToEbitda: { value: number | null }; evToEbit: { value: number | null }; peRatio: { value: number | null } }): ResearchCompsMultiples {
+function toCompsMultiples(m: {
+  evToRevenue: { value: number | null };
+  evToEbitda: { value: number | null };
+  evToEbit: { value: number | null };
+  peRatio: { value: number | null };
+}): ResearchCompsMultiples {
   return {
     evToRevenue: m.evToRevenue.value,
     evToEbitda: m.evToEbitda.value,
@@ -221,9 +269,16 @@ async function buildCompsAnalysisData(
         evToEbit: result.statistics.evToEbit.adjusted.median,
         peRatio: result.statistics.peRatio.adjusted.median,
       },
-      peers: result.peers.map((p) => ({ ticker: p.metrics.ticker, name: p.metrics.name, multiples: toCompsMultiples(p.multiples) })),
+      peers: result.peers.map((p) => ({
+        ticker: p.metrics.ticker,
+        name: p.metrics.name,
+        multiples: toCompsMultiples(p.multiples),
+      })),
       impliedSharePrice,
-      upsideDownside: impliedSharePrice !== null && currentPrice !== null ? growthRate(impliedSharePrice, currentPrice) : null,
+      upsideDownside:
+        impliedSharePrice !== null && currentPrice !== null
+          ? growthRate(impliedSharePrice, currentPrice)
+          : null,
     };
   } catch (error) {
     if (error instanceof CompsTargetNotFoundError) return null;
@@ -256,11 +311,19 @@ async function buildSecFilingContext(
     analysisRow && analysisRow.status === 'SUCCESS'
       ? {
           summary: analysisRow.summary,
-          keyChanges: (analysisRow.keyChanges as unknown as Array<{ description: string }>).map((i) => i.description),
+          keyChanges: (analysisRow.keyChanges as unknown as Array<{ description: string }>).map(
+            (i) => i.description,
+          ),
           risks: analysisRow.risks as unknown as Array<{ description: string; category: string }>,
-          managementCommentary: (analysisRow.managementCommentary as unknown as Array<{ description: string }>).map((i) => i.description),
-          capitalAllocation: (analysisRow.capitalAllocation as unknown as Array<{ description: string }>).map((i) => i.description),
-          accountingChanges: (analysisRow.accountingChanges as unknown as Array<{ description: string }>).map((i) => i.description),
+          managementCommentary: (
+            analysisRow.managementCommentary as unknown as Array<{ description: string }>
+          ).map((i) => i.description),
+          capitalAllocation: (
+            analysisRow.capitalAllocation as unknown as Array<{ description: string }>
+          ).map((i) => i.description),
+          accountingChanges: (
+            analysisRow.accountingChanges as unknown as Array<{ description: string }>
+          ).map((i) => i.description),
         }
       : null;
 
@@ -289,19 +352,34 @@ async function buildEarningsContext(
   const latest = calls[0];
   if (!latest) return null;
 
-  const sourceId = registry.add('EARNINGS_CALL', `Q${latest.fiscalQuarter} ${latest.fiscalYear} Earnings Call`, null, {
-    earningsCallId: latest.id,
-  });
+  const sourceId = registry.add(
+    'EARNINGS_CALL',
+    `Q${latest.fiscalQuarter} ${latest.fiscalYear} Earnings Call`,
+    null,
+    {
+      earningsCallId: latest.id,
+    },
+  );
 
   const analysisRow = await getExistingEarningsAnalysis(latest.id);
   const analysis =
     analysisRow && analysisRow.status === 'SUCCESS'
       ? {
           summary: analysisRow.summary,
-          businessTrends: analysisRow.businessTrends as unknown as Array<{ description: string; category: string }>,
+          businessTrends: analysisRow.businessTrends as unknown as Array<{
+            description: string;
+            category: string;
+          }>,
           risks: analysisRow.risks as unknown as Array<{ description: string; category: string }>,
-          capitalAllocation: analysisRow.capitalAllocation as unknown as Array<{ description: string; category: string }>,
-          managementLanguage: analysisRow.managementLanguage as unknown as Array<{ dimension: string; level: string; observation: string }>,
+          capitalAllocation: analysisRow.capitalAllocation as unknown as Array<{
+            description: string;
+            category: string;
+          }>,
+          managementLanguage: analysisRow.managementLanguage as unknown as Array<{
+            dimension: string;
+            level: string;
+            observation: string;
+          }>,
         }
       : null;
 
@@ -348,24 +426,82 @@ function buildKeyMetrics(
   };
 
   const revenue = byLabel('Revenue');
-  metrics.push({ label: 'Revenue', value: formatCompactCurrency(latestValue('Revenue')), sourceId: financialSourceId });
-  metrics.push({ label: 'Revenue Growth (YoY)', value: formatRatioAsPercent(revenue?.latestYoyChange ?? null), sourceId: financialSourceId });
-  metrics.push({ label: 'Gross Margin', value: formatRatioAsPercent(latestValue('Gross Margin')), sourceId: financialSourceId });
-  metrics.push({ label: 'Operating Margin', value: formatRatioAsPercent(latestValue('Operating Margin')), sourceId: financialSourceId });
-  metrics.push({ label: 'Free Cash Flow', value: formatCompactCurrency(latestValue('Free Cash Flow')), sourceId: financialSourceId });
-  metrics.push({ label: 'Market Capitalization', value: formatCompactCurrency(companyOverview.marketCap), sourceId: null });
-  metrics.push({ label: 'Enterprise Value', value: formatCompactCurrency(companyOverview.enterpriseValue), sourceId: null });
+  metrics.push({
+    label: 'Revenue',
+    value: formatCompactCurrency(latestValue('Revenue')),
+    sourceId: financialSourceId,
+  });
+  metrics.push({
+    label: 'Revenue Growth (YoY)',
+    value: formatRatioAsPercent(revenue?.latestYoyChange ?? null),
+    sourceId: financialSourceId,
+  });
+  metrics.push({
+    label: 'Gross Margin',
+    value: formatRatioAsPercent(latestValue('Gross Margin')),
+    sourceId: financialSourceId,
+  });
+  metrics.push({
+    label: 'Operating Margin',
+    value: formatRatioAsPercent(latestValue('Operating Margin')),
+    sourceId: financialSourceId,
+  });
+  metrics.push({
+    label: 'Free Cash Flow',
+    value: formatCompactCurrency(latestValue('Free Cash Flow')),
+    sourceId: financialSourceId,
+  });
+  metrics.push({
+    label: 'Market Capitalization',
+    value: formatCompactCurrency(companyOverview.marketCap),
+    sourceId: null,
+  });
+  metrics.push({
+    label: 'Enterprise Value',
+    value: formatCompactCurrency(companyOverview.enterpriseValue),
+    sourceId: null,
+  });
 
   const base = dcf?.scenarios.find((s) => s.label === 'Base') ?? null;
   if (base) {
-    metrics.push({ label: 'DCF Implied Share Price (Base)', value: formatCompactCurrency(base.impliedSharePrice), sourceId: dcf!.sourceId });
-    metrics.push({ label: 'DCF Upside / Downside (Base)', value: formatRatioAsPercent(base.upsideDownside), sourceId: dcf!.sourceId });
+    metrics.push({
+      label: 'DCF Implied Share Price (Base)',
+      value: formatCompactCurrency(base.impliedSharePrice),
+      sourceId: dcf!.sourceId,
+    });
+    metrics.push({
+      label: 'DCF Upside / Downside (Base)',
+      value: formatRatioAsPercent(base.upsideDownside),
+      sourceId: dcf!.sourceId,
+    });
   }
   if (comps) {
-    metrics.push({ label: 'Comps Implied Share Price', value: formatCompactCurrency(comps.impliedSharePrice), sourceId: comps.sourceId });
-    metrics.push({ label: 'Comps Upside / Downside', value: formatRatioAsPercent(comps.upsideDownside), sourceId: comps.sourceId });
-    metrics.push({ label: 'EV / EBITDA (Target)', value: comps.targetMultiples.evToEbitda !== null ? `${comps.targetMultiples.evToEbitda.toFixed(1)}x` : '—', sourceId: comps.sourceId });
-    metrics.push({ label: 'P/E (Target)', value: comps.targetMultiples.peRatio !== null ? `${comps.targetMultiples.peRatio.toFixed(1)}x` : '—', sourceId: comps.sourceId });
+    metrics.push({
+      label: 'Comps Implied Share Price',
+      value: formatCompactCurrency(comps.impliedSharePrice),
+      sourceId: comps.sourceId,
+    });
+    metrics.push({
+      label: 'Comps Upside / Downside',
+      value: formatRatioAsPercent(comps.upsideDownside),
+      sourceId: comps.sourceId,
+    });
+    metrics.push({
+      label: 'EV / EBITDA (Target)',
+      value:
+        comps.targetMultiples.evToEbitda !== null
+          ? `${comps.targetMultiples.evToEbitda.toFixed(1)}x`
+          : '—',
+      sourceId: comps.sourceId,
+    });
+    metrics.push({
+      label: 'P/E (Target)',
+      value:
+        comps.targetMultiples.peRatio !== null
+          ? `${comps.targetMultiples.peRatio.toFixed(1)}x`
+          : '—',
+      sourceId: comps.sourceId,
+    });
   }
 
   return metrics;
@@ -389,27 +525,42 @@ export async function aggregateResearchContext(rawTicker: string): Promise<Resea
     financials = await getFinancials(ticker, 'annual');
   } catch (error) {
     if (error instanceof CompanyNotFoundError) {
-      throw new ResearchCompanyNotFoundError(`SEC EDGAR has no filer registered for ticker "${ticker}".`);
+      throw new ResearchCompanyNotFoundError(
+        `SEC EDGAR has no filer registered for ticker "${ticker}".`,
+      );
     }
     throw error;
   }
 
   const registry = createSourceRegistry();
   const periods = financials.periods;
-  const latestPeriod = [...periods].filter((p) => p.periodType === 'annual').sort((a, b) => b.fiscalYear - a.fiscalYear)[0] ?? null;
+  const latestPeriod =
+    [...periods]
+      .filter((p) => p.periodType === 'annual')
+      .sort((a, b) => b.fiscalYear - a.fiscalYear)[0] ?? null;
 
   const financialSourceId = registry.add(
     'FINANCIAL_STATEMENT',
     'Atlas normalized financial statements (SEC EDGAR)',
     financials.dataAsOf ? `Data as of ${financials.dataAsOf.slice(0, 10)}` : null,
   );
-  const financialPerformance = buildFinancialPerformance(periods, financials.dataAsOf, financials.stale, financialSourceId);
-  if (financials.stale) warnings.push('Financial statement data is a stale cached snapshot — a live refresh failed.');
+  const financialPerformance = buildFinancialPerformance(
+    periods,
+    financials.dataAsOf,
+    financials.stale,
+    financialSourceId,
+  );
+  if (financials.stale)
+    warnings.push('Financial statement data is a stale cached snapshot — a live refresh failed.');
 
-  const debt = latestPeriod ? sumTotalDebt(latestPeriod.balanceSheet.shortTermDebt, latestPeriod.balanceSheet.longTermDebt) : null;
+  const debt = latestPeriod
+    ? sumTotalDebt(latestPeriod.balanceSheet.shortTermDebt, latestPeriod.balanceSheet.longTermDebt)
+    : null;
   const cash = latestPeriod?.balanceSheet.cashAndEquivalents ?? null;
   const enterpriseValue =
-    overview.marketCap !== null && debt !== null && cash !== null ? overview.marketCap + debt - cash : null;
+    overview.marketCap !== null && debt !== null && cash !== null
+      ? overview.marketCap + debt - cash
+      : null;
 
   const companyOverview: ResearchContext['companyOverview'] = {
     ticker: overview.ticker,
@@ -426,14 +577,22 @@ export async function aggregateResearchContext(rawTicker: string): Promise<Resea
     yearLow: overview.yearLow,
     quoteStale: overview.stale,
   };
-  if (overview.stale) warnings.push('Market quote data is a stale cached snapshot — a live refresh failed.');
+  if (overview.stale)
+    warnings.push('Market quote data is a stale cached snapshot — a live refresh failed.');
 
   let dcfAnalysis: ResearchDcfAnalysis | null = null;
   if (periods.some((p) => p.periodType === 'annual')) {
-    const dcfSourceId = registry.add('DCF_MODEL', 'Atlas DCF Model', 'Base/Bear/Bull scenarios, default assumptions');
+    const dcfSourceId = registry.add(
+      'DCF_MODEL',
+      'Atlas DCF Model',
+      'Base/Bear/Bull scenarios, default assumptions',
+    );
     dcfAnalysis = buildDcfAnalysis(periods, overview, dcfSourceId);
     const base = dcfAnalysis.scenarios.find((s) => s.label === 'Base');
-    if (base && !base.isValid) warnings.push('The DCF model could not fully resolve — see DCF Analysis for the specific blocking inputs.');
+    if (base && !base.isValid)
+      warnings.push(
+        'The DCF model could not fully resolve — see DCF Analysis for the specific blocking inputs.',
+      );
   } else {
     warnings.push('Insufficient historical financial data to run the DCF model.');
   }
@@ -442,7 +601,11 @@ export async function aggregateResearchContext(rawTicker: string): Promise<Resea
   try {
     const compsData = await buildCompsAnalysisData(ticker);
     if (compsData) {
-      const compsSourceId = registry.add('COMPS_MODEL', 'Atlas Comparable Company Analysis', `Top ${DEFAULT_PEER_COUNT} peers by similarity score`);
+      const compsSourceId = registry.add(
+        'COMPS_MODEL',
+        'Atlas Comparable Company Analysis',
+        `Top ${DEFAULT_PEER_COUNT} peers by similarity score`,
+      );
       compsAnalysis = { ...compsData, sourceId: compsSourceId };
     } else {
       warnings.push('No comparable-company peers could be identified for this ticker.');
@@ -455,7 +618,10 @@ export async function aggregateResearchContext(rawTicker: string): Promise<Resea
   try {
     secFilingContext = await buildSecFilingContext(ticker, registry);
     if (!secFilingContext) warnings.push('No SEC filings were found for this ticker.');
-    else if (!secFilingContext.analysis) warnings.push('The latest SEC filing has not yet had an AI analysis generated — see SEC Filings for this company.');
+    else if (!secFilingContext.analysis)
+      warnings.push(
+        'The latest SEC filing has not yet had an AI analysis generated — see SEC Filings for this company.',
+      );
   } catch {
     warnings.push('SEC filing data is temporarily unavailable.');
   }
@@ -464,12 +630,21 @@ export async function aggregateResearchContext(rawTicker: string): Promise<Resea
   try {
     earningsContext = await buildEarningsContext(ticker, registry);
     if (!earningsContext) warnings.push('No earnings calls were found for this ticker.');
-    else if (!earningsContext.analysis) warnings.push('The latest earnings call has not yet had an AI analysis generated — see Earnings Calls for this company.');
+    else if (!earningsContext.analysis)
+      warnings.push(
+        'The latest earnings call has not yet had an AI analysis generated — see Earnings Calls for this company.',
+      );
   } catch {
     warnings.push('Earnings-call data is temporarily unavailable.');
   }
 
-  const keyMetrics = buildKeyMetrics(financialPerformance, companyOverview, dcfAnalysis, compsAnalysis, financialSourceId);
+  const keyMetrics = buildKeyMetrics(
+    financialPerformance,
+    companyOverview,
+    dcfAnalysis,
+    compsAnalysis,
+    financialSourceId,
+  );
 
   return {
     ticker,

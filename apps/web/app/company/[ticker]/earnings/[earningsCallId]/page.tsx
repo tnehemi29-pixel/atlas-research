@@ -85,12 +85,17 @@ export default async function EarningsCallDetailPage({ params }: EarningsCallDet
         model: existingAnalysis.model,
         error: existingAnalysis.error,
         summary: existingAnalysis.summary,
-        businessTrends: existingAnalysis.businessTrends as unknown as EarningsAnalysisResponse['businessTrends'],
-        managementCommentary: existingAnalysis.managementCommentary as unknown as EarningsAnalysisResponse['managementCommentary'],
+        businessTrends:
+          existingAnalysis.businessTrends as unknown as EarningsAnalysisResponse['businessTrends'],
+        managementCommentary:
+          existingAnalysis.managementCommentary as unknown as EarningsAnalysisResponse['managementCommentary'],
         risks: existingAnalysis.risks as unknown as EarningsAnalysisResponse['risks'],
-        capitalAllocation: existingAnalysis.capitalAllocation as unknown as EarningsAnalysisResponse['capitalAllocation'],
-        analystTopics: existingAnalysis.analystTopics as unknown as EarningsAnalysisResponse['analystTopics'],
-        managementLanguage: existingAnalysis.managementLanguage as unknown as EarningsAnalysisResponse['managementLanguage'],
+        capitalAllocation:
+          existingAnalysis.capitalAllocation as unknown as EarningsAnalysisResponse['capitalAllocation'],
+        analystTopics:
+          existingAnalysis.analystTopics as unknown as EarningsAnalysisResponse['analystTopics'],
+        managementLanguage:
+          existingAnalysis.managementLanguage as unknown as EarningsAnalysisResponse['managementLanguage'],
         inputTokens: existingAnalysis.inputTokens,
         outputTokens: existingAnalysis.outputTokens,
         generatedAt: existingAnalysis.generatedAt.toISOString(),
@@ -118,9 +123,17 @@ export default async function EarningsCallDetailPage({ params }: EarningsCallDet
   }));
 
   const exchanges = separateQaExchanges(
-    segments.map((s) => ({ section: s.section, speakerName: s.speakerName, speakerRole: s.speakerRole, speakerType: s.speakerType, text: s.text, anchor: s.anchor })),
+    segments.map((s) => ({
+      section: s.section,
+      speakerName: s.speakerName,
+      speakerRole: s.speakerRole,
+      speakerType: s.speakerType,
+      text: s.text,
+      anchor: s.anchor,
+    })),
   );
-  const analystTopics = (existingAnalysis?.analystTopics as unknown as AnalystTopicItem[] | undefined) ?? null;
+  const analystTopics =
+    (existingAnalysis?.analystTopics as unknown as AnalystTopicItem[] | undefined) ?? null;
   const topicCounts = new Map<string, number>();
   for (const item of analystTopics ?? []) {
     topicCounts.set(item.topic, (topicCounts.get(item.topic) ?? 0) + 1);
@@ -133,10 +146,16 @@ export default async function EarningsCallDetailPage({ params }: EarningsCallDet
 
   const previousCallRow = await findPreviousEarningsCall(call);
   const previousCall = previousCallRow
-    ? { id: previousCallRow.id, fiscalYear: previousCallRow.fiscalYear, fiscalQuarter: previousCallRow.fiscalQuarter }
+    ? {
+        id: previousCallRow.id,
+        fiscalYear: previousCallRow.fiscalYear,
+        fiscalQuarter: previousCallRow.fiscalQuarter,
+      }
     : null;
 
-  const existingComparison = previousCallRow ? await getExistingComparison(call.id, previousCallRow.id) : null;
+  const existingComparison = previousCallRow
+    ? await getExistingComparison(call.id, previousCallRow.id)
+    : null;
   const initialComparison: EarningsComparisonResponse | null = existingComparison
     ? {
         id: existingComparison.id,
@@ -145,18 +164,26 @@ export default async function EarningsCallDetailPage({ params }: EarningsCallDet
         status: existingComparison.status,
         model: existingComparison.model,
         error: existingComparison.error,
-        financialChanges: existingComparison.financialChanges as unknown as EarningsComparisonResponse['financialChanges'],
-        languageChanges: existingComparison.languageChanges as unknown as EarningsComparisonResponse['languageChanges'],
-        toneComparison: existingComparison.toneComparison as unknown as EarningsComparisonResponse['toneComparison'],
-        guidanceSummary: existingComparison.guidanceSummary as unknown as EarningsComparisonResponse['guidanceSummary'],
+        financialChanges:
+          existingComparison.financialChanges as unknown as EarningsComparisonResponse['financialChanges'],
+        languageChanges:
+          existingComparison.languageChanges as unknown as EarningsComparisonResponse['languageChanges'],
+        toneComparison:
+          existingComparison.toneComparison as unknown as EarningsComparisonResponse['toneComparison'],
+        guidanceSummary:
+          existingComparison.guidanceSummary as unknown as EarningsComparisonResponse['guidanceSummary'],
         generatedAt: existingComparison.generatedAt.toISOString(),
       }
     : null;
 
   const matchingFilingRow = await findMatchingSecFiling(call.companyId, call);
-  const matchingFiling = matchingFilingRow ? { id: matchingFilingRow.id, formType: matchingFilingRow.formType, ticker } : null;
+  const matchingFiling = matchingFilingRow
+    ? { id: matchingFilingRow.id, formType: matchingFilingRow.formType, ticker }
+    : null;
 
-  const existingFilingComparison = matchingFilingRow ? await getExistingFilingComparison(call.id, matchingFilingRow.id) : null;
+  const existingFilingComparison = matchingFilingRow
+    ? await getExistingFilingComparison(call.id, matchingFilingRow.id)
+    : null;
   const initialFilingComparison: EarningsFilingComparisonResponse | null = existingFilingComparison
     ? {
         id: existingFilingComparison.id,
@@ -165,9 +192,12 @@ export default async function EarningsCallDetailPage({ params }: EarningsCallDet
         status: existingFilingComparison.status,
         model: existingFilingComparison.model,
         error: existingFilingComparison.error,
-        alignments: existingFilingComparison.alignments as unknown as EarningsFilingComparisonResponse['alignments'],
-        newInCall: existingFilingComparison.newInCall as unknown as EarningsFilingComparisonResponse['newInCall'],
-        onlyInFiling: existingFilingComparison.onlyInFiling as unknown as EarningsFilingComparisonResponse['onlyInFiling'],
+        alignments:
+          existingFilingComparison.alignments as unknown as EarningsFilingComparisonResponse['alignments'],
+        newInCall:
+          existingFilingComparison.newInCall as unknown as EarningsFilingComparisonResponse['newInCall'],
+        onlyInFiling:
+          existingFilingComparison.onlyInFiling as unknown as EarningsFilingComparisonResponse['onlyInFiling'],
         riskEmphasisDifferences:
           existingFilingComparison.riskEmphasisDifferences as unknown as EarningsFilingComparisonResponse['riskEmphasisDifferences'],
         guidanceDifferences:

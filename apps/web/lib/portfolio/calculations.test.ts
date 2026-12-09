@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { costBasisOf, marketValue, portfolioWeight, unrealizedGainLoss, unrealizedReturn, weightedAverage } from './calculations';
+import {
+  costBasisOf,
+  marketValue,
+  portfolioWeight,
+  unrealizedGainLoss,
+  unrealizedReturn,
+  weightedAverage,
+} from './calculations';
 
 describe('marketValue', () => {
   it('multiplies shares by current price', () => {
@@ -104,7 +111,12 @@ describe('weightedAverage', () => {
   });
 
   it('returns null when no item has both a value and a positive weight', () => {
-    expect(weightedAverage([{ value: null, weight: 0.5 }, { value: 0.1, weight: null }])).toBeNull();
+    expect(
+      weightedAverage([
+        { value: null, weight: 0.5 },
+        { value: 0.1, weight: null },
+      ]),
+    ).toBeNull();
     expect(weightedAverage([])).toBeNull();
   });
 });

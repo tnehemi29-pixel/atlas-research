@@ -43,7 +43,12 @@ export async function runStructuredAnalysis<T>(
 
   const firstParsed = request.zodSchema.safeParse(first.data);
   if (firstParsed.success) {
-    return { payload: firstParsed.data, model: first.model, inputTokens: first.inputTokens, outputTokens: first.outputTokens };
+    return {
+      payload: firstParsed.data,
+      model: first.model,
+      inputTokens: first.inputTokens,
+      outputTokens: first.outputTokens,
+    };
   }
 
   // One corrective retry, telling the model exactly what was invalid — a
@@ -62,7 +67,9 @@ export async function runStructuredAnalysis<T>(
 
   const secondParsed = request.zodSchema.safeParse(second.data);
   if (!secondParsed.success) {
-    throw new AiRequestError(`AI response failed schema validation twice: ${secondParsed.error.message}`);
+    throw new AiRequestError(
+      `AI response failed schema validation twice: ${secondParsed.error.message}`,
+    );
   }
 
   return {

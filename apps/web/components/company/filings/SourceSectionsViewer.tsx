@@ -40,12 +40,17 @@ interface SourceSectionsViewerProps {
   defaultOpenAnchor?: string;
 }
 
-export function SourceSectionsViewer({ sections, highlightQuery = '', defaultOpenAnchor }: SourceSectionsViewerProps) {
+export function SourceSectionsViewer({
+  sections,
+  highlightQuery = '',
+  defaultOpenAnchor,
+}: SourceSectionsViewerProps) {
   if (sections.length === 0) {
     return (
       <p className="text-ink/50 text-sm">
-        No sections were extracted from this filing — this can happen for an unsupported filing type, or when the
-        document&apos;s structure couldn&apos;t be reliably parsed. Use the original filing link above.
+        No sections were extracted from this filing — this can happen for an unsupported filing
+        type, or when the document&apos;s structure couldn&apos;t be reliably parsed. Use the
+        original filing link above.
       </p>
     );
   }
@@ -61,7 +66,9 @@ export function SourceSectionsViewer({ sections, highlightQuery = '', defaultOpe
         >
           <summary className="text-ink cursor-pointer text-sm font-semibold">
             {section.title}
-            <span className="text-ink/40 ml-2 text-xs font-normal">({section.charCount.toLocaleString()} characters)</span>
+            <span className="text-ink/40 ml-2 text-xs font-normal">
+              ({section.charCount.toLocaleString()} characters)
+            </span>
           </summary>
           <div className="text-ink/70 mt-3 whitespace-pre-wrap text-sm leading-relaxed">
             {highlightText(section.content, highlightQuery)}

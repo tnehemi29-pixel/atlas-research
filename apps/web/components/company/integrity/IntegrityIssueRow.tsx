@@ -1,7 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { acknowledgeIntegrityIssue, ignoreIntegrityIssue, resolveIntegrityIssue, type IntegrityIssueResponse } from '@/lib/api/integrity';
+import {
+  acknowledgeIntegrityIssue,
+  ignoreIntegrityIssue,
+  resolveIntegrityIssue,
+  type IntegrityIssueResponse,
+} from '@/lib/api/integrity';
 import { ApiError } from '@/lib/api/companies';
 import { ISSUE_SEVERITY_STYLE } from '@/lib/utils/integrityDisplay';
 import { formatUpdatedAt } from '@/lib/utils/format';
@@ -15,7 +20,13 @@ type Action = 'resolve' | 'ignore' | null;
  * convention (see ReviewWorkflowPanel). Financial/model/contradiction/thesis
  * issues are never auto-resolved server-side (spec section 22) — these
  * buttons are always an explicit human action. */
-export function IntegrityIssueRow({ issue, onChanged }: { issue: IntegrityIssueResponse; onChanged: () => Promise<void> }) {
+export function IntegrityIssueRow({
+  issue,
+  onChanged,
+}: {
+  issue: IntegrityIssueResponse;
+  onChanged: () => Promise<void>;
+}) {
   const [pendingAction, setPendingAction] = useState<Action>(null);
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -56,15 +67,25 @@ export function IntegrityIssueRow({ issue, onChanged }: { issue: IntegrityIssueR
   return (
     <li className="border-ink/10 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ISSUE_SEVERITY_STYLE[issue.severity]}`}>{issue.severity}</span>
-        <span className="text-ink/40 bg-black/5 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">{issue.status}</span>
+        <span
+          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ISSUE_SEVERITY_STYLE[issue.severity]}`}
+        >
+          {issue.severity}
+        </span>
+        <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+          {issue.status}
+        </span>
         <span className="text-ink/40 text-xs">{formatUpdatedAt(issue.detectedAt)}</span>
       </div>
       <p className="text-ink mt-1.5 text-sm">{issue.description}</p>
       <p className="text-ink/40 mt-0.5 text-xs">Source: {issue.source}</p>
 
-      {issue.status === 'RESOLVED' && issue.resolution && <p className="text-ink/60 mt-1.5 text-xs">Resolved: {issue.resolution}</p>}
-      {issue.status === 'IGNORED' && issue.ignoreReason && <p className="text-ink/60 mt-1.5 text-xs">Ignored: {issue.ignoreReason}</p>}
+      {issue.status === 'RESOLVED' && issue.resolution && (
+        <p className="text-ink/60 mt-1.5 text-xs">Resolved: {issue.resolution}</p>
+      )}
+      {issue.status === 'IGNORED' && issue.ignoreReason && (
+        <p className="text-ink/60 mt-1.5 text-xs">Ignored: {issue.ignoreReason}</p>
+      )}
 
       {isOpenOrAcked && (
         <div className="mt-2">
@@ -74,12 +95,25 @@ export function IntegrityIssueRow({ issue, onChanged }: { issue: IntegrityIssueR
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={2}
-                placeholder={pendingAction === 'resolve' ? 'Describe how this was resolved…' : 'Reason for ignoring this issue…'}
+                placeholder={
+                  pendingAction === 'resolve'
+                    ? 'Describe how this was resolved…'
+                    : 'Reason for ignoring this issue…'
+                }
                 className="border-ink/15 bg-paper text-ink w-full rounded-lg border px-2 py-1.5 text-sm"
               />
               <div className="flex gap-2">
-                <button type="button" onClick={handleSubmit} disabled={submitting || text.trim().length === 0} className="bg-accent rounded-lg px-3 py-1 text-xs font-medium text-white disabled:opacity-50">
-                  {submitting ? 'Submitting…' : pendingAction === 'resolve' ? 'Confirm Resolve' : 'Confirm Ignore'}
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={submitting || text.trim().length === 0}
+                  className="bg-accent rounded-lg px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+                >
+                  {submitting
+                    ? 'Submitting…'
+                    : pendingAction === 'resolve'
+                      ? 'Confirm Resolve'
+                      : 'Confirm Ignore'}
                 </button>
                 <button
                   type="button"
@@ -97,14 +131,27 @@ export function IntegrityIssueRow({ issue, onChanged }: { issue: IntegrityIssueR
           ) : (
             <div className="flex flex-wrap gap-2">
               {issue.status === 'OPEN' && (
-                <button type="button" onClick={handleAcknowledge} disabled={submitting} className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={handleAcknowledge}
+                  disabled={submitting}
+                  className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium disabled:opacity-50"
+                >
                   Acknowledge
                 </button>
               )}
-              <button type="button" onClick={() => setPendingAction('resolve')} className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setPendingAction('resolve')}
+                className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium"
+              >
                 Resolve…
               </button>
-              <button type="button" onClick={() => setPendingAction('ignore')} className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setPendingAction('ignore')}
+                className="border-ink/15 rounded-lg border px-3 py-1 text-xs font-medium"
+              >
                 Ignore…
               </button>
             </div>

@@ -1,8 +1,18 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
-import { createWorkspace, addWorkspaceMember, WorkspaceForbiddenError, WorkspaceNotFoundError } from './workspaceService';
-import { assignCompanyCoverage, InvalidCompanyCoverageInputError, listCompanyCoverage, removeCompanyCoverage } from './companyCoverageService';
+import {
+  createWorkspace,
+  addWorkspaceMember,
+  WorkspaceForbiddenError,
+  WorkspaceNotFoundError,
+} from './workspaceService';
+import {
+  assignCompanyCoverage,
+  InvalidCompanyCoverageInputError,
+  listCompanyCoverage,
+  removeCompanyCoverage,
+} from './companyCoverageService';
 
 const TEST_EMAIL = 'zz-coverage-service-test@example.com';
 const TICKER = 'ZZCOV1';
@@ -46,13 +56,17 @@ describe('companyCoverageService', () => {
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
     await db.company.create({ data: { ticker: TICKER, name: 'Coverage Test Co.' } });
 
-    await expect(assignCompanyCoverage(analyst.id, workspace.id, TICKER, analyst.id)).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      assignCompanyCoverage(analyst.id, workspace.id, TICKER, analyst.id),
+    ).rejects.toThrow(WorkspaceForbiddenError);
   });
 
   it('rejects assigning coverage to a non-existent ticker, never creating a phantom company', async () => {
     const owner = await makeUser('phantom-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Coverage Phantom Test' });
-    await expect(assignCompanyCoverage(owner.id, workspace.id, TICKER, owner.id)).rejects.toThrow(InvalidCompanyCoverageInputError);
+    await expect(assignCompanyCoverage(owner.id, workspace.id, TICKER, owner.id)).rejects.toThrow(
+      InvalidCompanyCoverageInputError,
+    );
     expect(await db.company.findUnique({ where: { ticker: TICKER } })).toBeNull();
   });
 
@@ -62,7 +76,9 @@ describe('companyCoverageService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Coverage Nonmember Test' });
     await db.company.create({ data: { ticker: TICKER, name: 'Coverage Test Co.' } });
 
-    await expect(assignCompanyCoverage(owner.id, workspace.id, TICKER, outsider.id)).rejects.toThrow(WorkspaceNotFoundError);
+    await expect(
+      assignCompanyCoverage(owner.id, workspace.id, TICKER, outsider.id),
+    ).rejects.toThrow(WorkspaceNotFoundError);
   });
 
   it('reassigning coverage updates the existing row rather than creating a second one', async () => {

@@ -37,7 +37,9 @@ export function segmentByYear(observations: DatedReturn[]): SegmentResult[] {
     values.push(o.returnPct);
     byYear.set(year, values);
   }
-  return [...byYear.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([segment, values]) => ({ segment, stats: summarizeDistribution(values) }));
+  return [...byYear.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([segment, values]) => ({ segment, stats: summarizeDistribution(values) }));
 }
 
 /** Segments by market-cap bucket. Observations with an unknown (`null` or
@@ -47,7 +49,10 @@ export function segmentByMarketCapBucket(observations: DatedReturn[]): SegmentRe
   return MARKET_CAP_BUCKETS.map((bucket, i) => {
     const minMarketCap = i === 0 ? 0 : MARKET_CAP_BUCKETS[i - 1]!.maxMarketCap;
     const values = observations
-      .filter((o) => o.marketCap != null && o.marketCap > minMarketCap && o.marketCap <= bucket.maxMarketCap)
+      .filter(
+        (o) =>
+          o.marketCap != null && o.marketCap > minMarketCap && o.marketCap <= bucket.maxMarketCap,
+      )
       .map((o) => o.returnPct);
     return { segment: bucket.label, stats: summarizeDistribution(values) };
   });

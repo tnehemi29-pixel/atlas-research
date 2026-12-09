@@ -39,7 +39,9 @@ describe('researchProjectService', () => {
     const owner = await makeUser('create-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Project Test WS' });
 
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Cloud Software Sector Review' });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Cloud Software Sector Review',
+    });
     expect(project.status).toBe('PLANNED');
     expect(project.ownerUserId).toBe(owner.id);
   });
@@ -50,7 +52,9 @@ describe('researchProjectService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Viewer Project Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
 
-    await expect(createResearchProject(viewer.id, workspace.id, { name: 'Should Fail' })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      createResearchProject(viewer.id, workspace.id, { name: 'Should Fail' }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
   });
 
   it('a project id from another workspace 404s, never leaking cross-workspace existence', async () => {
@@ -58,17 +62,25 @@ describe('researchProjectService', () => {
     const ownerB = await makeUser('cross-b');
     const workspaceA = await createWorkspace(ownerA.id, { name: 'Cross Workspace A' });
     const workspaceB = await createWorkspace(ownerB.id, { name: 'Cross Workspace B' });
-    const projectInA = await createResearchProject(ownerA.id, workspaceA.id, { name: 'A Only Project' });
+    const projectInA = await createResearchProject(ownerA.id, workspaceA.id, {
+      name: 'A Only Project',
+    });
 
-    await expect(getResearchProjectDetail(ownerB.id, workspaceB.id, projectInA.id)).rejects.toThrow(ResearchProjectNotFoundError);
+    await expect(getResearchProjectDetail(ownerB.id, workspaceB.id, projectInA.id)).rejects.toThrow(
+      ResearchProjectNotFoundError,
+    );
   });
 
   it('updateResearchProject requires ANALYST+ and updates status', async () => {
     const owner = await makeUser('update-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Update Project Test' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Semiconductor Industry Research' });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Semiconductor Industry Research',
+    });
 
-    const updated = await updateResearchProject(owner.id, workspace.id, project.id, { status: 'ACTIVE' });
+    const updated = await updateResearchProject(owner.id, workspace.id, project.id, {
+      status: 'ACTIVE',
+    });
     expect(updated.status).toBe('ACTIVE');
   });
 
@@ -76,7 +88,10 @@ describe('researchProjectService', () => {
     const owner = await makeUser('list-owner');
     const workspace = await createWorkspace(owner.id, { name: 'List Project Test' });
     await createResearchProject(owner.id, workspace.id, { name: 'Planned One' });
-    const active = await createResearchProject(owner.id, workspace.id, { name: 'Active One', status: 'ACTIVE' });
+    const active = await createResearchProject(owner.id, workspace.id, {
+      name: 'Active One',
+      status: 'ACTIVE',
+    });
 
     const activeOnly = await listResearchProjects(owner.id, workspace.id, { status: 'ACTIVE' });
     expect(activeOnly).toHaveLength(1);
@@ -87,9 +102,13 @@ describe('researchProjectService', () => {
     const owner = await makeUser('member-owner');
     const outsider = await makeUser('member-outsider');
     const workspace = await createWorkspace(owner.id, { name: 'Member Project Test' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Member Test Project' });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Member Test Project',
+    });
 
-    await expect(addResearchProjectMember(owner.id, workspace.id, project.id, outsider.id)).rejects.toThrow(WorkspaceNotFoundError);
+    await expect(
+      addResearchProjectMember(owner.id, workspace.id, project.id, outsider.id),
+    ).rejects.toThrow(WorkspaceNotFoundError);
 
     const analyst = await makeUser('member-analyst');
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
@@ -106,9 +125,13 @@ describe('researchProjectService', () => {
   it('addResearchProjectCompany looks up a real ticker and never creates a phantom company', async () => {
     const owner = await makeUser('company-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Company Project Test' });
-    const project = await createResearchProject(owner.id, workspace.id, { name: 'Company Test Project' });
+    const project = await createResearchProject(owner.id, workspace.id, {
+      name: 'Company Test Project',
+    });
 
-    await expect(addResearchProjectCompany(owner.id, workspace.id, project.id, TICKER)).rejects.toThrow(InvalidResearchProjectInputError);
+    await expect(
+      addResearchProjectCompany(owner.id, workspace.id, project.id, TICKER),
+    ).rejects.toThrow(InvalidResearchProjectInputError);
 
     await db.company.create({ data: { ticker: TICKER, name: 'Coverage Test Co.' } });
     await addResearchProjectCompany(owner.id, workspace.id, project.id, TICKER);
@@ -116,7 +139,12 @@ describe('researchProjectService', () => {
     const detail = await getResearchProjectDetail(owner.id, workspace.id, project.id);
     expect(detail.companies.some((c) => c.company.ticker === TICKER)).toBe(true);
 
-    await removeResearchProjectCompany(owner.id, workspace.id, project.id, detail.companies[0]!.company.id);
+    await removeResearchProjectCompany(
+      owner.id,
+      workspace.id,
+      project.id,
+      detail.companies[0]!.company.id,
+    );
     const afterRemoval = await getResearchProjectDetail(owner.id, workspace.id, project.id);
     expect(afterRemoval.companies).toHaveLength(0);
   });

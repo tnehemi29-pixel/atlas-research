@@ -10,56 +10,92 @@ import {
 
 describe('checkBalanceSheetReconciliation', () => {
   it('passes when Assets = Liabilities + Equity exactly', () => {
-    const result = checkBalanceSheetReconciliation({ totalAssets: 500_000_000, totalLiabilities: 300_000_000, stockholdersEquity: 200_000_000 });
+    const result = checkBalanceSheetReconciliation({
+      totalAssets: 500_000_000,
+      totalLiabilities: 300_000_000,
+      stockholdersEquity: 200_000_000,
+    });
     expect(result.checkable).toBe(true);
     expect(result.passed).toBe(true);
   });
 
   it('passes within the tolerance floor for small rounding differences', () => {
-    const result = checkBalanceSheetReconciliation({ totalAssets: 500_000_500, totalLiabilities: 300_000_000, stockholdersEquity: 200_000_000 });
+    const result = checkBalanceSheetReconciliation({
+      totalAssets: 500_000_500,
+      totalLiabilities: 300_000_000,
+      stockholdersEquity: 200_000_000,
+    });
     expect(result.passed).toBe(true);
   });
 
   it('fails when assets materially do not equal liabilities + equity', () => {
-    const result = checkBalanceSheetReconciliation({ totalAssets: 550_000_000, totalLiabilities: 300_000_000, stockholdersEquity: 200_000_000 });
+    const result = checkBalanceSheetReconciliation({
+      totalAssets: 550_000_000,
+      totalLiabilities: 300_000_000,
+      stockholdersEquity: 200_000_000,
+    });
     expect(result.checkable).toBe(true);
     expect(result.passed).toBe(false);
     expect(result.differenceAbsolute).toBe(50_000_000);
   });
 
   it('is not checkable when a required figure is missing — never treated as a failure', () => {
-    const result = checkBalanceSheetReconciliation({ totalAssets: 500_000_000, totalLiabilities: null, stockholdersEquity: 200_000_000 });
+    const result = checkBalanceSheetReconciliation({
+      totalAssets: 500_000_000,
+      totalLiabilities: null,
+      stockholdersEquity: 200_000_000,
+    });
     expect(result.checkable).toBe(false);
   });
 });
 
 describe('checkGrossProfitReconciliation', () => {
   it('passes when Gross Profit = Revenue - COGS', () => {
-    const result = checkGrossProfitReconciliation({ revenue: 1_000_000_000, costOfRevenue: 600_000_000, grossProfit: 400_000_000 });
+    const result = checkGrossProfitReconciliation({
+      revenue: 1_000_000_000,
+      costOfRevenue: 600_000_000,
+      grossProfit: 400_000_000,
+    });
     expect(result.passed).toBe(true);
   });
 
   it('fails on a material mismatch', () => {
-    const result = checkGrossProfitReconciliation({ revenue: 1_000_000_000, costOfRevenue: 600_000_000, grossProfit: 300_000_000 });
+    const result = checkGrossProfitReconciliation({
+      revenue: 1_000_000_000,
+      costOfRevenue: 600_000_000,
+      grossProfit: 300_000_000,
+    });
     expect(result.passed).toBe(false);
   });
 });
 
 describe('checkOperatingIncomeReconciliation', () => {
   it('passes when Operating Income = Gross Profit - OpEx', () => {
-    const result = checkOperatingIncomeReconciliation({ grossProfit: 400_000_000, operatingExpenses: 150_000_000, operatingIncome: 250_000_000 });
+    const result = checkOperatingIncomeReconciliation({
+      grossProfit: 400_000_000,
+      operatingExpenses: 150_000_000,
+      operatingIncome: 250_000_000,
+    });
     expect(result.passed).toBe(true);
   });
 });
 
 describe('checkFreeCashFlowReconciliation', () => {
   it('passes when FCF = OCF - Capex (reuses the shared calculateFreeCashFlow formula)', () => {
-    const result = checkFreeCashFlowReconciliation({ operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 250_000_000 });
+    const result = checkFreeCashFlowReconciliation({
+      operatingCashFlow: 300_000_000,
+      capex: 50_000_000,
+      freeCashFlow: 250_000_000,
+    });
     expect(result.passed).toBe(true);
   });
 
   it('fails when the reported FCF does not match OCF - Capex', () => {
-    const result = checkFreeCashFlowReconciliation({ operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 100_000_000 });
+    const result = checkFreeCashFlowReconciliation({
+      operatingCashFlow: 300_000_000,
+      capex: 50_000_000,
+      freeCashFlow: 100_000_000,
+    });
     expect(result.passed).toBe(false);
   });
 });

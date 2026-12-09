@@ -19,7 +19,10 @@ const DEFAULT_FLAT_THRESHOLD_PERCENT = 0.005;
  * every consecutive step moves the same way. A mixed sequence (up then
  * down) is STABLE, not a coin-flip pick of one direction: an ambiguous
  * trend should never be reported as confidently directional. */
-export function computeTrendDirection(values: number[], flatThresholdPercent: number = DEFAULT_FLAT_THRESHOLD_PERCENT): TrendDirection {
+export function computeTrendDirection(
+  values: number[],
+  flatThresholdPercent: number = DEFAULT_FLAT_THRESHOLD_PERCENT,
+): TrendDirection {
   if (values.length < 2) return 'STABLE';
 
   let sawIncrease = false;
@@ -54,13 +57,19 @@ export interface ContradictionFinding {
 
 /** Only a genuine directional REVERSAL is a contradiction — new evidence
  * that's merely STABLE, or that continues the same direction, is not. */
-export function detectDirectionalContradiction(input: ContradictionCheckInput): ContradictionFinding {
+export function detectDirectionalContradiction(
+  input: ContradictionCheckInput,
+): ContradictionFinding {
   const reversed =
     (input.claimDirection === 'INCREASING' && input.newEvidenceDirection === 'DECREASING') ||
     (input.claimDirection === 'DECREASING' && input.newEvidenceDirection === 'INCREASING');
 
   if (!reversed) {
-    return { contradicted: false, detail: 'No directional reversal detected — new evidence does not conflict with the earlier claim.' };
+    return {
+      contradicted: false,
+      detail:
+        'No directional reversal detected — new evidence does not conflict with the earlier claim.',
+    };
   }
 
   return {

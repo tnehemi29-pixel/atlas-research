@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
-import { acknowledgeIntegrityIssue, IntegrityIssueNotFoundError } from '@/lib/services/integrityIssueService';
+import {
+  acknowledgeIntegrityIssue,
+  IntegrityIssueNotFoundError,
+} from '@/lib/services/integrityIssueService';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +21,8 @@ export async function POST(_request: Request, { params }: { params: { id: string
     const issue = await acknowledgeIntegrityIssue(params.id, user.id);
     return NextResponse.json(issue);
   } catch (error) {
-    if (error instanceof IntegrityIssueNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof IntegrityIssueNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

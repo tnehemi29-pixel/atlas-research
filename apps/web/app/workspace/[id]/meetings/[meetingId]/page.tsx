@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
 import { redirect, notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
-import { getWorkspaceDetail, listWorkspaceMembers, WorkspaceNotFoundError } from '@/lib/services/workspaceService';
-import { getResearchMeetingDetail, ResearchMeetingNotFoundError } from '@/lib/services/researchMeetingService';
+import {
+  getWorkspaceDetail,
+  listWorkspaceMembers,
+  WorkspaceNotFoundError,
+} from '@/lib/services/workspaceService';
+import {
+  getResearchMeetingDetail,
+  ResearchMeetingNotFoundError,
+} from '@/lib/services/researchMeetingService';
 import { canManageMeeting } from '@/lib/workspace/permissions';
 import { WorkspaceNav } from '@/components/workspace/WorkspaceNav';
 import { MeetingDetailWorkspace } from '@/components/workspace/MeetingDetailWorkspace';
@@ -11,7 +18,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Research Meeting · Atlas Research' };
 
-export default async function MeetingDetailPage({ params }: { params: { id: string; meetingId: string } }) {
+export default async function MeetingDetailPage({
+  params,
+}: {
+  params: { id: string; meetingId: string };
+}) {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
 

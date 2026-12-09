@@ -24,7 +24,13 @@ vi.mock('@/lib/ai/generateResearchReport', () => ({
 
 import { aggregateResearchContext } from '@/lib/research/aggregateResearchContext';
 import { generateResearchReport } from '@/lib/ai/generateResearchReport';
-import { createReport, getLatestReport, getReport, listReports, ResearchReportNotFoundError } from './researchReportService';
+import {
+  createReport,
+  getLatestReport,
+  getReport,
+  listReports,
+  ResearchReportNotFoundError,
+} from './researchReportService';
 
 const TEST_TICKER = 'ZZREPORTTEST';
 const CONCURRENT_TICKER = 'ZZREPORTRACE';
@@ -47,7 +53,13 @@ function makeContext(): ResearchContext {
       yearLow: 40,
       quoteStale: false,
     },
-    financialPerformance: { periodType: 'annual', metrics: [], dataAsOf: null, stale: false, sourceId: 1 },
+    financialPerformance: {
+      periodType: 'annual',
+      metrics: [],
+      dataAsOf: null,
+      stale: false,
+      sourceId: 1,
+    },
     dcfAnalysis: null,
     compsAnalysis: null,
     secFilingContext: null,
@@ -115,7 +127,10 @@ describe('researchReportService', () => {
     expect(report.inputTokens).toBe(900);
     expect(report.dataSnapshotAt.toISOString()).toBe('2026-08-01T00:00:00.000Z');
 
-    const content = report.content as unknown as { context: ResearchContext; report: ResearchReportAiPayload };
+    const content = report.content as unknown as {
+      context: ResearchContext;
+      report: ResearchReportAiPayload;
+    };
     expect(content.context.ticker).toBe(TEST_TICKER);
     expect(content.report.executive_summary.text).toBe('Steady performance.');
   });
@@ -147,7 +162,10 @@ describe('researchReportService', () => {
     expect(report.error).toBe('ANTHROPIC_API_KEY is not configured');
     expect(report.model).toBe('none');
 
-    const content = report.content as unknown as { context: ResearchContext; report: ResearchReportAiPayload | null };
+    const content = report.content as unknown as {
+      context: ResearchContext;
+      report: ResearchReportAiPayload | null;
+    };
     expect(content.report).toBeNull();
     expect(content.context.ticker).toBe(TEST_TICKER);
   });
@@ -189,7 +207,10 @@ describe('researchReportService', () => {
 
     expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
     const versionNumbers = results
-      .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof createReport>>> => r.status === 'fulfilled')
+      .filter(
+        (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof createReport>>> =>
+          r.status === 'fulfilled',
+      )
       .map((r) => r.value.version)
       .sort((a, b) => a - b);
     expect(versionNumbers).toEqual([1, 2, 3, 4, 5]);

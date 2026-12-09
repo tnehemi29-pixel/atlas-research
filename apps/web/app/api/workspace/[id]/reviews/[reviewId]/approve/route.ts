@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** POST /api/workspace/[id]/reviews/[reviewId]/approve — OWNER/ADMIN only, requires a complete checklist and no open comments. */
-export async function POST(_request: Request, { params }: { params: { id: string; reviewId: string } }) {
+export async function POST(
+  _request: Request,
+  { params }: { params: { id: string; reviewId: string } },
+) {
   let user;
   try {
     user = await requireUser();

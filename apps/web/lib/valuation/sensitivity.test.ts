@@ -15,7 +15,9 @@ describe('buildSensitivityGrid', () => {
   });
 
   it('centers the range on the base values rather than a hardcoded absolute range', () => {
-    expect(grid.rowValues).toEqual([0.02, 0.025, 0.03, 0.035, 0.04].map((v) => expect.closeTo(v, 9)));
+    expect(grid.rowValues).toEqual(
+      [0.02, 0.025, 0.03, 0.035, 0.04].map((v) => expect.closeTo(v, 9)),
+    );
     expect(grid.columnValues).toEqual(
       [0.085, 0.09, 0.095, 0.1, 0.105, 0.11, 0.115].map((v) => expect.closeTo(v, 9)),
     );

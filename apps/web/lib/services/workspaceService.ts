@@ -54,8 +54,13 @@ export class WorkspaceMemberNotFoundError extends Error {
 
 /** Resolves the caller's own membership row, or throws WorkspaceNotFoundError
  * — used by every M15 service before doing anything else. */
-export async function requireWorkspaceMember(userId: string, workspaceId: string): Promise<WorkspaceMember> {
-  const member = await db.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId } } });
+export async function requireWorkspaceMember(
+  userId: string,
+  workspaceId: string,
+): Promise<WorkspaceMember> {
+  const member = await db.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId } },
+  });
   if (!member) throw new WorkspaceNotFoundError();
   return member;
 }
@@ -63,7 +68,12 @@ export async function requireWorkspaceMember(userId: string, workspaceId: string
 /** Resolves membership AND checks a role predicate (from lib/workspace/
  * permissions.ts) in one call — the standard shape every M15 write
  * operation starts with. */
-export async function requireWorkspaceRole(userId: string, workspaceId: string, check: (role: WorkspaceRole) => boolean, message?: string): Promise<WorkspaceMember> {
+export async function requireWorkspaceRole(
+  userId: string,
+  workspaceId: string,
+  check: (role: WorkspaceRole) => boolean,
+  message?: string,
+): Promise<WorkspaceMember> {
   const member = await requireWorkspaceMember(userId, workspaceId);
   if (!check(member.role)) throw new WorkspaceForbiddenError(message);
   return member;
@@ -90,13 +100,18 @@ export interface CreateWorkspaceInput {
 
 /** Creating a workspace always makes the creator its first OWNER — there is
  * no path to a workspace with zero owners. */
-export async function createWorkspace(userId: string, input: CreateWorkspaceInput): Promise<Workspace> {
+export async function createWorkspace(
+  userId: string,
+  input: CreateWorkspaceInput,
+): Promise<Workspace> {
   const name = assertNonEmpty(input.name, 'Name');
   const slug = normalizeSlug(input.slug && input.slug.trim().length > 0 ? input.slug : name);
-  if (slug.length === 0) throw new InvalidWorkspaceInputError('Could not derive a valid slug from that name.');
+  if (slug.length === 0)
+    throw new InvalidWorkspaceInputError('Could not derive a valid slug from that name.');
 
   const existing = await db.workspace.findUnique({ where: { slug } });
-  if (existing) throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
+  if (existing)
+    throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
 
   let workspace: Workspace;
   try {
@@ -109,15 +124,25 @@ export async function createWorkspace(userId: string, input: CreateWorkspaceInpu
     // loser's create() then collides on the slug's unique constraint. That
     // deserves the identical friendly error the sequential duplicate-slug
     // check above already gives, not a raw Prisma exception.
-    if (isUniqueConstraintError(error)) throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
+    if (isUniqueConstraintError(error))
+      throw new InvalidWorkspaceInputError(`A workspace with the slug "${slug}" already exists.`);
     throw error;
   }
 
-  await writeAuditLogEntry({ workspaceId: workspace.id, entityType: 'Workspace', entityId: workspace.id, action: 'WORKSPACE_CREATED', actorUserId: userId, detail: { name, slug } });
+  await writeAuditLogEntry({
+    workspaceId: workspace.id,
+    entityType: 'Workspace',
+    entityId: workspace.id,
+    action: 'WORKSPACE_CREATED',
+    actorUserId: userId,
+    detail: { name, slug },
+  });
   return workspace;
 }
 
-export async function listUserWorkspaces(userId: string): Promise<(Workspace & { role: WorkspaceRole })[]> {
+export async function listUserWorkspaces(
+  userId: string,
+): Promise<(Workspace & { role: WorkspaceRole })[]> {
   const memberships = await db.workspaceMember.findMany({
     where: { userId },
     include: { workspace: true },
@@ -146,20 +171,33 @@ export interface AddWorkspaceMemberInput {
   role?: WorkspaceRole;
 }
 
-export async function addWorkspaceMember(userId: string, workspaceId: string, input: AddWorkspaceMemberInput): Promise<WorkspaceMember> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMembers, 'Only workspace owners and admins can add members.');
+export async function addWorkspaceMember(
+  userId: string,
+  workspaceId: string,
+  input: AddWorkspaceMemberInput,
+): Promise<WorkspaceMember> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMembers,
+    'Only workspace owners and admins can add members.',
+  );
 
   const email = assertNonEmpty(input.email, 'Email').toLowerCase();
   const targetUser = await db.user.findUnique({ where: { email } });
   if (!targetUser) throw new InvalidWorkspaceInputError('No Atlas user was found with that email.');
 
   const alreadyMemberMessage = 'That user is already a member of this workspace.';
-  const existing = await db.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: targetUser.id } } });
+  const existing = await db.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId: targetUser.id } },
+  });
   if (existing) throw new InvalidWorkspaceInputError(alreadyMemberMessage);
 
   let member: WorkspaceMember;
   try {
-    member = await db.workspaceMember.create({ data: { workspaceId, userId: targetUser.id, role: input.role ?? 'ANALYST' } });
+    member = await db.workspaceMember.create({
+      data: { workspaceId, userId: targetUser.id, role: input.role ?? 'ANALYST' },
+    });
   } catch (error) {
     // Two concurrent addWorkspaceMember calls adding the same user can both
     // pass the findUnique above before either create() runs — the loser's
@@ -169,35 +207,84 @@ export async function addWorkspaceMember(userId: string, workspaceId: string, in
     if (isUniqueConstraintError(error)) throw new InvalidWorkspaceInputError(alreadyMemberMessage);
     throw error;
   }
-  await writeAuditLogEntry({ workspaceId, entityType: 'WorkspaceMember', entityId: member.id, action: 'MEMBER_ADDED', actorUserId: userId, detail: { addedUserId: targetUser.id, role: member.role } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'WorkspaceMember',
+    entityId: member.id,
+    action: 'MEMBER_ADDED',
+    actorUserId: userId,
+    detail: { addedUserId: targetUser.id, role: member.role },
+  });
   return member;
 }
 
-async function assertNotRemovingLastOwner(workspaceId: string, member: WorkspaceMember, nextRole: WorkspaceRole | null): Promise<void> {
+async function assertNotRemovingLastOwner(
+  workspaceId: string,
+  member: WorkspaceMember,
+  nextRole: WorkspaceRole | null,
+): Promise<void> {
   if (member.role !== 'OWNER' || nextRole === 'OWNER') return;
   const ownerCount = await db.workspaceMember.count({ where: { workspaceId, role: 'OWNER' } });
-  if (ownerCount <= 1) throw new InvalidWorkspaceInputError('A workspace must always have at least one owner.');
+  if (ownerCount <= 1)
+    throw new InvalidWorkspaceInputError('A workspace must always have at least one owner.');
 }
 
-export async function removeWorkspaceMember(userId: string, workspaceId: string, targetUserId: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMembers, 'Only workspace owners and admins can remove members.');
+export async function removeWorkspaceMember(
+  userId: string,
+  workspaceId: string,
+  targetUserId: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMembers,
+    'Only workspace owners and admins can remove members.',
+  );
 
-  const member = await db.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: targetUserId } } });
+  const member = await db.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+  });
   if (!member) throw new WorkspaceMemberNotFoundError();
   await assertNotRemovingLastOwner(workspaceId, member, null);
 
   await db.workspaceMember.delete({ where: { id: member.id } });
-  await writeAuditLogEntry({ workspaceId, entityType: 'WorkspaceMember', entityId: member.id, action: 'MEMBER_REMOVED', actorUserId: userId, detail: { removedUserId: targetUserId } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'WorkspaceMember',
+    entityId: member.id,
+    action: 'MEMBER_REMOVED',
+    actorUserId: userId,
+    detail: { removedUserId: targetUserId },
+  });
 }
 
-export async function changeWorkspaceMemberRole(userId: string, workspaceId: string, targetUserId: string, role: WorkspaceRole): Promise<WorkspaceMember> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMembers, 'Only workspace owners and admins can change member roles.');
+export async function changeWorkspaceMemberRole(
+  userId: string,
+  workspaceId: string,
+  targetUserId: string,
+  role: WorkspaceRole,
+): Promise<WorkspaceMember> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMembers,
+    'Only workspace owners and admins can change member roles.',
+  );
 
-  const member = await db.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: targetUserId } } });
+  const member = await db.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+  });
   if (!member) throw new WorkspaceMemberNotFoundError();
   await assertNotRemovingLastOwner(workspaceId, member, role);
 
   const updated = await db.workspaceMember.update({ where: { id: member.id }, data: { role } });
-  await writeAuditLogEntry({ workspaceId, entityType: 'WorkspaceMember', entityId: member.id, action: 'MEMBER_ROLE_CHANGED', actorUserId: userId, detail: { targetUserId, previousRole: member.role, newRole: role } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'WorkspaceMember',
+    entityId: member.id,
+    action: 'MEMBER_ROLE_CHANGED',
+    actorUserId: userId,
+    detail: { targetUserId, previousRole: member.role, newRole: role },
+  });
   return updated;
 }

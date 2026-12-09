@@ -152,8 +152,13 @@ async function parseOrThrow<T>(response: Response, fallbackMessage: string): Pro
   return (await response.json()) as T;
 }
 
-export async function fetchEarningsCallList(ticker: string, signal?: AbortSignal): Promise<EarningsCallListItem[]> {
-  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/earnings`, { signal });
+export async function fetchEarningsCallList(
+  ticker: string,
+  signal?: AbortSignal,
+): Promise<EarningsCallListItem[]> {
+  const response = await fetch(`/api/v1/companies/${encodeURIComponent(ticker)}/earnings`, {
+    signal,
+  });
   return parseOrThrow<EarningsCallListItem[]>(response, 'Failed to load earnings calls.');
 }
 
@@ -161,7 +166,9 @@ export async function fetchEarningsCallDetail(
   earningsCallId: string,
   signal?: AbortSignal,
 ): Promise<EarningsCallDetailResponse> {
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}`, { signal });
+  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}`, {
+    signal,
+  });
   return parseOrThrow<EarningsCallDetailResponse>(response, 'Failed to load the earnings call.');
 }
 
@@ -169,27 +176,48 @@ export async function fetchEarningsAnalysis(
   earningsCallId: string,
   signal?: AbortSignal,
 ): Promise<EarningsAnalysisResponse | null> {
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/analysis`, { signal });
+  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/analysis`, {
+    signal,
+  });
   if (response.status === 404) return null;
-  return parseOrThrow<EarningsAnalysisResponse>(response, 'Failed to load the earnings call analysis.');
+  return parseOrThrow<EarningsAnalysisResponse>(
+    response,
+    'Failed to load the earnings call analysis.',
+  );
 }
 
-export async function generateEarningsAnalysis(earningsCallId: string, regenerate = false): Promise<EarningsAnalysisResponse> {
+export async function generateEarningsAnalysis(
+  earningsCallId: string,
+  regenerate = false,
+): Promise<EarningsAnalysisResponse> {
   const qs = regenerate ? '?regenerate=true' : '';
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/analysis${qs}`, { method: 'POST' });
-  return parseOrThrow<EarningsAnalysisResponse>(response, 'Failed to generate the earnings call analysis.');
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/analysis${qs}`,
+    { method: 'POST' },
+  );
+  return parseOrThrow<EarningsAnalysisResponse>(
+    response,
+    'Failed to generate the earnings call analysis.',
+  );
 }
 
 export async function fetchGuidanceObservations(
   earningsCallId: string,
   signal?: AbortSignal,
 ): Promise<GuidanceObservationResponse[]> {
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/guidance`, { signal });
+  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/guidance`, {
+    signal,
+  });
   return parseOrThrow<GuidanceObservationResponse[]>(response, 'Failed to load guidance.');
 }
 
-export async function fetchEarningsQa(earningsCallId: string, signal?: AbortSignal): Promise<QaResponse> {
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/qa`, { signal });
+export async function fetchEarningsQa(
+  earningsCallId: string,
+  signal?: AbortSignal,
+): Promise<QaResponse> {
+  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/qa`, {
+    signal,
+  });
   return parseOrThrow<QaResponse>(response, 'Failed to load analyst Q&A.');
 }
 
@@ -199,9 +227,15 @@ export async function fetchEarningsComparison(
   signal?: AbortSignal,
 ): Promise<EarningsComparisonResponse | null> {
   const qs = withCallId ? `?with=${encodeURIComponent(withCallId)}` : '';
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare${qs}`, { signal });
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare${qs}`,
+    { signal },
+  );
   if (response.status === 404) return null;
-  return parseOrThrow<EarningsComparisonResponse>(response, 'Failed to load the quarter-over-quarter comparison.');
+  return parseOrThrow<EarningsComparisonResponse>(
+    response,
+    'Failed to load the quarter-over-quarter comparison.',
+  );
 }
 
 export async function generateEarningsComparison(
@@ -213,10 +247,16 @@ export async function generateEarningsComparison(
   if (withCallId) params.set('with', withCallId);
   if (regenerate) params.set('regenerate', 'true');
   const qs = params.toString();
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare${qs ? `?${qs}` : ''}`, {
-    method: 'POST',
-  });
-  return parseOrThrow<EarningsComparisonResponse>(response, 'Failed to generate the quarter-over-quarter comparison.');
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare${qs ? `?${qs}` : ''}`,
+    {
+      method: 'POST',
+    },
+  );
+  return parseOrThrow<EarningsComparisonResponse>(
+    response,
+    'Failed to generate the quarter-over-quarter comparison.',
+  );
 }
 
 export async function fetchEarningsFilingComparison(
@@ -225,9 +265,15 @@ export async function fetchEarningsFilingComparison(
   signal?: AbortSignal,
 ): Promise<EarningsFilingComparisonResponse | null> {
   const qs = filingId ? `?filingId=${encodeURIComponent(filingId)}` : '';
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare-filing${qs}`, { signal });
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare-filing${qs}`,
+    { signal },
+  );
   if (response.status === 404) return null;
-  return parseOrThrow<EarningsFilingComparisonResponse>(response, 'Failed to load the SEC filing comparison.');
+  return parseOrThrow<EarningsFilingComparisonResponse>(
+    response,
+    'Failed to load the SEC filing comparison.',
+  );
 }
 
 export async function generateEarningsFilingComparison(
@@ -239,10 +285,16 @@ export async function generateEarningsFilingComparison(
   if (filingId) params.set('filingId', filingId);
   if (regenerate) params.set('regenerate', 'true');
   const qs = params.toString();
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare-filing${qs ? `?${qs}` : ''}`, {
-    method: 'POST',
-  });
-  return parseOrThrow<EarningsFilingComparisonResponse>(response, 'Failed to generate the SEC filing comparison.');
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/compare-filing${qs ? `?${qs}` : ''}`,
+    {
+      method: 'POST',
+    },
+  );
+  return parseOrThrow<EarningsFilingComparisonResponse>(
+    response,
+    'Failed to generate the SEC filing comparison.',
+  );
 }
 
 export async function searchEarningsCall(
@@ -250,8 +302,11 @@ export async function searchEarningsCall(
   query: string,
   signal?: AbortSignal,
 ): Promise<TranscriptSearchResult[]> {
-  const response = await fetch(`/api/v1/earnings/${encodeURIComponent(earningsCallId)}/search?q=${encodeURIComponent(query)}`, {
-    signal,
-  });
+  const response = await fetch(
+    `/api/v1/earnings/${encodeURIComponent(earningsCallId)}/search?q=${encodeURIComponent(query)}`,
+    {
+      signal,
+    },
+  );
   return parseOrThrow<TranscriptSearchResult[]>(response, 'Search failed.');
 }

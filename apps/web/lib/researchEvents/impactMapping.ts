@@ -19,7 +19,10 @@ export interface ImpactMappingEntry {
 
 const GUIDANCE_CHANGE_IMPACTS: ImpactMappingEntry[] = [
   { area: 'FINANCIALS', note: 'Potentially affects near-term financial forecasts.' },
-  { area: 'GROWTH', note: 'Potentially affects the growth-rate assumptions underlying the research.' },
+  {
+    area: 'GROWTH',
+    note: 'Potentially affects the growth-rate assumptions underlying the research.',
+  },
   { area: 'DCF', note: 'Potentially affects DCF revenue and margin assumptions.' },
   { area: 'INVESTMENT_THESIS', note: 'Potentially affects the overall investment thesis.' },
 ];
@@ -35,53 +38,95 @@ const MARGIN_CHANGE_IMPACTS: ImpactMappingEntry[] = [
 ];
 
 const DCF_VALUATION_CHANGE_IMPACTS: ImpactMappingEntry[] = [
-  { area: 'DCF', note: 'The DCF-implied valuation itself moved — see the underlying input changes.' },
-  { area: 'INVESTMENT_THESIS', note: 'Potentially affects the valuation case within the investment thesis.' },
+  {
+    area: 'DCF',
+    note: 'The DCF-implied valuation itself moved — see the underlying input changes.',
+  },
+  {
+    area: 'INVESTMENT_THESIS',
+    note: 'Potentially affects the valuation case within the investment thesis.',
+  },
 ];
 
 const COMPS_VALUATION_CHANGE_IMPACTS: ImpactMappingEntry[] = [
   { area: 'COMPS', note: 'Peer or target multiples moved — see the underlying multiple changes.' },
-  { area: 'INVESTMENT_THESIS', note: 'Potentially affects the relative-valuation case within the investment thesis.' },
+  {
+    area: 'INVESTMENT_THESIS',
+    note: 'Potentially affects the relative-valuation case within the investment thesis.',
+  },
 ];
 
 const NEW_FILING_IMPACTS: ImpactMappingEntry[] = [
-  { area: 'FINANCIALS', note: 'A new filing may contain updated financial disclosures worth reviewing.' },
+  {
+    area: 'FINANCIALS',
+    note: 'A new filing may contain updated financial disclosures worth reviewing.',
+  },
   { area: 'RISKS', note: 'A new filing may contain updated or new risk-factor disclosures.' },
 ];
 
 const NEW_RISK_IMPACTS: ImpactMappingEntry[] = [
-  { area: 'RISKS', note: 'A new risk was disclosed that the existing research may not account for.' },
-  { area: 'INVESTMENT_THESIS', note: 'Potentially affects the risk considerations within the investment thesis.' },
+  {
+    area: 'RISKS',
+    note: 'A new risk was disclosed that the existing research may not account for.',
+  },
+  {
+    area: 'INVESTMENT_THESIS',
+    note: 'Potentially affects the risk considerations within the investment thesis.',
+  },
 ];
 
 const NEW_RESEARCH_REPORT_IMPACTS: ImpactMappingEntry[] = [
-  { area: 'INVESTMENT_THESIS', note: 'A new or updated research report synthesizes the latest available data.' },
+  {
+    area: 'INVESTMENT_THESIS',
+    note: 'A new or updated research report synthesizes the latest available data.',
+  },
 ];
 
 const EARNINGS_CALL_IMPACTS: ImpactMappingEntry[] = [
-  { area: 'FINANCIALS', note: 'Management commentary may clarify or contextualize recent financial results.' },
+  {
+    area: 'FINANCIALS',
+    note: 'Management commentary may clarify or contextualize recent financial results.',
+  },
   { area: 'MANAGEMENT', note: 'Potentially reflects new management commentary or tone.' },
   { area: 'CATALYSTS', note: 'Earnings calls often surface near-term catalysts worth tracking.' },
 ];
 
 const EIGHT_K_CATEGORY_IMPACTS: Partial<Record<EightKCategory, ImpactMappingEntry[]>> = {
   ACQUISITION: [
-    { area: 'CAPITAL_ALLOCATION', note: 'Reflects a capital-allocation decision (acquisition or disposition).' },
-    { area: 'GROWTH', note: 'Potentially affects the growth thesis if the transaction changes the business mix.' },
+    {
+      area: 'CAPITAL_ALLOCATION',
+      note: 'Reflects a capital-allocation decision (acquisition or disposition).',
+    },
+    {
+      area: 'GROWTH',
+      note: 'Potentially affects the growth thesis if the transaction changes the business mix.',
+    },
     { area: 'INVESTMENT_THESIS', note: 'Potentially affects the overall investment thesis.' },
   ],
   EXECUTIVE_CHANGE: [
-    { area: 'MANAGEMENT', note: 'A change in leadership may affect the management-quality assessment.' },
+    {
+      area: 'MANAGEMENT',
+      note: 'A change in leadership may affect the management-quality assessment.',
+    },
     { area: 'INVESTMENT_THESIS', note: 'Potentially affects the overall investment thesis.' },
   ],
   FINANCING: [
     { area: 'CAPITAL_ALLOCATION', note: 'Reflects a new financing or financial-obligation event.' },
-    { area: 'DCF', note: 'Potentially affects the capital structure / WACC assumptions in the DCF.' },
+    {
+      area: 'DCF',
+      note: 'Potentially affects the capital structure / WACC assumptions in the DCF.',
+    },
   ],
   BANKRUPTCY_RESTRUCTURING: [
     { area: 'RISKS', note: 'Reflects a significant liquidity or solvency development.' },
-    { area: 'CAPITAL_ALLOCATION', note: 'Potentially affects the company’s ability to allocate capital as previously assumed.' },
-    { area: 'INVESTMENT_THESIS', note: 'Potentially materially affects the overall investment thesis.' },
+    {
+      area: 'CAPITAL_ALLOCATION',
+      note: 'Potentially affects the company’s ability to allocate capital as previously assumed.',
+    },
+    {
+      area: 'INVESTMENT_THESIS',
+      note: 'Potentially materially affects the overall investment thesis.',
+    },
   ],
   MAJOR_CONTRACT: [
     { area: 'GROWTH', note: 'A material agreement may affect the growth outlook.' },
@@ -89,13 +134,21 @@ const EIGHT_K_CATEGORY_IMPACTS: Partial<Record<EightKCategory, ImpactMappingEntr
   ],
   LEGAL_EVENT: [
     { area: 'RISKS', note: 'Reflects a material legal or regulatory development.' },
-    { area: 'INVESTMENT_THESIS', note: 'Potentially affects the risk considerations within the investment thesis.' },
+    {
+      area: 'INVESTMENT_THESIS',
+      note: 'Potentially affects the risk considerations within the investment thesis.',
+    },
   ],
 };
 
-const DEFAULT_CORPORATE_EVENT_IMPACTS: ImpactMappingEntry[] = [{ area: 'INVESTMENT_THESIS', note: 'Potentially affects the overall investment thesis.' }];
+const DEFAULT_CORPORATE_EVENT_IMPACTS: ImpactMappingEntry[] = [
+  { area: 'INVESTMENT_THESIS', note: 'Potentially affects the overall investment thesis.' },
+];
 
-export function getImpactedResearchAreas(type: ResearchEventType, context: { eightKCategory?: EightKCategory } = {}): ImpactMappingEntry[] {
+export function getImpactedResearchAreas(
+  type: ResearchEventType,
+  context: { eightKCategory?: EightKCategory } = {},
+): ImpactMappingEntry[] {
   switch (type) {
     case 'GUIDANCE_CHANGE':
       return GUIDANCE_CHANGE_IMPACTS;
@@ -117,7 +170,10 @@ export function getImpactedResearchAreas(type: ResearchEventType, context: { eig
     case 'EARNINGS_CALL':
       return EARNINGS_CALL_IMPACTS;
     case 'CORPORATE_EVENT':
-      return (context.eightKCategory ? EIGHT_K_CATEGORY_IMPACTS[context.eightKCategory] : undefined) ?? DEFAULT_CORPORATE_EVENT_IMPACTS;
+      return (
+        (context.eightKCategory ? EIGHT_K_CATEGORY_IMPACTS[context.eightKCategory] : undefined) ??
+        DEFAULT_CORPORATE_EVENT_IMPACTS
+      );
     default:
       return DEFAULT_CORPORATE_EVENT_IMPACTS;
   }

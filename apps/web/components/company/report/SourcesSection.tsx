@@ -28,7 +28,11 @@ export function SourcesSection({ sources, ticker }: { sources: ResearchSource[];
         {sources.map((source) => {
           const href = sourceLink(source, ticker);
           return (
-            <li key={source.id} id={`source-${source.id}`} className="border-ink/10 rounded-lg border p-2.5 text-sm transition-shadow">
+            <li
+              key={source.id}
+              id={`source-${source.id}`}
+              className="border-ink/10 rounded-lg border p-2.5 text-sm transition-shadow"
+            >
               <span className="text-ink/40 mr-1.5 font-medium">[{source.id}]</span>
               <span className="text-ink/40 mr-1.5 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
                 {TYPE_LABELS[source.type]}

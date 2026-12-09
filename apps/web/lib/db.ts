@@ -19,7 +19,11 @@ declare global {
  * — never through the extended client this function returns — so the
  * check's own query is never itself re-intercepted.
  */
-export function withTestSafetyGuard<T extends PrismaClient>(client: T, label: string, connectionUrl: string | undefined): T {
+export function withTestSafetyGuard<T extends PrismaClient>(
+  client: T,
+  label: string,
+  connectionUrl: string | undefined,
+): T {
   if (process.env.VITEST !== 'true') return client;
 
   let verified: Promise<void> | null = null;
@@ -59,7 +63,9 @@ export const db = withTestSafetyGuard(dbBase, 'db', process.env.DATABASE_URL);
  * per-request serverless query volume, which is exactly why the pooled `db`
  * client remains the default everywhere else.
  */
-const dbDirectBase = globalThis.prismaDirectGlobal ?? new PrismaClient({ datasources: { db: { url: process.env.DIRECT_URL } } });
+const dbDirectBase =
+  globalThis.prismaDirectGlobal ??
+  new PrismaClient({ datasources: { db: { url: process.env.DIRECT_URL } } });
 
 if (process.env.NODE_ENV !== 'production') {
   globalThis.prismaDirectGlobal = dbDirectBase;

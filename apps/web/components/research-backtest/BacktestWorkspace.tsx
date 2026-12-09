@@ -10,7 +10,13 @@ import { EventsTab } from './tabs/EventsTab';
 import { ResearchEventsTab } from './tabs/ResearchEventsTab';
 import { ValuationSpreadTab } from './tabs/ValuationSpreadTab';
 
-type TabKey = 'valuation' | 'valuationSpread' | 'dcfForecast' | 'financialSignals' | 'events' | 'researchEvents';
+type TabKey =
+  | 'valuation'
+  | 'valuationSpread'
+  | 'dcfForecast'
+  | 'financialSignals'
+  | 'events'
+  | 'researchEvents';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'valuation', label: 'Valuation' },
@@ -23,8 +29,8 @@ const TABS: Array<{ key: TabKey; label: string }> = [
 
 const GLOBAL_LIMITATIONS = [
   'This is a RESEARCH AND VALIDATION system, not an automated trading system. Nothing here recommends a trade, and no historical relationship shown is a guarantee of future performance.',
-  'Every point-in-time figure is gated by filing date, never fiscal period-end date — a period is only visible here once it would actually have been filed. A financial period\'s stored VALUE, however, reflects Atlas\'s latest-known filing for that period; if it was later restated, this system cannot detect or exclude that restatement (Atlas does not persist an append-only filing history).',
-  'DCF WACC uses the company\'s CURRENT beta — no historical beta time series exists.',
+  "Every point-in-time figure is gated by filing date, never fiscal period-end date — a period is only visible here once it would actually have been filed. A financial period's stored VALUE, however, reflects Atlas's latest-known filing for that period; if it was later restated, this system cannot detect or exclude that restatement (Atlas does not persist an append-only filing history).",
+  "DCF WACC uses the company's CURRENT beta — no historical beta time series exists.",
   'Results may contain survivorship bias — Atlas has no data source for companies that have since been delisted or gone private.',
   'Forward returns are net of a disclosed default round-trip transaction cost (10bps commission + 10bps slippage) unless noted otherwise — never assumed frictionless.',
   'Comparable-company data used in the Valuation Spread tab is CURRENT, not point-in-time — Atlas does not maintain a point-in-time peer-group fundamentals engine.',
@@ -49,21 +55,34 @@ export function BacktestWorkspace() {
               <div className="text-ink/50 text-xs font-medium uppercase tracking-wide">Company</div>
               <div className="text-ink font-serif text-lg font-semibold">{ticker}</div>
             </div>
-            <button type="button" onClick={() => setTicker(null)} className="text-accent text-sm hover:underline">
+            <button
+              type="button"
+              onClick={() => setTicker(null)}
+              className="text-accent text-sm hover:underline"
+            >
               Change company
             </button>
           </div>
         ) : (
           <div>
-            <div className="text-ink/50 mb-2 text-xs font-medium uppercase tracking-wide">Select a company to backtest</div>
-            <CompanySearch placeholder="Search by company name or ticker…" onSelect={(result) => setTicker(result.ticker)} />
+            <div className="text-ink/50 mb-2 text-xs font-medium uppercase tracking-wide">
+              Select a company to backtest
+            </div>
+            <CompanySearch
+              placeholder="Search by company name or ticker…"
+              onSelect={(result) => setTicker(result.ticker)}
+            />
           </div>
         )}
       </Card>
 
       {ticker && (
         <>
-          <div role="tablist" aria-label="Backtest analysis type" className="border-ink/10 mt-6 flex flex-wrap gap-1 border-b">
+          <div
+            role="tablist"
+            aria-label="Backtest analysis type"
+            className="border-ink/10 mt-6 flex flex-wrap gap-1 border-b"
+          >
             {TABS.map((tab) => (
               <button
                 key={tab.key}
@@ -74,7 +93,9 @@ export function BacktestWorkspace() {
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                  activeTab === tab.key ? 'border-accent text-ink' : 'text-ink/50 hover:text-ink/70 border-transparent'
+                  activeTab === tab.key
+                    ? 'border-accent text-ink'
+                    : 'text-ink/50 hover:text-ink/70 border-transparent'
                 }`}
               >
                 {tab.label}
@@ -82,7 +103,12 @@ export function BacktestWorkspace() {
             ))}
           </div>
 
-          <div role="tabpanel" id={`backtest-panel-${activeTab}`} aria-labelledby={`backtest-tab-${activeTab}`} className="mt-6">
+          <div
+            role="tabpanel"
+            id={`backtest-panel-${activeTab}`}
+            aria-labelledby={`backtest-tab-${activeTab}`}
+            className="mt-6"
+          >
             {activeTab === 'valuation' && <ValuationTab ticker={ticker} />}
             {activeTab === 'valuationSpread' && <ValuationSpreadTab ticker={ticker} />}
             {activeTab === 'dcfForecast' && <DcfForecastTab ticker={ticker} />}

@@ -90,27 +90,30 @@ export function PeerSearchInput({ excludeTickers, onAdd, isAdding }: PeerSearchI
             </li>
           )}
           {!isFetching && !errorMessage && isQueryable && results.length === 0 && (
-            <li className="text-ink/50 px-3 py-2 text-xs">No companies found for &ldquo;{debouncedQuery}&rdquo;.</li>
+            <li className="text-ink/50 px-3 py-2 text-xs">
+              No companies found for &ldquo;{debouncedQuery}&rdquo;.
+            </li>
           )}
-          {!errorMessage && results.map((result) => {
-            const alreadySelected = excludeTickers.has(result.ticker);
-            return (
-              <li key={result.ticker}>
-                <button
-                  type="button"
-                  disabled={alreadySelected}
-                  onClick={() => handleSelect(result)}
-                  className="hover:bg-accent-soft flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <span className="min-w-0 truncate">
-                    <span className="text-ink font-medium">{result.name}</span>{' '}
-                    <span className="text-ink/40 font-mono text-xs">{result.ticker}</span>
-                  </span>
-                  {alreadySelected && <span className="text-ink/40 shrink-0 text-xs">Added</span>}
-                </button>
-              </li>
-            );
-          })}
+          {!errorMessage &&
+            results.map((result) => {
+              const alreadySelected = excludeTickers.has(result.ticker);
+              return (
+                <li key={result.ticker}>
+                  <button
+                    type="button"
+                    disabled={alreadySelected}
+                    onClick={() => handleSelect(result)}
+                    className="hover:bg-accent-soft flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <span className="min-w-0 truncate">
+                      <span className="text-ink font-medium">{result.name}</span>{' '}
+                      <span className="text-ink/40 font-mono text-xs">{result.ticker}</span>
+                    </span>
+                    {alreadySelected && <span className="text-ink/40 shrink-0 text-xs">Added</span>}
+                  </button>
+                </li>
+              );
+            })}
         </ul>
       )}
     </div>

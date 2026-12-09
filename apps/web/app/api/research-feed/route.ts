@@ -6,7 +6,13 @@ import { getResearchFeed } from '@/lib/services/researchEventFeedService';
 export const dynamic = 'force-dynamic';
 
 const MATERIALITY_LEVELS: MaterialityLevel[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
-const CATEGORIES: ResearchEventCategory[] = ['SEC_FILING', 'EARNINGS', 'FINANCIAL', 'VALUATION', 'CORPORATE_EVENT'];
+const CATEGORIES: ResearchEventCategory[] = [
+  'SEC_FILING',
+  'EARNINGS',
+  'FINANCIAL',
+  'VALUATION',
+  'CORPORATE_EVENT',
+];
 
 /** GET /api/research-feed?minMateriality=&category=&unreadOnly= — Milestone
  * 11's personalized, DB-backed research-event feed, scoped to the current

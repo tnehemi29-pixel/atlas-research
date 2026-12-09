@@ -14,14 +14,17 @@ interface EarningsTimelineProps {
  * fiscal period and transcript status. Click through to a quarter for the
  * full research view. */
 export function EarningsTimeline({ ticker, calls }: EarningsTimelineProps) {
-  const rows = [...calls].sort((a, b) => (a.fiscalYear - b.fiscalYear) || (a.fiscalQuarter - b.fiscalQuarter));
+  const rows = [...calls].sort(
+    (a, b) => a.fiscalYear - b.fiscalYear || a.fiscalQuarter - b.fiscalQuarter,
+  );
 
   return (
     <section className="mt-8">
       <h2 className="text-ink font-serif text-lg font-semibold">Earnings Timeline</h2>
       <p className="text-ink/50 mt-1 text-xs">
-        Derived from {ticker}&apos;s own ingested quarterly financial filings — a quarter appears here once its 10-Q
-        or 10-K has been processed, independent of whether a transcript is available for it.
+        Derived from {ticker}&apos;s own ingested quarterly financial filings — a quarter appears
+        here once its 10-Q or 10-K has been processed, independent of whether a transcript is
+        available for it.
       </p>
       <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-2">
         {rows.map((call, index) => (
@@ -33,7 +36,9 @@ export function EarningsTimeline({ ticker, calls }: EarningsTimelineProps) {
               <div className="text-ink">
                 Q{call.fiscalQuarter} {call.fiscalYear}
               </div>
-              <div className="text-ink/40 mt-0.5">{call.periodEndDate ? formatDate(call.periodEndDate) : '—'}</div>
+              <div className="text-ink/40 mt-0.5">
+                {call.periodEndDate ? formatDate(call.periodEndDate) : '—'}
+              </div>
             </Link>
             {index < rows.length - 1 && <span className="text-ink/20">→</span>}
           </div>

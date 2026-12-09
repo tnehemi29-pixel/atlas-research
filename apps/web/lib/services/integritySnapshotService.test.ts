@@ -17,7 +17,11 @@ import { db } from '@/lib/db';
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { getPeerCandidates } from '@/lib/services/compsDataService';
-import { computeIntegritySnapshot, getCompanyIntegritySnapshot, getGlobalIntegrityDashboard } from './integritySnapshotService';
+import {
+  computeIntegritySnapshot,
+  getCompanyIntegritySnapshot,
+  getGlobalIntegrityDashboard,
+} from './integritySnapshotService';
 
 const TICKER = 'ZZISS1';
 
@@ -44,7 +48,15 @@ describe('integritySnapshotService', () => {
   });
 
   it('computes a snapshot, persists issues, and caches the result', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Integrity Snapshot Test Co.', price: 100, marketCap: 5_000_000_000, quoteUpdatedAt: new Date() } });
+    const company = await db.company.create({
+      data: {
+        ticker: TICKER,
+        name: 'Integrity Snapshot Test Co.',
+        price: 100,
+        marketCap: 5_000_000_000,
+        quoteUpdatedAt: new Date(),
+      },
+    });
     await db.financialPeriod.create({
       data: {
         companyId: company.id,
@@ -53,9 +65,29 @@ describe('integritySnapshotService', () => {
         periodType: 'ANNUAL',
         periodEnd: new Date('2025-12-31'),
         filingDate: new Date(),
-        incomeStatement: { create: { revenue: 1_000_000_000, costOfRevenue: 400_000_000, grossProfit: 600_000_000, operatingExpenses: 200_000_000, operatingIncome: 400_000_000, dilutedSharesOutstanding: 50_000_000 } },
-        balanceSheet: { create: { totalAssets: 900_000_000, totalLiabilities: 999_000_000, stockholdersEquity: 500_000_000, shortTermDebt: 10_000_000, longTermDebt: 40_000_000, cashAndEquivalents: 100_000_000 } }, // corrupted: assets != liab+equity
-        cashFlowStatement: { create: { operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 250_000_000 } },
+        incomeStatement: {
+          create: {
+            revenue: 1_000_000_000,
+            costOfRevenue: 400_000_000,
+            grossProfit: 600_000_000,
+            operatingExpenses: 200_000_000,
+            operatingIncome: 400_000_000,
+            dilutedSharesOutstanding: 50_000_000,
+          },
+        },
+        balanceSheet: {
+          create: {
+            totalAssets: 900_000_000,
+            totalLiabilities: 999_000_000,
+            stockholdersEquity: 500_000_000,
+            shortTermDebt: 10_000_000,
+            longTermDebt: 40_000_000,
+            cashAndEquivalents: 100_000_000,
+          },
+        }, // corrupted: assets != liab+equity
+        cashFlowStatement: {
+          create: { operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 250_000_000 },
+        },
       },
     });
     vi.mocked(getCompanyOverview).mockResolvedValue(null); // no DCF possible
@@ -66,7 +98,9 @@ describe('integritySnapshotService', () => {
     expect(result.reasons.length).toBeGreaterThan(0);
     expect(result.dimensions.financialStatements.status).toBe('ERROR'); // reconciliation failure
 
-    const issues = await db.researchIntegrityIssue.findMany({ where: { companyId: company.id, category: 'FINANCIAL_RECONCILIATION' } });
+    const issues = await db.researchIntegrityIssue.findMany({
+      where: { companyId: company.id, category: 'FINANCIAL_RECONCILIATION' },
+    });
     expect(issues.length).toBeGreaterThan(0);
 
     const snapshot = await db.integritySnapshot.findUnique({ where: { companyId: company.id } });
@@ -75,7 +109,9 @@ describe('integritySnapshotService', () => {
   });
 
   it('getCompanyIntegritySnapshot serves the cached row within the TTL rather than recomputing', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Integrity Snapshot Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Integrity Snapshot Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
@@ -88,7 +124,15 @@ describe('integritySnapshotService', () => {
   });
 
   it('a fully clean, well-formed company does not generate false CRITICAL findings', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Clean Co.', price: 100, marketCap: 5_000_000_000, quoteUpdatedAt: new Date() } });
+    const company = await db.company.create({
+      data: {
+        ticker: TICKER,
+        name: 'Clean Co.',
+        price: 100,
+        marketCap: 5_000_000_000,
+        quoteUpdatedAt: new Date(),
+      },
+    });
     await db.financialPeriod.create({
       data: {
         companyId: company.id,
@@ -97,9 +141,29 @@ describe('integritySnapshotService', () => {
         periodType: 'ANNUAL',
         periodEnd: new Date('2025-12-31'),
         filingDate: new Date(),
-        incomeStatement: { create: { revenue: 1_000_000_000, costOfRevenue: 400_000_000, grossProfit: 600_000_000, operatingExpenses: 200_000_000, operatingIncome: 400_000_000, dilutedSharesOutstanding: 50_000_000 } },
-        balanceSheet: { create: { totalAssets: 900_000_000, totalLiabilities: 400_000_000, stockholdersEquity: 500_000_000, shortTermDebt: 10_000_000, longTermDebt: 40_000_000, cashAndEquivalents: 100_000_000 } },
-        cashFlowStatement: { create: { operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 250_000_000 } },
+        incomeStatement: {
+          create: {
+            revenue: 1_000_000_000,
+            costOfRevenue: 400_000_000,
+            grossProfit: 600_000_000,
+            operatingExpenses: 200_000_000,
+            operatingIncome: 400_000_000,
+            dilutedSharesOutstanding: 50_000_000,
+          },
+        },
+        balanceSheet: {
+          create: {
+            totalAssets: 900_000_000,
+            totalLiabilities: 400_000_000,
+            stockholdersEquity: 500_000_000,
+            shortTermDebt: 10_000_000,
+            longTermDebt: 40_000_000,
+            cashAndEquivalents: 100_000_000,
+          },
+        },
+        cashFlowStatement: {
+          create: { operatingCashFlow: 300_000_000, capex: 50_000_000, freeCashFlow: 250_000_000 },
+        },
       },
     });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
@@ -111,7 +175,9 @@ describe('integritySnapshotService', () => {
   });
 
   it('getGlobalIntegrityDashboard only lists companies with an already-computed snapshot', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Dashboard Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Dashboard Test Co.' },
+    });
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { classifyDatasetFreshness, classifyFreshness, DEFAULT_REFRESH_FREQUENCY_DAYS } from './freshness';
+import {
+  classifyDatasetFreshness,
+  classifyFreshness,
+  DEFAULT_REFRESH_FREQUENCY_DAYS,
+} from './freshness';
 
 const NOW = new Date('2026-08-14T00:00:00.000Z');
 
@@ -42,12 +46,12 @@ describe('classifyFreshness', () => {
 });
 
 describe('classifyDatasetFreshness', () => {
-  it('uses market data\'s tight 1-day expectation', () => {
+  it("uses market data's tight 1-day expectation", () => {
     expect(classifyDatasetFreshness('MARKET_DATA', daysAgo(0.5), NOW)).toBe('CURRENT');
     expect(classifyDatasetFreshness('MARKET_DATA', daysAgo(3), NOW)).toBe('STALE');
   });
 
-  it('uses financial statements\' quarterly-scale expectation', () => {
+  it("uses financial statements' quarterly-scale expectation", () => {
     expect(classifyDatasetFreshness('FINANCIAL_STATEMENTS', daysAgo(90), NOW)).toBe('CURRENT');
     expect(classifyDatasetFreshness('FINANCIAL_STATEMENTS', daysAgo(150), NOW)).toBe('AGING');
     expect(classifyDatasetFreshness('FINANCIAL_STATEMENTS', daysAgo(250), NOW)).toBe('STALE');

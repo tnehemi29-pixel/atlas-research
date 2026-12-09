@@ -1,15 +1,22 @@
-import { buildEarningsFilingComparisonUserPrompt, EARNINGS_FILING_COMPARISON_SYSTEM_PROMPT } from './earningsPrompts';
+import {
+  buildEarningsFilingComparisonUserPrompt,
+  EARNINGS_FILING_COMPARISON_SYSTEM_PROMPT,
+} from './earningsPrompts';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
 import {
   EARNINGS_FILING_COMPARISON_TOOL_SCHEMA,
   earningsFilingComparisonAiSchema,
   type EarningsFilingComparisonAiPayload,
 } from './earningsSchema';
-import { selectSegmentsForComparison, type TranscriptSegmentInput } from './earningsSectionSelection';
+import {
+  selectSegmentsForComparison,
+  type TranscriptSegmentInput,
+} from './earningsSectionSelection';
 import { selectSectionsForComparison, type SectionInput } from './sectionSelection';
 
 const TOOL_NAME = 'submit_earnings_filing_comparison';
-const TOOL_DESCRIPTION = 'Submit the structured cross-source comparison between the earnings call and the SEC filing.';
+const TOOL_DESCRIPTION =
+  'Submit the structured cross-source comparison between the earnings call and the SEC filing.';
 
 export interface CompareEarningsToFilingParams {
   companyName: string;

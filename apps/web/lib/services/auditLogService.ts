@@ -43,7 +43,10 @@ export interface ListAuditLogFilters {
   limit?: number;
 }
 
-export async function listAuditLog(companyId: string, filters: ListAuditLogFilters = {}): Promise<AuditLogEntry[]> {
+export async function listAuditLog(
+  companyId: string,
+  filters: ListAuditLogFilters = {},
+): Promise<AuditLogEntry[]> {
   return db.auditLogEntry.findMany({
     where: { companyId, entityType: filters.entityType, action: filters.action },
     orderBy: { createdAt: 'desc' },
@@ -53,7 +56,10 @@ export async function listAuditLog(companyId: string, filters: ListAuditLogFilte
 
 /** Milestone 15 — a workspace's own audit trail, the same read shape as
  * listAuditLog above but keyed by workspaceId instead of companyId. */
-export async function listWorkspaceAuditLog(workspaceId: string, filters: ListAuditLogFilters = {}): Promise<AuditLogEntry[]> {
+export async function listWorkspaceAuditLog(
+  workspaceId: string,
+  filters: ListAuditLogFilters = {},
+): Promise<AuditLogEntry[]> {
   return db.auditLogEntry.findMany({
     where: { workspaceId, entityType: filters.entityType, action: filters.action },
     orderBy: { createdAt: 'desc' },

@@ -18,7 +18,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const workspace = await getWorkspaceDetail(user.id, params.id);
     return NextResponse.json(workspace);
   } catch (error) {
-    if (error instanceof WorkspaceNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof WorkspaceNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

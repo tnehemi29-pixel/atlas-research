@@ -3,7 +3,13 @@ import type { ResearchEventType } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { listEarningsCalls } from '@/lib/services/earningsCallService';
-import { addDays, getForwardReturn, getHistoricalPrices, getPriceAsOf, toDateOnly } from '@/lib/services/historicalPriceService';
+import {
+  addDays,
+  getForwardReturn,
+  getHistoricalPrices,
+  getPriceAsOf,
+  toDateOnly,
+} from '@/lib/services/historicalPriceService';
 import { runPointInTimeDcf, filterPeriodsAsOf } from '@/lib/backtest/pointInTimeValuation';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
 import { getQuickComps } from '@/lib/valuation/quickValuation';
@@ -12,12 +18,28 @@ import { generateMonthlySampleDates } from '@/lib/backtest/sampling';
 import { summarizeDistribution, type DistributionStats } from '@/lib/backtest/statistics';
 import { computeEventWindowReturn, type EventWindowResult } from '@/lib/backtest/eventStudy';
 import { excessReturn, applyTransactionCosts } from '@/lib/backtest/returns';
-import { classifyValuationSpread, type ValuationSpreadBucket } from '@/lib/backtest/valuationSpread';
+import {
+  classifyValuationSpread,
+  type ValuationSpreadBucket,
+} from '@/lib/backtest/valuationSpread';
 import { buildWalkForwardWindows, type WalkForwardWindow } from '@/lib/backtest/walkForward';
-import { segmentByYear, segmentByMarketCapBucket, type SegmentResult } from '@/lib/backtest/robustness';
+import {
+  segmentByYear,
+  segmentByMarketCapBucket,
+  type SegmentResult,
+} from '@/lib/backtest/robustness';
 import { computeFinancialPeriodChanges } from '@/lib/researchEvents/changeDetection';
-import { classifyFinancialChange, classifyMarginChange, materialityAtLeast } from '@/lib/researchEvents/materialityConfig';
-import { DEFAULT_BENCHMARK_TICKER, EVENT_STUDY_WINDOWS, FORWARD_RETURN_HORIZONS_MONTHS, type ForwardReturnHorizonMonths } from '@/lib/backtest/backtestConfig';
+import {
+  classifyFinancialChange,
+  classifyMarginChange,
+  materialityAtLeast,
+} from '@/lib/researchEvents/materialityConfig';
+import {
+  DEFAULT_BENCHMARK_TICKER,
+  EVENT_STUDY_WINDOWS,
+  FORWARD_RETURN_HORIZONS_MONTHS,
+  type ForwardReturnHorizonMonths,
+} from '@/lib/backtest/backtestConfig';
 
 /**
  * The Milestone 12 analysis orchestrator. This file (part 1) covers
@@ -31,10 +53,10 @@ import { DEFAULT_BENCHMARK_TICKER, EVENT_STUDY_WINDOWS, FORWARD_RETURN_HORIZONS_
  */
 
 export const VALUATION_VALIDATION_METHODOLOGY = [
-  'DCF implied value is recomputed point-in-time for each sample date, using only financial periods filed on or before that date and the actual historical closing price on that date — never today\'s data.',
+  "DCF implied value is recomputed point-in-time for each sample date, using only financial periods filed on or before that date and the actual historical closing price on that date — never today's data.",
   'Sampling is monthly (first-of-month), capped at 120 samples per request.',
   'This module does NOT assume a valuation gap converges — it reports the subsequent price and return at each horizon, whatever they turned out to be.',
-  'Every forward return is also shown against the benchmark\'s own return over the same window (excess return = asset return - benchmark return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.',
+  "Every forward return is also shown against the benchmark's own return over the same window (excess return = asset return - benchmark return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.",
   'Past valuation gaps and subsequent returns are historical observations, not a prediction of future performance.',
 ];
 
@@ -66,11 +88,19 @@ export interface ValuationForwardOutcome {
  * when the asset's own forward return isn't available (a missing benchmark
  * leg still returns a partial outcome with `benchmarkReturnPct`/
  * `excessReturnPct` null, never silently dropped). */
-async function buildForwardOutcome(ticker: string, fromDate: string, horizonMonths: ForwardReturnHorizonMonths): Promise<ValuationForwardOutcome | null> {
+async function buildForwardOutcome(
+  ticker: string,
+  fromDate: string,
+  horizonMonths: ForwardReturnHorizonMonths,
+): Promise<ValuationForwardOutcome | null> {
   const forward = await getForwardReturn(ticker, fromDate, horizonMonths);
   if (!forward) return null;
 
-  const benchmarkForward = await getForwardReturn(DEFAULT_BENCHMARK_TICKER, fromDate, horizonMonths);
+  const benchmarkForward = await getForwardReturn(
+    DEFAULT_BENCHMARK_TICKER,
+    fromDate,
+    horizonMonths,
+  );
   const benchmarkReturnPct = benchmarkForward?.returnPct ?? null;
 
   return {
@@ -106,7 +136,11 @@ export interface ValuationValidationResult {
   methodology: string[];
 }
 
-export async function runValuationValidation(rawTicker: string, fromDate: string, toDate: string): Promise<ValuationValidationResult> {
+export async function runValuationValidation(
+  rawTicker: string,
+  fromDate: string,
+  toDate: string,
+): Promise<ValuationValidationResult> {
   const ticker = rawTicker.trim().toUpperCase();
   const { dates, wasCapped } = generateMonthlySampleDates(fromDate, toDate);
 
@@ -141,7 +175,16 @@ export async function runValuationValidation(rawTicker: string, fromDate: string
     ),
   }));
 
-  return { ticker, fromDate, toDate, sampledDates: dates.length, wasCapped, observations, statsByHorizon, methodology: VALUATION_VALIDATION_METHODOLOGY };
+  return {
+    ticker,
+    fromDate,
+    toDate,
+    sampledDates: dates.length,
+    wasCapped,
+    observations,
+    statsByHorizon,
+    methodology: VALUATION_VALIDATION_METHODOLOGY,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -187,7 +230,16 @@ function pushComparison(
 ): void {
   if (forecastValue === null || actualValue === null) return;
   const forecastError = actualValue - forecastValue;
-  comparisons.push({ madeAsOfDate, forecastFiscalYear, yearsOut, metric, forecastValue, actualValue, forecastError, forecastErrorPct: safeDivide(forecastError, forecastValue) });
+  comparisons.push({
+    madeAsOfDate,
+    forecastFiscalYear,
+    yearsOut,
+    metric,
+    forecastValue,
+    actualValue,
+    forecastError,
+    forecastErrorPct: safeDivide(forecastError, forecastValue),
+  });
 }
 
 /** Walks every annual filing this company has, running a point-in-time DCF
@@ -196,13 +248,23 @@ function pushComparison(
  * (using the FULLEST currently-known data for that year — the point being
  * validated is forecast accuracy, so the "actual" side is deliberately not
  * itself point-in-time filtered). */
-export async function runDcfForecastValidation(rawTicker: string): Promise<DcfForecastValidationResult> {
+export async function runDcfForecastValidation(
+  rawTicker: string,
+): Promise<DcfForecastValidationResult> {
   const ticker = rawTicker.trim().toUpperCase();
-  const allPeriods = (await getFinancials(ticker, 'annual')).periods.filter((p) => p.periodType === 'annual');
+  const allPeriods = (await getFinancials(ticker, 'annual')).periods.filter(
+    (p) => p.periodType === 'annual',
+  );
   const actualHistoricals = deriveHistoricalYears(allPeriods);
   const actualByFiscalYear = new Map(actualHistoricals.map((h) => [h.fiscalYear, h]));
 
-  const filedDates = [...new Set(allPeriods.map((p) => (p.filingDate !== null ? toDateOnly(p.filingDate) : null)).filter((d): d is string => d !== null))].sort();
+  const filedDates = [
+    ...new Set(
+      allPeriods
+        .map((p) => (p.filingDate !== null ? toDateOnly(p.filingDate) : null))
+        .filter((d): d is string => d !== null),
+    ),
+  ].sort();
 
   const comparisons: DcfForecastComparison[] = [];
 
@@ -214,16 +276,45 @@ export async function runDcfForecastValidation(rawTicker: string): Promise<DcfFo
       const actual = actualByFiscalYear.get(year.fiscalYear);
       if (!actual) continue; // that fiscal year hasn't been reported yet
 
-      pushComparison(comparisons, asOfDate, year.fiscalYear, year.yearIndex, 'revenue', year.revenue, actual.revenue);
-      pushComparison(comparisons, asOfDate, year.fiscalYear, year.yearIndex, 'operatingMargin', year.ebitMargin, actual.ebitMargin);
-      pushComparison(comparisons, asOfDate, year.fiscalYear, year.yearIndex, 'unleveredFcf', year.unleveredFcf, actual.unleveredFcf);
+      pushComparison(
+        comparisons,
+        asOfDate,
+        year.fiscalYear,
+        year.yearIndex,
+        'revenue',
+        year.revenue,
+        actual.revenue,
+      );
+      pushComparison(
+        comparisons,
+        asOfDate,
+        year.fiscalYear,
+        year.yearIndex,
+        'operatingMargin',
+        year.ebitMargin,
+        actual.ebitMargin,
+      );
+      pushComparison(
+        comparisons,
+        asOfDate,
+        year.fiscalYear,
+        year.yearIndex,
+        'unleveredFcf',
+        year.unleveredFcf,
+        actual.unleveredFcf,
+      );
     }
   }
 
   const metrics: DcfForecastMetric[] = ['revenue', 'operatingMargin', 'unleveredFcf'];
   const statsByMetric = metrics.map((metric) => ({
     metric,
-    stats: summarizeDistribution(comparisons.filter((c) => c.metric === metric).map((c) => c.forecastErrorPct).filter((v): v is number => v !== null)),
+    stats: summarizeDistribution(
+      comparisons
+        .filter((c) => c.metric === metric)
+        .map((c) => c.forecastErrorPct)
+        .filter((v): v is number => v !== null),
+    ),
   }));
 
   return { ticker, comparisons, statsByMetric, methodology: DCF_FORECAST_VALIDATION_METHODOLOGY };
@@ -235,10 +326,10 @@ export async function runDcfForecastValidation(rawTicker: string): Promise<DcfFo
 
 export const FINANCIAL_SIGNAL_VALIDATION_METHODOLOGY = [
   'A signal "fires" on the date its underlying period was actually filed — never on the fiscal period-end date, which an analyst could not have acted on before the filing existed.',
-  'Revenue acceleration/deceleration compares this period\'s YoY growth rate against the PRIOR period\'s YoY growth rate (growth of growth), not simply whether revenue grew.',
+  "Revenue acceleration/deceleration compares this period's YoY growth rate against the PRIOR period's YoY growth rate (growth of growth), not simply whether revenue grew.",
   'Margin, FCF, and debt signals only fire when the change clears the same centralized materiality thresholds Milestone 11 uses (lib/researchEvents/materialityConfig.ts) — a trivial, immaterial change is never counted as a "signal."',
-  'Guidance increase/decrease signals reuse Milestone 11\'s already-detected GUIDANCE_CHANGE research events directly, rather than re-deriving them.',
-  'Every forward return is also shown against the benchmark\'s own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.',
+  "Guidance increase/decrease signals reuse Milestone 11's already-detected GUIDANCE_CHANGE research events directly, rather than re-deriving them.",
+  "Every forward return is also shown against the benchmark's own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.",
   'This is a historical relationship, not a prediction — a positive average return here is not evidence the signal will be predictive again.',
 ];
 
@@ -271,40 +362,73 @@ export interface FinancialSignalValidationResult {
   methodology: string[];
 }
 
-function financialSignalFires(signal: FinancialSignalType, periodsAscending: FinancialPeriodData[], index: number): boolean {
+function financialSignalFires(
+  signal: FinancialSignalType,
+  periodsAscending: FinancialPeriodData[],
+  index: number,
+): boolean {
   const current = periodsAscending[index]!;
   const previous = periodsAscending[index - 1] ?? null;
   const changes = computeFinancialPeriodChanges(previous, current);
 
   switch (signal) {
     case 'MARGIN_EXPANSION':
-      return changes.operatingMargin.changeBps !== null && changes.operatingMargin.changeBps > 0 && materialityAtLeast(classifyMarginChange(changes.operatingMargin.changeBps), 'MEDIUM');
+      return (
+        changes.operatingMargin.changeBps !== null &&
+        changes.operatingMargin.changeBps > 0 &&
+        materialityAtLeast(classifyMarginChange(changes.operatingMargin.changeBps), 'MEDIUM')
+      );
     case 'MARGIN_CONTRACTION':
-      return changes.operatingMargin.changeBps !== null && changes.operatingMargin.changeBps < 0 && materialityAtLeast(classifyMarginChange(changes.operatingMargin.changeBps), 'MEDIUM');
+      return (
+        changes.operatingMargin.changeBps !== null &&
+        changes.operatingMargin.changeBps < 0 &&
+        materialityAtLeast(classifyMarginChange(changes.operatingMargin.changeBps), 'MEDIUM')
+      );
     case 'FCF_GROWTH':
-      return changes.freeCashFlow.changePercent !== null && changes.freeCashFlow.changePercent > 0 && materialityAtLeast(classifyFinancialChange(changes.freeCashFlow.changePercent), 'MEDIUM');
+      return (
+        changes.freeCashFlow.changePercent !== null &&
+        changes.freeCashFlow.changePercent > 0 &&
+        materialityAtLeast(classifyFinancialChange(changes.freeCashFlow.changePercent), 'MEDIUM')
+      );
     case 'DEBT_REDUCTION':
-      return changes.totalDebt.changePercent !== null && changes.totalDebt.changePercent < 0 && materialityAtLeast(classifyFinancialChange(changes.totalDebt.changePercent), 'MEDIUM');
+      return (
+        changes.totalDebt.changePercent !== null &&
+        changes.totalDebt.changePercent < 0 &&
+        materialityAtLeast(classifyFinancialChange(changes.totalDebt.changePercent), 'MEDIUM')
+      );
     case 'REVENUE_ACCELERATION':
     case 'REVENUE_DECELERATION': {
       if (index < 2) return false;
-      const priorChanges = computeFinancialPeriodChanges(periodsAscending[index - 2] ?? null, periodsAscending[index - 1]!);
-      if (priorChanges.revenue.changePercent === null || changes.revenue.changePercent === null) return false;
-      return signal === 'REVENUE_ACCELERATION' ? changes.revenue.changePercent > priorChanges.revenue.changePercent : changes.revenue.changePercent < priorChanges.revenue.changePercent;
+      const priorChanges = computeFinancialPeriodChanges(
+        periodsAscending[index - 2] ?? null,
+        periodsAscending[index - 1]!,
+      );
+      if (priorChanges.revenue.changePercent === null || changes.revenue.changePercent === null)
+        return false;
+      return signal === 'REVENUE_ACCELERATION'
+        ? changes.revenue.changePercent > priorChanges.revenue.changePercent
+        : changes.revenue.changePercent < priorChanges.revenue.changePercent;
     }
     default:
       return false;
   }
 }
 
-async function collectFinancialStatementSignalObservations(tickers: string[], signal: FinancialSignalType): Promise<SignalObservation[]> {
+async function collectFinancialStatementSignalObservations(
+  tickers: string[],
+  signal: FinancialSignalType,
+): Promise<SignalObservation[]> {
   const observations: SignalObservation[] = [];
   const periodsCache = new Map<string, FinancialPeriodData[]>();
 
   for (const rawTicker of tickers) {
     const ticker = rawTicker.trim().toUpperCase();
     const periods = await getFinancials(ticker, 'annual')
-      .then((r) => r.periods.filter((p) => p.periodType === 'annual').sort((a, b) => a.fiscalYear - b.fiscalYear))
+      .then((r) =>
+        r.periods
+          .filter((p) => p.periodType === 'annual')
+          .sort((a, b) => a.fiscalYear - b.fiscalYear),
+      )
       .catch(() => [] as FinancialPeriodData[]);
     periodsCache.set(ticker, periods);
 
@@ -317,14 +441,23 @@ async function collectFinancialStatementSignalObservations(tickers: string[], si
       const forwardOutcomes = await collectForwardOutcomes(ticker, filingDate);
       if (forwardOutcomes.length === 0) continue;
       const marketCap = await pointInTimeMarketCapForTicker(ticker, filingDate, periodsCache);
-      observations.push({ ticker, signalDate: filingDate, label: `FY${period.fiscalYear}`, forwardOutcomes, marketCap });
+      observations.push({
+        ticker,
+        signalDate: filingDate,
+        label: `FY${period.fiscalYear}`,
+        forwardOutcomes,
+        marketCap,
+      });
     }
   }
 
   return observations;
 }
 
-async function collectGuidanceSignalObservations(tickers: string[], direction: 'GUIDANCE_INCREASE' | 'GUIDANCE_DECREASE'): Promise<SignalObservation[]> {
+async function collectGuidanceSignalObservations(
+  tickers: string[],
+  direction: 'GUIDANCE_INCREASE' | 'GUIDANCE_DECREASE',
+): Promise<SignalObservation[]> {
   const normalizedTickers = tickers.map((t) => t.trim().toUpperCase());
   const events = await db.researchEvent.findMany({
     where: { company: { ticker: { in: normalizedTickers } }, type: 'GUIDANCE_CHANGE' },
@@ -343,8 +476,18 @@ async function collectGuidanceSignalObservations(tickers: string[], direction: '
     const eventDateStr = event.eventDate.toISOString().slice(0, 10);
     const forwardOutcomes = await collectForwardOutcomes(event.company.ticker, eventDateStr);
     if (forwardOutcomes.length === 0) continue;
-    const marketCap = await pointInTimeMarketCapForTicker(event.company.ticker, eventDateStr, periodsCache);
-    observations.push({ ticker: event.company.ticker, signalDate: eventDateStr, label: event.title, forwardOutcomes, marketCap });
+    const marketCap = await pointInTimeMarketCapForTicker(
+      event.company.ticker,
+      eventDateStr,
+      periodsCache,
+    );
+    observations.push({
+      ticker: event.company.ticker,
+      signalDate: eventDateStr,
+      label: event.title,
+      forwardOutcomes,
+      marketCap,
+    });
   }
 
   return observations;
@@ -356,7 +499,11 @@ async function collectGuidanceSignalObservations(tickers: string[], direction: '
  * never for any valuation calculation itself. `periodsCache` lets a caller
  * looping over many events for the same ticker avoid refetching financials
  * per event. */
-async function pointInTimeMarketCapForTicker(ticker: string, asOfDate: string, periodsCache: Map<string, FinancialPeriodData[]>): Promise<number | null> {
+async function pointInTimeMarketCapForTicker(
+  ticker: string,
+  asOfDate: string,
+  periodsCache: Map<string, FinancialPeriodData[]>,
+): Promise<number | null> {
   let periods = periodsCache.get(ticker);
   if (!periods) {
     periods = await getFinancials(ticker, 'annual')
@@ -375,7 +522,10 @@ async function pointInTimeMarketCapForTicker(ticker: string, asOfDate: string, p
   return priceAsOf ? priceAsOf.close * dilutedSharesOutstanding : null;
 }
 
-async function collectForwardOutcomes(ticker: string, fromDate: string): Promise<ValuationForwardOutcome[]> {
+async function collectForwardOutcomes(
+  ticker: string,
+  fromDate: string,
+): Promise<ValuationForwardOutcome[]> {
   const forwardOutcomes: ValuationForwardOutcome[] = [];
   for (const horizonMonths of FORWARD_RETURN_HORIZONS_MONTHS) {
     const outcome = await buildForwardOutcome(ticker, fromDate, horizonMonths);
@@ -387,7 +537,10 @@ async function collectForwardOutcomes(ticker: string, fromDate: string): Promise
 /** `tickers` defaults to a single company in the UI's simple case, but
  * accepts a list so segmentation/robustness analysis (spec section 12) can
  * pool observations across a watchlist. */
-export async function runFinancialSignalValidation(tickers: string[], signal: FinancialSignalType): Promise<FinancialSignalValidationResult> {
+export async function runFinancialSignalValidation(
+  tickers: string[],
+  signal: FinancialSignalType,
+): Promise<FinancialSignalValidationResult> {
   const observations =
     signal === 'GUIDANCE_INCREASE' || signal === 'GUIDANCE_DECREASE'
       ? await collectGuidanceSignalObservations(tickers, signal)
@@ -403,7 +556,12 @@ export async function runFinancialSignalValidation(tickers: string[], signal: Fi
     ),
   }));
 
-  return { signal, observations, statsByHorizon, methodology: FINANCIAL_SIGNAL_VALIDATION_METHODOLOGY };
+  return {
+    signal,
+    observations,
+    statsByHorizon,
+    methodology: FINANCIAL_SIGNAL_VALIDATION_METHODOLOGY,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -441,20 +599,36 @@ export interface EventStudyResult {
 
 const EVENT_STUDY_PADDING_DAYS = 20;
 
-async function collectRawStudyEvents(ticker: string, source: EventStudySource, researchEventTypeFilter?: ResearchEventType): Promise<RawStudyEvent[]> {
+async function collectRawStudyEvents(
+  ticker: string,
+  source: EventStudySource,
+  researchEventTypeFilter?: ResearchEventType,
+): Promise<RawStudyEvent[]> {
   if (source === 'EARNINGS_CALL') {
     const calls = await listEarningsCalls(ticker).catch(() => []);
-    return calls.filter((c) => c.callDate).map((c) => ({ date: c.callDate!.toISOString().slice(0, 10), label: `Q${c.fiscalQuarter} ${c.fiscalYear} earnings call` }));
+    return calls
+      .filter((c) => c.callDate)
+      .map((c) => ({
+        date: c.callDate!.toISOString().slice(0, 10),
+        label: `Q${c.fiscalQuarter} ${c.fiscalYear} earnings call`,
+      }));
   }
 
   const events = await db.researchEvent.findMany({
-    where: { company: { ticker }, ...(researchEventTypeFilter ? { type: researchEventTypeFilter } : {}) },
+    where: {
+      company: { ticker },
+      ...(researchEventTypeFilter ? { type: researchEventTypeFilter } : {}),
+    },
     orderBy: { eventDate: 'asc' },
   });
   return events.map((e) => ({ date: e.eventDate.toISOString().slice(0, 10), label: e.title }));
 }
 
-export async function runEventStudy(tickers: string[], source: EventStudySource, options: { benchmarkTicker?: string; researchEventTypeFilter?: ResearchEventType } = {}): Promise<EventStudyResult> {
+export async function runEventStudy(
+  tickers: string[],
+  source: EventStudySource,
+  options: { benchmarkTicker?: string; researchEventTypeFilter?: ResearchEventType } = {},
+): Promise<EventStudyResult> {
   const benchmarkTicker = (options.benchmarkTicker ?? DEFAULT_BENCHMARK_TICKER).toUpperCase();
   const events: EventStudyEventResult[] = [];
 
@@ -465,10 +639,16 @@ export async function runEventStudy(tickers: string[], source: EventStudySource,
     for (const rawEvent of rawEvents) {
       const padFrom = addDays(rawEvent.date, -EVENT_STUDY_PADDING_DAYS);
       const padTo = addDays(rawEvent.date, EVENT_STUDY_PADDING_DAYS);
-      const [stockBars, benchmarkBars] = await Promise.all([getHistoricalPrices(ticker, padFrom, padTo), getHistoricalPrices(benchmarkTicker, padFrom, padTo)]);
+      const [stockBars, benchmarkBars] = await Promise.all([
+        getHistoricalPrices(ticker, padFrom, padTo),
+        getHistoricalPrices(benchmarkTicker, padFrom, padTo),
+      ]);
 
-      const windows = EVENT_STUDY_WINDOWS.map((window) => computeEventWindowReturn(stockBars, benchmarkBars, rawEvent.date, window)).filter((w): w is EventWindowResult => w !== null);
-      if (windows.length > 0) events.push({ ticker, eventDate: rawEvent.date, label: rawEvent.label, windows });
+      const windows = EVENT_STUDY_WINDOWS.map((window) =>
+        computeEventWindowReturn(stockBars, benchmarkBars, rawEvent.date, window),
+      ).filter((w): w is EventWindowResult => w !== null);
+      if (windows.length > 0)
+        events.push({ ticker, eventDate: rawEvent.date, label: rawEvent.label, windows });
     }
   }
 
@@ -491,8 +671,8 @@ export async function runEventStudy(tickers: string[], source: EventStudySource,
 // ---------------------------------------------------------------------------
 
 export const RESEARCH_EVENT_VALIDATION_METHODOLOGY = [
-  'Forward returns are computed from each event\'s own eventDate (when it actually happened), not detectedAt (when Atlas found it).',
-  'Every forward return is also shown against the benchmark\'s own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.',
+  "Forward returns are computed from each event's own eventDate (when it actually happened), not detectedAt (when Atlas found it).",
+  "Every forward return is also shown against the benchmark's own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.",
   'This module never implies causality. Results are phrased as "Historically, companies experiencing this event had an average subsequent return of X% across N observations" — never "this event causes stocks to move."',
 ];
 
@@ -506,7 +686,11 @@ export interface ResearchEventOutcomeResult {
 /** Connects a Milestone 11 research-event type directly to subsequent
  * market outcomes — the general-purpose version of the guidance-specific
  * financial signals above, usable for ANY ResearchEventType. */
-export async function runResearchEventOutcomeValidation(tickers: string[], eventType: ResearchEventType, horizonsMonths: number[] = [1, 3, 6]): Promise<ResearchEventOutcomeResult> {
+export async function runResearchEventOutcomeValidation(
+  tickers: string[],
+  eventType: ResearchEventType,
+  horizonsMonths: number[] = [1, 3, 6],
+): Promise<ResearchEventOutcomeResult> {
   const normalizedTickers = tickers.map((t) => t.trim().toUpperCase());
   const events = await db.researchEvent.findMany({
     where: { company: { ticker: { in: normalizedTickers } }, type: eventType },
@@ -520,12 +704,26 @@ export async function runResearchEventOutcomeValidation(tickers: string[], event
     const eventDateStr = event.eventDate.toISOString().slice(0, 10);
     const forwardOutcomes: ValuationForwardOutcome[] = [];
     for (const horizonMonths of horizonsMonths) {
-      const outcome = await buildForwardOutcome(event.company.ticker, eventDateStr, horizonMonths as ForwardReturnHorizonMonths);
+      const outcome = await buildForwardOutcome(
+        event.company.ticker,
+        eventDateStr,
+        horizonMonths as ForwardReturnHorizonMonths,
+      );
       if (outcome) forwardOutcomes.push(outcome);
     }
     if (forwardOutcomes.length === 0) continue;
-    const marketCap = await pointInTimeMarketCapForTicker(event.company.ticker, eventDateStr, periodsCache);
-    observations.push({ ticker: event.company.ticker, signalDate: eventDateStr, label: event.title, forwardOutcomes, marketCap });
+    const marketCap = await pointInTimeMarketCapForTicker(
+      event.company.ticker,
+      eventDateStr,
+      periodsCache,
+    );
+    observations.push({
+      ticker: event.company.ticker,
+      signalDate: eventDateStr,
+      label: event.title,
+      forwardOutcomes,
+      marketCap,
+    });
   }
 
   const statsByHorizon = horizonsMonths.map((horizonMonths) => ({
@@ -538,7 +736,12 @@ export async function runResearchEventOutcomeValidation(tickers: string[], event
     ),
   }));
 
-  return { eventType, observations, statsByHorizon, methodology: RESEARCH_EVENT_VALIDATION_METHODOLOGY };
+  return {
+    eventType,
+    observations,
+    statsByHorizon,
+    methodology: RESEARCH_EVENT_VALIDATION_METHODOLOGY,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -549,7 +752,7 @@ export const VALUATION_SPREAD_METHODOLOGY = [
   "The company's own EV/EBITDA multiple is computed point-in-time: EV = point-in-time market cap (historical price x point-in-time diluted shares) + point-in-time total debt - cash; EBITDA = operating income + depreciation & amortization — all from financial periods filed on or before the sample date.",
   'The PEER-median EV/EBITDA is CURRENT data, not historical. Building a parallel point-in-time comps engine for every peer company was out of scope for this milestone, so this spread mixes a point-in-time target multiple against a current-day peer group — treat the spread as directional, not a precise historical reconstruction.',
   'Discount/Neutral/Premium buckets use configurable thresholds (default +/-15% of the peer median).',
-  'Every forward return is also shown against the benchmark\'s own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.',
+  "Every forward return is also shown against the benchmark's own return over the same window (excess return) and net of a disclosed default round-trip transaction cost — never assumed to be frictionless.",
   'This module does not assume a discount or premium converges — it reports the subsequent price and return at each horizon, whatever they turned out to be.',
 ];
 
@@ -573,11 +776,19 @@ export interface ValuationSpreadResult {
    * disclosure badge next to every spread result. */
   peerDataIsCurrentNotHistorical: true;
   observations: ValuationSpreadObservation[];
-  statsByBucket: { bucket: ValuationSpreadBucket; horizonMonths: ForwardReturnHorizonMonths; stats: DistributionStats }[];
+  statsByBucket: {
+    bucket: ValuationSpreadBucket;
+    horizonMonths: ForwardReturnHorizonMonths;
+    stats: DistributionStats;
+  }[];
   methodology: string[];
 }
 
-function computePointInTimeEvToEbitda(periods: FinancialPeriodData[], asOfDate: string, price: number): number | null {
+function computePointInTimeEvToEbitda(
+  periods: FinancialPeriodData[],
+  asOfDate: string,
+  price: number,
+): number | null {
   const known = filterPeriodsAsOf(periods, asOfDate);
   if (known.length === 0) return null;
   const latest = known.reduce((l, p) => (p.fiscalYear > l.fiscalYear ? p : l));
@@ -585,7 +796,12 @@ function computePointInTimeEvToEbitda(periods: FinancialPeriodData[], asOfDate: 
   const { dilutedSharesOutstanding, operatingIncome } = latest.incomeStatement;
   const { shortTermDebt, longTermDebt, cashAndEquivalents } = latest.balanceSheet;
   const depreciationAmortization = latest.cashFlow.depreciationAmortization;
-  if (dilutedSharesOutstanding === null || operatingIncome === null || depreciationAmortization === null) return null;
+  if (
+    dilutedSharesOutstanding === null ||
+    operatingIncome === null ||
+    depreciationAmortization === null
+  )
+    return null;
 
   const totalDebt = (shortTermDebt ?? 0) + (longTermDebt ?? 0);
   const marketCap = price * dilutedSharesOutstanding;
@@ -597,7 +813,11 @@ function computePointInTimeEvToEbitda(periods: FinancialPeriodData[], asOfDate: 
 
 /** Single-ticker only — a peer-median comparison is inherently target-vs-
  * peer-set, unlike the watchlist-poolable analyses above. */
-export async function runValuationSpreadAnalysis(rawTicker: string, fromDate: string, toDate: string): Promise<ValuationSpreadResult> {
+export async function runValuationSpreadAnalysis(
+  rawTicker: string,
+  fromDate: string,
+  toDate: string,
+): Promise<ValuationSpreadResult> {
   const ticker = rawTicker.trim().toUpperCase();
   const { dates, wasCapped } = generateMonthlySampleDates(fromDate, toDate);
 
@@ -622,7 +842,14 @@ export async function runValuationSpreadAnalysis(rawTicker: string, fromDate: st
       if (!classification) continue;
 
       const forwardOutcomes = await collectForwardOutcomes(ticker, asOfDate);
-      observations.push({ asOfDate, companyMultiple, peerMedianMultiple, spreadPct: classification.spreadPct, bucket: classification.bucket, forwardOutcomes });
+      observations.push({
+        asOfDate,
+        companyMultiple,
+        peerMedianMultiple,
+        spreadPct: classification.spreadPct,
+        bucket: classification.bucket,
+        forwardOutcomes,
+      });
     }
   }
 
@@ -641,7 +868,17 @@ export async function runValuationSpreadAnalysis(rawTicker: string, fromDate: st
     })),
   );
 
-  return { ticker, fromDate, toDate, sampledDates: dates.length, wasCapped, peerDataIsCurrentNotHistorical: true, observations, statsByBucket, methodology: VALUATION_SPREAD_METHODOLOGY };
+  return {
+    ticker,
+    fromDate,
+    toDate,
+    sampledDates: dates.length,
+    wasCapped,
+    peerDataIsCurrentNotHistorical: true,
+    observations,
+    statsByBucket,
+    methodology: VALUATION_SPREAD_METHODOLOGY,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -649,7 +886,7 @@ export async function runValuationSpreadAnalysis(rawTicker: string, fromDate: st
 // ---------------------------------------------------------------------------
 
 export const ROBUSTNESS_METHODOLOGY = [
-  "Time-period segmentation buckets each observation by the calendar year of its own signal/event date.",
+  'Time-period segmentation buckets each observation by the calendar year of its own signal/event date.',
   'Company-size segmentation buckets each observation by its point-in-time market capitalization; observations without a known market cap are excluded from this axis only, never folded into the smallest bucket.',
   'Sector and market-regime (bull/bear/volatility) segmentation are not implemented in this milestone: Atlas has no point-in-time sector classification or regime-label series, and segmenting by a CURRENT sector or regime label would misrepresent historical conditions. This is a disclosed scope limitation, not a silent omission.',
   'Every segment reports its own sample size alongside its statistics — a segment with too few observations shows "Insufficient observations for meaningful statistical inference" rather than a misleadingly precise number.',
@@ -667,17 +904,31 @@ export interface RobustnessSegmentationResult {
  * ValuationSpreadResult's own `observations` (mapped `asOfDate` -> `date`) —
  * by calendar year and by market-cap bucket. One generic implementation
  * rather than a bespoke segmenter per analysis type. */
-export function segmentObservationsForRobustness(observations: { date: string; marketCap?: number | null; forwardOutcomes: ValuationForwardOutcome[] }[]): RobustnessSegmentationResult {
+export function segmentObservationsForRobustness(
+  observations: {
+    date: string;
+    marketCap?: number | null;
+    forwardOutcomes: ValuationForwardOutcome[];
+  }[],
+): RobustnessSegmentationResult {
   const byYear = FORWARD_RETURN_HORIZONS_MONTHS.map((horizonMonths) => ({
     horizonMonths,
     segments: segmentByYear(
-      observations.flatMap((o) => o.forwardOutcomes.filter((f) => f.horizonMonths === horizonMonths).map((f) => ({ date: o.date, returnPct: f.returnPct }))),
+      observations.flatMap((o) =>
+        o.forwardOutcomes
+          .filter((f) => f.horizonMonths === horizonMonths)
+          .map((f) => ({ date: o.date, returnPct: f.returnPct })),
+      ),
     ),
   }));
   const byMarketCapBucket = FORWARD_RETURN_HORIZONS_MONTHS.map((horizonMonths) => ({
     horizonMonths,
     segments: segmentByMarketCapBucket(
-      observations.flatMap((o) => o.forwardOutcomes.filter((f) => f.horizonMonths === horizonMonths).map((f) => ({ date: o.date, returnPct: f.returnPct, marketCap: o.marketCap ?? null }))),
+      observations.flatMap((o) =>
+        o.forwardOutcomes
+          .filter((f) => f.horizonMonths === horizonMonths)
+          .map((f) => ({ date: o.date, returnPct: f.returnPct, marketCap: o.marketCap ?? null })),
+      ),
     ),
   }));
   return { byYear, byMarketCapBucket, methodology: ROBUSTNESS_METHODOLOGY };
@@ -709,16 +960,51 @@ async function runOutOfSampleSplit<T>(
   testFrom: string,
   testTo: string,
 ): Promise<TrainTestSplitResult<T>> {
-  const [inSample, outOfSample] = await Promise.all([runner(rawTicker, trainFrom, trainTo), runner(rawTicker, testFrom, testTo)]);
-  return { trainPeriod: { fromDate: trainFrom, toDate: trainTo }, testPeriod: { fromDate: testFrom, toDate: testTo }, inSample, outOfSample, methodology: OUT_OF_SAMPLE_METHODOLOGY };
+  const [inSample, outOfSample] = await Promise.all([
+    runner(rawTicker, trainFrom, trainTo),
+    runner(rawTicker, testFrom, testTo),
+  ]);
+  return {
+    trainPeriod: { fromDate: trainFrom, toDate: trainTo },
+    testPeriod: { fromDate: testFrom, toDate: testTo },
+    inSample,
+    outOfSample,
+    methodology: OUT_OF_SAMPLE_METHODOLOGY,
+  };
 }
 
-export function runValuationValidationOutOfSample(rawTicker: string, trainFrom: string, trainTo: string, testFrom: string, testTo: string): Promise<TrainTestSplitResult<ValuationValidationResult>> {
-  return runOutOfSampleSplit(runValuationValidation, rawTicker, trainFrom, trainTo, testFrom, testTo);
+export function runValuationValidationOutOfSample(
+  rawTicker: string,
+  trainFrom: string,
+  trainTo: string,
+  testFrom: string,
+  testTo: string,
+): Promise<TrainTestSplitResult<ValuationValidationResult>> {
+  return runOutOfSampleSplit(
+    runValuationValidation,
+    rawTicker,
+    trainFrom,
+    trainTo,
+    testFrom,
+    testTo,
+  );
 }
 
-export function runValuationSpreadOutOfSample(rawTicker: string, trainFrom: string, trainTo: string, testFrom: string, testTo: string): Promise<TrainTestSplitResult<ValuationSpreadResult>> {
-  return runOutOfSampleSplit(runValuationSpreadAnalysis, rawTicker, trainFrom, trainTo, testFrom, testTo);
+export function runValuationSpreadOutOfSample(
+  rawTicker: string,
+  trainFrom: string,
+  trainTo: string,
+  testFrom: string,
+  testTo: string,
+): Promise<TrainTestSplitResult<ValuationSpreadResult>> {
+  return runOutOfSampleSplit(
+    runValuationSpreadAnalysis,
+    rawTicker,
+    trainFrom,
+    trainTo,
+    testFrom,
+    testTo,
+  );
 }
 
 export const WALK_FORWARD_METHODOLOGY = [
@@ -761,7 +1047,14 @@ export function runValuationValidationWalkForward(
   initialTrainYears: number,
   testYears: number,
 ): Promise<WalkForwardValidationResult<ValuationValidationResult>> {
-  return runWalkForwardValidation(runValuationValidation, rawTicker, fullFrom, fullTo, initialTrainYears, testYears);
+  return runWalkForwardValidation(
+    runValuationValidation,
+    rawTicker,
+    fullFrom,
+    fullTo,
+    initialTrainYears,
+    testYears,
+  );
 }
 
 export function runValuationSpreadWalkForward(
@@ -771,5 +1064,12 @@ export function runValuationSpreadWalkForward(
   initialTrainYears: number,
   testYears: number,
 ): Promise<WalkForwardValidationResult<ValuationSpreadResult>> {
-  return runWalkForwardValidation(runValuationSpreadAnalysis, rawTicker, fullFrom, fullTo, initialTrainYears, testYears);
+  return runWalkForwardValidation(
+    runValuationSpreadAnalysis,
+    rawTicker,
+    fullFrom,
+    fullTo,
+    initialTrainYears,
+    testYears,
+  );
 }

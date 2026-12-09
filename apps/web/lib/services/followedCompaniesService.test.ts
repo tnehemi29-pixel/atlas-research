@@ -16,12 +16,18 @@ async function makeUser(suffix: string) {
 }
 
 async function makeCompany(ticker: string) {
-  return db.company.upsert({ where: { ticker }, create: { ticker, name: `${ticker} Inc.` }, update: {} });
+  return db.company.upsert({
+    where: { ticker },
+    create: { ticker, name: `${ticker} Inc.` },
+    update: {},
+  });
 }
 
 async function cleanup() {
   await db.user.deleteMany({ where: { email: { contains: TEST_EMAIL } } });
-  await db.company.deleteMany({ where: { ticker: { in: ['ZZFOLLOW1', 'ZZFOLLOW2', 'ZZFOLLOW3'] } } });
+  await db.company.deleteMany({
+    where: { ticker: { in: ['ZZFOLLOW1', 'ZZFOLLOW2', 'ZZFOLLOW3'] } },
+  });
 }
 
 describe('getFollowedCompanies', () => {
@@ -41,9 +47,13 @@ describe('getFollowedCompanies', () => {
       ],
     });
 
-    const portfolio = await db.portfolio.create({ data: { userId: user.id, name: 'Personal Portfolio' } });
+    const portfolio = await db.portfolio.create({
+      data: { userId: user.id, name: 'Personal Portfolio' },
+    });
     // c1 appears in BOTH a watchlist and the portfolio — must still be one entry.
-    await db.portfolioHolding.create({ data: { portfolioId: portfolio.id, companyId: c1.id, shares: 10, averageCost: 50 } });
+    await db.portfolioHolding.create({
+      data: { portfolioId: portfolio.id, companyId: c1.id, shares: 10, averageCost: 50 },
+    });
 
     const followed = await getFollowedCompanies(user.id);
     expect(followed).toHaveLength(2);
@@ -62,7 +72,9 @@ describe('getFollowedCompanies', () => {
     const company = await makeCompany('ZZFOLLOW3');
 
     const watchlist = await db.watchlist.create({ data: { userId: userA.id, name: 'Private' } });
-    await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 } });
+    await db.watchlistCompany.create({
+      data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 },
+    });
 
     expect(await getFollowedCompanies(userA.id)).toHaveLength(1);
     expect(await getFollowedCompanies(userB.id)).toHaveLength(0);

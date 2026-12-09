@@ -89,7 +89,11 @@ async function parseOrThrow<T>(response: Response, fallbackMessage: string): Pro
 }
 
 function json(method: string, body?: unknown): RequestInit {
-  return { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined, body: body !== undefined ? JSON.stringify(body) : undefined };
+  return {
+    method,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  };
 }
 
 export async function fetchPortfolio(signal?: AbortSignal): Promise<PortfolioDetailResponse> {
@@ -97,7 +101,9 @@ export async function fetchPortfolio(signal?: AbortSignal): Promise<PortfolioDet
   return parseOrThrow<PortfolioDetailResponse>(response, 'Failed to load portfolio.');
 }
 
-export async function fetchPortfolioAnalytics(signal?: AbortSignal): Promise<PortfolioAnalyticsResponse> {
+export async function fetchPortfolioAnalytics(
+  signal?: AbortSignal,
+): Promise<PortfolioAnalyticsResponse> {
   const response = await fetch('/api/portfolio/analytics', { signal });
   return parseOrThrow<PortfolioAnalyticsResponse>(response, 'Failed to load portfolio analytics.');
 }
@@ -108,7 +114,10 @@ export async function addHolding(input: AddHoldingInput): Promise<void> {
 }
 
 export async function editHolding(id: string, input: EditHoldingInput): Promise<void> {
-  const response = await fetch(`/api/portfolio/holdings/${encodeURIComponent(id)}`, json('PATCH', input));
+  const response = await fetch(
+    `/api/portfolio/holdings/${encodeURIComponent(id)}`,
+    json('PATCH', input),
+  );
   await parseOrThrow<unknown>(response, 'Failed to update holding.');
 }
 

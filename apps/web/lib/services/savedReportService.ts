@@ -41,14 +41,18 @@ export async function saveReport(userId: string, researchReportId: string) {
   const report = await db.researchReport.findUnique({ where: { id: researchReportId } });
   if (!report) throw new SavedReportTargetNotFoundError();
 
-  const existing = await db.savedReport.findUnique({ where: { userId_researchReportId: { userId, researchReportId } } });
+  const existing = await db.savedReport.findUnique({
+    where: { userId_researchReportId: { userId, researchReportId } },
+  });
   if (existing) return existing;
 
   try {
     return await db.savedReport.create({ data: { userId, researchReportId } });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
-      const winner = await db.savedReport.findUnique({ where: { userId_researchReportId: { userId, researchReportId } } });
+      const winner = await db.savedReport.findUnique({
+        where: { userId_researchReportId: { userId, researchReportId } },
+      });
       if (winner) return winner;
     }
     throw error;
@@ -61,8 +65,14 @@ export async function unsaveReport(userId: string, researchReportId: string): Pr
 
 /** Which of the given report ids the user has already saved — used by the
  * report detail page to render "Save"/"Saved" correctly without an N+1 query. */
-export async function getSavedReportIds(userId: string, researchReportIds: string[]): Promise<Set<string>> {
+export async function getSavedReportIds(
+  userId: string,
+  researchReportIds: string[],
+): Promise<Set<string>> {
   if (researchReportIds.length === 0) return new Set();
-  const rows = await db.savedReport.findMany({ where: { userId, researchReportId: { in: researchReportIds } }, select: { researchReportId: true } });
+  const rows = await db.savedReport.findMany({
+    where: { userId, researchReportId: { in: researchReportIds } },
+    select: { researchReportId: true },
+  });
   return new Set(rows.map((r) => r.researchReportId));
 }

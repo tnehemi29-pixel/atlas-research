@@ -35,10 +35,19 @@ async function makeUser(suffix: string) {
   return db.user.create({ data: { email: `${suffix}-${TEST_EMAIL}`, passwordHash } });
 }
 
-async function makeCompany(ticker: string, overrides: Partial<{ sector: string; industry: string; price: number }> = {}) {
+async function makeCompany(
+  ticker: string,
+  overrides: Partial<{ sector: string; industry: string; price: number }> = {},
+) {
   return db.company.upsert({
     where: { ticker },
-    create: { ticker, name: `${ticker} Inc.`, sector: overrides.sector ?? null, industry: overrides.industry ?? null, price: overrides.price ?? null },
+    create: {
+      ticker,
+      name: `${ticker} Inc.`,
+      sector: overrides.sector ?? null,
+      industry: overrides.industry ?? null,
+      price: overrides.price ?? null,
+    },
     update: {},
   });
 }
@@ -107,10 +116,12 @@ describe('portfolioService', () => {
     vi.mocked(getQuickFundamentals).mockResolvedValue(fundamentals());
 
     await addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 });
-    await expect(addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 })).rejects.toBeInstanceOf(DuplicateHoldingError);
+    await expect(
+      addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 }),
+    ).rejects.toBeInstanceOf(DuplicateHoldingError);
   });
 
-  it('two genuinely concurrent getOrCreateDefaultPortfolio calls for a brand-new user never raise — the loser gets the winner\'s row', async () => {
+  it("two genuinely concurrent getOrCreateDefaultPortfolio calls for a brand-new user never raise — the loser gets the winner's row", async () => {
     const user = await makeUser('concurrent-default');
 
     const results = await Promise.allSettled(
@@ -128,7 +139,9 @@ describe('portfolioService', () => {
     vi.mocked(getQuickFundamentals).mockResolvedValue(fundamentals());
 
     const results = await Promise.allSettled(
-      Array.from({ length: 5 }, () => addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 })),
+      Array.from({ length: 5 }, () =>
+        addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: 50 }),
+      ),
     );
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled');
@@ -136,7 +149,9 @@ describe('portfolioService', () => {
     expect(fulfilled).toHaveLength(1);
     expect(rejected.every((r) => r.reason instanceof DuplicateHoldingError)).toBe(true);
 
-    const holdingCount = await db.portfolioHolding.count({ where: { portfolio: { userId: user.id } } });
+    const holdingCount = await db.portfolioHolding.count({
+      where: { portfolio: { userId: user.id } },
+    });
     expect(holdingCount).toBe(1);
   });
 
@@ -144,9 +159,15 @@ describe('portfolioService', () => {
     const user = await makeUser('invalid-input');
     await makeCompany('ZZPORT1');
 
-    await expect(addHolding(user.id, { ticker: 'ZZPORT1', shares: 0, averageCost: 10 })).rejects.toBeInstanceOf(InvalidHoldingInputError);
-    await expect(addHolding(user.id, { ticker: 'ZZPORT1', shares: -5, averageCost: 10 })).rejects.toBeInstanceOf(InvalidHoldingInputError);
-    await expect(addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: -1 })).rejects.toBeInstanceOf(InvalidHoldingInputError);
+    await expect(
+      addHolding(user.id, { ticker: 'ZZPORT1', shares: 0, averageCost: 10 }),
+    ).rejects.toBeInstanceOf(InvalidHoldingInputError);
+    await expect(
+      addHolding(user.id, { ticker: 'ZZPORT1', shares: -5, averageCost: 10 }),
+    ).rejects.toBeInstanceOf(InvalidHoldingInputError);
+    await expect(
+      addHolding(user.id, { ticker: 'ZZPORT1', shares: 5, averageCost: -1 }),
+    ).rejects.toBeInstanceOf(InvalidHoldingInputError);
   });
 
   it('handles a zero cost basis without dividing by zero', async () => {
@@ -204,8 +225,19 @@ describe('portfolioService', () => {
     await makeCompany('ZZPORT2');
 
     vi.mocked(getQuickFundamentals).mockImplementation(async (ticker: string) => {
-      if (ticker === 'ZZPORT1') return fundamentals({ ticker: 'ZZPORT1', price: 100, sector: 'Technology', revenueGrowth: 0.2 });
-      return fundamentals({ ticker: 'ZZPORT2', price: 50, sector: 'Financials', revenueGrowth: 0.1 });
+      if (ticker === 'ZZPORT1')
+        return fundamentals({
+          ticker: 'ZZPORT1',
+          price: 100,
+          sector: 'Technology',
+          revenueGrowth: 0.2,
+        });
+      return fundamentals({
+        ticker: 'ZZPORT2',
+        price: 50,
+        sector: 'Financials',
+        revenueGrowth: 0.1,
+      });
     });
     vi.mocked(getQuickDcf).mockResolvedValue(null);
     vi.mocked(getQuickComps).mockResolvedValue(null);
@@ -230,7 +262,9 @@ describe('portfolioService', () => {
 
     const holding = await addHolding(userA.id, { ticker: 'ZZPORT1', shares: 10, averageCost: 50 });
 
-    await expect(editHolding(userB.id, holding.id, { shares: 999 })).rejects.toBeInstanceOf(HoldingNotFoundError);
+    await expect(editHolding(userB.id, holding.id, { shares: 999 })).rejects.toBeInstanceOf(
+      HoldingNotFoundError,
+    );
     await expect(removeHolding(userB.id, holding.id)).rejects.toBeInstanceOf(HoldingNotFoundError);
 
     const detailA = await getPortfolioDetail(userA.id);

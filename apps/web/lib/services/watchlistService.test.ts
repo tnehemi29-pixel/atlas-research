@@ -37,7 +37,11 @@ async function makeUser(suffix: string) {
 }
 
 async function makeCompany(ticker: string) {
-  return db.company.upsert({ where: { ticker }, create: { ticker, name: `${ticker} Inc.` }, update: {} });
+  return db.company.upsert({
+    where: { ticker },
+    create: { ticker, name: `${ticker} Inc.` },
+    update: {},
+  });
 }
 
 async function cleanup() {
@@ -73,7 +77,9 @@ describe('watchlistService', () => {
   it('rejects a duplicate watchlist name for the same user', async () => {
     const user = await makeUser('dup-name');
     await createWatchlist(user.id, 'Tech');
-    await expect(createWatchlist(user.id, 'Tech')).rejects.toBeInstanceOf(DuplicateWatchlistNameError);
+    await expect(createWatchlist(user.id, 'Tech')).rejects.toBeInstanceOf(
+      DuplicateWatchlistNameError,
+    );
   });
 
   it('allows two different users to each have a watchlist with the same name', async () => {
@@ -102,7 +108,13 @@ describe('watchlistService', () => {
       evToEbitda: 12,
       peRatio: 18,
     });
-    vi.mocked(getQuickDcf).mockResolvedValue({ currentSharePrice: 50, impliedSharePrice: 60, upsideDownside: 0.2, isValid: true, wacc: 0.09 });
+    vi.mocked(getQuickDcf).mockResolvedValue({
+      currentSharePrice: 50,
+      impliedSharePrice: 60,
+      upsideDownside: 0.2,
+      isValid: true,
+      wacc: 0.09,
+    });
 
     await addCompanyToWatchlist(user.id, watchlist.id, 'zzwatch1');
 
@@ -125,7 +137,9 @@ describe('watchlistService', () => {
     vi.mocked(getQuickDcf).mockResolvedValue(null);
 
     await addCompanyToWatchlist(user.id, watchlist.id, 'ZZWATCH2');
-    await expect(addCompanyToWatchlist(user.id, watchlist.id, 'ZZWATCH2')).rejects.toBeInstanceOf(DuplicateWatchlistCompanyError);
+    await expect(addCompanyToWatchlist(user.id, watchlist.id, 'ZZWATCH2')).rejects.toBeInstanceOf(
+      DuplicateWatchlistCompanyError,
+    );
   });
 
   it('reorders companies by ticker', async () => {
@@ -151,10 +165,18 @@ describe('watchlistService', () => {
     const userB = await makeUser('secure-b');
     const watchlist = await createWatchlist(userA.id, 'Private List');
 
-    await expect(getWatchlistDetail(userB.id, watchlist.id)).rejects.toBeInstanceOf(WatchlistNotFoundError);
-    await expect(renameWatchlist(userB.id, watchlist.id, 'Hijacked')).rejects.toBeInstanceOf(WatchlistNotFoundError);
-    await expect(deleteWatchlist(userB.id, watchlist.id)).rejects.toBeInstanceOf(WatchlistNotFoundError);
-    await expect(addCompanyToWatchlist(userB.id, watchlist.id, 'ZZWATCH1')).rejects.toBeInstanceOf(WatchlistNotFoundError);
+    await expect(getWatchlistDetail(userB.id, watchlist.id)).rejects.toBeInstanceOf(
+      WatchlistNotFoundError,
+    );
+    await expect(renameWatchlist(userB.id, watchlist.id, 'Hijacked')).rejects.toBeInstanceOf(
+      WatchlistNotFoundError,
+    );
+    await expect(deleteWatchlist(userB.id, watchlist.id)).rejects.toBeInstanceOf(
+      WatchlistNotFoundError,
+    );
+    await expect(addCompanyToWatchlist(userB.id, watchlist.id, 'ZZWATCH1')).rejects.toBeInstanceOf(
+      WatchlistNotFoundError,
+    );
 
     // Still fully intact for its actual owner.
     const stillOwned = await getWatchlistDetail(userA.id, watchlist.id);

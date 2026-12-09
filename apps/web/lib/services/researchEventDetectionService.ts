@@ -1,4 +1,10 @@
-import { Prisma, type ConfidenceLevel, type MaterialityLevel, type ResearchEventCategory, type ResearchEventType } from '@prisma/client';
+import {
+  Prisma,
+  type ConfidenceLevel,
+  type MaterialityLevel,
+  type ResearchEventCategory,
+  type ResearchEventType,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { listFilings } from '@/lib/services/secFilingService';
@@ -22,7 +28,11 @@ import {
   maxMateriality,
   shouldRunAiAnalysis,
 } from '@/lib/researchEvents/materialityConfig';
-import { computeChange, computeFinancialPeriodChanges, type NumericChange } from '@/lib/researchEvents/changeDetection';
+import {
+  computeChange,
+  computeFinancialPeriodChanges,
+  type NumericChange,
+} from '@/lib/researchEvents/changeDetection';
 import { getImpactedResearchAreas } from '@/lib/researchEvents/impactMapping';
 import { explainResearchEvent } from '@/lib/ai/explainResearchEvent';
 import { AiNotConfiguredError, AiRequestError, isAiConfigured } from '@/lib/ai/anthropicClient';
@@ -76,7 +86,14 @@ export interface DetectedEventCandidate {
 }
 
 function numericChangeRow(metric: string, unit: string, change: NumericChange): ChangeRow {
-  return { metric, unit, previousValue: change.previous, currentValue: change.current, changeAbsolute: change.changeAbsolute, changePercent: change.changePercent };
+  return {
+    metric,
+    unit,
+    previousValue: change.previous,
+    currentValue: change.current,
+    changeAbsolute: change.changeAbsolute,
+    changePercent: change.changePercent,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -93,7 +110,9 @@ async function detectFinancialAndMarginChanges(ticker: string): Promise<Detected
     return [];
   }
 
-  const annual = periods.filter((p) => p.periodType === 'annual').sort((a, b) => b.fiscalYear - a.fiscalYear);
+  const annual = periods
+    .filter((p) => p.periodType === 'annual')
+    .sort((a, b) => b.fiscalYear - a.fiscalYear);
   if (annual.length < 2) return [];
 
   const current = annual[0]!;
@@ -103,11 +122,17 @@ async function detectFinancialAndMarginChanges(ticker: string): Promise<Detected
   const periodLabel = `FY${current.fiscalYear}`;
 
   const financialMateriality = maxMateriality(
-    maxMateriality(classifyFinancialChange(changes.revenue.changePercent), classifyFinancialChange(changes.dilutedEps.changePercent)),
+    maxMateriality(
+      classifyFinancialChange(changes.revenue.changePercent),
+      classifyFinancialChange(changes.dilutedEps.changePercent),
+    ),
     classifyFinancialChange(changes.freeCashFlow.changePercent),
   );
   const marginMateriality = maxMateriality(
-    maxMateriality(classifyMarginChange(changes.grossMargin.changeBps), classifyMarginChange(changes.operatingMargin.changeBps)),
+    maxMateriality(
+      classifyMarginChange(changes.grossMargin.changeBps),
+      classifyMarginChange(changes.operatingMargin.changeBps),
+    ),
     classifyMarginChange(changes.netMargin.changeBps),
   );
 
@@ -128,7 +153,13 @@ async function detectFinancialAndMarginChanges(ticker: string): Promise<Detected
       numericChangeRow('Cash', 'usd', changes.cash),
       numericChangeRow('Diluted Shares Outstanding', 'count', changes.dilutedSharesOutstanding),
     ],
-    sources: [{ type: 'FINANCIAL_DATA', label: `${periodLabel} annual financial statements`, detail: 'SEC EDGAR' }],
+    sources: [
+      {
+        type: 'FINANCIAL_DATA',
+        label: `${periodLabel} annual financial statements`,
+        detail: 'SEC EDGAR',
+      },
+    ],
   };
 
   const marginEvent: DetectedEventCandidate = {
@@ -141,11 +172,38 @@ async function detectFinancialAndMarginChanges(ticker: string): Promise<Detected
     confidence: 'HIGH',
     eventDate,
     changes: [
-      { metric: 'Gross Margin', unit: 'bps', previousValue: changes.grossMargin.previous, currentValue: changes.grossMargin.current, changeAbsolute: changes.grossMargin.changeBps, changePercent: null },
-      { metric: 'Operating Margin', unit: 'bps', previousValue: changes.operatingMargin.previous, currentValue: changes.operatingMargin.current, changeAbsolute: changes.operatingMargin.changeBps, changePercent: null },
-      { metric: 'Net Margin', unit: 'bps', previousValue: changes.netMargin.previous, currentValue: changes.netMargin.current, changeAbsolute: changes.netMargin.changeBps, changePercent: null },
+      {
+        metric: 'Gross Margin',
+        unit: 'bps',
+        previousValue: changes.grossMargin.previous,
+        currentValue: changes.grossMargin.current,
+        changeAbsolute: changes.grossMargin.changeBps,
+        changePercent: null,
+      },
+      {
+        metric: 'Operating Margin',
+        unit: 'bps',
+        previousValue: changes.operatingMargin.previous,
+        currentValue: changes.operatingMargin.current,
+        changeAbsolute: changes.operatingMargin.changeBps,
+        changePercent: null,
+      },
+      {
+        metric: 'Net Margin',
+        unit: 'bps',
+        previousValue: changes.netMargin.previous,
+        currentValue: changes.netMargin.current,
+        changeAbsolute: changes.netMargin.changeBps,
+        changePercent: null,
+      },
     ],
-    sources: [{ type: 'FINANCIAL_DATA', label: `${periodLabel} annual financial statements`, detail: 'SEC EDGAR' }],
+    sources: [
+      {
+        type: 'FINANCIAL_DATA',
+        label: `${periodLabel} annual financial statements`,
+        detail: 'SEC EDGAR',
+      },
+    ],
   };
 
   return [financialEvent, marginEvent];
@@ -168,8 +226,10 @@ async function detectGuidanceChanges(ticker: string): Promise<DetectedEventCandi
     if (obs.change === 'MAINTAINED') continue;
 
     const change = computeChange(obs.priorMidpoint, obs.midpoint);
-    const materiality = obs.change === 'NEW' ? 'MEDIUM' : classifyGuidanceChange(change.changePercent);
-    const verb = obs.change === 'INCREASED' ? 'raised' : obs.change === 'DECREASED' ? 'lowered' : 'issued new';
+    const materiality =
+      obs.change === 'NEW' ? 'MEDIUM' : classifyGuidanceChange(change.changePercent);
+    const verb =
+      obs.change === 'INCREASED' ? 'raised' : obs.change === 'DECREASED' ? 'lowered' : 'issued new';
 
     candidates.push({
       dedupeKey: `guidance:${obs.metric}:${obs.period}`,
@@ -181,7 +241,14 @@ async function detectGuidanceChanges(ticker: string): Promise<DetectedEventCandi
       confidence: 'HIGH',
       eventDate: latest.callDate ?? latest.periodEndDate ?? new Date(),
       changes: [numericChangeRow(`${obs.metricLabel} Guidance (Midpoint)`, 'usd', change)],
-      sources: [{ type: 'EARNINGS_CALL', label: `Q${latest.fiscalQuarter} ${latest.fiscalYear} Earnings Call`, earningsCallId: latest.id, detail: obs.sourceExcerpt }],
+      sources: [
+        {
+          type: 'EARNINGS_CALL',
+          label: `Q${latest.fiscalQuarter} ${latest.fiscalYear} Earnings Call`,
+          earningsCallId: latest.id,
+          detail: obs.sourceExcerpt,
+        },
+      ],
     });
   }
 
@@ -209,16 +276,24 @@ function dateBucket(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-async function detectDcfValuationChange(companyId: string, ticker: string): Promise<DetectedEventCandidate[]> {
+async function detectDcfValuationChange(
+  companyId: string,
+  ticker: string,
+): Promise<DetectedEventCandidate[]> {
   const dcf = await getQuickDcf(ticker).catch(() => null);
   if (!dcf || dcf.impliedSharePrice === null) return [];
 
   const reports = await listReports(ticker).catch(() => []);
-  const latestReport = reports.filter((r) => r.status === 'SUCCESS').sort((a, b) => b.version - a.version)[0];
+  const latestReport = reports
+    .filter((r) => r.status === 'SUCCESS')
+    .sort((a, b) => b.version - a.version)[0];
   const reportContent = latestReport?.content as unknown as ResearchReportContent | undefined;
-  const reportDcfPrice = reportContent?.context.dcfAnalysis?.scenarios.find((s) => s.label === 'Base')?.impliedSharePrice ?? null;
+  const reportDcfPrice =
+    reportContent?.context.dcfAnalysis?.scenarios.find((s) => s.label === 'Base')
+      ?.impliedSharePrice ?? null;
 
-  const previous = (await getLastKnownChangeValue(companyId, 'DCF Implied Price (Base)')) ?? reportDcfPrice;
+  const previous =
+    (await getLastKnownChangeValue(companyId, 'DCF Implied Price (Base)')) ?? reportDcfPrice;
   if (previous === null) return []; // no baseline to compare against yet
 
   const change = computeChange(previous, dcf.impliedSharePrice);
@@ -237,21 +312,30 @@ async function detectDcfValuationChange(companyId: string, ticker: string): Prom
       confidence: 'HIGH',
       eventDate: now,
       changes: [numericChangeRow('DCF Implied Price (Base)', 'usd_per_share', change)],
-      sources: [{ type: 'VALUATION', label: 'Atlas DCF Model', detail: 'Base case, default assumptions' }],
+      sources: [
+        { type: 'VALUATION', label: 'Atlas DCF Model', detail: 'Base case, default assumptions' },
+      ],
     },
   ];
 }
 
-async function detectCompsValuationChange(companyId: string, ticker: string): Promise<DetectedEventCandidate[]> {
+async function detectCompsValuationChange(
+  companyId: string,
+  ticker: string,
+): Promise<DetectedEventCandidate[]> {
   const comps = await getQuickComps(ticker).catch(() => null);
   if (!comps || comps.evToEbitda === null) return [];
 
   const reports = await listReports(ticker).catch(() => []);
-  const latestReport = reports.filter((r) => r.status === 'SUCCESS').sort((a, b) => b.version - a.version)[0];
+  const latestReport = reports
+    .filter((r) => r.status === 'SUCCESS')
+    .sort((a, b) => b.version - a.version)[0];
   const reportContent = latestReport?.content as unknown as ResearchReportContent | undefined;
-  const reportMultiple = reportContent?.context.compsAnalysis?.peerMedianMultiples.evToEbitda ?? null;
+  const reportMultiple =
+    reportContent?.context.compsAnalysis?.peerMedianMultiples.evToEbitda ?? null;
 
-  const previous = (await getLastKnownChangeValue(companyId, 'Peer Median EV/EBITDA')) ?? reportMultiple;
+  const previous =
+    (await getLastKnownChangeValue(companyId, 'Peer Median EV/EBITDA')) ?? reportMultiple;
   if (previous === null) return [];
 
   const change = computeChange(previous, comps.evToEbitda);
@@ -270,7 +354,13 @@ async function detectCompsValuationChange(companyId: string, ticker: string): Pr
       confidence: 'HIGH',
       eventDate: now,
       changes: [numericChangeRow('Peer Median EV/EBITDA', 'multiple', change)],
-      sources: [{ type: 'VALUATION', label: 'Atlas Comparable Company Analysis', detail: 'Auto-selected peer set' }],
+      sources: [
+        {
+          type: 'VALUATION',
+          label: 'Atlas Comparable Company Analysis',
+          detail: 'Auto-selected peer set',
+        },
+      ],
     },
   ];
 }
@@ -296,8 +386,14 @@ async function detectNewFilings(ticker: string): Promise<DetectedEventCandidate[
     if (filing.filingType === 'EIGHT_K' && corporateEventCategory) {
       const materiality = categories
         .filter((c): c is EightKCategory => c !== undefined)
-        .reduce<MaterialityLevel>((acc, c) => maxMateriality(acc, EIGHT_K_CATEGORY_MATERIALITY[c]), 'LOW');
-      const label = categorizeEightKItem(itemCodes.find((code) => categorizeEightKItem(code).category === corporateEventCategory) ?? itemCodes[0]!).label;
+        .reduce<MaterialityLevel>(
+          (acc, c) => maxMateriality(acc, EIGHT_K_CATEGORY_MATERIALITY[c]),
+          'LOW',
+        );
+      const label = categorizeEightKItem(
+        itemCodes.find((code) => categorizeEightKItem(code).category === corporateEventCategory) ??
+          itemCodes[0]!,
+      ).label;
 
       candidates.push({
         dedupeKey: `filing:${filing.accessionNumber}`,
@@ -309,7 +405,13 @@ async function detectNewFilings(ticker: string): Promise<DetectedEventCandidate[
         confidence: 'HIGH',
         eventDate: filing.filingDate,
         changes: [],
-        sources: [{ type: 'SEC_FILING', label: `${filing.formType}, filed ${filing.filingDate.toISOString().slice(0, 10)}`, secFilingId: filing.id }],
+        sources: [
+          {
+            type: 'SEC_FILING',
+            label: `${filing.formType}, filed ${filing.filingDate.toISOString().slice(0, 10)}`,
+            secFilingId: filing.id,
+          },
+        ],
         eightKCategory: corporateEventCategory,
       });
       continue;
@@ -326,7 +428,13 @@ async function detectNewFilings(ticker: string): Promise<DetectedEventCandidate[
       confidence: 'HIGH',
       eventDate: filing.filingDate,
       changes: [],
-      sources: [{ type: 'SEC_FILING', label: `${filing.formType}, filed ${filing.filingDate.toISOString().slice(0, 10)}`, secFilingId: filing.id }],
+      sources: [
+        {
+          type: 'SEC_FILING',
+          label: `${filing.formType}, filed ${filing.filingDate.toISOString().slice(0, 10)}`,
+          secFilingId: filing.id,
+        },
+      ],
     });
   }
 
@@ -353,7 +461,13 @@ async function detectNewEarningsCalls(ticker: string): Promise<DetectedEventCand
       confidence: 'HIGH',
       eventDate: call.callDate ?? call.periodEndDate ?? new Date(),
       changes: [],
-      sources: [{ type: 'EARNINGS_CALL', label: `Q${call.fiscalQuarter} ${call.fiscalYear} Earnings Call`, earningsCallId: call.id }],
+      sources: [
+        {
+          type: 'EARNINGS_CALL',
+          label: `Q${call.fiscalQuarter} ${call.fiscalYear} Earnings Call`,
+          earningsCallId: call.id,
+        },
+      ],
     }),
   );
 }
@@ -374,7 +488,10 @@ async function detectNewRisks(ticker: string): Promise<DetectedEventCandidate[]>
   const comparison = await getExistingComparison(latest.id, previous.id);
   if (!comparison || comparison.status !== 'SUCCESS') return [];
 
-  const newRisks = comparison.newRisks as unknown as Array<{ description: string; source: { section: string; excerpt: string } }>;
+  const newRisks = comparison.newRisks as unknown as Array<{
+    description: string;
+    source: { section: string; excerpt: string };
+  }>;
 
   return newRisks.slice(0, 5).map(
     (risk): DetectedEventCandidate => ({
@@ -390,7 +507,14 @@ async function detectNewRisks(ticker: string): Promise<DetectedEventCandidate[]>
       confidence: 'MEDIUM',
       eventDate: latest.filingDate,
       changes: [],
-      sources: [{ type: 'SEC_FILING', label: `${latest.formType}, filed ${latest.filingDate.toISOString().slice(0, 10)}`, secFilingId: latest.id, detail: `${risk.source.section}: "${risk.source.excerpt}"` }],
+      sources: [
+        {
+          type: 'SEC_FILING',
+          label: `${latest.formType}, filed ${latest.filingDate.toISOString().slice(0, 10)}`,
+          secFilingId: latest.id,
+          detail: `${risk.source.section}: "${risk.source.excerpt}"`,
+        },
+      ],
     }),
   );
 }
@@ -401,7 +525,9 @@ async function detectNewRisks(ticker: string): Promise<DetectedEventCandidate[]>
 // ---------------------------------------------------------------------------
 
 async function detectResearchReportChanges(ticker: string): Promise<DetectedEventCandidate[]> {
-  const reports = (await listReports(ticker).catch(() => [])).filter((r) => r.status === 'SUCCESS').sort((a, b) => a.version - b.version);
+  const reports = (await listReports(ticker).catch(() => []))
+    .filter((r) => r.status === 'SUCCESS')
+    .sort((a, b) => a.version - b.version);
   const latest = reports[reports.length - 1];
   if (!latest) return [];
 
@@ -424,13 +550,25 @@ async function detectResearchReportChanges(ticker: string): Promise<DetectedEven
       dedupeKey: `report:${latest.version}`,
       category: 'VALUATION',
       type: latest.version === 1 ? 'NEW_RESEARCH_REPORT' : 'RESEARCH_REPORT_UPDATED',
-      title: latest.version === 1 ? 'Research report generated' : `Research report updated to v${latest.version}`,
-      description: latest.version === 1 ? 'A research report was generated for this company.' : `The research report was regenerated as version ${latest.version}.`,
+      title:
+        latest.version === 1
+          ? 'Research report generated'
+          : `Research report updated to v${latest.version}`,
+      description:
+        latest.version === 1
+          ? 'A research report was generated for this company.'
+          : `The research report was regenerated as version ${latest.version}.`,
       materiality,
       confidence: 'HIGH',
       eventDate: latest.createdAt,
       changes: [],
-      sources: [{ type: 'RESEARCH_REPORT', label: `Research Report v${latest.version}`, researchReportId: latest.id }],
+      sources: [
+        {
+          type: 'RESEARCH_REPORT',
+          label: `Research Report v${latest.version}`,
+          researchReportId: latest.id,
+        },
+      ],
     },
   ];
 }
@@ -439,21 +577,52 @@ async function detectResearchReportChanges(ticker: string): Promise<DetectedEven
 // Persistence — upsert-with-dedup, then optional AI explanation
 // ---------------------------------------------------------------------------
 
-function sourcesMatch(a: SourceRow, b: { type: string; secFilingId: string | null; earningsCallId: string | null; researchReportId: string | null }): boolean {
-  return a.type === b.type && (a.secFilingId ?? null) === b.secFilingId && (a.earningsCallId ?? null) === b.earningsCallId && (a.researchReportId ?? null) === b.researchReportId;
+function sourcesMatch(
+  a: SourceRow,
+  b: {
+    type: string;
+    secFilingId: string | null;
+    earningsCallId: string | null;
+    researchReportId: string | null;
+  },
+): boolean {
+  return (
+    a.type === b.type &&
+    (a.secFilingId ?? null) === b.secFilingId &&
+    (a.earningsCallId ?? null) === b.earningsCallId &&
+    (a.researchReportId ?? null) === b.researchReportId
+  );
 }
 
 async function mergeNewSourcesIntoExistingEvent(
-  existing: { id: string; sources: Array<{ type: string; secFilingId: string | null; earningsCallId: string | null; researchReportId: string | null }> },
+  existing: {
+    id: string;
+    sources: Array<{
+      type: string;
+      secFilingId: string | null;
+      earningsCallId: string | null;
+      researchReportId: string | null;
+    }>;
+  },
   candidateSources: SourceRow[],
 ): Promise<'updated' | 'unchanged'> {
-  const newSources = candidateSources.filter((s) => !existing.sources.some((es) => sourcesMatch(s, es)));
+  const newSources = candidateSources.filter(
+    (s) => !existing.sources.some((es) => sourcesMatch(s, es)),
+  );
   if (newSources.length === 0) return 'unchanged';
-  await db.researchEventSource.createMany({ data: newSources.map((s) => ({ eventId: existing.id, ...s })) });
+  await db.researchEventSource.createMany({
+    data: newSources.map((s) => ({ eventId: existing.id, ...s })),
+  });
   return 'updated';
 }
 
-async function runAiExplanation(eventId: string, companyName: string, ticker: string, candidate: DetectedEventCandidate, impacts: { area: string; note: string }[]) {
+async function runAiExplanation(
+  eventId: string,
+  companyName: string,
+  ticker: string,
+  candidate: DetectedEventCandidate,
+  impacts: { area: string; note: string }[],
+) {
   try {
     const result = await explainResearchEvent({
       companyName,
@@ -462,7 +631,13 @@ async function runAiExplanation(eventId: string, companyName: string, ticker: st
       materiality: candidate.materiality,
       eventTitle: candidate.title,
       eventDescription: candidate.description,
-      changes: candidate.changes.map((c) => ({ metric: c.metric, unit: c.unit, previousValue: c.previousValue, currentValue: c.currentValue, changePercent: c.changePercent })),
+      changes: candidate.changes.map((c) => ({
+        metric: c.metric,
+        unit: c.unit,
+        previousValue: c.previousValue,
+        currentValue: c.currentValue,
+        changePercent: c.changePercent,
+      })),
       deterministicImpacts: impacts,
       sources: candidate.sources.map((s) => ({ type: s.type, label: s.label, detail: s.detail })),
     });
@@ -483,7 +658,10 @@ async function runAiExplanation(eventId: string, companyName: string, ticker: st
     });
   } catch (error) {
     if (!(error instanceof AiNotConfiguredError) && !(error instanceof AiRequestError)) throw error;
-    await db.researchEvent.update({ where: { id: eventId }, data: { aiStatus: 'FAILED', aiError: error.message } });
+    await db.researchEvent.update({
+      where: { id: eventId },
+      data: { aiStatus: 'FAILED', aiError: error.message },
+    });
   }
 }
 
@@ -492,7 +670,12 @@ async function runAiExplanation(eventId: string, companyName: string, ticker: st
 // realistic fixture data for every one of the 8 detectors above just to get
 // one down to a specific DetectedEventCandidate — not part of this module's
 // public API for any other caller.
-export async function persistCandidate(companyId: string, companyName: string, ticker: string, candidate: DetectedEventCandidate): Promise<'created' | 'updated' | 'unchanged'> {
+export async function persistCandidate(
+  companyId: string,
+  companyName: string,
+  ticker: string,
+  candidate: DetectedEventCandidate,
+): Promise<'created' | 'updated' | 'unchanged'> {
   const existing = await db.researchEvent.findUnique({
     where: { companyId_dedupeKey: { companyId, dedupeKey: candidate.dedupeKey } },
     include: { sources: true },
@@ -500,7 +683,9 @@ export async function persistCandidate(companyId: string, companyName: string, t
 
   if (existing) return mergeNewSourcesIntoExistingEvent(existing, candidate.sources);
 
-  const impacts = getImpactedResearchAreas(candidate.type, { eightKCategory: candidate.eightKCategory });
+  const impacts = getImpactedResearchAreas(candidate.type, {
+    eightKCategory: candidate.eightKCategory,
+  });
 
   let event;
   try {
@@ -576,7 +761,16 @@ export async function runResearchEventDetection(rawTicker: string): Promise<RunD
     detectResearchReportChanges(ticker),
   ]);
 
-  const allCandidates = [...financial, ...guidance, ...dcf, ...comps, ...filings, ...calls, ...risks, ...reports];
+  const allCandidates = [
+    ...financial,
+    ...guidance,
+    ...dcf,
+    ...comps,
+    ...filings,
+    ...calls,
+    ...risks,
+    ...reports,
+  ];
 
   const result: RunDetectionResult = { created: 0, updated: 0, unchanged: 0 };
   for (const candidate of allCandidates) {

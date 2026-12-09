@@ -7,10 +7,17 @@ import { db } from '@/lib/db';
  * a mock. Only the network-hitting provider is mocked.
  */
 
-vi.mock('@/lib/providers/marketData/fmpMarketData', () => ({ fmpMarketDataProvider: { name: 'FMP', getHistoricalPrices: vi.fn() } }));
+vi.mock('@/lib/providers/marketData/fmpMarketData', () => ({
+  fmpMarketDataProvider: { name: 'FMP', getHistoricalPrices: vi.fn() },
+}));
 
 import { fmpMarketDataProvider } from '@/lib/providers/marketData/fmpMarketData';
-import { addMonths, getForwardReturn, getHistoricalPrices, getPriceAsOf } from './historicalPriceService';
+import {
+  addMonths,
+  getForwardReturn,
+  getHistoricalPrices,
+  getPriceAsOf,
+} from './historicalPriceService';
 
 const TICKER = 'ZZBACKTEST1';
 
@@ -38,7 +45,10 @@ describe('historicalPriceService', () => {
   });
 
   it('fetches and caches a range on first request', async () => {
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([bar('2026-01-05', 100), bar('2026-01-06', 101)]);
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([
+      bar('2026-01-05', 100),
+      bar('2026-01-06', 101),
+    ]);
 
     const rows = await getHistoricalPrices(TICKER, '2026-01-01', '2026-01-10');
     expect(rows).toEqual([bar('2026-01-05', 100), bar('2026-01-06', 101)]);
@@ -51,7 +61,10 @@ describe('historicalPriceService', () => {
     // inferred from the min/max of stored bars, so a request must fall
     // within (not merely overlap) an already-fetched span to skip the
     // provider entirely; see the docstring on ensureCachedRange.
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([bar('2026-01-02', 100), bar('2026-01-09', 105)]);
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([
+      bar('2026-01-02', 100),
+      bar('2026-01-09', 105),
+    ]);
     await getHistoricalPrices(TICKER, '2026-01-01', '2026-01-10');
     vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockClear();
 
@@ -61,7 +74,9 @@ describe('historicalPriceService', () => {
   });
 
   it('backfills only the missing side when a request extends the cached range earlier and later', async () => {
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValueOnce([bar('2026-03-01', 110)]);
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValueOnce([
+      bar('2026-03-01', 110),
+    ]);
     await getHistoricalPrices(TICKER, '2026-03-01', '2026-03-01');
 
     vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockReset();
@@ -78,13 +93,18 @@ describe('historicalPriceService', () => {
   });
 
   it('never throws when the provider is unavailable — degrades to whatever is cached', async () => {
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockRejectedValue(new Error('rate limited'));
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockRejectedValue(
+      new Error('rate limited'),
+    );
     const rows = await getHistoricalPrices(TICKER, '2026-01-01', '2026-01-10');
     expect(rows).toEqual([]);
   });
 
   it('getPriceAsOf returns the nearest trading-day close on or before the date, never a fabricated price', async () => {
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([bar('2026-01-02', 100), bar('2026-01-05', 102)]); // Jan 3-4 is a weekend
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([
+      bar('2026-01-02', 100),
+      bar('2026-01-05', 102),
+    ]); // Jan 3-4 is a weekend
 
     expect(await getPriceAsOf(TICKER, '2026-01-05')).toEqual({ date: '2026-01-05', close: 102 });
     expect(await getPriceAsOf(TICKER, '2026-01-04')).toEqual({ date: '2026-01-02', close: 100 });
@@ -93,15 +113,25 @@ describe('historicalPriceService', () => {
 
   it('getForwardReturn computes (toPrice/fromPrice - 1) using the nearest trading days at the horizon', async () => {
     // 2026-01-05 + 3 calendar months = 2026-04-05 exactly.
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([bar('2026-01-05', 100), bar('2026-04-05', 110)]);
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([
+      bar('2026-01-05', 100),
+      bar('2026-04-05', 110),
+    ]);
 
     const result = await getForwardReturn(TICKER, '2026-01-05', 3);
-    expect(result).toMatchObject({ fromDate: '2026-01-05', fromPrice: 100, toDate: '2026-04-05', toPrice: 110 });
+    expect(result).toMatchObject({
+      fromDate: '2026-01-05',
+      fromPrice: 100,
+      toDate: '2026-04-05',
+      toPrice: 110,
+    });
     expect(result?.returnPct).toBeCloseTo(0.1);
   });
 
   it('getForwardReturn returns null when the horizon has not actually elapsed in available data', async () => {
-    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([bar('2026-01-05', 100)]); // no data at all beyond the start date
+    vi.mocked(fmpMarketDataProvider.getHistoricalPrices).mockResolvedValue([
+      bar('2026-01-05', 100),
+    ]); // no data at all beyond the start date
 
     expect(await getForwardReturn(TICKER, '2026-01-05', 12)).toBeNull();
   });

@@ -1,4 +1,9 @@
-import type { DriverAssumptions, MarginAssumptions, RevenueAssumptions, TaxAssumptions } from './types';
+import type {
+  DriverAssumptions,
+  MarginAssumptions,
+  RevenueAssumptions,
+  TaxAssumptions,
+} from './types';
 
 /**
  * Every forecast function here takes an explicit historical reference value
@@ -23,13 +28,19 @@ export function forecastRevenueGrowthRates(
       return Array.from({ length: forecastYears }, () => historicalAverageGrowth);
 
     case 'userGrowth':
-      return Array.from({ length: forecastYears }, (_, i) => assumptions.userGrowthRates[i] ?? null);
+      return Array.from(
+        { length: forecastYears },
+        (_, i) => assumptions.userGrowthRates[i] ?? null,
+      );
 
     case 'fade':
       return Array.from({ length: forecastYears }, (_, i) => {
         if (forecastYears === 1) return assumptions.fadeStartGrowth;
         const t = i / (forecastYears - 1);
-        return assumptions.fadeStartGrowth + (assumptions.fadeEndGrowth - assumptions.fadeStartGrowth) * t;
+        return (
+          assumptions.fadeStartGrowth +
+          (assumptions.fadeEndGrowth - assumptions.fadeStartGrowth) * t
+        );
       });
   }
 }
@@ -37,7 +48,10 @@ export function forecastRevenueGrowthRates(
 /** Compounds a base revenue forward by a sequence of growth rates. Returns
  * null for a year (and every year after it) once a null growth rate appears —
  * an unknown growth rate can't be compounded through. */
-export function projectRevenue(baseRevenue: number | null, growthRates: Array<number | null>): Array<number | null> {
+export function projectRevenue(
+  baseRevenue: number | null,
+  growthRates: Array<number | null>,
+): Array<number | null> {
   const result: Array<number | null> = [];
   let current = baseRevenue;
   for (const rate of growthRates) {
@@ -67,7 +81,10 @@ export function forecastMargins(
       return Array.from({ length: forecastYears }, (_, i) => {
         if (forecastYears === 1) return assumptions.gradualStartMargin;
         const t = i / (forecastYears - 1);
-        return assumptions.gradualStartMargin + (assumptions.gradualEndMargin - assumptions.gradualStartMargin) * t;
+        return (
+          assumptions.gradualStartMargin +
+          (assumptions.gradualEndMargin - assumptions.gradualStartMargin) * t
+        );
       });
   }
 }
@@ -77,7 +94,10 @@ export function forecastMargins(
 // long-term effective rate is modeled as a target steady-state, not faded).
 // ---------------------------------------------------------------------------
 
-export function forecastTaxRate(assumptions: TaxAssumptions, historicalAverageTaxRate: number | null): number | null {
+export function forecastTaxRate(
+  assumptions: TaxAssumptions,
+  historicalAverageTaxRate: number | null,
+): number | null {
   return assumptions.method === 'user' ? assumptions.userRate : historicalAverageTaxRate;
 }
 
@@ -86,7 +106,10 @@ export function forecastTaxRate(assumptions: TaxAssumptions, historicalAverageTa
 // DriverMethod doc comment for what each method means.
 // ---------------------------------------------------------------------------
 
-function resolveDriverPercent(assumptions: DriverAssumptions, historicalAveragePercent: number | null): number | null {
+function resolveDriverPercent(
+  assumptions: DriverAssumptions,
+  historicalAveragePercent: number | null,
+): number | null {
   switch (assumptions.method) {
     case 'historicalAverage':
       return historicalAveragePercent;

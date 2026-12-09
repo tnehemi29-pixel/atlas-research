@@ -7,7 +7,13 @@ import { NarrativeSection } from './NarrativeSection';
  * section is about what differs between scenarios, not how each one is
  * built. "Do NOT let the LLM invent scenario numbers" — every value below is
  * read directly off ResearchDcfAnalysis, never generated. */
-export function ScenarioAnalysisSection({ dcf, narrative }: { dcf: ResearchDcfAnalysis | null; narrative: { text: string; source_ids: number[] } }) {
+export function ScenarioAnalysisSection({
+  dcf,
+  narrative,
+}: {
+  dcf: ResearchDcfAnalysis | null;
+  narrative: { text: string; source_ids: number[] };
+}) {
   return (
     <NarrativeSection
       id="scenario-analysis"
@@ -15,7 +21,9 @@ export function ScenarioAnalysisSection({ dcf, narrative }: { dcf: ResearchDcfAn
       data={narrative}
       extra={
         !dcf ? (
-          <p className="text-ink/50 mb-3 text-sm italic">No scenario analysis is available without a DCF model.</p>
+          <p className="text-ink/50 mb-3 text-sm italic">
+            No scenario analysis is available without a DCF model.
+          </p>
         ) : (
           <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {dcf.scenarios.map((s) => (

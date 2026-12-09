@@ -40,7 +40,8 @@ const marketDataNoInterest: DcfMarketData = {
 const ASSUMPTION_ISSUE: ValidationIssue = {
   severity: 'ERROR',
   field: 'wacc',
-  message: 'Analyst assumption required — historical cost of debt is unavailable in the latest filing (interest expense is not broken out). Enter a sourced pre-tax cost-of-debt assumption to complete WACC.',
+  message:
+    'Analyst assumption required — historical cost of debt is unavailable in the latest filing (interest expense is not broken out). Enter a sourced pre-tax cost-of-debt assumption to complete WACC.',
   assumptionRequired: true,
 };
 
@@ -70,7 +71,9 @@ function renderPanel(options: {
 }
 
 describe('ValidationIssues — missing cost of debt', () => {
-  const html = renderToStaticMarkup(createElement(ValidationIssues, { issues: [ASSUMPTION_ISSUE] }));
+  const html = renderToStaticMarkup(
+    createElement(ValidationIssues, { issues: [ASSUMPTION_ISSUE] }),
+  );
 
   it('presents the "One assumption needed" state instead of an error', () => {
     expect(html).toContain('One assumption needed');
@@ -87,7 +90,10 @@ describe('ValidationIssues — missing cost of debt', () => {
   it('still renders a genuine data error as an error alongside it', () => {
     const both = renderToStaticMarkup(
       createElement(ValidationIssues, {
-        issues: [ASSUMPTION_ISSUE, { severity: 'ERROR', field: 'cash', message: 'Cash & equivalents is unavailable.' }],
+        issues: [
+          ASSUMPTION_ISSUE,
+          { severity: 'ERROR', field: 'cash', message: 'Cash & equivalents is unavailable.' },
+        ],
       }),
     );
     expect(both).toContain('The model cannot resolve');
@@ -106,7 +112,8 @@ describe('CostOfDebtAssumptionCard', () => {
   });
 
   it('shows the model dependency chain', () => {
-    for (const step of ['Analyst assumption', 'Pre-tax cost of debt', 'WACC', 'DCF valuation']) expect(html).toContain(step);
+    for (const step of ['Analyst assumption', 'Pre-tax cost of debt', 'WACC', 'DCF valuation'])
+      expect(html).toContain(step);
   });
 
   it('has a required pre-tax cost of debt (%) field and a required source field, both empty — nothing is pre-filled', () => {
@@ -138,7 +145,10 @@ describe('WaccPanel — analyst-input state', () => {
   });
 
   it('calculated cost of debt (interest expense available): labelled Calculated, not an analyst assumption', () => {
-    const html = renderPanel({ marketData: { ...marketDataNoInterest, interestExpense: 10_000_000 }, issues: [] });
+    const html = renderPanel({
+      marketData: { ...marketDataNoInterest, interestExpense: 10_000_000 },
+      issues: [],
+    });
     expect(html).not.toContain('One assumption needed');
     expect(html).toContain('Cost of debt: 5.00% — Calculated');
     expect(html).not.toContain('— Analyst assumption');
@@ -146,8 +156,16 @@ describe('WaccPanel — analyst-input state', () => {
 
   it('a saved analyst assumption: shows the rate as an Analyst assumption together with its source', () => {
     const base = buildDefaultAssumptions(marketDataNoInterest);
-    const assumptions: DcfAssumptions = { ...base, wacc: { ...base.wacc, costOfDebtMethod: 'user', costOfDebtUser: 0.045 } };
-    const html = renderPanel({ assumptions, savedRate: 0.045, savedSource: 'FY2025 10-K debt footnote', issues: [] });
+    const assumptions: DcfAssumptions = {
+      ...base,
+      wacc: { ...base.wacc, costOfDebtMethod: 'user', costOfDebtUser: 0.045 },
+    };
+    const html = renderPanel({
+      assumptions,
+      savedRate: 0.045,
+      savedSource: 'FY2025 10-K debt footnote',
+      issues: [],
+    });
 
     expect(html).not.toContain('One assumption needed');
     expect(html).toContain('Cost of debt: 4.50% — Analyst assumption');
@@ -161,7 +179,10 @@ describe('WaccPanel — analyst-input state', () => {
 
   it('a saved assumption with no recorded source says so', () => {
     const base = buildDefaultAssumptions(marketDataNoInterest);
-    const assumptions: DcfAssumptions = { ...base, wacc: { ...base.wacc, costOfDebtMethod: 'user', costOfDebtUser: 0.045 } };
+    const assumptions: DcfAssumptions = {
+      ...base,
+      wacc: { ...base.wacc, costOfDebtMethod: 'user', costOfDebtUser: 0.045 },
+    };
     const html = renderPanel({ assumptions, savedRate: 0.045, savedSource: null, issues: [] });
     expect(html).toContain('Source: not recorded');
     expect(html).toContain('No source was recorded with the saved assumption.');

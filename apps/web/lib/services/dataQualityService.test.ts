@@ -10,14 +10,21 @@ async function cleanup() {
   await db.company.deleteMany({ where: { ticker: TICKER } });
 }
 
-async function makeCompany(overrides: { price?: number | null; marketCap?: number | null; quoteUpdatedAt?: Date | null } = {}) {
+async function makeCompany(
+  overrides: {
+    price?: number | null;
+    marketCap?: number | null;
+    quoteUpdatedAt?: Date | null;
+  } = {},
+) {
   return db.company.create({
     data: {
       ticker: TICKER,
       name: 'Data Quality Test Co.',
       price: overrides.price ?? 100,
       marketCap: overrides.marketCap ?? 1_000_000_000,
-      quoteUpdatedAt: overrides.quoteUpdatedAt === undefined ? new Date() : overrides.quoteUpdatedAt,
+      quoteUpdatedAt:
+        overrides.quoteUpdatedAt === undefined ? new Date() : overrides.quoteUpdatedAt,
     },
   });
 }
@@ -61,8 +68,14 @@ async function makePeriod(
           // reconciliation actually reads — see the dedicated
           // "uses basic, not diluted" test below for a fixture where they
           // deliberately differ.
-          basicSharesOutstanding: overrides.basicSharesOutstanding === undefined ? 10_000_000 : overrides.basicSharesOutstanding,
-          dilutedSharesOutstanding: overrides.dilutedSharesOutstanding === undefined ? 10_000_000 : overrides.dilutedSharesOutstanding,
+          basicSharesOutstanding:
+            overrides.basicSharesOutstanding === undefined
+              ? 10_000_000
+              : overrides.basicSharesOutstanding,
+          dilutedSharesOutstanding:
+            overrides.dilutedSharesOutstanding === undefined
+              ? 10_000_000
+              : overrides.dilutedSharesOutstanding,
         },
       },
       balanceSheet: {
@@ -101,7 +114,9 @@ describe('dataQualityService', () => {
     // MARKET_CAP_STALENESS_THRESHOLD_DAYS (45) from quoteUpdatedAt's default
     // "now", so the market-cap-omission behavior documented just below is
     // unaffected by this fix.
-    await makePeriod(company.id, 2025, { filingDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000) });
+    await makePeriod(company.id, 2025, {
+      filingDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+    });
 
     const outcomes = await runDataQualityChecks(company.id);
     expect(outcomes.length).toBeGreaterThan(0);
@@ -116,7 +131,9 @@ describe('dataQualityService', () => {
     // coverage). Everything else (market data freshness, financial-statement
     // freshness/completeness/reconciliation) should pass for well-formed,
     // internally-consistent fixture data.
-    const checkable = outcomes.filter((o) => !(o.dimension === 'FRESHNESS' && o.freshnessStatus === 'UNKNOWN'));
+    const checkable = outcomes.filter(
+      (o) => !(o.dimension === 'FRESHNESS' && o.freshnessStatus === 'UNKNOWN'),
+    );
     expect(checkable.length).toBeGreaterThan(0);
     expect(checkable.every((o) => o.passed)).toBe(true);
 
@@ -138,7 +155,11 @@ describe('dataQualityService', () => {
     // makePeriod below) so this test exercises the numeric-mismatch check,
     // not the separate freshness-staleness guard (marketDataValidation.test.ts
     // covers that directly).
-    const company = await makeCompany({ price: 100, marketCap: 5_000_000_000, quoteUpdatedAt: new Date('2026-02-10') }); // should be ~1B
+    const company = await makeCompany({
+      price: 100,
+      marketCap: 5_000_000_000,
+      quoteUpdatedAt: new Date('2026-02-10'),
+    }); // should be ~1B
     await makePeriod(company.id, 2025);
 
     const outcomes = await runDataQualityChecks(company.id);
@@ -150,8 +171,15 @@ describe('dataQualityService', () => {
     // price x basic (100 x 10M = $1B) matches marketCap exactly; diluted is
     // deliberately set much higher (as real dilutive RSUs/options would) —
     // if the check were still reading diluted, this would incorrectly fail.
-    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000, quoteUpdatedAt: new Date('2026-02-10') });
-    await makePeriod(company.id, 2025, { basicSharesOutstanding: 10_000_000, dilutedSharesOutstanding: 10_800_000 });
+    const company = await makeCompany({
+      price: 100,
+      marketCap: 1_000_000_000,
+      quoteUpdatedAt: new Date('2026-02-10'),
+    });
+    await makePeriod(company.id, 2025, {
+      basicSharesOutstanding: 10_000_000,
+      dilutedSharesOutstanding: 10_800_000,
+    });
 
     const outcomes = await runDataQualityChecks(company.id);
     const marketCapCheck = outcomes.find((o) => o.detail.includes('Market cap'));
@@ -159,8 +187,15 @@ describe('dataQualityService', () => {
   });
 
   it('still produces a genuine market-cap finding when the reported market cap is actually wrong relative to basic shares', async () => {
-    const company = await makeCompany({ price: 100, marketCap: 5_000_000_000, quoteUpdatedAt: new Date('2026-02-10') }); // basic-share expectation is ~1B
-    await makePeriod(company.id, 2025, { basicSharesOutstanding: 10_000_000, dilutedSharesOutstanding: 10_000_000 });
+    const company = await makeCompany({
+      price: 100,
+      marketCap: 5_000_000_000,
+      quoteUpdatedAt: new Date('2026-02-10'),
+    }); // basic-share expectation is ~1B
+    await makePeriod(company.id, 2025, {
+      basicSharesOutstanding: 10_000_000,
+      dilutedSharesOutstanding: 10_000_000,
+    });
 
     const outcomes = await runDataQualityChecks(company.id);
     const marketCapCheck = outcomes.find((o) => o.detail.includes('Market cap'));
@@ -177,8 +212,15 @@ describe('dataQualityService', () => {
    * purely additive.
    */
   it('records diagnostic basic/diluted/selected shares metadata on every market-cap finding without altering the check result', async () => {
-    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000, quoteUpdatedAt: new Date('2026-02-10') });
-    const period = await makePeriod(company.id, 2025, { basicSharesOutstanding: 10_000_000, dilutedSharesOutstanding: 10_800_000 });
+    const company = await makeCompany({
+      price: 100,
+      marketCap: 1_000_000_000,
+      quoteUpdatedAt: new Date('2026-02-10'),
+    });
+    const period = await makePeriod(company.id, 2025, {
+      basicSharesOutstanding: 10_000_000,
+      dilutedSharesOutstanding: 10_800_000,
+    });
 
     const outcomes = await runDataQualityChecks(company.id);
     const marketCapCheck = outcomes.find((o) => o.detail.includes('Market cap'));
@@ -194,12 +236,18 @@ describe('dataQualityService', () => {
   });
 
   it('omits the market-cap finding entirely (including its diagnostics) when the filing is too stale to reconcile against — never a false failure, never a crash', async () => {
-    const company = await makeCompany({ price: 100, marketCap: 1_000_000_000, quoteUpdatedAt: new Date('2026-02-10') });
+    const company = await makeCompany({
+      price: 100,
+      marketCap: 1_000_000_000,
+      quoteUpdatedAt: new Date('2026-02-10'),
+    });
     // Filing date > 45 days before quoteUpdatedAt — trips checkMarketCapReconciliation's own staleness gate (checkable: false).
     await makePeriod(company.id, 2025, { filingDate: new Date('2025-11-01') });
 
     const outcomes = await runDataQualityChecks(company.id);
-    const marketCapCheck = outcomes.find((o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY');
+    const marketCapCheck = outcomes.find(
+      (o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY',
+    );
 
     expect(marketCapCheck).toBeUndefined(); // not checkable -> not pushed at all, diagnostics never run
   });
@@ -209,7 +257,9 @@ describe('dataQualityService', () => {
     // No makePeriod() call — `latest` is undefined, basicSharesOutstanding resolves to null.
 
     const outcomes = await runDataQualityChecks(company.id);
-    const marketCapCheck = outcomes.find((o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY');
+    const marketCapCheck = outcomes.find(
+      (o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'CALCULATION_INTEGRITY',
+    );
 
     expect(marketCapCheck).toBeUndefined();
   });
@@ -226,7 +276,9 @@ describe('dataQualityService', () => {
     const company = await makeCompany({ quoteUpdatedAt: null });
     await makePeriod(company.id, 2025);
     const outcomes = await runDataQualityChecks(company.id);
-    const marketFreshness = outcomes.find((o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'FRESHNESS');
+    const marketFreshness = outcomes.find(
+      (o) => o.datasetType === 'MARKET_DATA' && o.dimension === 'FRESHNESS',
+    );
     expect(marketFreshness?.freshnessStatus).toBe('UNKNOWN');
   });
 

@@ -93,21 +93,31 @@ describe('buildMarketData', () => {
 
   it('sums whichever debt breakout is present when only one is reported', () => {
     const result = buildMarketData(makeOverview(), [
-      makePeriod({ balanceSheet: { ...makePeriod().balanceSheet, shortTermDebt: null, longTermDebt: 450 } }),
+      makePeriod({
+        balanceSheet: { ...makePeriod().balanceSheet, shortTermDebt: null, longTermDebt: 450 },
+      }),
     ]);
     expect(result.totalDebt).toBe(450);
   });
 
   it('total debt is null, not zero, when neither breakout is reported', () => {
     const result = buildMarketData(makeOverview(), [
-      makePeriod({ balanceSheet: { ...makePeriod().balanceSheet, shortTermDebt: null, longTermDebt: null } }),
+      makePeriod({
+        balanceSheet: { ...makePeriod().balanceSheet, shortTermDebt: null, longTermDebt: null },
+      }),
     ]);
     expect(result.totalDebt).toBeNull();
   });
 
   it('picks the most recent fiscal year among multiple annual periods', () => {
-    const older = makePeriod({ fiscalYear: 2021, incomeStatement: { ...makePeriod().incomeStatement, dilutedSharesOutstanding: 40 } });
-    const newer = makePeriod({ fiscalYear: 2023, incomeStatement: { ...makePeriod().incomeStatement, dilutedSharesOutstanding: 50 } });
+    const older = makePeriod({
+      fiscalYear: 2021,
+      incomeStatement: { ...makePeriod().incomeStatement, dilutedSharesOutstanding: 40 },
+    });
+    const newer = makePeriod({
+      fiscalYear: 2023,
+      incomeStatement: { ...makePeriod().incomeStatement, dilutedSharesOutstanding: 50 },
+    });
     const result = buildMarketData(makeOverview(), [older, newer]);
     expect(result.dilutedSharesOutstanding).toBe(50);
   });

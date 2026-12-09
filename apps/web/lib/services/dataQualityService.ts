@@ -1,4 +1,9 @@
-import { Prisma, type DataQualityDimension, type FreshnessStatus, type IntegrityDatasetType } from '@prisma/client';
+import {
+  Prisma,
+  type DataQualityDimension,
+  type FreshnessStatus,
+  type IntegrityDatasetType,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { classifyDatasetFreshness } from '@/lib/integrity/freshness';
 import { runFinancialReconciliation } from '@/lib/integrity/financialReconciliation';
@@ -23,7 +28,9 @@ export interface DataQualityCheckOutcome {
   metadata?: Record<string, unknown>;
 }
 
-function debtOf(balanceSheet: { shortTermDebt: number | null; longTermDebt: number | null } | null): number | null {
+function debtOf(
+  balanceSheet: { shortTermDebt: number | null; longTermDebt: number | null } | null,
+): number | null {
   if (!balanceSheet) return null;
   if (balanceSheet.shortTermDebt === null && balanceSheet.longTermDebt === null) return null;
   return (balanceSheet.shortTermDebt ?? 0) + (balanceSheet.longTermDebt ?? 0);
@@ -48,11 +55,20 @@ async function loadRecentAnnualPeriods(companyId: string) {
  * getLatestDataQualityChecks can dedupe by "which check is this" rather than
  * by its free-text detail, which legitimately changes every run (the exact
  * numbers move even when the same check keeps being run). */
-function withCheckName(outcome: DataQualityCheckOutcome, checkName: string): DataQualityCheckOutcome {
-  return { ...outcome, metadata: { ...outcome.metadata, checkName: outcome.metadata?.checkName ?? checkName } };
+function withCheckName(
+  outcome: DataQualityCheckOutcome,
+  checkName: string,
+): DataQualityCheckOutcome {
+  return {
+    ...outcome,
+    metadata: { ...outcome.metadata, checkName: outcome.metadata?.checkName ?? checkName },
+  };
 }
 
-function checkFreshness(datasetType: IntegrityDatasetType, timestamp: Date | null): DataQualityCheckOutcome {
+function checkFreshness(
+  datasetType: IntegrityDatasetType,
+  timestamp: Date | null,
+): DataQualityCheckOutcome {
   const freshnessStatus = classifyDatasetFreshness(datasetType, timestamp);
   const passed = freshnessStatus === 'CURRENT' || freshnessStatus === 'AGING';
   return {
@@ -67,29 +83,64 @@ function checkFreshness(datasetType: IntegrityDatasetType, timestamp: Date | nul
   };
 }
 
-function checkFinancialStatementCompleteness(period: {
-  fiscalYear: number;
-  incomeStatement: { revenue: number | null; operatingIncome: number | null; dilutedSharesOutstanding: number | null } | null;
-  balanceSheet: { longTermDebt: number | null; shortTermDebt: number | null; cashAndEquivalents: number | null } | null;
-  cashFlowStatement: { freeCashFlow: number | null } | null;
-} | null): DataQualityCheckOutcome {
+function checkFinancialStatementCompleteness(
+  period: {
+    fiscalYear: number;
+    incomeStatement: {
+      revenue: number | null;
+      operatingIncome: number | null;
+      dilutedSharesOutstanding: number | null;
+    } | null;
+    balanceSheet: {
+      longTermDebt: number | null;
+      shortTermDebt: number | null;
+      cashAndEquivalents: number | null;
+    } | null;
+    cashFlowStatement: { freeCashFlow: number | null } | null;
+  } | null,
+): DataQualityCheckOutcome {
   if (!period) {
-    return { datasetType: 'FINANCIAL_STATEMENTS', dimension: 'COMPLETENESS', passed: false, detail: 'Data unavailable — no financial period is on record for this company.' };
+    return {
+      datasetType: 'FINANCIAL_STATEMENTS',
+      dimension: 'COMPLETENESS',
+      passed: false,
+      detail: 'Data unavailable — no financial period is on record for this company.',
+    };
   }
 
   const missing: string[] = [];
-  if (period.incomeStatement?.revenue === null || period.incomeStatement?.revenue === undefined) missing.push('revenue');
-  if (period.incomeStatement?.operatingIncome === null || period.incomeStatement?.operatingIncome === undefined) missing.push('operating income');
-  if (period.cashFlowStatement?.freeCashFlow === null || period.cashFlowStatement?.freeCashFlow === undefined) missing.push('free cash flow');
-  if (period.incomeStatement?.dilutedSharesOutstanding === null || period.incomeStatement?.dilutedSharesOutstanding === undefined) missing.push('diluted shares outstanding');
+  if (period.incomeStatement?.revenue === null || period.incomeStatement?.revenue === undefined)
+    missing.push('revenue');
+  if (
+    period.incomeStatement?.operatingIncome === null ||
+    period.incomeStatement?.operatingIncome === undefined
+  )
+    missing.push('operating income');
+  if (
+    period.cashFlowStatement?.freeCashFlow === null ||
+    period.cashFlowStatement?.freeCashFlow === undefined
+  )
+    missing.push('free cash flow');
+  if (
+    period.incomeStatement?.dilutedSharesOutstanding === null ||
+    period.incomeStatement?.dilutedSharesOutstanding === undefined
+  )
+    missing.push('diluted shares outstanding');
   if (debtOf(period.balanceSheet) === null) missing.push('total debt');
-  if (period.balanceSheet?.cashAndEquivalents === null || period.balanceSheet?.cashAndEquivalents === undefined) missing.push('cash and equivalents');
+  if (
+    period.balanceSheet?.cashAndEquivalents === null ||
+    period.balanceSheet?.cashAndEquivalents === undefined
+  )
+    missing.push('cash and equivalents');
 
   return {
     datasetType: 'FINANCIAL_STATEMENTS',
     dimension: 'COMPLETENESS',
     passed: missing.length === 0,
-    detail: missing.length === 0 ? `FY${period.fiscalYear} financial statements are complete.` : `Data unavailable for FY${period.fiscalYear}: ${missing.join(', ')}.`,
+    detail:
+      missing.length === 0
+        ? `FY${period.fiscalYear} financial statements are complete.`
+        : `Data unavailable for FY${period.fiscalYear}: ${missing.join(', ')}.`,
     metadata: { fiscalYear: period.fiscalYear, missing },
   };
 }
@@ -99,7 +150,10 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
     loadCompanyOrThrow(companyId),
     loadRecentAnnualPeriods(companyId),
     db.secFiling.findFirst({ where: { companyId }, orderBy: { filingDate: 'desc' } }),
-    db.earningsCall.findFirst({ where: { companyId }, orderBy: [{ callDate: 'desc' }, { createdAt: 'desc' }] }),
+    db.earningsCall.findFirst({
+      where: { companyId },
+      orderBy: [{ callDate: 'desc' }, { createdAt: 'desc' }],
+    }),
   ]);
 
   const [latest, prior] = periods;
@@ -107,9 +161,21 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
 
   // Freshness (spec section 3).
   outcomes.push(withCheckName(checkFreshness('MARKET_DATA', company.quoteUpdatedAt), 'freshness'));
-  outcomes.push(withCheckName(checkFreshness('FINANCIAL_STATEMENTS', latest?.filingDate ?? null), 'freshness'));
-  outcomes.push(withCheckName(checkFreshness('SEC_FILINGS', latestFiling?.filingDate ?? null), 'freshness'));
-  outcomes.push(withCheckName(checkFreshness('EARNINGS', latestEarningsCall?.callDate ?? latestEarningsCall?.createdAt ?? null), 'freshness'));
+  outcomes.push(
+    withCheckName(checkFreshness('FINANCIAL_STATEMENTS', latest?.filingDate ?? null), 'freshness'),
+  );
+  outcomes.push(
+    withCheckName(checkFreshness('SEC_FILINGS', latestFiling?.filingDate ?? null), 'freshness'),
+  );
+  outcomes.push(
+    withCheckName(
+      checkFreshness(
+        'EARNINGS',
+        latestEarningsCall?.callDate ?? latestEarningsCall?.createdAt ?? null,
+      ),
+      'freshness',
+    ),
+  );
 
   // Completeness (spec section 5).
   outcomes.push(withCheckName(checkFinancialStatementCompleteness(latest ?? null), 'completeness'));
@@ -140,7 +206,13 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
         dimension: 'CALCULATION_INTEGRITY',
         passed: check.passed,
         detail: check.detail,
-        metadata: { checkName: check.check, actual: check.actual, expected: check.expected, differenceAbsolute: check.differenceAbsolute, tolerancePercent: check.tolerancePercent },
+        metadata: {
+          checkName: check.check,
+          actual: check.actual,
+          expected: check.expected,
+          differenceAbsolute: check.differenceAbsolute,
+          tolerancePercent: check.tolerancePercent,
+        },
       });
     }
   }
@@ -188,7 +260,12 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
       dimension: 'CALCULATION_INTEGRITY',
       passed: marketCapCheck.passed,
       detail: marketCapCheck.detail,
-      metadata: { checkName: marketCapCheck.check, actual: marketCapCheck.actual, expected: marketCapCheck.expected, ...diagnostics },
+      metadata: {
+        checkName: marketCapCheck.check,
+        actual: marketCapCheck.actual,
+        expected: marketCapCheck.expected,
+        ...diagnostics,
+      },
     });
   }
 
@@ -210,8 +287,13 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
 /** The most recent check for every (datasetType, dimension) pair this
  * company has ever had run — "current state" from an append-only log,
  * matching FinancialDataRefreshLog's own read pattern. */
-export async function getLatestDataQualityChecks(companyId: string): Promise<DataQualityCheckOutcome[]> {
-  const rows = await db.dataQualityCheck.findMany({ where: { companyId }, orderBy: { checkedAt: 'desc' } });
+export async function getLatestDataQualityChecks(
+  companyId: string,
+): Promise<DataQualityCheckOutcome[]> {
+  const rows = await db.dataQualityCheck.findMany({
+    where: { companyId },
+    orderBy: { checkedAt: 'desc' },
+  });
   const seen = new Set<string>();
   const latest: DataQualityCheckOutcome[] = [];
   for (const row of rows) {

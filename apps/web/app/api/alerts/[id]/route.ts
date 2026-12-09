@@ -23,7 +23,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     const alert = await setAlertActive(user.id, params.id, body.isActive);
     return NextResponse.json(alert);
   } catch (error) {
-    if (error instanceof AlertNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof AlertNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -42,7 +43,8 @@ export async function DELETE(_request: Request, { params }: { params: { id: stri
     await deleteAlert(user.id, params.id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    if (error instanceof AlertNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof AlertNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

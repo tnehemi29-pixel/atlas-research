@@ -14,7 +14,12 @@
 // Provenance (Tagged<T>) and validation types now live in lib/shared/tagged.ts
 // so lib/comps/ (Milestone 6) can reuse the identical convention — re-exported
 // here unchanged so every existing import from './types' keeps working.
-import type { AssumptionSource, Tagged, ValidationIssue, ValidationSeverity } from '@/lib/shared/tagged';
+import type {
+  AssumptionSource,
+  Tagged,
+  ValidationIssue,
+  ValidationSeverity,
+} from '@/lib/shared/tagged';
 export type { AssumptionSource, Tagged, ValidationIssue, ValidationSeverity };
 export { tag } from '@/lib/shared/tagged';
 

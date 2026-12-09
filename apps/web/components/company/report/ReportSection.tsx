@@ -17,8 +17,12 @@ export function ReportSection({
   children: React.ReactNode;
 }) {
   return (
-    <details id={id} open={defaultOpen} className="border-ink/10 bg-paper break-inside-avoid rounded-xl border p-5 print:border-0 print:p-0">
-      <summary className="text-ink font-serif text-lg font-medium cursor-pointer select-none [&::-webkit-details-marker]:hidden print:cursor-default">
+    <details
+      id={id}
+      open={defaultOpen}
+      className="border-ink/10 bg-paper break-inside-avoid rounded-xl border p-5 print:border-0 print:p-0"
+    >
+      <summary className="text-ink cursor-pointer select-none font-serif text-lg font-medium print:cursor-default [&::-webkit-details-marker]:hidden">
         {title}
       </summary>
       <div className="mt-3 space-y-3">{children}</div>

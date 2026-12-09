@@ -127,7 +127,9 @@ export interface EarningsFilingComparisonPromptParams {
   filingSections: Array<{ sectionType: string; title: string; content: string }>;
 }
 
-export function buildEarningsFilingComparisonUserPrompt(params: EarningsFilingComparisonPromptParams): string {
+export function buildEarningsFilingComparisonUserPrompt(
+  params: EarningsFilingComparisonPromptParams,
+): string {
   const filingText = params.filingSections
     .map((s) => `## ${s.title}\n(cite this section as "${s.sectionType}")\n${s.content}`)
     .join('\n\n');

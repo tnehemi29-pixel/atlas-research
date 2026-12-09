@@ -8,15 +8,34 @@ import { ApiError } from './companies';
  */
 
 export type WorkspaceRoleValue = 'OWNER' | 'ADMIN' | 'ANALYST' | 'VIEWER';
-export type ResearchProjectStatusValue = 'PLANNED' | 'ACTIVE' | 'UNDER_REVIEW' | 'COMPLETED' | 'ARCHIVED';
+export type ResearchProjectStatusValue =
+  | 'PLANNED'
+  | 'ACTIVE'
+  | 'UNDER_REVIEW'
+  | 'COMPLETED'
+  | 'ARCHIVED';
 export type TaskPriorityValue = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type TaskStatusValue = 'TODO' | 'IN_PROGRESS' | 'BLOCKED' | 'COMPLETED';
-export type CommentParentTypeValue = 'RESEARCH_REPORT' | 'INVESTMENT_CASE' | 'RESEARCH_NOTE' | 'RESEARCH_TASK';
+export type CommentParentTypeValue =
+  | 'RESEARCH_REPORT'
+  | 'INVESTMENT_CASE'
+  | 'RESEARCH_NOTE'
+  | 'RESEARCH_TASK';
 export type ReportReviewStatusValue = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'ARCHIVED';
 export type ReviewSectionCommentStatusValue = 'OPEN' | 'RESOLVED';
 export type CommitteeReviewStatusValue = 'NOT_SUBMITTED' | 'SUBMITTED';
 export type CommitteeReactionTypeValue = 'SUPPORT' | 'CONCERN' | 'QUESTION';
-export type NoteSourceTypeValue = 'TEN_K' | 'TEN_Q' | 'EIGHT_K' | 'EARNINGS_CALL' | 'RESEARCH_EVENT' | 'RESEARCH_REPORT' | 'INVESTMENT_CASE' | 'FINANCIAL_STATEMENT' | 'DCF_ASSUMPTION' | 'OTHER';
+export type NoteSourceTypeValue =
+  | 'TEN_K'
+  | 'TEN_Q'
+  | 'EIGHT_K'
+  | 'EARNINGS_CALL'
+  | 'RESEARCH_EVENT'
+  | 'RESEARCH_REPORT'
+  | 'INVESTMENT_CASE'
+  | 'FINANCIAL_STATEMENT'
+  | 'DCF_ASSUMPTION'
+  | 'OTHER';
 
 export interface UserSummary {
   id: string;
@@ -68,32 +87,66 @@ export async function fetchWorkspaces(signal?: AbortSignal): Promise<WorkspaceLi
 }
 
 export async function createWorkspace(name: string, slug?: string): Promise<WorkspaceResponse> {
-  const response = await fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, slug }) });
+  const response = await fetch('/api/workspace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, slug }),
+  });
   return parseOrThrow(response, 'Failed to create the workspace.');
 }
 
-export async function fetchWorkspace(workspaceId: string, signal?: AbortSignal): Promise<WorkspaceDetailResponse> {
+export async function fetchWorkspace(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<WorkspaceDetailResponse> {
   const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}`, { signal });
   return parseOrThrow(response, 'Failed to load the workspace.');
 }
 
-export async function fetchWorkspaceMembers(workspaceId: string, signal?: AbortSignal): Promise<WorkspaceMemberResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members`, { signal });
+export async function fetchWorkspaceMembers(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<WorkspaceMemberResponse[]> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load workspace members.');
 }
 
-export async function addWorkspaceMember(workspaceId: string, email: string, role?: WorkspaceRoleValue): Promise<WorkspaceMemberResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, role }) });
+export async function addWorkspaceMember(
+  workspaceId: string,
+  email: string,
+  role?: WorkspaceRoleValue,
+): Promise<WorkspaceMemberResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, role }),
+  });
   return parseOrThrow(response, 'Failed to add the member.');
 }
 
-export async function changeWorkspaceMemberRole(workspaceId: string, userId: string, role: WorkspaceRoleValue): Promise<WorkspaceMemberResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(userId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) });
+export async function changeWorkspaceMemberRole(
+  workspaceId: string,
+  userId: string,
+  role: WorkspaceRoleValue,
+): Promise<WorkspaceMemberResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(userId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role }),
+    },
+  );
   return parseOrThrow(response, 'Failed to change the member role.');
 }
 
 export async function removeWorkspaceMember(workspaceId: string, userId: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(userId)}`,
+    { method: 'DELETE' },
+  );
   await parseOrThrow(response, 'Failed to remove the member.');
 }
 
@@ -111,15 +164,42 @@ export interface ResearchProjectResponse {
   owner: UserSummary;
   createdAt: string;
   updatedAt: string;
-  _count: { companies: number; reports: number; investmentCases: number; tasks: number; members: number };
+  _count: {
+    companies: number;
+    reports: number;
+    investmentCases: number;
+    tasks: number;
+    members: number;
+  };
 }
 
 export interface ResearchProjectDetailResponse extends Omit<ResearchProjectResponse, '_count'> {
   members: { userId: string; user: UserSummary }[];
-  companies: { companyId: string; company: { id: string; ticker: string; name: string; sector: string | null } }[];
-  reports: { id: string; version: number; reviewStatus: ReportReviewStatusValue; companyId: string; createdAt: string }[];
-  investmentCases: { id: string; status: string; companyId: string; userId: string; createdAt: string }[];
-  tasks: { id: string; title: string; status: TaskStatusValue; priority: TaskPriorityValue; dueDate: string | null }[];
+  companies: {
+    companyId: string;
+    company: { id: string; ticker: string; name: string; sector: string | null };
+  }[];
+  reports: {
+    id: string;
+    version: number;
+    reviewStatus: ReportReviewStatusValue;
+    companyId: string;
+    createdAt: string;
+  }[];
+  investmentCases: {
+    id: string;
+    status: string;
+    companyId: string;
+    userId: string;
+    createdAt: string;
+  }[];
+  tasks: {
+    id: string;
+    title: string;
+    status: TaskStatusValue;
+    priority: TaskPriorityValue;
+    dueDate: string | null;
+  }[];
   _count: { notes: number };
 }
 
@@ -130,44 +210,112 @@ export interface CreateResearchProjectInput {
   ownerUserId?: string;
 }
 
-export async function fetchResearchProjects(workspaceId: string, status?: ResearchProjectStatusValue, signal?: AbortSignal): Promise<ResearchProjectResponse[]> {
+export async function fetchResearchProjects(
+  workspaceId: string,
+  status?: ResearchProjectStatusValue,
+  signal?: AbortSignal,
+): Promise<ResearchProjectResponse[]> {
   const query = status ? `?status=${status}` : '';
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects${query}`, { signal });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects${query}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load research projects.');
 }
 
-export async function createResearchProject(workspaceId: string, input: CreateResearchProjectInput): Promise<ResearchProjectResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function createResearchProject(
+  workspaceId: string,
+  input: CreateResearchProjectInput,
+): Promise<ResearchProjectResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
   return parseOrThrow(response, 'Failed to create the research project.');
 }
 
-export async function fetchResearchProject(workspaceId: string, projectId: string, signal?: AbortSignal): Promise<ResearchProjectDetailResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`, { signal });
+export async function fetchResearchProject(
+  workspaceId: string,
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<ResearchProjectDetailResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load the research project.');
 }
 
-export async function updateResearchProject(workspaceId: string, projectId: string, input: Partial<CreateResearchProjectInput>): Promise<ResearchProjectResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function updateResearchProject(
+  workspaceId: string,
+  projectId: string,
+  input: Partial<CreateResearchProjectInput>,
+): Promise<ResearchProjectResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
   return parseOrThrow(response, 'Failed to update the research project.');
 }
 
-export async function addResearchProjectMember(workspaceId: string, projectId: string, userId: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/members`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
+export async function addResearchProjectMember(
+  workspaceId: string,
+  projectId: string,
+  userId: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/members`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId }),
+    },
+  );
   await parseOrThrow(response, 'Failed to add the project member.');
 }
 
-export async function removeResearchProjectMember(workspaceId: string, projectId: string, userId: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+export async function removeResearchProjectMember(
+  workspaceId: string,
+  projectId: string,
+  userId: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(userId)}`,
+    { method: 'DELETE' },
+  );
   await parseOrThrow(response, 'Failed to remove the project member.');
 }
 
-export async function addResearchProjectCompany(workspaceId: string, projectId: string, ticker: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/companies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticker }) });
+export async function addResearchProjectCompany(
+  workspaceId: string,
+  projectId: string,
+  ticker: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/companies`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker }),
+    },
+  );
   await parseOrThrow(response, 'Failed to add the company to the project.');
 }
 
-export async function removeResearchProjectCompany(workspaceId: string, projectId: string, companyId: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/companies/${encodeURIComponent(companyId)}`, { method: 'DELETE' });
+export async function removeResearchProjectCompany(
+  workspaceId: string,
+  projectId: string,
+  companyId: string,
+): Promise<void> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/companies/${encodeURIComponent(companyId)}`,
+    { method: 'DELETE' },
+  );
   await parseOrThrow(response, 'Failed to remove the company from the project.');
 }
 
@@ -194,23 +342,45 @@ export interface AnalystCoverageRowResponse {
   openTasks: number;
 }
 
-export async function fetchCoverageTable(workspaceId: string, signal?: AbortSignal): Promise<CoverageTableRowResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage`, { signal });
+export async function fetchCoverageTable(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<CoverageTableRowResponse[]> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load coverage.');
 }
 
-export async function assignCompanyCoverage(workspaceId: string, ticker: string, analystUserId: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticker, analystUserId }) });
+export async function assignCompanyCoverage(
+  workspaceId: string,
+  ticker: string,
+  analystUserId: string,
+): Promise<void> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticker, analystUserId }),
+  });
   await parseOrThrow(response, 'Failed to assign coverage.');
 }
 
 export async function removeCompanyCoverage(workspaceId: string, ticker: string): Promise<void> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage/${encodeURIComponent(ticker)}`, { method: 'DELETE' });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/coverage/${encodeURIComponent(ticker)}`,
+    { method: 'DELETE' },
+  );
   await parseOrThrow(response, 'Failed to remove coverage.');
 }
 
-export async function fetchAnalystCoverageSummary(workspaceId: string, signal?: AbortSignal): Promise<AnalystCoverageRowResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/coverage/analysts`, { signal });
+export async function fetchAnalystCoverageSummary(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<AnalystCoverageRowResponse[]> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/coverage/analysts`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load analyst coverage.');
 }
 
@@ -265,26 +435,58 @@ export interface ResearchTaskFilterParams {
   projectId?: string;
 }
 
-export async function fetchResearchTasks(workspaceId: string, filters: ResearchTaskFilterParams = {}, signal?: AbortSignal): Promise<ResearchTaskResponse[]> {
+export async function fetchResearchTasks(
+  workspaceId: string,
+  filters: ResearchTaskFilterParams = {},
+  signal?: AbortSignal,
+): Promise<ResearchTaskResponse[]> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
   const query = params.toString();
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/tasks${query ? `?${query}` : ''}`, { signal });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/tasks${query ? `?${query}` : ''}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load research tasks.');
 }
 
-export async function createResearchTask(workspaceId: string, input: CreateResearchTaskInput): Promise<ResearchTaskResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/tasks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function createResearchTask(
+  workspaceId: string,
+  input: CreateResearchTaskInput,
+): Promise<ResearchTaskResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/tasks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
   return parseOrThrow(response, 'Failed to create the research task.');
 }
 
-export async function fetchResearchTask(workspaceId: string, taskId: string, signal?: AbortSignal): Promise<ResearchTaskResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}`, { signal });
+export async function fetchResearchTask(
+  workspaceId: string,
+  taskId: string,
+  signal?: AbortSignal,
+): Promise<ResearchTaskResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load the research task.');
 }
 
-export async function updateResearchTask(workspaceId: string, taskId: string, input: UpdateResearchTaskInput): Promise<ResearchTaskResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function updateResearchTask(
+  workspaceId: string,
+  taskId: string,
+  input: UpdateResearchTaskInput,
+): Promise<ResearchTaskResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
   return parseOrThrow(response, 'Failed to update the research task.');
 }
 
@@ -340,26 +542,58 @@ export interface ResearchNoteFilterParams {
   tag?: string;
 }
 
-export async function fetchResearchNotes(workspaceId: string, filters: ResearchNoteFilterParams = {}, signal?: AbortSignal): Promise<ResearchNoteResponse[]> {
+export async function fetchResearchNotes(
+  workspaceId: string,
+  filters: ResearchNoteFilterParams = {},
+  signal?: AbortSignal,
+): Promise<ResearchNoteResponse[]> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
   const query = params.toString();
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/notes${query ? `?${query}` : ''}`, { signal });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/notes${query ? `?${query}` : ''}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load research notes.');
 }
 
-export async function createResearchNote(workspaceId: string, input: CreateResearchNoteInput): Promise<ResearchNoteResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/notes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function createResearchNote(
+  workspaceId: string,
+  input: CreateResearchNoteInput,
+): Promise<ResearchNoteResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
   return parseOrThrow(response, 'Failed to create the research note.');
 }
 
-export async function fetchResearchNote(workspaceId: string, noteId: string, signal?: AbortSignal): Promise<ResearchNoteResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/notes/${encodeURIComponent(noteId)}`, { signal });
+export async function fetchResearchNote(
+  workspaceId: string,
+  noteId: string,
+  signal?: AbortSignal,
+): Promise<ResearchNoteResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/notes/${encodeURIComponent(noteId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load the research note.');
 }
 
-export async function updateResearchNote(workspaceId: string, noteId: string, input: { title?: string; content?: string; tags?: string[] }): Promise<ResearchNoteResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/notes/${encodeURIComponent(noteId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function updateResearchNote(
+  workspaceId: string,
+  noteId: string,
+  input: { title?: string; content?: string; tags?: string[] },
+): Promise<ResearchNoteResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/notes/${encodeURIComponent(noteId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
   return parseOrThrow(response, 'Failed to update the research note.');
 }
 
@@ -379,13 +613,30 @@ export interface ResearchCommentResponse {
   author: UserSummary;
 }
 
-export async function fetchResearchComments(workspaceId: string, parentType: CommentParentTypeValue, parentId: string, signal?: AbortSignal): Promise<ResearchCommentResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/comments?parentType=${parentType}&parentId=${encodeURIComponent(parentId)}`, { signal });
+export async function fetchResearchComments(
+  workspaceId: string,
+  parentType: CommentParentTypeValue,
+  parentId: string,
+  signal?: AbortSignal,
+): Promise<ResearchCommentResponse[]> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/comments?parentType=${parentType}&parentId=${encodeURIComponent(parentId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load comments.');
 }
 
-export async function createResearchComment(workspaceId: string, parentType: CommentParentTypeValue, parentId: string, content: string): Promise<ResearchCommentResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parentType, parentId, content }) });
+export async function createResearchComment(
+  workspaceId: string,
+  parentType: CommentParentTypeValue,
+  parentId: string,
+  content: string,
+): Promise<ResearchCommentResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parentType, parentId, content }),
+  });
   return parseOrThrow(response, 'Failed to add the comment.');
 }
 
@@ -432,13 +683,25 @@ export interface ResearchReviewResponse {
 }
 
 export interface ResearchReviewListItemResponse extends ResearchReviewResponse {
-  researchReport: { id: string; version: number; reviewStatus: ReportReviewStatusValue; company: { ticker: string; name: string } };
+  researchReport: {
+    id: string;
+    version: number;
+    reviewStatus: ReportReviewStatusValue;
+    company: { ticker: string; name: string };
+  };
   requestedBy: UserSummary;
   reviewer: UserSummary | null;
 }
 
 export interface ResearchReviewDetailResponse extends ResearchReviewResponse {
-  researchReport: { id: string; companyId: string; version: number; reviewStatus: ReportReviewStatusValue; dataSnapshotAt: string; company: { ticker: string; name: string } };
+  researchReport: {
+    id: string;
+    companyId: string;
+    version: number;
+    reviewStatus: ReportReviewStatusValue;
+    dataSnapshotAt: string;
+    company: { ticker: string; name: string };
+  };
   requestedBy: UserSummary;
   reviewer: UserSummary | null;
   approvedBy: UserSummary | null;
@@ -446,52 +709,108 @@ export interface ResearchReviewDetailResponse extends ResearchReviewResponse {
   sectionComments: ReviewSectionCommentResponse[];
 }
 
-export async function fetchWorkspaceReviews(workspaceId: string, pendingOnly?: boolean, signal?: AbortSignal): Promise<ResearchReviewListItemResponse[]> {
+export async function fetchWorkspaceReviews(
+  workspaceId: string,
+  pendingOnly?: boolean,
+  signal?: AbortSignal,
+): Promise<ResearchReviewListItemResponse[]> {
   const query = pendingOnly ? '?pendingOnly=true' : '';
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews${query}`, { signal });
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews${query}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load reviews.');
 }
 
-export async function submitReportForReview(workspaceId: string, reportId: string): Promise<ResearchReviewResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId }) });
+export async function submitReportForReview(
+  workspaceId: string,
+  reportId: string,
+): Promise<ResearchReviewResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reportId }),
+  });
   return parseOrThrow(response, 'Failed to submit the report for review.');
 }
 
-export async function fetchReviewDetail(workspaceId: string, reviewId: string, signal?: AbortSignal): Promise<ResearchReviewDetailResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}`, { signal });
+export async function fetchReviewDetail(
+  workspaceId: string,
+  reviewId: string,
+  signal?: AbortSignal,
+): Promise<ResearchReviewDetailResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load the review.');
 }
 
-export async function claimReview(workspaceId: string, reviewId: string): Promise<ResearchReviewResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/claim`, { method: 'POST' });
+export async function claimReview(
+  workspaceId: string,
+  reviewId: string,
+): Promise<ResearchReviewResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/claim`,
+    { method: 'POST' },
+  );
   return parseOrThrow(response, 'Failed to claim the review.');
 }
 
-export async function setChecklistItemChecked(workspaceId: string, reviewId: string, itemId: string, checked: boolean): Promise<ReviewChecklistItemResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/checklist/${encodeURIComponent(itemId)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ checked }),
-  });
+export async function setChecklistItemChecked(
+  workspaceId: string,
+  reviewId: string,
+  itemId: string,
+  checked: boolean,
+): Promise<ReviewChecklistItemResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/checklist/${encodeURIComponent(itemId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checked }),
+    },
+  );
   return parseOrThrow(response, 'Failed to update the checklist item.');
 }
 
-export async function addReviewSectionComment(workspaceId: string, reviewId: string, section: string, content: string): Promise<ReviewSectionCommentResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/comments`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ section, content }),
-  });
+export async function addReviewSectionComment(
+  workspaceId: string,
+  reviewId: string,
+  section: string,
+  content: string,
+): Promise<ReviewSectionCommentResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/comments`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ section, content }),
+    },
+  );
   return parseOrThrow(response, 'Failed to add the section comment.');
 }
 
-export async function resolveReviewSectionComment(workspaceId: string, reviewId: string, commentId: string): Promise<ReviewSectionCommentResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/comments/${encodeURIComponent(commentId)}/resolve`, { method: 'POST' });
+export async function resolveReviewSectionComment(
+  workspaceId: string,
+  reviewId: string,
+  commentId: string,
+): Promise<ReviewSectionCommentResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/comments/${encodeURIComponent(commentId)}/resolve`,
+    { method: 'POST' },
+  );
   return parseOrThrow(response, 'Failed to resolve the section comment.');
 }
 
-export async function approveReview(workspaceId: string, reviewId: string): Promise<ResearchReviewResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/approve`, { method: 'POST' });
+export async function approveReview(
+  workspaceId: string,
+  reviewId: string,
+): Promise<ResearchReviewResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/reviews/${encodeURIComponent(reviewId)}/approve`,
+    { method: 'POST' },
+  );
   return parseOrThrow(response, 'Failed to approve the review.');
 }
 
@@ -543,23 +862,53 @@ export interface CreateResearchMeetingInput {
   tickers?: string[];
 }
 
-export async function fetchResearchMeetings(workspaceId: string, signal?: AbortSignal): Promise<ResearchMeetingListItemResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings`, { signal });
+export async function fetchResearchMeetings(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<ResearchMeetingListItemResponse[]> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load research meetings.');
 }
 
-export async function createResearchMeeting(workspaceId: string, input: CreateResearchMeetingInput): Promise<ResearchMeetingResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function createResearchMeeting(
+  workspaceId: string,
+  input: CreateResearchMeetingInput,
+): Promise<ResearchMeetingResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
   return parseOrThrow(response, 'Failed to create the meeting.');
 }
 
-export async function fetchResearchMeeting(workspaceId: string, meetingId: string, signal?: AbortSignal): Promise<ResearchMeetingDetailResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}`, { signal });
+export async function fetchResearchMeeting(
+  workspaceId: string,
+  meetingId: string,
+  signal?: AbortSignal,
+): Promise<ResearchMeetingDetailResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load the meeting.');
 }
 
-export async function addMeetingDecision(workspaceId: string, meetingId: string, decision: string): Promise<ResearchMeetingResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision }) });
+export async function addMeetingDecision(
+  workspaceId: string,
+  meetingId: string,
+  decision: string,
+): Promise<ResearchMeetingResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}/decisions`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    },
+  );
   return parseOrThrow(response, 'Failed to add the decision.');
 }
 
@@ -572,8 +921,19 @@ export interface AddMeetingActionItemInput {
   dueDate?: string;
 }
 
-export async function addMeetingActionItem(workspaceId: string, meetingId: string, input: AddMeetingActionItemInput): Promise<MeetingActionItemResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}/action-items`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+export async function addMeetingActionItem(
+  workspaceId: string,
+  meetingId: string,
+  input: AddMeetingActionItemInput,
+): Promise<MeetingActionItemResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/meetings/${encodeURIComponent(meetingId)}/action-items`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
   return parseOrThrow(response, 'Failed to add the action item.');
 }
 
@@ -598,8 +958,13 @@ export interface WorkspaceDashboardResponse {
   recentResearchChanges: WorkspaceDashboardRecentChangeResponse[];
 }
 
-export async function fetchWorkspaceDashboard(workspaceId: string, signal?: AbortSignal): Promise<WorkspaceDashboardResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/dashboard`, { signal });
+export async function fetchWorkspaceDashboard(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<WorkspaceDashboardResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/dashboard`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load the workspace dashboard.');
 }
 
@@ -614,8 +979,13 @@ export interface WorkspaceCalendarEntryResponse {
   detail: string | null;
 }
 
-export async function fetchWorkspaceCalendar(workspaceId: string, signal?: AbortSignal): Promise<WorkspaceCalendarEntryResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/calendar`, { signal });
+export async function fetchWorkspaceCalendar(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<WorkspaceCalendarEntryResponse[]> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/calendar`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load the workspace calendar.');
 }
 
@@ -634,8 +1004,15 @@ export interface ResearchDigestResponse {
   narrative: string | null;
 }
 
-export async function fetchResearchDigest(workspaceId: string, period: DigestPeriodValue = 'WEEKLY', signal?: AbortSignal): Promise<ResearchDigestResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/digest?period=${period}`, { signal });
+export async function fetchResearchDigest(
+  workspaceId: string,
+  period: DigestPeriodValue = 'WEEKLY',
+  signal?: AbortSignal,
+): Promise<ResearchDigestResponse> {
+  const response = await fetch(
+    `/api/workspace/${encodeURIComponent(workspaceId)}/digest?period=${period}`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to generate the research digest.');
 }
 
@@ -650,8 +1027,15 @@ export interface WorkspaceAssistantResponse {
   outputTokens: number;
 }
 
-export async function askWorkspaceAssistant(workspaceId: string, question: string): Promise<WorkspaceAssistantResponse> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/assistant`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) });
+export async function askWorkspaceAssistant(
+  workspaceId: string,
+  question: string,
+): Promise<WorkspaceAssistantResponse> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/assistant`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+  });
   return parseOrThrow(response, 'Failed to get an answer from the research assistant.');
 }
 
@@ -698,23 +1082,50 @@ export interface CommitteeReviewDetailResponse {
   committeeReactions: CommitteeReactionResponse[];
 }
 
-export async function fetchCommitteeSubmissions(workspaceId: string, signal?: AbortSignal): Promise<CommitteeSubmissionResponse[]> {
-  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/committee`, { signal });
+export async function fetchCommitteeSubmissions(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<CommitteeSubmissionResponse[]> {
+  const response = await fetch(`/api/workspace/${encodeURIComponent(workspaceId)}/committee`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load committee submissions.');
 }
 
-export async function submitCaseToCommitteeReview(caseId: string): Promise<{ committeeReviewStatus: CommitteeReviewStatusValue; committeeSubmittedAt: string | null }> {
-  const response = await fetch(`/api/investment-cases/${encodeURIComponent(caseId)}/committee/submit`, { method: 'POST' });
+export async function submitCaseToCommitteeReview(caseId: string): Promise<{
+  committeeReviewStatus: CommitteeReviewStatusValue;
+  committeeSubmittedAt: string | null;
+}> {
+  const response = await fetch(
+    `/api/investment-cases/${encodeURIComponent(caseId)}/committee/submit`,
+    { method: 'POST' },
+  );
   return parseOrThrow(response, 'Failed to submit the case for committee review.');
 }
 
-export async function fetchCommitteeReviewDetail(caseId: string, signal?: AbortSignal): Promise<CommitteeReviewDetailResponse> {
-  const response = await fetch(`/api/investment-cases/${encodeURIComponent(caseId)}/committee`, { signal });
+export async function fetchCommitteeReviewDetail(
+  caseId: string,
+  signal?: AbortSignal,
+): Promise<CommitteeReviewDetailResponse> {
+  const response = await fetch(`/api/investment-cases/${encodeURIComponent(caseId)}/committee`, {
+    signal,
+  });
   return parseOrThrow(response, 'Failed to load the committee review.');
 }
 
-export async function addCommitteeReaction(caseId: string, reactionType: CommitteeReactionTypeValue, content?: string): Promise<CommitteeReactionResponse> {
-  const response = await fetch(`/api/investment-cases/${encodeURIComponent(caseId)}/committee/reactions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reactionType, content }) });
+export async function addCommitteeReaction(
+  caseId: string,
+  reactionType: CommitteeReactionTypeValue,
+  content?: string,
+): Promise<CommitteeReactionResponse> {
+  const response = await fetch(
+    `/api/investment-cases/${encodeURIComponent(caseId)}/committee/reactions`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reactionType, content }),
+    },
+  );
   return parseOrThrow(response, 'Failed to add the reaction.');
 }
 
@@ -730,7 +1141,13 @@ export interface CitationCoverageResponse {
   coveragePercent: number | null;
 }
 
-export async function fetchCitationCoverage(reportId: string, signal?: AbortSignal): Promise<CitationCoverageResponse> {
-  const response = await fetch(`/api/v1/reports/${encodeURIComponent(reportId)}/citation-coverage`, { signal });
+export async function fetchCitationCoverage(
+  reportId: string,
+  signal?: AbortSignal,
+): Promise<CitationCoverageResponse> {
+  const response = await fetch(
+    `/api/v1/reports/${encodeURIComponent(reportId)}/citation-coverage`,
+    { signal },
+  );
   return parseOrThrow(response, 'Failed to load citation coverage.');
 }

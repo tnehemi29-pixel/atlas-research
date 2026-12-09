@@ -12,7 +12,11 @@ import {
   type ResearchFeedResponse,
 } from '@/lib/api/researchEvents';
 import { formatDate, formatRatioAsPercent, formatUpdatedAt } from '@/lib/utils/format';
-import { formatResearchEventValue, MATERIALITY_STYLE, RESEARCH_EVENT_CATEGORY_LABELS } from '@/lib/utils/researchEventDisplay';
+import {
+  formatResearchEventValue,
+  MATERIALITY_STYLE,
+  RESEARCH_EVENT_CATEGORY_LABELS,
+} from '@/lib/utils/researchEventDisplay';
 
 type FilterKey = 'ALL' | 'HIGH' | 'SEC_FILING' | 'EARNINGS' | 'VALUATION';
 
@@ -79,7 +83,9 @@ export function ResearchFeedWorkspace({ initial }: { initial: ResearchFeedRespon
     event.stopPropagation();
     const nextRead = !item.isRead;
     setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, isRead: nextRead } : i)));
-    await (nextRead ? markResearchEventRead(item.id) : markResearchEventUnread(item.id)).catch(() => {});
+    await (nextRead ? markResearchEventRead(item.id) : markResearchEventUnread(item.id)).catch(
+      () => {},
+    );
   }
 
   async function handleMarkAllRead() {
@@ -95,8 +101,9 @@ export function ResearchFeedWorkspace({ initial }: { initial: ResearchFeedRespon
         <div>
           <h1 className="text-ink font-serif text-2xl">Research Feed</h1>
           <p className="text-ink/50 mt-1 max-w-2xl text-sm">
-            Detected changes across every company you follow — SEC filings, earnings, financials, and valuation. Every
-            item traces back to a real Atlas source; nothing here is a trading recommendation.{' '}
+            Detected changes across every company you follow — SEC filings, earnings, financials,
+            and valuation. Every item traces back to a real Atlas source; nothing here is a trading
+            recommendation.{' '}
             <Link href="/research-feed/methodology" className="text-accent hover:underline">
               How this works →
             </Link>
@@ -121,7 +128,9 @@ export function ResearchFeedWorkspace({ initial }: { initial: ResearchFeedRespon
             type="button"
             onClick={() => setFilter(chip.key)}
             className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              filter === chip.key ? 'border-accent bg-accent-soft text-accent' : 'border-ink/15 text-ink/60 hover:border-ink/30'
+              filter === chip.key
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-ink/15 text-ink/60 hover:border-ink/30'
             }`}
           >
             {chip.label}
@@ -139,7 +148,9 @@ export function ResearchFeedWorkspace({ initial }: { initial: ResearchFeedRespon
         <div className="mt-6 space-y-8">
           {unread.length > 0 && (
             <section>
-              <h2 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Unread ({unread.length})</h2>
+              <h2 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+                Unread ({unread.length})
+              </h2>
               <div className="mt-2 space-y-2">
                 {unread.map((item) => (
                   <EventRow
@@ -157,7 +168,9 @@ export function ResearchFeedWorkspace({ initial }: { initial: ResearchFeedRespon
           )}
           {read.length > 0 && (
             <section>
-              <h2 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{unread.length > 0 ? 'Read' : 'All Events'}</h2>
+              <h2 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+                {unread.length > 0 ? 'Read' : 'All Events'}
+              </h2>
               <div className="mt-2 space-y-2">
                 {read.map((item) => (
                   <EventRow
@@ -195,30 +208,55 @@ function EventRow({
   onToggleRead: (event: React.MouseEvent) => void;
 }) {
   return (
-    <div className={`border-ink/10 bg-paper rounded-xl border ${!item.isRead ? 'border-l-2 border-l-accent' : ''}`}>
-      <button type="button" onClick={onExpand} className="flex w-full flex-wrap items-start justify-between gap-3 p-4 text-left">
+    <div
+      className={`border-ink/10 bg-paper rounded-xl border ${!item.isRead ? 'border-l-accent border-l-2' : ''}`}
+    >
+      <button
+        type="button"
+        onClick={onExpand}
+        className="flex w-full flex-wrap items-start justify-between gap-3 p-4 text-left"
+      >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/company/${item.ticker}`} onClick={(e) => e.stopPropagation()} className="text-accent text-xs font-semibold hover:underline">
+            <Link
+              href={`/company/${item.ticker}`}
+              onClick={(e) => e.stopPropagation()}
+              className="text-accent text-xs font-semibold hover:underline"
+            >
               {item.ticker}
             </Link>
-            <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${MATERIALITY_STYLE[item.materiality] ?? MATERIALITY_STYLE.LOW}`}>
+            <span
+              className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${MATERIALITY_STYLE[item.materiality] ?? MATERIALITY_STYLE.LOW}`}
+            >
               {item.materiality}
             </span>
-            <span className="text-ink/40 bg-black/5 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">{RESEARCH_EVENT_CATEGORY_LABELS[item.category] ?? item.category}</span>
+            <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+              {RESEARCH_EVENT_CATEGORY_LABELS[item.category] ?? item.category}
+            </span>
             <span className="text-ink/40 text-xs">{formatDate(item.eventDate)}</span>
           </div>
           <p className="text-ink mt-1.5 text-sm font-medium">{item.title}</p>
           <p className="text-ink/60 mt-0.5 text-sm">{item.aiSummary ?? item.description}</p>
         </div>
-        <span onClick={onToggleRead} role="button" tabIndex={0} className="text-ink/40 hover:text-ink shrink-0 text-xs">
+        <span
+          onClick={onToggleRead}
+          role="button"
+          tabIndex={0}
+          className="text-ink/40 hover:text-ink shrink-0 text-xs"
+        >
           {item.isRead ? 'Mark unread' : 'Mark read'}
         </span>
       </button>
 
       {expanded && (
         <div className="border-ink/10 border-t p-4">
-          {loading && !detail ? <p className="text-ink/40 text-sm">Loading…</p> : detail ? <EventDetail detail={detail} /> : <p className="text-ink/40 text-sm">Could not load event detail.</p>}
+          {loading && !detail ? (
+            <p className="text-ink/40 text-sm">Loading…</p>
+          ) : detail ? (
+            <EventDetail detail={detail} />
+          ) : (
+            <p className="text-ink/40 text-sm">Could not load event detail.</p>
+          )}
         </div>
       )}
     </div>
@@ -230,7 +268,9 @@ function EventDetail({ detail }: { detail: ResearchEventDetailResponse }) {
     <div className="space-y-4">
       {detail.changes.length > 0 && (
         <div>
-          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">What Changed</h3>
+          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            What Changed
+          </h3>
           <div className="mt-1.5 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -245,9 +285,17 @@ function EventDetail({ detail }: { detail: ResearchEventDetailResponse }) {
                 {detail.changes.map((c, i) => (
                   <tr key={i}>
                     <td className="text-ink py-1 pr-4">{c.metric}</td>
-                    <td className="text-ink/70 py-1 pr-4">{formatResearchEventValue(c.unit, c.previousValue)}</td>
-                    <td className="text-ink/70 py-1 pr-4">{formatResearchEventValue(c.unit, c.currentValue)}</td>
-                    <td className="py-1">{c.changePercent !== null ? formatRatioAsPercent(c.changePercent) : formatResearchEventValue(c.unit, c.changeAbsolute)}</td>
+                    <td className="text-ink/70 py-1 pr-4">
+                      {formatResearchEventValue(c.unit, c.previousValue)}
+                    </td>
+                    <td className="text-ink/70 py-1 pr-4">
+                      {formatResearchEventValue(c.unit, c.currentValue)}
+                    </td>
+                    <td className="py-1">
+                      {c.changePercent !== null
+                        ? formatRatioAsPercent(c.changePercent)
+                        : formatResearchEventValue(c.unit, c.changeAbsolute)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -258,18 +306,23 @@ function EventDetail({ detail }: { detail: ResearchEventDetailResponse }) {
 
       {(detail.aiWhyItMatters || detail.description) && (
         <div>
-          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Why It Matters</h3>
+          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            Why It Matters
+          </h3>
           <p className="text-ink/80 mt-1 text-sm">{detail.aiWhyItMatters ?? detail.description}</p>
         </div>
       )}
 
       {detail.impacts.length > 0 && (
         <div>
-          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Potential Research Impact</h3>
+          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            Potential Research Impact
+          </h3>
           <ul className="mt-1 space-y-1">
             {detail.impacts.map((impact, i) => (
               <li key={i} className="text-sm">
-                <span className="text-ink font-medium">{impact.area.replace(/_/g, ' ')}:</span> <span className="text-ink/70">{impact.note}</span>
+                <span className="text-ink font-medium">{impact.area.replace(/_/g, ' ')}:</span>{' '}
+                <span className="text-ink/70">{impact.note}</span>
               </li>
             ))}
           </ul>
@@ -278,7 +331,9 @@ function EventDetail({ detail }: { detail: ResearchEventDetailResponse }) {
 
       {detail.aiQuestionsToInvestigate && detail.aiQuestionsToInvestigate.length > 0 && (
         <div>
-          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Questions to Investigate</h3>
+          <h3 className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+            Questions to Investigate
+          </h3>
           <ul className="text-ink/70 mt-1 list-disc space-y-1 pl-4 text-sm">
             {detail.aiQuestionsToInvestigate.map((q, i) => (
               <li key={i}>{q}</li>
@@ -310,7 +365,11 @@ function EventDetail({ detail }: { detail: ResearchEventDetailResponse }) {
             AI confidence: <span className="text-ink/70 font-medium">{detail.aiConfidence}</span>
           </span>
         )}
-        {detail.aiStatus === 'FAILED' && <span className="text-ink/40">AI explanation unavailable — sources and changes above are unaffected.</span>}
+        {detail.aiStatus === 'FAILED' && (
+          <span className="text-ink/40">
+            AI explanation unavailable — sources and changes above are unaffected.
+          </span>
+        )}
         <span className="text-ink/40">Detected {formatUpdatedAt(detail.detectedAt)}</span>
       </div>
     </div>

@@ -22,7 +22,9 @@ export async function GET(_request: Request, { params }: { params: { earningsCal
     const { segments } = await getCallWithSegments(params.earningsCallId);
     const exchanges = separateQaExchanges(segments);
 
-    const analysis = await db.earningsAnalysis.findUnique({ where: { earningsCallId: params.earningsCallId } });
+    const analysis = await db.earningsAnalysis.findUnique({
+      where: { earningsCallId: params.earningsCallId },
+    });
     const analystTopics = (analysis?.analystTopics as unknown as AnalystTopicItem[] | null) ?? null;
 
     const topicCounts = new Map<string, number>();

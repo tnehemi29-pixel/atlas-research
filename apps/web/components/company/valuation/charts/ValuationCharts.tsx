@@ -75,13 +75,33 @@ interface ValuationChartsProps {
   scenarios: { bear: DcfResult; base: DcfResult; bull: DcfResult };
 }
 
-export function ValuationCharts({ historicals, forecast, sensitivityGrid, currentPrice, scenarios }: ValuationChartsProps) {
-  const revenueData = buildHistoricalForecastSeries(historicals, forecast, (y) => y.revenue, (y) => y.revenue);
-  const fcfData = buildHistoricalForecastSeries(historicals, forecast, (y) => y.unleveredFcf, (y) => y.unleveredFcf);
+export function ValuationCharts({
+  historicals,
+  forecast,
+  sensitivityGrid,
+  currentPrice,
+  scenarios,
+}: ValuationChartsProps) {
+  const revenueData = buildHistoricalForecastSeries(
+    historicals,
+    forecast,
+    (y) => y.revenue,
+    (y) => y.revenue,
+  );
+  const fcfData = buildHistoricalForecastSeries(
+    historicals,
+    forecast,
+    (y) => y.unleveredFcf,
+    (y) => y.unleveredFcf,
+  );
 
-  const baseSensitivityRow = sensitivityGrid?.cells.find((row) => row.some((cell) => cell.isBaseCase)) ?? null;
+  const baseSensitivityRow =
+    sensitivityGrid?.cells.find((row) => row.some((cell) => cell.isBaseCase)) ?? null;
   const sensitivityData =
-    baseSensitivityRow?.map((cell) => ({ wacc: cell.columnValue, price: cell.impliedSharePrice })) ?? [];
+    baseSensitivityRow?.map((cell) => ({
+      wacc: cell.columnValue,
+      price: cell.impliedSharePrice,
+    })) ?? [];
 
   const scenarioData = [
     { label: 'Bear', price: scenarios.bear.impliedSharePrice, fill: COLOR_BEAR },
@@ -97,7 +117,12 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={revenueData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                axisLine={{ stroke: GRID_COLOR }}
+                tickLine={false}
+              />
               <YAxis
                 tickFormatter={(v: number) => formatCompactCurrency(v)}
                 tick={AXIS_TICK}
@@ -108,7 +133,10 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
               <Tooltip
                 content={
                   <ChartTooltip
-                    formatters={{ historical: formatCompactCurrency, forecast: formatCompactCurrency }}
+                    formatters={{
+                      historical: formatCompactCurrency,
+                      forecast: formatCompactCurrency,
+                    }}
                     labels={{ historical: 'Historical', forecast: 'Forecast' }}
                   />
                 }
@@ -141,7 +169,12 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={fcfData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                axisLine={{ stroke: GRID_COLOR }}
+                tickLine={false}
+              />
               <YAxis
                 tickFormatter={(v: number) => formatCompactCurrency(v)}
                 tick={AXIS_TICK}
@@ -152,7 +185,10 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
               <Tooltip
                 content={
                   <ChartTooltip
-                    formatters={{ historical: formatCompactCurrency, forecast: formatCompactCurrency }}
+                    formatters={{
+                      historical: formatCompactCurrency,
+                      forecast: formatCompactCurrency,
+                    }}
                     labels={{ historical: 'Historical', forecast: 'Forecast' }}
                   />
                 }
@@ -200,13 +236,25 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
                   tickLine={false}
                   width={56}
                 />
-                <Tooltip content={<ChartTooltip formatters={{ price: formatPrice }} labels={{ price: 'Implied share price' }} />} />
+                <Tooltip
+                  content={
+                    <ChartTooltip
+                      formatters={{ price: formatPrice }}
+                      labels={{ price: 'Implied share price' }}
+                    />
+                  }
+                />
                 {currentPrice !== null && (
                   <ReferenceLine
                     y={currentPrice}
                     stroke={COLOR_CURRENT}
                     strokeDasharray="3 3"
-                    label={{ value: 'Current price', position: 'insideTopRight', fill: COLOR_CURRENT, fontSize: 10 }}
+                    label={{
+                      value: 'Current price',
+                      position: 'insideTopRight',
+                      fill: COLOR_CURRENT,
+                      fontSize: 10,
+                    }}
                   />
                 )}
                 <Line
@@ -231,7 +279,12 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={scenarioData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                axisLine={{ stroke: GRID_COLOR }}
+                tickLine={false}
+              />
               <YAxis
                 tickFormatter={(v: number) => formatPrice(v)}
                 tick={AXIS_TICK}
@@ -239,13 +292,25 @@ export function ValuationCharts({ historicals, forecast, sensitivityGrid, curren
                 tickLine={false}
                 width={56}
               />
-              <Tooltip content={<ChartTooltip formatters={{ price: formatPrice }} labels={{ price: 'Implied share price' }} />} />
+              <Tooltip
+                content={
+                  <ChartTooltip
+                    formatters={{ price: formatPrice }}
+                    labels={{ price: 'Implied share price' }}
+                  />
+                }
+              />
               {currentPrice !== null && (
                 <ReferenceLine
                   y={currentPrice}
                   stroke={COLOR_CURRENT}
                   strokeDasharray="3 3"
-                  label={{ value: 'Current price', position: 'insideTopRight', fill: COLOR_CURRENT, fontSize: 10 }}
+                  label={{
+                    value: 'Current price',
+                    position: 'insideTopRight',
+                    fill: COLOR_CURRENT,
+                    fontSize: 10,
+                  }}
                 />
               )}
               <Bar dataKey="price" name="Implied share price" radius={[2, 2, 0, 0]} maxBarSize={56}>

@@ -51,7 +51,9 @@ export function CategorizedList({
                     {itemBadge}
                   </span>
                 )}
-                <span className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{humanizeCategory(item.category)}</span>
+                <span className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+                  {humanizeCategory(item.category)}
+                </span>
               </div>
               <p className="text-ink/80 mt-1 text-sm leading-relaxed">
                 {item.description}

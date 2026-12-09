@@ -38,7 +38,10 @@ export function StaleFinancialDataWarning({ stale, dataAsOf }: StaleFinancialDat
   if (!stale) return null;
 
   return (
-    <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="alert">
+    <div
+      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+      role="alert"
+    >
       <div className="font-semibold">Worth checking:</div>
       <p className="mt-1">{buildStaleWarningMessage(dataAsOf)}</p>
     </div>

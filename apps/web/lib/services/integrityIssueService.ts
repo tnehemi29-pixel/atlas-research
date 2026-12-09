@@ -1,4 +1,9 @@
-import type { IntegrityDatasetType, IntegrityIssueCategory, IntegrityIssueSeverity, ResearchIntegrityIssue } from '@prisma/client';
+import type {
+  IntegrityDatasetType,
+  IntegrityIssueCategory,
+  IntegrityIssueSeverity,
+  ResearchIntegrityIssue,
+} from '@prisma/client';
 import { db } from '@/lib/db';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 
@@ -31,13 +36,14 @@ export class InvalidIntegrityIssueInputError extends Error {
   }
 }
 
-export const AUTO_RESOLVABLE_CATEGORIES: ReadonlySet<IntegrityIssueCategory> = new Set<IntegrityIssueCategory>([
-  'DATA_FRESHNESS',
-  'DATA_COMPLETENESS',
-  'SOURCE_UNVERIFIED',
-  'DCF_STALE',
-  'HISTORICAL_VALIDATION_LIMITATION',
-]);
+export const AUTO_RESOLVABLE_CATEGORIES: ReadonlySet<IntegrityIssueCategory> =
+  new Set<IntegrityIssueCategory>([
+    'DATA_FRESHNESS',
+    'DATA_COMPLETENESS',
+    'SOURCE_UNVERIFIED',
+    'DCF_STALE',
+    'HISTORICAL_VALIDATION_LIMITATION',
+  ]);
 
 /**
  * Deliberately separate from AUTO_RESOLVABLE_CATEGORIES above, and
@@ -56,7 +62,8 @@ export const AUTO_RESOLVABLE_CATEGORIES: ReadonlySet<IntegrityIssueCategory> = n
  * DCF_MODEL_ERROR, COMPS_MODEL_ERROR, research contradictions, thesis
  * conflicts, etc.) is untouched by this and always requires a human.
  */
-export const AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES: ReadonlySet<IntegrityIssueCategory> = new Set<IntegrityIssueCategory>(['MARKET_DATA_INTEGRITY']);
+export const AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES: ReadonlySet<IntegrityIssueCategory> =
+  new Set<IntegrityIssueCategory>(['MARKET_DATA_INTEGRITY']);
 
 /**
  * A third, deliberately separate exception from the two category-wide rules
@@ -76,7 +83,9 @@ export const AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES: ReadonlySet<IntegrityIssue
  * checkDcfOwnValidation's wacc finding (`check: "DCF validation: wacc"`) —
  * verified directly against that code, not assumed.
  */
-export const AUTO_RESOLVABLE_FINDING_KEYS: ReadonlySet<string> = new Set<string>(['dcf:DCF validation: wacc']);
+export const AUTO_RESOLVABLE_FINDING_KEYS: ReadonlySet<string> = new Set<string>([
+  'dcf:DCF validation: wacc',
+]);
 
 export interface FindingForIssueSync {
   category: IntegrityIssueCategory;
@@ -116,7 +125,10 @@ export interface SyncIssuesResult {
   autoReopened: number;
 }
 
-export async function syncIssuesFromFindings(companyId: string, findings: FindingForIssueSync[]): Promise<SyncIssuesResult> {
+export async function syncIssuesFromFindings(
+  companyId: string,
+  findings: FindingForIssueSync[],
+): Promise<SyncIssuesResult> {
   let created = 0;
   let autoResolved = 0;
   let autoClosedUnverifiable = 0;
@@ -132,7 +144,11 @@ export async function syncIssuesFromFindings(companyId: string, findings: Findin
   // exist.
   const currentDedupeKeys = new Set(findings.map((f) => f.dedupeKey));
   const noLongerProducible = await db.researchIntegrityIssue.findMany({
-    where: { companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] }, category: { in: [...AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES] } },
+    where: {
+      companyId,
+      status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+      category: { in: [...AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES] },
+    },
   });
   for (const issue of noLongerProducible) {
     if (currentDedupeKeys.has(issue.dedupeKey)) continue; // still actively checked this run — the main loop below handles it
@@ -146,11 +162,23 @@ export async function syncIssuesFromFindings(companyId: string, findings: Findin
       },
     });
     autoClosedUnverifiable += 1;
-    await writeAuditLogEntry({ companyId, entityType: 'ResearchIntegrityIssue', entityId: issue.id, action: 'ISSUE_IGNORED', detail: { category: issue.category, dedupeKey: issue.dedupeKey, reason: 'auto-closed-unverifiable' } });
+    await writeAuditLogEntry({
+      companyId,
+      entityType: 'ResearchIntegrityIssue',
+      entityId: issue.id,
+      action: 'ISSUE_IGNORED',
+      detail: {
+        category: issue.category,
+        dedupeKey: issue.dedupeKey,
+        reason: 'auto-closed-unverifiable',
+      },
+    });
   }
 
   for (const finding of findings) {
-    const existing = await db.researchIntegrityIssue.findUnique({ where: { companyId_dedupeKey: { companyId, dedupeKey: finding.dedupeKey } } });
+    const existing = await db.researchIntegrityIssue.findUnique({
+      where: { companyId_dedupeKey: { companyId, dedupeKey: finding.dedupeKey } },
+    });
 
     if (!finding.passed) {
       if (!existing) {
@@ -167,7 +195,17 @@ export async function syncIssuesFromFindings(companyId: string, findings: Findin
           },
         });
         created += 1;
-        await writeAuditLogEntry({ companyId, entityType: 'ResearchIntegrityIssue', entityId: issue.id, action: 'ISSUE_CREATED', detail: { category: finding.category, severity: finding.severity, description: finding.description } });
+        await writeAuditLogEntry({
+          companyId,
+          entityType: 'ResearchIntegrityIssue',
+          entityId: issue.id,
+          action: 'ISSUE_CREATED',
+          detail: {
+            category: finding.category,
+            severity: finding.severity,
+            description: finding.description,
+          },
+        });
       } else if (
         (existing.status === 'OPEN' || existing.status === 'ACKNOWLEDGED') &&
         (existing.description !== finding.description || existing.severity !== finding.severity)
@@ -241,7 +279,12 @@ export async function syncIssuesFromFindings(companyId: string, findings: Findin
           entityType: 'ResearchIntegrityIssue',
           entityId: existing.id,
           action: 'ISSUE_CREATED',
-          detail: { reason: 'auto-reopened', dedupeKey: existing.dedupeKey, previousResolution: existing.resolution, newDescription: finding.description },
+          detail: {
+            reason: 'auto-reopened',
+            dedupeKey: existing.dedupeKey,
+            previousResolution: existing.resolution,
+            newDescription: finding.description,
+          },
         });
       }
       // Every other RESOLVED/IGNORED issue whose problem recurs is left
@@ -258,7 +301,11 @@ export async function syncIssuesFromFindings(companyId: string, findings: Findin
       if (viaCategory || viaFindingKey) {
         await db.researchIntegrityIssue.update({
           where: { id: existing.id },
-          data: { status: 'RESOLVED', resolution: 'Automatically resolved — the underlying check now passes.', resolvedAt: new Date() },
+          data: {
+            status: 'RESOLVED',
+            resolution: 'Automatically resolved — the underlying check now passes.',
+            resolvedAt: new Date(),
+          },
         });
         autoResolved += 1;
         await writeAuditLogEntry({
@@ -282,16 +329,32 @@ export interface ListIntegrityIssuesFilters {
   datasetType?: IntegrityDatasetType;
 }
 
-export async function listIntegrityIssues(companyId: string, filters: ListIntegrityIssuesFilters = {}): Promise<ResearchIntegrityIssue[]> {
+export async function listIntegrityIssues(
+  companyId: string,
+  filters: ListIntegrityIssuesFilters = {},
+): Promise<ResearchIntegrityIssue[]> {
   return db.researchIntegrityIssue.findMany({
-    where: { companyId, status: filters.status ?? undefined, category: filters.category ?? undefined, severity: filters.severity ?? undefined, datasetType: filters.datasetType ?? undefined },
+    where: {
+      companyId,
+      status: filters.status ?? undefined,
+      category: filters.category ?? undefined,
+      severity: filters.severity ?? undefined,
+      datasetType: filters.datasetType ?? undefined,
+    },
     orderBy: [{ severity: 'desc' }, { detectedAt: 'desc' }],
   });
 }
 
-export async function listAllOpenIntegrityIssues(filters: ListIntegrityIssuesFilters = {}): Promise<(ResearchIntegrityIssue & { company: { ticker: string; name: string } })[]> {
+export async function listAllOpenIntegrityIssues(
+  filters: ListIntegrityIssuesFilters = {},
+): Promise<(ResearchIntegrityIssue & { company: { ticker: string; name: string } })[]> {
   return db.researchIntegrityIssue.findMany({
-    where: { status: filters.status ?? { in: ['OPEN', 'ACKNOWLEDGED'] }, category: filters.category ?? undefined, severity: filters.severity ?? undefined, datasetType: filters.datasetType ?? undefined },
+    where: {
+      status: filters.status ?? { in: ['OPEN', 'ACKNOWLEDGED'] },
+      category: filters.category ?? undefined,
+      severity: filters.severity ?? undefined,
+      datasetType: filters.datasetType ?? undefined,
+    },
     include: { company: { select: { ticker: true, name: true } } },
     orderBy: [{ severity: 'desc' }, { detectedAt: 'desc' }],
   });
@@ -303,30 +366,84 @@ export async function getIntegrityIssue(issueId: string): Promise<ResearchIntegr
   return issue;
 }
 
-export async function acknowledgeIntegrityIssue(issueId: string, userId: string): Promise<ResearchIntegrityIssue> {
+export async function acknowledgeIntegrityIssue(
+  issueId: string,
+  userId: string,
+): Promise<ResearchIntegrityIssue> {
   const issue = await getIntegrityIssue(issueId);
-  const updated = await db.researchIntegrityIssue.update({ where: { id: issue.id }, data: { status: 'ACKNOWLEDGED', acknowledgedByUserId: userId, acknowledgedAt: new Date() } });
-  await writeAuditLogEntry({ companyId: issue.companyId, entityType: 'ResearchIntegrityIssue', entityId: issue.id, action: 'ISSUE_ACKNOWLEDGED', actorUserId: userId });
+  const updated = await db.researchIntegrityIssue.update({
+    where: { id: issue.id },
+    data: { status: 'ACKNOWLEDGED', acknowledgedByUserId: userId, acknowledgedAt: new Date() },
+  });
+  await writeAuditLogEntry({
+    companyId: issue.companyId,
+    entityType: 'ResearchIntegrityIssue',
+    entityId: issue.id,
+    action: 'ISSUE_ACKNOWLEDGED',
+    actorUserId: userId,
+  });
   return updated;
 }
 
-export async function resolveIntegrityIssue(issueId: string, userId: string, resolution: string): Promise<ResearchIntegrityIssue> {
+export async function resolveIntegrityIssue(
+  issueId: string,
+  userId: string,
+  resolution: string,
+): Promise<ResearchIntegrityIssue> {
   const trimmed = resolution.trim();
-  if (trimmed.length === 0) throw new InvalidIntegrityIssueInputError('A resolution description is required to resolve an issue.');
+  if (trimmed.length === 0)
+    throw new InvalidIntegrityIssueInputError(
+      'A resolution description is required to resolve an issue.',
+    );
 
   const issue = await getIntegrityIssue(issueId);
-  const updated = await db.researchIntegrityIssue.update({ where: { id: issue.id }, data: { status: 'RESOLVED', resolution: trimmed, resolvedByUserId: userId, resolvedAt: new Date() } });
-  await writeAuditLogEntry({ companyId: issue.companyId, entityType: 'ResearchIntegrityIssue', entityId: issue.id, action: 'ISSUE_RESOLVED', actorUserId: userId, detail: { resolution: trimmed } });
+  const updated = await db.researchIntegrityIssue.update({
+    where: { id: issue.id },
+    data: {
+      status: 'RESOLVED',
+      resolution: trimmed,
+      resolvedByUserId: userId,
+      resolvedAt: new Date(),
+    },
+  });
+  await writeAuditLogEntry({
+    companyId: issue.companyId,
+    entityType: 'ResearchIntegrityIssue',
+    entityId: issue.id,
+    action: 'ISSUE_RESOLVED',
+    actorUserId: userId,
+    detail: { resolution: trimmed },
+  });
   return updated;
 }
 
 /** Spec section 21 — a reason is REQUIRED whenever an issue is ignored. */
-export async function ignoreIntegrityIssue(issueId: string, userId: string, reason: string): Promise<ResearchIntegrityIssue> {
+export async function ignoreIntegrityIssue(
+  issueId: string,
+  userId: string,
+  reason: string,
+): Promise<ResearchIntegrityIssue> {
   const trimmed = reason.trim();
-  if (trimmed.length === 0) throw new InvalidIntegrityIssueInputError('A reason is required to ignore an issue.');
+  if (trimmed.length === 0)
+    throw new InvalidIntegrityIssueInputError('A reason is required to ignore an issue.');
 
   const issue = await getIntegrityIssue(issueId);
-  const updated = await db.researchIntegrityIssue.update({ where: { id: issue.id }, data: { status: 'IGNORED', ignoreReason: trimmed, resolvedByUserId: userId, resolvedAt: new Date() } });
-  await writeAuditLogEntry({ companyId: issue.companyId, entityType: 'ResearchIntegrityIssue', entityId: issue.id, action: 'ISSUE_IGNORED', actorUserId: userId, detail: { reason: trimmed } });
+  const updated = await db.researchIntegrityIssue.update({
+    where: { id: issue.id },
+    data: {
+      status: 'IGNORED',
+      ignoreReason: trimmed,
+      resolvedByUserId: userId,
+      resolvedAt: new Date(),
+    },
+  });
+  await writeAuditLogEntry({
+    companyId: issue.companyId,
+    entityType: 'ResearchIntegrityIssue',
+    entityId: issue.id,
+    action: 'ISSUE_IGNORED',
+    actorUserId: userId,
+    detail: { reason: trimmed },
+  });
   return updated;
 }

@@ -11,7 +11,11 @@ describe('shiftSeries', () => {
   });
 
   it('preserves null entries rather than shifting them into a fabricated number', () => {
-    expect(shiftSeries([0.05, null, 0.07], -0.03)).toEqual([expect.closeTo(0.02, 9), null, expect.closeTo(0.04, 9)]);
+    expect(shiftSeries([0.05, null, 0.07], -0.03)).toEqual([
+      expect.closeTo(0.02, 9),
+      null,
+      expect.closeTo(0.04, 9),
+    ]);
   });
 
   it('works identically regardless of which forecast method produced the series', () => {

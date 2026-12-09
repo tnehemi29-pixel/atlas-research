@@ -38,15 +38,20 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const body = await request.json().catch(() => null);
   const title = typeof body?.title === 'string' ? body.title : '';
   const date = typeof body?.date === 'string' ? new Date(body.date) : null;
-  if (!date || Number.isNaN(date.getTime())) return NextResponse.json({ error: 'A valid date is required.' }, { status: 400 });
+  if (!date || Number.isNaN(date.getTime()))
+    return NextResponse.json({ error: 'A valid date is required.' }, { status: 400 });
 
   try {
     const meeting = await createResearchMeeting(user.id, params.id, {
       title,
       date,
       notes: typeof body?.notes === 'string' ? body.notes : undefined,
-      participantUserIds: Array.isArray(body?.participantUserIds) ? body.participantUserIds.filter((id: unknown): id is string => typeof id === 'string') : undefined,
-      tickers: Array.isArray(body?.tickers) ? body.tickers.filter((t: unknown): t is string => typeof t === 'string') : undefined,
+      participantUserIds: Array.isArray(body?.participantUserIds)
+        ? body.participantUserIds.filter((id: unknown): id is string => typeof id === 'string')
+        : undefined,
+      tickers: Array.isArray(body?.tickers)
+        ? body.tickers.filter((t: unknown): t is string => typeof t === 'string')
+        : undefined,
     });
     return NextResponse.json(meeting, { status: 201 });
   } catch (error) {

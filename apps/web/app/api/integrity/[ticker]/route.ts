@@ -11,7 +11,9 @@ export const dynamic = 'force-dynamic';
  * other company-scoped write paths in this codebase. No auth required —
  * company-scoped research data, same convention as thesis-monitor/timeline. */
 export async function GET(request: Request, { params }: { params: { ticker: string } }) {
-  const company = await db.company.findUnique({ where: { ticker: params.ticker.trim().toUpperCase() } });
+  const company = await db.company.findUnique({
+    where: { ticker: params.ticker.trim().toUpperCase() },
+  });
   if (!company) return NextResponse.json({ error: 'Company not found.' }, { status: 404 });
 
   const forceRefresh = new URL(request.url).searchParams.get('refresh') === 'true';

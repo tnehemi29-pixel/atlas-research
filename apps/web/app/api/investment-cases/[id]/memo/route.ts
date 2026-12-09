@@ -25,7 +25,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const memos = await listMemos(user.id, params.id);
     return NextResponse.json(memos);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -47,13 +48,18 @@ export async function POST(_request: Request, { params }: { params: { id: string
   }
 
   const { allowed, retryAfterSeconds } = checkRateLimit('ai', user.id, AI_RATE_LIMIT);
-  if (!allowed) return rateLimitResponse(retryAfterSeconds, 'Too many memo generations. Please try again shortly.');
+  if (!allowed)
+    return rateLimitResponse(
+      retryAfterSeconds,
+      'Too many memo generations. Please try again shortly.',
+    );
 
   try {
     const memo = await generateInvestmentMemo(user.id, params.id);
     return NextResponse.json(memo, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

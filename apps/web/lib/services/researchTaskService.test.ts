@@ -1,7 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
-import { createWorkspace, addWorkspaceMember, WorkspaceForbiddenError, WorkspaceNotFoundError } from './workspaceService';
+import {
+  createWorkspace,
+  addWorkspaceMember,
+  WorkspaceForbiddenError,
+  WorkspaceNotFoundError,
+} from './workspaceService';
 import { createResearchProject } from './researchProjectService';
 import {
   createResearchTask,
@@ -44,16 +49,26 @@ describe('researchTaskService', () => {
     const viewer = await makeUser('viewer-viewer');
     const workspace = await createWorkspace(owner.id, { name: 'Viewer Task Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
-    await expect(createResearchTask(viewer.id, workspace.id, { title: 'Should fail' })).rejects.toThrow(WorkspaceForbiddenError);
+    await expect(
+      createResearchTask(viewer.id, workspace.id, { title: 'Should fail' }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
   });
 
   it('resolves a real ticker but rejects a fake one - never creates a phantom company', async () => {
     const owner = await makeUser('ticker-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Ticker Task Test' });
-    await expect(createResearchTask(owner.id, workspace.id, { title: 'Update DCF assumptions', ticker: TICKER })).rejects.toThrow(InvalidResearchTaskInputError);
+    await expect(
+      createResearchTask(owner.id, workspace.id, {
+        title: 'Update DCF assumptions',
+        ticker: TICKER,
+      }),
+    ).rejects.toThrow(InvalidResearchTaskInputError);
 
     await db.company.create({ data: { ticker: TICKER, name: 'Task Test Co.' } });
-    const task = await createResearchTask(owner.id, workspace.id, { title: 'Update DCF assumptions', ticker: TICKER });
+    const task = await createResearchTask(owner.id, workspace.id, {
+      title: 'Update DCF assumptions',
+      ticker: TICKER,
+    });
     const detail = await getResearchTaskDetail(owner.id, workspace.id, task.id);
     expect(detail.company?.ticker).toBe(TICKER);
   });
@@ -65,7 +80,12 @@ describe('researchTaskService', () => {
     const workspaceB = await createWorkspace(ownerB.id, { name: 'Task Cross B' });
     const projectInA = await createResearchProject(ownerA.id, workspaceA.id, { name: 'A Project' });
 
-    await expect(createResearchTask(ownerB.id, workspaceB.id, { title: 'Cross workspace task', projectId: projectInA.id })).rejects.toThrow(InvalidResearchTaskInputError);
+    await expect(
+      createResearchTask(ownerB.id, workspaceB.id, {
+        title: 'Cross workspace task',
+        projectId: projectInA.id,
+      }),
+    ).rejects.toThrow(InvalidResearchTaskInputError);
   });
 
   it('a task id from another workspace 404s', async () => {
@@ -75,7 +95,9 @@ describe('researchTaskService', () => {
     const workspaceB = await createWorkspace(ownerB.id, { name: 'Detail B' });
     const task = await createResearchTask(ownerA.id, workspaceA.id, { title: 'A only task' });
 
-    await expect(getResearchTaskDetail(ownerB.id, workspaceB.id, task.id)).rejects.toThrow(ResearchTaskNotFoundError);
+    await expect(getResearchTaskDetail(ownerB.id, workspaceB.id, task.id)).rejects.toThrow(
+      ResearchTaskNotFoundError,
+    );
   });
 
   it('the assignee can complete their own task even without ANALYST-level general edit rights elsewhere', async () => {
@@ -83,14 +105,23 @@ describe('researchTaskService', () => {
     const viewer = await makeUser('assignee-viewer');
     const workspace = await createWorkspace(owner.id, { name: 'Assignee Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: viewer.email, role: 'VIEWER' });
-    const task = await createResearchTask(owner.id, workspace.id, { title: 'Analyze margin compression', assignedUserId: viewer.id });
+    const task = await createResearchTask(owner.id, workspace.id, {
+      title: 'Analyze margin compression',
+      assignedUserId: viewer.id,
+    });
 
     // A viewer with no assignment still cannot edit.
-    const otherTask = await createResearchTask(owner.id, workspace.id, { title: 'Unassigned task' });
-    await expect(updateResearchTask(viewer.id, workspace.id, otherTask.id, { status: 'IN_PROGRESS' })).rejects.toThrow(WorkspaceForbiddenError);
+    const otherTask = await createResearchTask(owner.id, workspace.id, {
+      title: 'Unassigned task',
+    });
+    await expect(
+      updateResearchTask(viewer.id, workspace.id, otherTask.id, { status: 'IN_PROGRESS' }),
+    ).rejects.toThrow(WorkspaceForbiddenError);
 
     // But the viewer CAN complete their own assigned task.
-    const updated = await updateResearchTask(viewer.id, workspace.id, task.id, { status: 'COMPLETED' });
+    const updated = await updateResearchTask(viewer.id, workspace.id, task.id, {
+      status: 'COMPLETED',
+    });
     expect(updated.status).toBe('COMPLETED');
     expect(updated.completedAt).not.toBeNull();
   });
@@ -100,14 +131,23 @@ describe('researchTaskService', () => {
     const analyst = await makeUser('list-analyst');
     const workspace = await createWorkspace(owner.id, { name: 'List Task Test' });
     await addWorkspaceMember(owner.id, workspace.id, { email: analyst.email, role: 'ANALYST' });
-    await createResearchTask(owner.id, workspace.id, { title: 'Low priority task', priority: 'LOW' });
-    const critical = await createResearchTask(owner.id, workspace.id, { title: 'Critical task', priority: 'CRITICAL', assignedUserId: analyst.id });
+    await createResearchTask(owner.id, workspace.id, {
+      title: 'Low priority task',
+      priority: 'LOW',
+    });
+    const critical = await createResearchTask(owner.id, workspace.id, {
+      title: 'Critical task',
+      priority: 'CRITICAL',
+      assignedUserId: analyst.id,
+    });
 
     const critOnly = await listResearchTasks(owner.id, workspace.id, { priority: 'CRITICAL' });
     expect(critOnly).toHaveLength(1);
     expect(critOnly[0]!.id).toBe(critical.id);
 
-    const forAnalyst = await listResearchTasks(owner.id, workspace.id, { assignedUserId: analyst.id });
+    const forAnalyst = await listResearchTasks(owner.id, workspace.id, {
+      assignedUserId: analyst.id,
+    });
     expect(forAnalyst).toHaveLength(1);
   });
 });

@@ -41,7 +41,10 @@ describe('buildStaleWarningMessage', () => {
 
 describe('StaleFinancialDataWarning', () => {
   it('renders nothing when stale is false — the normal, unaffected path', () => {
-    const element = StaleFinancialDataWarning({ stale: false, dataAsOf: '2026-08-01T12:00:00.000Z' });
+    const element = StaleFinancialDataWarning({
+      stale: false,
+      dataAsOf: '2026-08-01T12:00:00.000Z',
+    });
     expect(element).toBeNull();
   });
 

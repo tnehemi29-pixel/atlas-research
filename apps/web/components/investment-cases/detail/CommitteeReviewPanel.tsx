@@ -1,7 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchCommitteeReviewDetail, submitCaseToCommitteeReview, type CommitteeReviewDetailResponse } from '@/lib/api/workspace';
+import {
+  fetchCommitteeReviewDetail,
+  submitCaseToCommitteeReview,
+  type CommitteeReviewDetailResponse,
+} from '@/lib/api/workspace';
 import { ApiError } from '@/lib/api/companies';
 import { formatUpdatedAt } from '@/lib/utils/format';
 
@@ -37,7 +41,11 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
       const refreshed = await fetchCommitteeReviewDetail(caseId);
       setDetail(refreshed);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to submit for committee review. Link this case to a workspace research project first.');
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Failed to submit for committee review. Link this case to a workspace research project first.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -58,9 +66,16 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-ink font-serif text-lg font-medium">Investment Committee Review</h2>
         {detail.committeeReviewStatus === 'SUBMITTED' ? (
-          <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-emerald-800">Submitted</span>
+          <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-emerald-800">
+            Submitted
+          </span>
         ) : (
-          <button type="button" onClick={handleSubmit} disabled={submitting} className="bg-accent rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="bg-accent rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+          >
             {submitting ? 'Submitting…' : 'Submit for Committee Review'}
           </button>
         )}
@@ -79,13 +94,18 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
               <div className="flex items-center gap-2">
                 <span
                   className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                    reaction.reactionType === 'SUPPORT' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : reaction.reactionType === 'CONCERN' ? 'border-orange-300 bg-orange-50 text-orange-800' : 'border-accent bg-accent-soft text-accent'
+                    reaction.reactionType === 'SUPPORT'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : reaction.reactionType === 'CONCERN'
+                        ? 'border-orange-300 bg-orange-50 text-orange-800'
+                        : 'border-accent bg-accent-soft text-accent'
                   }`}
                 >
                   {reaction.reactionType}
                 </span>
                 <span className="text-ink/60 text-xs">
-                  {reaction.user.name ?? reaction.user.email} · {formatUpdatedAt(reaction.createdAt)}
+                  {reaction.user.name ?? reaction.user.email} ·{' '}
+                  {formatUpdatedAt(reaction.createdAt)}
                 </span>
               </div>
               {reaction.content && <p className="text-ink mt-1">{reaction.content}</p>}

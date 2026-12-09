@@ -30,16 +30,30 @@ describe('withTestSafetyGuard (real Prisma Client Extension, real local connecti
   });
 
   it('blocks every query when the identity check reports a production-looking database, before any real query executes', async () => {
-    const spy = vi.spyOn(client, '$queryRawUnsafe').mockResolvedValue([{ current_database: 'neondb' }]);
-    const guarded = withTestSafetyGuard(client, 'test-guarded-unsafe', 'postgresql://x@some-project.neon.tech/neondb');
+    const spy = vi
+      .spyOn(client, '$queryRawUnsafe')
+      .mockResolvedValue([{ current_database: 'neondb' }]);
+    const guarded = withTestSafetyGuard(
+      client,
+      'test-guarded-unsafe',
+      'postgresql://x@some-project.neon.tech/neondb',
+    );
 
-    await expect(guarded.company.count({ where: {} })).rejects.toThrow(/Refusing to let "test-guarded-unsafe" run under the test suite/);
+    await expect(guarded.company.count({ where: {} })).rejects.toThrow(
+      /Refusing to let "test-guarded-unsafe" run under the test suite/,
+    );
     expect(spy).toHaveBeenCalledTimes(1); // the identity check itself — via the raw client, not re-intercepted
   });
 
   it('memoizes the check — a second blocked call does not re-query the database identity', async () => {
-    const spy = vi.spyOn(client, '$queryRawUnsafe').mockResolvedValue([{ current_database: 'neondb' }]);
-    const guarded = withTestSafetyGuard(client, 'test-guarded-memo', 'postgresql://x@some-project.neon.tech/neondb');
+    const spy = vi
+      .spyOn(client, '$queryRawUnsafe')
+      .mockResolvedValue([{ current_database: 'neondb' }]);
+    const guarded = withTestSafetyGuard(
+      client,
+      'test-guarded-memo',
+      'postgresql://x@some-project.neon.tech/neondb',
+    );
 
     await expect(guarded.company.count({ where: {} })).rejects.toThrow();
     await expect(guarded.company.findMany()).rejects.toThrow();

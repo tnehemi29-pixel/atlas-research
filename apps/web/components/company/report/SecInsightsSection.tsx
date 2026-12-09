@@ -21,13 +21,18 @@ export function SecInsightsSection({
       title="SEC Filing Insights"
       items={insights}
       emptyMessage={
-        sec ? 'No specific insights were generated from the latest filing analysis.' : 'No SEC filings were found for this company.'
+        sec
+          ? 'No specific insights were generated from the latest filing analysis.'
+          : 'No SEC filings were found for this company.'
       }
       extra={
         sec && (
           <p className="text-ink/50 mb-2 text-xs">
             Latest filing: {sec.filing.formType}, filed {formatDate(sec.filing.filingDate)} —{' '}
-            <a href={`/company/${ticker}/filings/${sec.filing.id}`} className="text-accent hover:underline">
+            <a
+              href={`/company/${ticker}/filings/${sec.filing.id}`}
+              className="text-accent hover:underline"
+            >
               View filing →
             </a>
             {!sec.analysis && ' (no AI analysis generated yet)'}

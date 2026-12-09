@@ -43,10 +43,40 @@ export function computeFinancialChanges(
   const priorMargin = safeDivide(prior.operatingIncome, prior.revenue);
 
   return [
-    { label: 'Revenue', current: current.revenue, prior: prior.revenue, change: growthRate(current.revenue, prior.revenue), changeKind: 'growth' },
-    { label: 'Net Income', current: current.netIncome, prior: prior.netIncome, change: growthRate(current.netIncome, prior.netIncome), changeKind: 'growth' },
-    { label: 'Operating Margin', current: currentMargin, prior: priorMargin, change: pointsDiff(currentMargin, priorMargin), changeKind: 'points' },
-    { label: 'Cash', current: current.cash, prior: prior.cash, change: growthRate(current.cash, prior.cash), changeKind: 'growth' },
-    { label: 'Total Debt', current: current.totalDebt, prior: prior.totalDebt, change: growthRate(current.totalDebt, prior.totalDebt), changeKind: 'growth' },
+    {
+      label: 'Revenue',
+      current: current.revenue,
+      prior: prior.revenue,
+      change: growthRate(current.revenue, prior.revenue),
+      changeKind: 'growth',
+    },
+    {
+      label: 'Net Income',
+      current: current.netIncome,
+      prior: prior.netIncome,
+      change: growthRate(current.netIncome, prior.netIncome),
+      changeKind: 'growth',
+    },
+    {
+      label: 'Operating Margin',
+      current: currentMargin,
+      prior: priorMargin,
+      change: pointsDiff(currentMargin, priorMargin),
+      changeKind: 'points',
+    },
+    {
+      label: 'Cash',
+      current: current.cash,
+      prior: prior.cash,
+      change: growthRate(current.cash, prior.cash),
+      changeKind: 'growth',
+    },
+    {
+      label: 'Total Debt',
+      current: current.totalDebt,
+      prior: prior.totalDebt,
+      change: growthRate(current.totalDebt, prior.totalDebt),
+      changeKind: 'growth',
+    },
   ];
 }

@@ -34,26 +34,52 @@ const MEMO_METHODOLOGY = [
   "This is a research and organizational tool, not an automated investment recommendation. The decision status and any conclusion about the thesis remain the user's own judgment.",
 ];
 
-function buildDeterministicSections(snapshot: CaseSnapshot, historicalValidation: InvestmentMemoContent['historicalValidation'], researchEvents: InvestmentMemoContent['sources']['researchEvents']) {
+function buildDeterministicSections(
+  snapshot: CaseSnapshot,
+  historicalValidation: InvestmentMemoContent['historicalValidation'],
+  researchEvents: InvestmentMemoContent['sources']['researchEvents'],
+) {
   return {
-    businessOverview: { ticker: snapshot.ticker, companyName: snapshot.companyName, ...snapshot.businessOverview },
-    investmentThesis: { status: snapshot.status, horizon: snapshot.horizon, coreThesis: snapshot.coreThesis, keyDrivers: snapshot.keyDrivers },
+    businessOverview: {
+      ticker: snapshot.ticker,
+      companyName: snapshot.companyName,
+      ...snapshot.businessOverview,
+    },
+    investmentThesis: {
+      status: snapshot.status,
+      horizon: snapshot.horizon,
+      coreThesis: snapshot.coreThesis,
+      keyDrivers: snapshot.keyDrivers,
+    },
     financialAnalysis: snapshot.financials,
     valuation: snapshot.valuation,
-    bullBaseBear: { bullSummary: snapshot.bullSummary, baseSummary: snapshot.baseSummary, bearSummary: snapshot.bearSummary, assumptions: snapshot.assumptions },
+    bullBaseBear: {
+      bullSummary: snapshot.bullSummary,
+      baseSummary: snapshot.baseSummary,
+      bearSummary: snapshot.bearSummary,
+      assumptions: snapshot.assumptions,
+    },
     catalysts: snapshot.catalysts,
     risks: snapshot.risks,
     evidenceFor: snapshot.evidence.filter((e) => e.direction === 'SUPPORTS'),
     evidenceAgainst: snapshot.evidence.filter((e) => e.direction === 'CONTRADICTS'),
     keyAssumptions: snapshot.assumptions.filter((a) => a.scenario === 'BASE'),
-    whatWouldChangeMyMind: { strengthen: snapshot.strengthenIndicators, weaken: snapshot.weakenIndicators, invalidate: snapshot.invalidateIndicators, invalidationCriteria: snapshot.invalidationCriteria },
+    whatWouldChangeMyMind: {
+      strengthen: snapshot.strengthenIndicators,
+      weaken: snapshot.weakenIndicators,
+      invalidate: snapshot.invalidateIndicators,
+      invalidationCriteria: snapshot.invalidationCriteria,
+    },
     historicalValidation,
     sources: { evidence: snapshot.evidence, researchEvents },
     methodology: MEMO_METHODOLOGY,
   };
 }
 
-export async function generateInvestmentMemo(userId: string, caseId: string): Promise<InvestmentMemo> {
+export async function generateInvestmentMemo(
+  userId: string,
+  caseId: string,
+): Promise<InvestmentMemo> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
 
   // A memo always creates a fresh version snapshot — the memo and this
@@ -77,10 +103,16 @@ export async function generateInvestmentMemo(userId: string, caseId: string): Pr
         : 'No historical forecast-validation data is available yet for this company.',
     sampleSize: forecastValidation?.comparisons.length ?? null,
     methodology: forecastValidation?.methodology ?? [],
-    limitations: ['Historical forecast accuracy and valuation relationships are not a guarantee of future performance — see /research-backtest/methodology.'],
+    limitations: [
+      'Historical forecast accuracy and valuation relationships are not a guarantee of future performance — see /research-backtest/methodology.',
+    ],
   };
 
-  const deterministic = buildDeterministicSections(snapshot, historicalValidation, context.recentResearchEvents);
+  const deterministic = buildDeterministicSections(
+    snapshot,
+    historicalValidation,
+    context.recentResearchEvents,
+  );
 
   try {
     const narrative = await generateInvestmentMemoNarrative({ context }, validIds);
@@ -132,12 +164,21 @@ export async function generateInvestmentMemo(userId: string, caseId: string): Pr
 
 export async function listMemos(userId: string, caseId: string): Promise<InvestmentMemo[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentMemo.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { createdAt: 'desc' } });
+  return db.investmentMemo.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
-export async function getMemo(userId: string, caseId: string, memoId: string): Promise<InvestmentMemo> {
+export async function getMemo(
+  userId: string,
+  caseId: string,
+  memoId: string,
+): Promise<InvestmentMemo> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const memo = await db.investmentMemo.findFirst({ where: { id: memoId, investmentCaseId: investmentCase.id } });
+  const memo = await db.investmentMemo.findFirst({
+    where: { id: memoId, investmentCaseId: investmentCase.id },
+  });
   if (!memo) throw new InvestmentMemoNotFoundError();
   return memo;
 }

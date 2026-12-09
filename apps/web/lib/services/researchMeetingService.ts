@@ -33,7 +33,10 @@ function assertNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
-export async function getOwnedWorkspaceMeeting(workspaceId: string, meetingId: string): Promise<ResearchMeeting> {
+export async function getOwnedWorkspaceMeeting(
+  workspaceId: string,
+  meetingId: string,
+): Promise<ResearchMeeting> {
   const meeting = await db.researchMeeting.findUnique({ where: { id: meetingId } });
   if (!meeting || meeting.workspaceId !== workspaceId) throw new ResearchMeetingNotFoundError();
   return meeting;
@@ -44,7 +47,10 @@ async function resolveCompanyIds(tickers: string[] | undefined): Promise<string[
   const ids: string[] = [];
   for (const ticker of tickers) {
     const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-    if (!company) throw new InvalidResearchMeetingInputError(`Atlas has no company on record for ticker "${ticker}".`);
+    if (!company)
+      throw new InvalidResearchMeetingInputError(
+        `Atlas has no company on record for ticker "${ticker}".`,
+      );
     ids.push(company.id);
   }
   return ids;
@@ -58,8 +64,17 @@ export interface CreateResearchMeetingInput {
   tickers?: string[];
 }
 
-export async function createResearchMeeting(userId: string, workspaceId: string, input: CreateResearchMeetingInput): Promise<ResearchMeeting> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMeeting, 'You do not have permission to create research meetings in this workspace.');
+export async function createResearchMeeting(
+  userId: string,
+  workspaceId: string,
+  input: CreateResearchMeetingInput,
+): Promise<ResearchMeeting> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMeeting,
+    'You do not have permission to create research meetings in this workspace.',
+  );
 
   const title = assertNonEmpty(input.title, 'Title');
   const companyIds = await resolveCompanyIds(input.tickers);
@@ -76,12 +91,21 @@ export async function createResearchMeeting(userId: string, workspaceId: string,
       date: input.date,
       notes: input.notes?.trim() || null,
       createdByUserId: userId,
-      participants: { create: [...participantIds].map((participantUserId) => ({ userId: participantUserId })) },
+      participants: {
+        create: [...participantIds].map((participantUserId) => ({ userId: participantUserId })),
+      },
       companies: { create: companyIds.map((companyId) => ({ companyId })) },
     },
   });
 
-  await writeAuditLogEntry({ workspaceId, entityType: 'ResearchMeeting', entityId: meeting.id, action: 'MEETING_CREATED', actorUserId: userId, detail: { title } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'ResearchMeeting',
+    entityId: meeting.id,
+    action: 'MEETING_CREATED',
+    actorUserId: userId,
+    detail: { title },
+  });
   return meeting;
 }
 
@@ -98,7 +122,11 @@ export async function listResearchMeetings(userId: string, workspaceId: string) 
   });
 }
 
-export async function getResearchMeetingDetail(userId: string, workspaceId: string, meetingId: string) {
+export async function getResearchMeetingDetail(
+  userId: string,
+  workspaceId: string,
+  meetingId: string,
+) {
   await requireWorkspaceMember(userId, workspaceId);
   const meeting = await getOwnedWorkspaceMeeting(workspaceId, meetingId);
   return db.researchMeeting.findUniqueOrThrow({
@@ -106,17 +134,35 @@ export async function getResearchMeetingDetail(userId: string, workspaceId: stri
     include: {
       participants: { include: { user: { select: { id: true, name: true, email: true } } } },
       companies: { include: { company: { select: { id: true, ticker: true, name: true } } } },
-      actionItems: { include: { assignedUser: { select: { id: true, name: true, email: true } }, task: { select: { id: true, status: true } } } },
+      actionItems: {
+        include: {
+          assignedUser: { select: { id: true, name: true, email: true } },
+          task: { select: { id: true, status: true } },
+        },
+      },
       createdBy: { select: { id: true, name: true, email: true } },
     },
   });
 }
 
-export async function addResearchMeetingDecision(userId: string, workspaceId: string, meetingId: string, decision: string): Promise<ResearchMeeting> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMeeting, 'You do not have permission to edit this meeting.');
+export async function addResearchMeetingDecision(
+  userId: string,
+  workspaceId: string,
+  meetingId: string,
+  decision: string,
+): Promise<ResearchMeeting> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMeeting,
+    'You do not have permission to edit this meeting.',
+  );
   const meeting = await getOwnedWorkspaceMeeting(workspaceId, meetingId);
   const trimmed = assertNonEmpty(decision, 'Decision');
-  return db.researchMeeting.update({ where: { id: meeting.id }, data: { decisions: { push: trimmed } } });
+  return db.researchMeeting.update({
+    where: { id: meeting.id },
+    data: { decisions: { push: trimmed } },
+  });
 }
 
 export interface AddMeetingActionItemInput {
@@ -128,8 +174,18 @@ export interface AddMeetingActionItemInput {
   dueDate?: Date;
 }
 
-export async function addMeetingActionItem(userId: string, workspaceId: string, meetingId: string, input: AddMeetingActionItemInput): Promise<MeetingActionItem> {
-  await requireWorkspaceRole(userId, workspaceId, canManageMeeting, 'You do not have permission to edit this meeting.');
+export async function addMeetingActionItem(
+  userId: string,
+  workspaceId: string,
+  meetingId: string,
+  input: AddMeetingActionItemInput,
+): Promise<MeetingActionItem> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageMeeting,
+    'You do not have permission to edit this meeting.',
+  );
   const meeting = await getOwnedWorkspaceMeeting(workspaceId, meetingId);
   const description = assertNonEmpty(input.description, 'Description');
 
@@ -137,8 +193,13 @@ export async function addMeetingActionItem(userId: string, workspaceId: string, 
 
   let companyId: string | null = null;
   if (input.ticker) {
-    const company = await db.company.findUnique({ where: { ticker: input.ticker.trim().toUpperCase() } });
-    if (!company) throw new InvalidResearchMeetingInputError(`Atlas has no company on record for ticker "${input.ticker}".`);
+    const company = await db.company.findUnique({
+      where: { ticker: input.ticker.trim().toUpperCase() },
+    });
+    if (!company)
+      throw new InvalidResearchMeetingInputError(
+        `Atlas has no company on record for ticker "${input.ticker}".`,
+      );
     companyId = company.id;
   }
 
@@ -156,13 +217,33 @@ export async function addMeetingActionItem(userId: string, workspaceId: string, 
       },
     });
     taskId = task.id;
-    await writeAuditLogEntry({ workspaceId, companyId: companyId ?? undefined, entityType: 'ResearchTask', entityId: task.id, action: 'TASK_CREATED', actorUserId: userId, detail: { title: description, fromMeetingId: meeting.id } });
+    await writeAuditLogEntry({
+      workspaceId,
+      companyId: companyId ?? undefined,
+      entityType: 'ResearchTask',
+      entityId: task.id,
+      action: 'TASK_CREATED',
+      actorUserId: userId,
+      detail: { title: description, fromMeetingId: meeting.id },
+    });
   }
 
   const actionItem = await db.meetingActionItem.create({
-    data: { meetingId: meeting.id, description, assignedUserId: input.assignedUserId ?? null, taskId },
+    data: {
+      meetingId: meeting.id,
+      description,
+      assignedUserId: input.assignedUserId ?? null,
+      taskId,
+    },
   });
 
-  await writeAuditLogEntry({ workspaceId, entityType: 'MeetingActionItem', entityId: actionItem.id, action: 'MEETING_ACTION_ITEM_CREATED', actorUserId: userId, detail: { description, createdTask: !!taskId } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'MeetingActionItem',
+    entityId: actionItem.id,
+    action: 'MEETING_ACTION_ITEM_CREATED',
+    actorUserId: userId,
+    detail: { description, createdTask: !!taskId },
+  });
   return actionItem;
 }

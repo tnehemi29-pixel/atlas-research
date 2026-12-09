@@ -47,11 +47,20 @@ export async function GET(request: NextRequest, { params }: { params: { ticker: 
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     if (error instanceof ProviderNotConfiguredError) {
-      return NextResponse.json({ error: 'Company data is temporarily unavailable.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Company data is temporarily unavailable.' },
+        { status: 503 },
+      );
     }
     if (error instanceof ProviderRequestError) {
-      return NextResponse.json({ error: 'Data provider is unavailable right now.' }, { status: 502 });
+      return NextResponse.json(
+        { error: 'Data provider is unavailable right now.' },
+        { status: 502 },
+      );
     }
-    return NextResponse.json({ error: 'Unexpected error while computing valuation multiples.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unexpected error while computing valuation multiples.' },
+      { status: 500 },
+    );
   }
 }

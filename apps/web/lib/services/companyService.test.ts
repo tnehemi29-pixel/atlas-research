@@ -40,7 +40,10 @@ describe('companyService', () => {
     expect(results.every((r) => r.status === 'fulfilled')).toBe(true);
     const ids = new Set(
       results
-        .filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof ensureCompanyByTicker>>> => r.status === 'fulfilled')
+        .filter(
+          (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof ensureCompanyByTicker>>> =>
+            r.status === 'fulfilled',
+        )
         .map((r) => r.value.id),
     );
     expect(ids.size).toBe(1);

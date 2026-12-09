@@ -125,20 +125,33 @@ export async function fetchFilingList(
   return parseOrThrow<FilingListItem[]>(response, 'Failed to load SEC filings.');
 }
 
-export async function fetchFilingDetail(filingId: string, signal?: AbortSignal): Promise<FilingDetailResponse> {
+export async function fetchFilingDetail(
+  filingId: string,
+  signal?: AbortSignal,
+): Promise<FilingDetailResponse> {
   const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}`, { signal });
   return parseOrThrow<FilingDetailResponse>(response, 'Failed to load the filing.');
 }
 
-export async function fetchFilingAnalysis(filingId: string, signal?: AbortSignal): Promise<FilingAnalysisResponse | null> {
-  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/analysis`, { signal });
+export async function fetchFilingAnalysis(
+  filingId: string,
+  signal?: AbortSignal,
+): Promise<FilingAnalysisResponse | null> {
+  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/analysis`, {
+    signal,
+  });
   if (response.status === 404) return null;
   return parseOrThrow<FilingAnalysisResponse>(response, 'Failed to load the filing analysis.');
 }
 
-export async function generateFilingAnalysis(filingId: string, regenerate = false): Promise<FilingAnalysisResponse> {
+export async function generateFilingAnalysis(
+  filingId: string,
+  regenerate = false,
+): Promise<FilingAnalysisResponse> {
   const qs = regenerate ? '?regenerate=true' : '';
-  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/analysis${qs}`, { method: 'POST' });
+  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/analysis${qs}`, {
+    method: 'POST',
+  });
   return parseOrThrow<FilingAnalysisResponse>(response, 'Failed to generate the filing analysis.');
 }
 
@@ -148,7 +161,9 @@ export async function fetchFilingComparison(
   signal?: AbortSignal,
 ): Promise<FilingComparisonResponse | null> {
   const qs = withFilingId ? `?with=${encodeURIComponent(withFilingId)}` : '';
-  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/compare${qs}`, { signal });
+  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/compare${qs}`, {
+    signal,
+  });
   if (response.status === 404) return null;
   return parseOrThrow<FilingComparisonResponse>(response, 'Failed to load the filing comparison.');
 }
@@ -162,15 +177,28 @@ export async function generateFilingComparison(
   if (withFilingId) params.set('with', withFilingId);
   if (regenerate) params.set('regenerate', 'true');
   const qs = params.toString();
-  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/compare${qs ? `?${qs}` : ''}`, {
-    method: 'POST',
-  });
-  return parseOrThrow<FilingComparisonResponse>(response, 'Failed to generate the filing comparison.');
+  const response = await fetch(
+    `/api/v1/filings/${encodeURIComponent(filingId)}/compare${qs ? `?${qs}` : ''}`,
+    {
+      method: 'POST',
+    },
+  );
+  return parseOrThrow<FilingComparisonResponse>(
+    response,
+    'Failed to generate the filing comparison.',
+  );
 }
 
-export async function searchFiling(filingId: string, query: string, signal?: AbortSignal): Promise<FilingSearchResult[]> {
-  const response = await fetch(`/api/v1/filings/${encodeURIComponent(filingId)}/search?q=${encodeURIComponent(query)}`, {
-    signal,
-  });
+export async function searchFiling(
+  filingId: string,
+  query: string,
+  signal?: AbortSignal,
+): Promise<FilingSearchResult[]> {
+  const response = await fetch(
+    `/api/v1/filings/${encodeURIComponent(filingId)}/search?q=${encodeURIComponent(query)}`,
+    {
+      signal,
+    },
+  );
   return parseOrThrow<FilingSearchResult[]>(response, 'Search failed.');
 }

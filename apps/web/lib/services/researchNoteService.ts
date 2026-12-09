@@ -1,9 +1,18 @@
 import type { ResearchNote } from '@prisma/client';
 import { db } from '@/lib/db';
-import { requireWorkspaceMember, requireWorkspaceRole, WorkspaceForbiddenError } from '@/lib/services/workspaceService';
+import {
+  requireWorkspaceMember,
+  requireWorkspaceRole,
+  WorkspaceForbiddenError,
+} from '@/lib/services/workspaceService';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 import { canCreateOrEditResearch } from '@/lib/workspace/permissions';
-import { isRowBackedSourceType, validateNoteSource, type NoteSourceCandidate, type NoteSourceType } from '@/lib/workspace/noteSourceValidation';
+import {
+  isRowBackedSourceType,
+  validateNoteSource,
+  type NoteSourceCandidate,
+  type NoteSourceType,
+} from '@/lib/workspace/noteSourceValidation';
 
 /**
  * Milestone 15 spec sections 6-7 — structured analyst notes, with source
@@ -34,7 +43,10 @@ function assertNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
-export async function getOwnedWorkspaceNote(workspaceId: string, noteId: string): Promise<ResearchNote> {
+export async function getOwnedWorkspaceNote(
+  workspaceId: string,
+  noteId: string,
+): Promise<ResearchNote> {
   const note = await db.researchNote.findUnique({ where: { id: noteId } });
   if (!note || note.workspaceId !== workspaceId) throw new ResearchNoteNotFoundError();
   return note;
@@ -43,21 +55,32 @@ export async function getOwnedWorkspaceNote(workspaceId: string, noteId: string)
 async function resolveCompanyId(ticker: string | undefined): Promise<string | null> {
   if (!ticker) return null;
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-  if (!company) throw new InvalidResearchNoteInputError(`Atlas has no company on record for ticker "${ticker}".`);
+  if (!company)
+    throw new InvalidResearchNoteInputError(
+      `Atlas has no company on record for ticker "${ticker}".`,
+    );
   return company.id;
 }
 
-async function resolveProjectId(workspaceId: string, projectId: string | undefined): Promise<string | null> {
+async function resolveProjectId(
+  workspaceId: string,
+  projectId: string | undefined,
+): Promise<string | null> {
   if (!projectId) return null;
   const project = await db.researchProject.findUnique({ where: { id: projectId } });
-  if (!project || project.workspaceId !== workspaceId) throw new InvalidResearchNoteInputError('That project does not exist in this workspace.');
+  if (!project || project.workspaceId !== workspaceId)
+    throw new InvalidResearchNoteInputError('That project does not exist in this workspace.');
   return project.id;
 }
 
 /** Row-backed source types resolve against the actual table they claim to
  * cite — company-scoped ones (filings/earnings/events/reports) additionally
  * must belong to the note's own company when the note has one set. */
-async function sourceExists(sourceType: NoteSourceType, sourceId: string, companyId: string | null): Promise<boolean> {
+async function sourceExists(
+  sourceType: NoteSourceType,
+  sourceId: string,
+  companyId: string | null,
+): Promise<boolean> {
   switch (sourceType) {
     case 'TEN_K':
     case 'TEN_Q':
@@ -95,11 +118,22 @@ export interface NoteSourceInput {
 async function validateAndBuildSources(candidates: NoteSourceInput[], companyId: string | null) {
   const rows: { sourceType: string; sourceId: string | null; sourceLabel: string }[] = [];
   for (const candidate of candidates) {
-    const normalized: NoteSourceCandidate = { sourceType: candidate.sourceType, sourceId: candidate.sourceId ?? null, sourceLabel: candidate.sourceLabel };
-    const exists = isRowBackedSourceType(candidate.sourceType) && normalized.sourceId ? await sourceExists(candidate.sourceType, normalized.sourceId, companyId) : null;
+    const normalized: NoteSourceCandidate = {
+      sourceType: candidate.sourceType,
+      sourceId: candidate.sourceId ?? null,
+      sourceLabel: candidate.sourceLabel,
+    };
+    const exists =
+      isRowBackedSourceType(candidate.sourceType) && normalized.sourceId
+        ? await sourceExists(candidate.sourceType, normalized.sourceId, companyId)
+        : null;
     const result = validateNoteSource(normalized, exists);
     if (!result.valid) throw new InvalidResearchNoteInputError(result.reason ?? 'Invalid source.');
-    rows.push({ sourceType: normalized.sourceType, sourceId: normalized.sourceId, sourceLabel: normalized.sourceLabel });
+    rows.push({
+      sourceType: normalized.sourceType,
+      sourceId: normalized.sourceId,
+      sourceLabel: normalized.sourceLabel,
+    });
   }
   return rows;
 }
@@ -113,8 +147,17 @@ export interface CreateResearchNoteInput {
   sources?: NoteSourceInput[];
 }
 
-export async function createResearchNote(userId: string, workspaceId: string, input: CreateResearchNoteInput): Promise<ResearchNote> {
-  await requireWorkspaceRole(userId, workspaceId, canCreateOrEditResearch, 'You do not have permission to create research notes in this workspace.');
+export async function createResearchNote(
+  userId: string,
+  workspaceId: string,
+  input: CreateResearchNoteInput,
+): Promise<ResearchNote> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canCreateOrEditResearch,
+    'You do not have permission to create research notes in this workspace.',
+  );
 
   const title = assertNonEmpty(input.title, 'Title');
   const content = assertNonEmpty(input.content, 'Content');
@@ -136,7 +179,15 @@ export async function createResearchNote(userId: string, workspaceId: string, in
     include: { sources: true },
   });
 
-  await writeAuditLogEntry({ workspaceId, companyId: companyId ?? undefined, entityType: 'ResearchNote', entityId: note.id, action: 'NOTE_CREATED', actorUserId: userId, detail: { title } });
+  await writeAuditLogEntry({
+    workspaceId,
+    companyId: companyId ?? undefined,
+    entityType: 'ResearchNote',
+    entityId: note.id,
+    action: 'NOTE_CREATED',
+    actorUserId: userId,
+    detail: { title },
+  });
   return note;
 }
 
@@ -147,7 +198,11 @@ export interface ListResearchNotesFilters {
   tag?: string;
 }
 
-export async function listResearchNotes(userId: string, workspaceId: string, filters: ListResearchNotesFilters = {}) {
+export async function listResearchNotes(
+  userId: string,
+  workspaceId: string,
+  filters: ListResearchNotesFilters = {},
+) {
   await requireWorkspaceMember(userId, workspaceId);
   return db.researchNote.findMany({
     where: {
@@ -187,13 +242,21 @@ export interface UpdateResearchNoteInput {
   tags?: string[];
 }
 
-export async function updateResearchNote(userId: string, workspaceId: string, noteId: string, input: UpdateResearchNoteInput): Promise<ResearchNote> {
+export async function updateResearchNote(
+  userId: string,
+  workspaceId: string,
+  noteId: string,
+  input: UpdateResearchNoteInput,
+): Promise<ResearchNote> {
   const member = await requireWorkspaceMember(userId, workspaceId);
   const note = await getOwnedWorkspaceNote(workspaceId, noteId);
 
   const isAuthor = note.authorId === userId;
   const isManager = member.role === 'OWNER' || member.role === 'ADMIN';
-  if (!isAuthor && !isManager) throw new WorkspaceForbiddenError('Only the note author or a workspace owner/admin can edit this note.');
+  if (!isAuthor && !isManager)
+    throw new WorkspaceForbiddenError(
+      'Only the note author or a workspace owner/admin can edit this note.',
+    );
 
   return db.researchNote.update({
     where: { id: note.id },

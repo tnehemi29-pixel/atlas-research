@@ -17,9 +17,21 @@ describe('getEarningsCalendar', () => {
   });
 
   it('estimates the next call ~91 days after the last one and clearly labels it as an estimate', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [{ type: 'watchlist', label: 'Tech' }] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      {
+        id: 'c1',
+        ticker: 'ACME',
+        name: 'Acme Corp',
+        sources: [{ type: 'watchlist', label: 'Tech' }],
+      },
+    ]);
     vi.mocked(listEarningsCalls).mockResolvedValue([
-      { id: 'call-1', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-07-01') } as never,
+      {
+        id: 'call-1',
+        fiscalYear: 2026,
+        fiscalQuarter: 2,
+        callDate: new Date('2026-07-01'),
+      } as never,
     ]);
 
     const calendar = await getEarningsCalendar('user-1');
@@ -31,7 +43,9 @@ describe('getEarningsCalendar', () => {
   });
 
   it('never fabricates a date when there is no prior call on record', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
 
     const calendar = await getEarningsCalendar('user-1');
@@ -40,7 +54,9 @@ describe('getEarningsCalendar', () => {
   });
 
   it('degrades gracefully when earnings-call data is unavailable for a company', async () => {
-    vi.mocked(getFollowedCompanies).mockResolvedValue([{ id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] }]);
+    vi.mocked(getFollowedCompanies).mockResolvedValue([
+      { id: 'c1', ticker: 'ACME', name: 'Acme Corp', sources: [] },
+    ]);
     vi.mocked(listEarningsCalls).mockRejectedValue(new Error('unreachable'));
 
     const calendar = await getEarningsCalendar('user-1');
@@ -54,8 +70,24 @@ describe('getEarningsCalendar', () => {
       { id: 'c3', ticker: 'UNKNOWN', name: 'Unknown Co', sources: [] },
     ]);
     vi.mocked(listEarningsCalls).mockImplementation(async (ticker: string) => {
-      if (ticker === 'LATER') return [{ id: 'l', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-08-01') } as never];
-      if (ticker === 'SOONER') return [{ id: 's', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-06-01') } as never];
+      if (ticker === 'LATER')
+        return [
+          {
+            id: 'l',
+            fiscalYear: 2026,
+            fiscalQuarter: 2,
+            callDate: new Date('2026-08-01'),
+          } as never,
+        ];
+      if (ticker === 'SOONER')
+        return [
+          {
+            id: 's',
+            fiscalYear: 2026,
+            fiscalQuarter: 2,
+            callDate: new Date('2026-06-01'),
+          } as never,
+        ];
       return [];
     });
 

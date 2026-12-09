@@ -23,7 +23,8 @@ export function ReportHeader({ report }: { report: ResearchReportResponse }) {
             {overview.name} <span className="text-ink/40 text-xl">({overview.ticker})</span>
           </h1>
           <p className="text-ink/50 mt-1 text-xs font-medium uppercase tracking-widest">
-            Research Report · Version {report.version} · Generated {formatUpdatedAt(report.createdAt)}
+            Research Report · Version {report.version} · Generated{' '}
+            {formatUpdatedAt(report.createdAt)}
           </p>
         </div>
         <dl className="flex gap-6 text-right">
@@ -32,14 +33,20 @@ export function ReportHeader({ report }: { report: ResearchReportResponse }) {
             <dd className="text-ink text-lg font-medium">{formatPrice(overview.price)}</dd>
           </div>
           <div>
-            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Market Cap</dt>
-            <dd className="text-ink text-lg font-medium">{formatCompactCurrency(overview.marketCap)}</dd>
+            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+              Market Cap
+            </dt>
+            <dd className="text-ink text-lg font-medium">
+              {formatCompactCurrency(overview.marketCap)}
+            </dd>
           </div>
         </dl>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-ink/50">Research data through: {formatUpdatedAt(report.dataSnapshotAt)}</span>
+        <span className="text-ink/50">
+          Research data through: {formatUpdatedAt(report.dataSnapshotAt)}
+        </span>
         {(isStale || hasDataWarnings) && (
           <span className="rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700 print:bg-transparent">
             Some research inputs may be outdated — see Methodology.

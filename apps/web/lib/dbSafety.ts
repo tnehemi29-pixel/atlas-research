@@ -45,7 +45,9 @@ const KNOWN_MANAGED_HOST_PATTERNS: RegExp[] = [
 export function findManagedHostConnectionVars(env: Record<string, string | undefined>): string[] {
   return ['DATABASE_URL', 'DIRECT_URL'].filter((name) => {
     const value = env[name];
-    return Boolean(value) && KNOWN_MANAGED_HOST_PATTERNS.some((pattern) => pattern.test(value as string));
+    return (
+      Boolean(value) && KNOWN_MANAGED_HOST_PATTERNS.some((pattern) => pattern.test(value as string))
+    );
   });
 }
 
@@ -62,7 +64,11 @@ export function checkDatabaseSafety(
   connectionUrl: string | null | undefined,
 ): DatabaseSafetyResult {
   if (!currentDatabaseName) {
-    return { safe: false, reason: 'Could not determine the connected database name (current_database() returned nothing).' };
+    return {
+      safe: false,
+      reason:
+        'Could not determine the connected database name (current_database() returned nothing).',
+    };
   }
 
   if (!SAFE_TEST_DATABASE_NAMES.has(currentDatabaseName)) {
@@ -73,7 +79,9 @@ export function checkDatabaseSafety(
   }
 
   if (connectionUrl) {
-    const matchedPattern = KNOWN_MANAGED_HOST_PATTERNS.find((pattern) => pattern.test(connectionUrl));
+    const matchedPattern = KNOWN_MANAGED_HOST_PATTERNS.find((pattern) =>
+      pattern.test(connectionUrl),
+    );
     if (matchedPattern) {
       return {
         safe: false,
@@ -101,12 +109,18 @@ export interface RawQueryClient {
  * `rawClient` must be the UNWRAPPED base client — never a client this same
  * guard has already been applied to, which would recurse into itself.
  */
-export async function assertSafeTestDatabase(rawClient: RawQueryClient, label: string, connectionUrl: string | undefined): Promise<void> {
+export async function assertSafeTestDatabase(
+  rawClient: RawQueryClient,
+  label: string,
+  connectionUrl: string | undefined,
+): Promise<void> {
   if (process.env[DB_SAFETY_OVERRIDE_ENV_VAR] === '1') return;
 
   let currentDatabaseName: string | null = null;
   try {
-    const rows = await rawClient.$queryRawUnsafe<Array<{ current_database: string }>>('SELECT current_database()');
+    const rows = await rawClient.$queryRawUnsafe<Array<{ current_database: string }>>(
+      'SELECT current_database()',
+    );
     currentDatabaseName = rows[0]?.current_database ?? null;
   } catch (error) {
     throw new Error(

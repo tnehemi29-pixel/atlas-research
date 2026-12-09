@@ -1,8 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import type { FinancialPeriodData } from '@erp/types';
-import { computeChange, computeFcfMarginChangeBps, computeFinancialPeriodChanges, computeMarginChangeBps } from './changeDetection';
+import {
+  computeChange,
+  computeFcfMarginChangeBps,
+  computeFinancialPeriodChanges,
+  computeMarginChangeBps,
+} from './changeDetection';
 
-function makePeriod(overrides: Partial<{ revenue: number; grossProfit: number; operatingIncome: number; netIncome: number; dilutedEps: number; freeCashFlow: number; cash: number; shortTermDebt: number; longTermDebt: number; dilutedShares: number }> = {}): FinancialPeriodData {
+function makePeriod(
+  overrides: Partial<{
+    revenue: number;
+    grossProfit: number;
+    operatingIncome: number;
+    netIncome: number;
+    dilutedEps: number;
+    freeCashFlow: number;
+    cash: number;
+    shortTermDebt: number;
+    longTermDebt: number;
+    dilutedShares: number;
+  }> = {},
+): FinancialPeriodData {
   const revenue = overrides.revenue ?? 100;
   return {
     fiscalYear: 2026,
@@ -97,8 +115,26 @@ describe('computeMarginChangeBps', () => {
 
 describe('computeFinancialPeriodChanges', () => {
   it('computes every metric the milestone spec lists', () => {
-    const previous = makePeriod({ revenue: 100, operatingIncome: 22, dilutedEps: 1, freeCashFlow: 15, cash: 30, shortTermDebt: 5, longTermDebt: 20, dilutedShares: 1_000_000_000 });
-    const current = makePeriod({ revenue: 110, operatingIncome: 25.3, dilutedEps: 1.1, freeCashFlow: 18, cash: 35, shortTermDebt: 5, longTermDebt: 18, dilutedShares: 990_000_000 });
+    const previous = makePeriod({
+      revenue: 100,
+      operatingIncome: 22,
+      dilutedEps: 1,
+      freeCashFlow: 15,
+      cash: 30,
+      shortTermDebt: 5,
+      longTermDebt: 20,
+      dilutedShares: 1_000_000_000,
+    });
+    const current = makePeriod({
+      revenue: 110,
+      operatingIncome: 25.3,
+      dilutedEps: 1.1,
+      freeCashFlow: 18,
+      cash: 35,
+      shortTermDebt: 5,
+      longTermDebt: 18,
+      dilutedShares: 990_000_000,
+    });
 
     const changes = computeFinancialPeriodChanges(previous, current);
 

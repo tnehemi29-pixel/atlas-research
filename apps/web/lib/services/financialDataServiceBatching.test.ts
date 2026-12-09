@@ -22,7 +22,11 @@ import { persistPeriods } from './financialDataService';
 
 const TEST_TICKER = 'ZZBATCHTEST';
 
-function makePeriod(fiscalYear: number, fiscalPeriod: NormalizedPeriod['fiscalPeriod'], revenue: number): NormalizedPeriod {
+function makePeriod(
+  fiscalYear: number,
+  fiscalPeriod: NormalizedPeriod['fiscalPeriod'],
+  revenue: number,
+): NormalizedPeriod {
   const periodType = fiscalPeriod === 'FY' ? 'annual' : 'quarterly';
   return {
     fiscalYear,
@@ -49,9 +53,13 @@ describe('financialDataService persistPeriods batching — real database integra
   afterAll(cleanup);
 
   it('splits a long history into multiple independent batch transactions and persists every period', async () => {
-    const company = await db.company.create({ data: { ticker: TEST_TICKER, name: 'Batch Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TEST_TICKER, name: 'Batch Test Co.' },
+    });
     // 23 periods: PERIOD_PERSIST_BATCH_SIZE (10) means 3 batches (10 + 10 + 3).
-    const periods = Array.from({ length: 23 }, (_, i) => makePeriod(2000 + i, 'FY', 1_000_000 * (i + 1)));
+    const periods = Array.from({ length: 23 }, (_, i) =>
+      makePeriod(2000 + i, 'FY', 1_000_000 * (i + 1)),
+    );
 
     const transactionSpy = vi.spyOn(dbDirect, '$transaction');
     await persistPeriods(company.id, periods);
@@ -59,7 +67,10 @@ describe('financialDataService persistPeriods batching — real database integra
     expect(transactionSpy).toHaveBeenCalledTimes(3);
     transactionSpy.mockRestore();
 
-    const rows = await db.financialPeriod.findMany({ where: { companyId: company.id }, include: { incomeStatement: true } });
+    const rows = await db.financialPeriod.findMany({
+      where: { companyId: company.id },
+      include: { incomeStatement: true },
+    });
     expect(rows).toHaveLength(23);
     const fy2010 = rows.find((r) => r.fiscalYear === 2010);
     expect(fy2010?.incomeStatement?.revenue).toBe(11_000_000);
@@ -70,7 +81,9 @@ describe('financialDataService persistPeriods batching — real database integra
 
   it('persists a short history (fewer than one batch) in a single transaction, unchanged from before', async () => {
     await cleanup();
-    const company = await db.company.create({ data: { ticker: TEST_TICKER, name: 'Batch Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TEST_TICKER, name: 'Batch Test Co.' },
+    });
     const periods = [makePeriod(2024, 'FY', 5_000_000)];
 
     const transactionSpy = vi.spyOn(dbDirect, '$transaction');
@@ -84,21 +97,34 @@ describe('financialDataService persistPeriods batching — real database integra
 
   it('propagates a batch failure, leaves earlier successful batches committed, and never marks the company as synced', async () => {
     await cleanup();
-    const company = await db.company.create({ data: { ticker: TEST_TICKER, name: 'Batch Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TEST_TICKER, name: 'Batch Test Co.' },
+    });
     // 15 periods -> batch 1 = periods[0..9] (fiscal years 2000-2009), batch 2 = periods[10..14] (2010-2014).
-    const periods = Array.from({ length: 15 }, (_, i) => makePeriod(2000 + i, 'FY', 1_000_000 * (i + 1)));
+    const periods = Array.from({ length: 15 }, (_, i) =>
+      makePeriod(2000 + i, 'FY', 1_000_000 * (i + 1)),
+    );
 
-    const realTransaction = dbDirect.$transaction.bind(dbDirect) as (...args: unknown[]) => Promise<unknown>;
+    const realTransaction = dbDirect.$transaction.bind(dbDirect) as (
+      ...args: unknown[]
+    ) => Promise<unknown>;
     const transactionSpy = vi
       .spyOn(dbDirect, '$transaction')
-      .mockImplementationOnce(((...args: unknown[]) => realTransaction(...args)) as typeof dbDirect.$transaction) // batch 1: real, succeeds
-      .mockImplementationOnce(() => Promise.reject(new Error('simulated transaction failure (batch 2)')));
+      .mockImplementationOnce(((...args: unknown[]) =>
+        realTransaction(...args)) as typeof dbDirect.$transaction) // batch 1: real, succeeds
+      .mockImplementationOnce(() =>
+        Promise.reject(new Error('simulated transaction failure (batch 2)')),
+      );
 
-    await expect(persistPeriods(company.id, periods)).rejects.toThrow('simulated transaction failure (batch 2)');
+    await expect(persistPeriods(company.id, periods)).rejects.toThrow(
+      'simulated transaction failure (batch 2)',
+    );
     expect(transactionSpy).toHaveBeenCalledTimes(2);
     transactionSpy.mockRestore();
 
-    const rowsAfterFailure = await db.financialPeriod.findMany({ where: { companyId: company.id } });
+    const rowsAfterFailure = await db.financialPeriod.findMany({
+      where: { companyId: company.id },
+    });
     expect(rowsAfterFailure).toHaveLength(10); // batch 1's 10 periods committed; batch 2's 5 never wrote
     expect(rowsAfterFailure.every((r) => r.fiscalYear <= 2009)).toBe(true);
 
@@ -120,14 +146,19 @@ describe('financialDataService persistPeriods batching — real database integra
 
   it('updates existing periods via upsert with no duplicate rows when the same period is persisted again', async () => {
     await cleanup();
-    const company = await db.company.create({ data: { ticker: TEST_TICKER, name: 'Batch Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TEST_TICKER, name: 'Batch Test Co.' },
+    });
     const original = [makePeriod(2024, 'FY', 5_000_000)];
     await persistPeriods(company.id, original);
 
     const updated = [makePeriod(2024, 'FY', 7_500_000)]; // restated revenue, same fiscal period
     await persistPeriods(company.id, updated);
 
-    const rows = await db.financialPeriod.findMany({ where: { companyId: company.id }, include: { incomeStatement: true } });
+    const rows = await db.financialPeriod.findMany({
+      where: { companyId: company.id },
+      include: { incomeStatement: true },
+    });
     expect(rows).toHaveLength(1);
     expect(rows[0]?.incomeStatement?.revenue).toBe(7_500_000);
   }, 20000);

@@ -83,7 +83,9 @@ export async function getResearchFeed(userId: string): Promise<ResearchFeedItem[
         });
       }
 
-      const sortedReports = [...reports].filter((r) => r.status === 'SUCCESS').sort((a, b) => b.version - a.version);
+      const sortedReports = [...reports]
+        .filter((r) => r.status === 'SUCCESS')
+        .sort((a, b) => b.version - a.version);
       const latestReport = sortedReports[0];
 
       if (latestReport) {
@@ -92,7 +94,10 @@ export async function getResearchFeed(userId: string): Promise<ResearchFeedItem[
           type: latestReport.version === 1 ? 'NEW_RESEARCH_REPORT' : 'RESEARCH_REPORT_UPDATED',
           ticker: company.ticker,
           companyName: company.name,
-          title: latestReport.version === 1 ? `${company.ticker}: Research report generated` : `${company.ticker}: Research report updated to v${latestReport.version}`,
+          title:
+            latestReport.version === 1
+              ? `${company.ticker}: Research report generated`
+              : `${company.ticker}: Research report updated to v${latestReport.version}`,
           description: `Version ${latestReport.version}`,
           occurredAt: latestReport.createdAt.toISOString(),
           href: `/company/${company.ticker}/report`,
@@ -101,8 +106,14 @@ export async function getResearchFeed(userId: string): Promise<ResearchFeedItem[
         const previousReport = sortedReports.find((r) => r.version === latestReport.version - 1);
         if (previousReport) {
           const diff = compareResearchReports(
-            { version: latestReport.version, content: latestReport.content as unknown as ResearchReportContent },
-            { version: previousReport.version, content: previousReport.content as unknown as ResearchReportContent },
+            {
+              version: latestReport.version,
+              content: latestReport.content as unknown as ResearchReportContent,
+            },
+            {
+              version: previousReport.version,
+              content: previousReport.content as unknown as ResearchReportContent,
+            },
           );
 
           const pct = diff.dcfImpliedPriceChange.percentChange;
@@ -127,7 +138,9 @@ export async function getResearchFeed(userId: string): Promise<ResearchFeedItem[
               ticker: company.ticker,
               companyName: company.name,
               title: `${company.ticker}: Guidance changed`,
-              description: diff.guidanceChanges.map((g) => `${g.metricLabel} (${g.period}): ${g.currentChange.toLowerCase()}`).join('; '),
+              description: diff.guidanceChanges
+                .map((g) => `${g.metricLabel} (${g.period}): ${g.currentChange.toLowerCase()}`)
+                .join('; '),
               occurredAt: latestReport.createdAt.toISOString(),
               href: `/company/${company.ticker}/report`,
             });
@@ -135,7 +148,8 @@ export async function getResearchFeed(userId: string): Promise<ResearchFeedItem[
         }
 
         const content = latestReport.content as unknown as ResearchReportContent;
-        const newRiskInsights = content.report?.sec_analysis.insights.filter((i) => i.category === 'new_risk') ?? [];
+        const newRiskInsights =
+          content.report?.sec_analysis.insights.filter((i) => i.category === 'new_risk') ?? [];
         for (const risk of newRiskInsights.slice(0, 2)) {
           items.push({
             id: `risk-${latestReport.id}-${risk.description.slice(0, 24)}`,

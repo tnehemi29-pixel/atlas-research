@@ -21,7 +21,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const reviews = await listReviews(user.id, params.id);
     return NextResponse.json(reviews);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -42,14 +43,18 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const body = await request.json().catch(() => null);
   const type = typeof body?.type === 'string' ? body.type : '';
   if (!VALID_TYPES.includes(type)) {
-    return NextResponse.json({ error: `type must be one of: ${VALID_TYPES.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `type must be one of: ${VALID_TYPES.join(', ')}` },
+      { status: 400 },
+    );
   }
 
   try {
     const review = await startReview(user.id, params.id, type as never);
     return NextResponse.json(review, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

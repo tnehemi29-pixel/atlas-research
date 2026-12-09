@@ -47,7 +47,9 @@ describe('parseTranscript', () => {
 
   it('tags the IR/CEO/CFO scripted remarks as PREPARED_REMARKS / EXECUTIVE', () => {
     const segments = parseTranscript(FIXTURE_TRANSCRIPT);
-    const ceo = segments.find((s) => s.speakerName === 'Alex Chen' && s.section === 'PREPARED_REMARKS');
+    const ceo = segments.find(
+      (s) => s.speakerName === 'Alex Chen' && s.section === 'PREPARED_REMARKS',
+    );
     expect(ceo).toBeDefined();
     expect(ceo?.speakerType).toBe('EXECUTIVE');
 
@@ -65,7 +67,9 @@ describe('parseTranscript', () => {
 
   it('switches to QA at the question-and-answer transition', () => {
     const segments = parseTranscript(FIXTURE_TRANSCRIPT);
-    const transitionIndex = segments.findIndex((s) => s.text.includes('question-and-answer session'));
+    const transitionIndex = segments.findIndex((s) =>
+      s.text.includes('question-and-answer session'),
+    );
     expect(transitionIndex).toBeGreaterThan(-1);
     expect(segments[transitionIndex]?.section).toBe('QA');
     expect(segments.slice(transitionIndex).every((s) => s.section === 'QA')).toBe(true);

@@ -4,7 +4,11 @@ import type { ResearchReportAiPayload } from '@/lib/ai/reportSchema';
 import type { ResearchReportContent } from '@/lib/services/researchReportService';
 import { compareResearchReports } from './compareReports';
 
-function makeDcf(impliedSharePrice: number, finalYearRevenue: number, finalYearOperatingMargin: number): ResearchDcfAnalysis {
+function makeDcf(
+  impliedSharePrice: number,
+  finalYearRevenue: number,
+  finalYearOperatingMargin: number,
+): ResearchDcfAnalysis {
   return {
     currentSharePrice: 100,
     forecastYears: 5,
@@ -29,7 +33,9 @@ function makeDcf(impliedSharePrice: number, finalYearRevenue: number, finalYearO
   };
 }
 
-function makeEarningsContext(guidance: ResearchEarningsContext['guidance']): ResearchEarningsContext {
+function makeEarningsContext(
+  guidance: ResearchEarningsContext['guidance'],
+): ResearchEarningsContext {
   return {
     call: { id: 'call-1', fiscalYear: 2026, fiscalQuarter: 2, callDate: '2026-07-01' },
     analysis: null,
@@ -56,7 +62,13 @@ function makeContext(overrides: Partial<ResearchContext> = {}): ResearchContext 
       yearLow: null,
       quoteStale: false,
     },
-    financialPerformance: { periodType: 'annual', metrics: [], dataAsOf: null, stale: false, sourceId: 1 },
+    financialPerformance: {
+      periodType: 'annual',
+      metrics: [],
+      dataAsOf: null,
+      stale: false,
+      sourceId: 1,
+    },
     dcfAnalysis: null,
     compsAnalysis: null,
     secFilingContext: null,
@@ -100,16 +112,27 @@ describe('compareResearchReports', () => {
   it('computes DCF implied price, revenue forecast, and margin forecast deltas', () => {
     const previous: { version: number; content: ResearchReportContent } = {
       version: 1,
-      content: { context: makeContext({ dcfAnalysis: makeDcf(100, 1000, 0.2) }), report: makePayload() },
+      content: {
+        context: makeContext({ dcfAnalysis: makeDcf(100, 1000, 0.2) }),
+        report: makePayload(),
+      },
     };
     const current: { version: number; content: ResearchReportContent } = {
       version: 2,
-      content: { context: makeContext({ dcfAnalysis: makeDcf(110, 1100, 0.22) }), report: makePayload() },
+      content: {
+        context: makeContext({ dcfAnalysis: makeDcf(110, 1100, 0.22) }),
+        report: makePayload(),
+      },
     };
 
     const diff = compareResearchReports(current, previous);
 
-    expect(diff.dcfImpliedPriceChange).toEqual({ previous: 100, current: 110, delta: 10, percentChange: 0.1 });
+    expect(diff.dcfImpliedPriceChange).toEqual({
+      previous: 100,
+      current: 110,
+      delta: 10,
+      percentChange: 0.1,
+    });
     expect(diff.revenueForecastChange.delta).toBe(100);
     expect(diff.marginForecastChange.delta).toBeCloseTo(0.02);
   });
@@ -121,11 +144,19 @@ describe('compareResearchReports', () => {
     };
     const current: { version: number; content: ResearchReportContent } = {
       version: 2,
-      content: { context: makeContext({ dcfAnalysis: makeDcf(110, 1100, 0.22) }), report: makePayload() },
+      content: {
+        context: makeContext({ dcfAnalysis: makeDcf(110, 1100, 0.22) }),
+        report: makePayload(),
+      },
     };
 
     const diff = compareResearchReports(current, previous);
-    expect(diff.dcfImpliedPriceChange).toEqual({ previous: null, current: 110, delta: null, percentChange: null });
+    expect(diff.dcfImpliedPriceChange).toEqual({
+      previous: null,
+      current: 110,
+      delta: null,
+      percentChange: null,
+    });
   });
 
   it('identifies new and removed risks by exact text', () => {
@@ -135,8 +166,20 @@ describe('compareResearchReports', () => {
         context: makeContext(),
         report: makePayload({
           risks: [
-            { category: 'competitive', risk: 'Rising competition.', why_it_matters: 'x', evidence: 'x', source_ids: [] },
-            { category: 'regulatory', risk: 'Pending litigation.', why_it_matters: 'x', evidence: 'x', source_ids: [] },
+            {
+              category: 'competitive',
+              risk: 'Rising competition.',
+              why_it_matters: 'x',
+              evidence: 'x',
+              source_ids: [],
+            },
+            {
+              category: 'regulatory',
+              risk: 'Pending litigation.',
+              why_it_matters: 'x',
+              evidence: 'x',
+              source_ids: [],
+            },
           ],
         }),
       },
@@ -147,8 +190,20 @@ describe('compareResearchReports', () => {
         context: makeContext(),
         report: makePayload({
           risks: [
-            { category: 'competitive', risk: 'Rising competition.', why_it_matters: 'x', evidence: 'x', source_ids: [] },
-            { category: 'macroeconomic', risk: 'FX headwinds.', why_it_matters: 'x', evidence: 'x', source_ids: [] },
+            {
+              category: 'competitive',
+              risk: 'Rising competition.',
+              why_it_matters: 'x',
+              evidence: 'x',
+              source_ids: [],
+            },
+            {
+              category: 'macroeconomic',
+              risk: 'FX headwinds.',
+              why_it_matters: 'x',
+              evidence: 'x',
+              source_ids: [],
+            },
           ],
         }),
       },
@@ -162,11 +217,21 @@ describe('compareResearchReports', () => {
   it('identifies new and removed catalysts', () => {
     const previous: { version: number; content: ResearchReportContent } = {
       version: 1,
-      content: { context: makeContext(), report: makePayload({ catalysts: [{ category: 'earnings', description: 'Q3 earnings.', source_ids: [] }] }) },
+      content: {
+        context: makeContext(),
+        report: makePayload({
+          catalysts: [{ category: 'earnings', description: 'Q3 earnings.', source_ids: [] }],
+        }),
+      },
     };
     const current: { version: number; content: ResearchReportContent } = {
       version: 2,
-      content: { context: makeContext(), report: makePayload({ catalysts: [{ category: 'new_products', description: 'New launch.', source_ids: [] }] }) },
+      content: {
+        context: makeContext(),
+        report: makePayload({
+          catalysts: [{ category: 'new_products', description: 'New launch.', source_ids: [] }],
+        }),
+      },
     };
 
     const diff = compareResearchReports(current, previous);
@@ -179,7 +244,16 @@ describe('compareResearchReports', () => {
       version: 1,
       content: {
         context: makeContext({
-          earningsContext: makeEarningsContext([{ metricLabel: 'Revenue', period: 'Q3 2026', low: 100, high: 110, midpoint: 105, change: 'MAINTAINED' }]),
+          earningsContext: makeEarningsContext([
+            {
+              metricLabel: 'Revenue',
+              period: 'Q3 2026',
+              low: 100,
+              high: 110,
+              midpoint: 105,
+              change: 'MAINTAINED',
+            },
+          ]),
         }),
         report: makePayload(),
       },
@@ -188,7 +262,16 @@ describe('compareResearchReports', () => {
       version: 2,
       content: {
         context: makeContext({
-          earningsContext: makeEarningsContext([{ metricLabel: 'Revenue', period: 'Q3 2026', low: 110, high: 120, midpoint: 115, change: 'INCREASED' }]),
+          earningsContext: makeEarningsContext([
+            {
+              metricLabel: 'Revenue',
+              period: 'Q3 2026',
+              low: 110,
+              high: 120,
+              midpoint: 115,
+              change: 'INCREASED',
+            },
+          ]),
         }),
         report: makePayload(),
       },
@@ -196,18 +279,38 @@ describe('compareResearchReports', () => {
 
     const diff = compareResearchReports(current, previous);
     expect(diff.guidanceChanges).toHaveLength(1);
-    expect(diff.guidanceChanges[0]).toMatchObject({ metricLabel: 'Revenue', previousMidpoint: 105, currentMidpoint: 115, currentChange: 'INCREASED' });
+    expect(diff.guidanceChanges[0]).toMatchObject({
+      metricLabel: 'Revenue',
+      previousMidpoint: 105,
+      currentMidpoint: 115,
+      currentChange: 'INCREASED',
+    });
   });
 
   it('does not report a guidance change when nothing actually changed', () => {
-    const guidance: ResearchEarningsContext['guidance'] = [{ metricLabel: 'Revenue', period: 'Q3 2026', low: 100, high: 110, midpoint: 105, change: 'MAINTAINED' }];
+    const guidance: ResearchEarningsContext['guidance'] = [
+      {
+        metricLabel: 'Revenue',
+        period: 'Q3 2026',
+        low: 100,
+        high: 110,
+        midpoint: 105,
+        change: 'MAINTAINED',
+      },
+    ];
     const previous: { version: number; content: ResearchReportContent } = {
       version: 1,
-      content: { context: makeContext({ earningsContext: makeEarningsContext(guidance) }), report: makePayload() },
+      content: {
+        context: makeContext({ earningsContext: makeEarningsContext(guidance) }),
+        report: makePayload(),
+      },
     };
     const current: { version: number; content: ResearchReportContent } = {
       version: 2,
-      content: { context: makeContext({ earningsContext: makeEarningsContext(guidance) }), report: makePayload() },
+      content: {
+        context: makeContext({ earningsContext: makeEarningsContext(guidance) }),
+        report: makePayload(),
+      },
     };
 
     expect(compareResearchReports(current, previous).guidanceChanges).toEqual([]);

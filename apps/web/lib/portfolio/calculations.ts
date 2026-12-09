@@ -22,7 +22,10 @@ export function costBasisOf(shares: number, averageCost: number): number {
   return shares * averageCost;
 }
 
-export function unrealizedGainLoss(marketValueAmount: number | null, costBasisAmount: number): number | null {
+export function unrealizedGainLoss(
+  marketValueAmount: number | null,
+  costBasisAmount: number,
+): number | null {
   if (marketValueAmount === null) return null;
   return marketValueAmount - costBasisAmount;
 }
@@ -38,8 +41,12 @@ export function unrealizedReturn(gainLoss: number | null, costBasisAmount: numbe
 
 /** Null when the total is unknown or zero (an empty portfolio has no
  * meaningful weights) — never divides by zero. */
-export function portfolioWeight(holdingMarketValue: number | null, totalMarketValue: number | null): number | null {
-  if (holdingMarketValue === null || totalMarketValue === null || totalMarketValue === 0) return null;
+export function portfolioWeight(
+  holdingMarketValue: number | null,
+  totalMarketValue: number | null,
+): number | null {
+  if (holdingMarketValue === null || totalMarketValue === null || totalMarketValue === 0)
+    return null;
   return holdingMarketValue / totalMarketValue;
 }
 

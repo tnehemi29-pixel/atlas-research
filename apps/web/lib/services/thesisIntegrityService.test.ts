@@ -20,7 +20,9 @@ async function cleanup() {
 }
 
 async function makeCompanyWithGuidanceAndFinancials() {
-  const company = await db.company.create({ data: { ticker: TICKER, name: 'Thesis Integrity Test Co.' } });
+  const company = await db.company.create({
+    data: { ticker: TICKER, name: 'Thesis Integrity Test Co.' },
+  });
   await db.financialPeriod.create({
     data: {
       companyId: company.id,
@@ -31,10 +33,22 @@ async function makeCompanyWithGuidanceAndFinancials() {
       incomeStatement: { create: { revenue: 10_000_000_000 } },
     },
   });
-  const call = await db.earningsCall.create({ data: { companyId: company.id, fiscalYear: 2026, fiscalQuarter: 1, provider: 'test' } });
+  const call = await db.earningsCall.create({
+    data: { companyId: company.id, fiscalYear: 2026, fiscalQuarter: 1, provider: 'test' },
+  });
   // Guidance implies 8%-10% growth on a $10B prior-year baseline: $10.8B-$11.0B.
   await db.guidanceObservation.create({
-    data: { earningsCallId: call.id, metric: 'REVENUE', metricLabel: 'Revenue', period: 'FY2026', low: 10_800_000_000, high: 11_000_000_000, midpoint: 10_900_000_000, change: 'NEW', sourceExcerpt: 'x' },
+    data: {
+      earningsCallId: call.id,
+      metric: 'REVENUE',
+      metricLabel: 'Revenue',
+      period: 'FY2026',
+      low: 10_800_000_000,
+      high: 11_000_000_000,
+      midpoint: 10_900_000_000,
+      change: 'NEW',
+      sourceExcerpt: 'x',
+    },
   });
   return company;
 }
@@ -44,11 +58,22 @@ describe('thesisIntegrityService', () => {
   afterAll(cleanup);
   afterEach(cleanup);
 
-  it('flags ASSUMPTION CONFLICT when the case\'s revenue-growth assumption conflicts with latest guidance', async () => {
+  it("flags ASSUMPTION CONFLICT when the case's revenue-growth assumption conflicts with latest guidance", async () => {
     const user = await makeUser('conflict');
     const company = await makeCompanyWithGuidanceAndFinancials();
-    const investmentCase = await createInvestmentCase(user.id, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'Growth thesis.' });
-    await setAssumption(user.id, investmentCase.id, { metric: 'REVENUE_GROWTH', scenario: 'BASE', value: 0.15, unit: 'ratio', asOfDate: new Date(), source: 'My model' });
+    const investmentCase = await createInvestmentCase(user.id, {
+      ticker: TICKER,
+      horizon: '3-5 years',
+      coreThesis: 'Growth thesis.',
+    });
+    await setAssumption(user.id, investmentCase.id, {
+      metric: 'REVENUE_GROWTH',
+      scenario: 'BASE',
+      value: 0.15,
+      unit: 'ratio',
+      asOfDate: new Date(),
+      source: 'My model',
+    });
 
     const findings = await auditInvestmentCaseThesis(user.id, investmentCase.id);
     expect(findings).toHaveLength(1);
@@ -60,8 +85,19 @@ describe('thesisIntegrityService', () => {
   it('passes when the assumption is consistent with guidance', async () => {
     const user = await makeUser('consistent');
     await makeCompanyWithGuidanceAndFinancials();
-    const investmentCase = await createInvestmentCase(user.id, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'Growth thesis.' });
-    await setAssumption(user.id, investmentCase.id, { metric: 'REVENUE_GROWTH', scenario: 'BASE', value: 0.09, unit: 'ratio', asOfDate: new Date(), source: 'My model' });
+    const investmentCase = await createInvestmentCase(user.id, {
+      ticker: TICKER,
+      horizon: '3-5 years',
+      coreThesis: 'Growth thesis.',
+    });
+    await setAssumption(user.id, investmentCase.id, {
+      metric: 'REVENUE_GROWTH',
+      scenario: 'BASE',
+      value: 0.09,
+      unit: 'ratio',
+      asOfDate: new Date(),
+      source: 'My model',
+    });
 
     const findings = await auditInvestmentCaseThesis(user.id, investmentCase.id);
     expect(findings[0]!.passed).toBe(true);
@@ -70,18 +106,28 @@ describe('thesisIntegrityService', () => {
   it('returns an empty array when the case has no growth assumptions to check', async () => {
     const user = await makeUser('no-assumptions');
     await makeCompanyWithGuidanceAndFinancials();
-    const investmentCase = await createInvestmentCase(user.id, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'x' });
+    const investmentCase = await createInvestmentCase(user.id, {
+      ticker: TICKER,
+      horizon: '3-5 years',
+      coreThesis: 'x',
+    });
 
     const findings = await auditInvestmentCaseThesis(user.id, investmentCase.id);
     expect(findings).toEqual([]);
   });
 
-  it('never audits another user\'s case — ownership is enforced exactly like Milestone 13\'s own services', async () => {
+  it("never audits another user's case — ownership is enforced exactly like Milestone 13's own services", async () => {
     const userA = await makeUser('owner');
     const userB = await makeUser('other');
     await makeCompanyWithGuidanceAndFinancials();
-    const investmentCase = await createInvestmentCase(userA.id, { ticker: TICKER, horizon: '3-5 years', coreThesis: 'x' });
+    const investmentCase = await createInvestmentCase(userA.id, {
+      ticker: TICKER,
+      horizon: '3-5 years',
+      coreThesis: 'x',
+    });
 
-    await expect(auditInvestmentCaseThesis(userB.id, investmentCase.id)).rejects.toThrow(InvestmentCaseNotFoundError);
+    await expect(auditInvestmentCaseThesis(userB.id, investmentCase.id)).rejects.toThrow(
+      InvestmentCaseNotFoundError,
+    );
   });
 });

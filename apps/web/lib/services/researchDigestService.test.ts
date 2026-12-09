@@ -48,15 +48,54 @@ describe('researchDigestService', () => {
     await assignCompanyCoverage(owner.id, workspace.id, TICKER, owner.id);
 
     await db.researchEvent.create({
-      data: { companyId: company.id, category: 'FINANCIAL', type: 'DCF_VALUATION_CHANGE', title: 'DCF updated', description: 'x', materiality: 'HIGH', confidence: 'HIGH', dedupeKey: `evt-a-${Date.now()}`, eventDate: new Date() },
+      data: {
+        companyId: company.id,
+        category: 'FINANCIAL',
+        type: 'DCF_VALUATION_CHANGE',
+        title: 'DCF updated',
+        description: 'x',
+        materiality: 'HIGH',
+        confidence: 'HIGH',
+        dedupeKey: `evt-a-${Date.now()}`,
+        eventDate: new Date(),
+      },
     });
     await db.researchEvent.create({
-      data: { companyId: company.id, category: 'FINANCIAL', type: 'MARGIN_CHANGE', title: 'Minor margin note', description: 'x', materiality: 'LOW', confidence: 'MEDIUM', dedupeKey: `evt-b-${Date.now()}`, eventDate: new Date() },
+      data: {
+        companyId: company.id,
+        category: 'FINANCIAL',
+        type: 'MARGIN_CHANGE',
+        title: 'Minor margin note',
+        description: 'x',
+        materiality: 'LOW',
+        confidence: 'MEDIUM',
+        dedupeKey: `evt-b-${Date.now()}`,
+        eventDate: new Date(),
+      },
     });
     await db.researchEvent.create({
-      data: { companyId: company.id, category: 'FINANCIAL', type: 'GUIDANCE_CHANGE', title: 'Old high-materiality event', description: 'x', materiality: 'CRITICAL', confidence: 'HIGH', dedupeKey: `evt-c-${Date.now()}`, eventDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+      data: {
+        companyId: company.id,
+        category: 'FINANCIAL',
+        type: 'GUIDANCE_CHANGE',
+        title: 'Old high-materiality event',
+        description: 'x',
+        materiality: 'CRITICAL',
+        confidence: 'HIGH',
+        dedupeKey: `evt-c-${Date.now()}`,
+        eventDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+      },
     });
-    await db.researchReport.create({ data: { companyId: company.id, version: 1, status: 'SUCCESS', model: 'fixture', dataSnapshotAt: new Date(), content: { context: {}, report: null } } });
+    await db.researchReport.create({
+      data: {
+        companyId: company.id,
+        version: 1,
+        status: 'SUCCESS',
+        model: 'fixture',
+        dataSnapshotAt: new Date(),
+        content: { context: {}, report: null },
+      },
+    });
 
     const weekly = await computeResearchDigest(owner.id, workspace.id, 'WEEKLY');
     expect(weekly.majorCompanyDevelopments).toBe(1);
@@ -70,7 +109,14 @@ describe('researchDigestService', () => {
     const workspace = await createWorkspace(owner.id, { name: 'Privacy Digest Test' });
     const company = await db.company.create({ data: { ticker: TICKER, name: 'Digest Test Co.' } });
     const otherUser = await makeUser('privacy-other');
-    await db.investmentCase.create({ data: { userId: otherUser.id, companyId: company.id, horizon: '3-5 years', coreThesis: 'Not the callers case.' } });
+    await db.investmentCase.create({
+      data: {
+        userId: otherUser.id,
+        companyId: company.id,
+        horizon: '3-5 years',
+        coreThesis: 'Not the callers case.',
+      },
+    });
 
     const digest = await computeResearchDigest(owner.id, workspace.id, 'WEEKLY');
     expect(digest.investmentCasesChanged).toBe(0);

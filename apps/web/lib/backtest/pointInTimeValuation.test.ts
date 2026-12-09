@@ -19,7 +19,11 @@ import { getCompanyOverview } from '@/lib/services/companyService';
 import { getPriceAsOf } from '@/lib/services/historicalPriceService';
 import { filterPeriodsAsOf, runPointInTimeDcf } from './pointInTimeValuation';
 
-function makePeriod(fiscalYear: number, filingDate: string | null, revenue = 100_000_000_000): FinancialPeriodData {
+function makePeriod(
+  fiscalYear: number,
+  filingDate: string | null,
+  revenue = 100_000_000_000,
+): FinancialPeriodData {
   return {
     fiscalYear,
     fiscalPeriod: 'FY',
@@ -101,14 +105,31 @@ describe('runPointInTimeDcf', () => {
     vi.mocked(getFinancials).mockResolvedValue({
       ticker: 'ACME',
       periodType: 'annual',
-      periods: [makePeriod(2020, '2021-02-01', 80_000_000_000), makePeriod(2021, '2022-02-01', 90_000_000_000), makePeriod(2025, '2026-02-01', 500_000_000_000)],
+      periods: [
+        makePeriod(2020, '2021-02-01', 80_000_000_000),
+        makePeriod(2021, '2022-02-01', 90_000_000_000),
+        makePeriod(2025, '2026-02-01', 500_000_000_000),
+      ],
       stale: false,
       dataAsOf: '2026-01-01',
     });
     vi.mocked(getPriceAsOf).mockResolvedValue({ date: '2022-06-01', close: 50 });
     vi.mocked(getCompanyOverview).mockResolvedValue({
-      ticker: 'ACME', name: 'Acme', exchange: null, sector: null, industry: null, country: null, logoUrl: null,
-      price: 999, changePercent: null, marketCap: 999_000_000_000, yearHigh: null, yearLow: null, beta: 1.2, quoteUpdatedAt: null, stale: false,
+      ticker: 'ACME',
+      name: 'Acme',
+      exchange: null,
+      sector: null,
+      industry: null,
+      country: null,
+      logoUrl: null,
+      price: 999,
+      changePercent: null,
+      marketCap: 999_000_000_000,
+      yearHigh: null,
+      yearLow: null,
+      beta: 1.2,
+      quoteUpdatedAt: null,
+      stale: false,
     });
 
     const result = await runPointInTimeDcf('ACME', '2022-06-01');
@@ -171,8 +192,21 @@ describe('runPointInTimeDcf', () => {
     });
     vi.mocked(getPriceAsOf).mockResolvedValue({ date: '2022-06-01', close: 50 });
     vi.mocked(getCompanyOverview).mockResolvedValue({
-      ticker: 'ACME', name: 'Acme', exchange: null, sector: null, industry: null, country: null, logoUrl: null,
-      price: 999, changePercent: null, marketCap: 999_000_000_000, yearHigh: null, yearLow: null, beta: 1.2, quoteUpdatedAt: null, stale: false,
+      ticker: 'ACME',
+      name: 'Acme',
+      exchange: null,
+      sector: null,
+      industry: null,
+      country: null,
+      logoUrl: null,
+      price: 999,
+      changePercent: null,
+      marketCap: 999_000_000_000,
+      yearHigh: null,
+      yearLow: null,
+      beta: 1.2,
+      quoteUpdatedAt: null,
+      stale: false,
     });
 
     const result = await runPointInTimeDcf('ACME', '2022-06-01');

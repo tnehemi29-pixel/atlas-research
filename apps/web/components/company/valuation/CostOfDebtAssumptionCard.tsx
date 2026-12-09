@@ -2,21 +2,34 @@
 
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/lib/api/companies';
-import { MAX_COST_OF_DEBT_SOURCE_LENGTH, validateCostOfDebtAssumptionDraft } from '@/lib/valuation/costOfDebtAssumption';
+import {
+  MAX_COST_OF_DEBT_SOURCE_LENGTH,
+  validateCostOfDebtAssumptionDraft,
+} from '@/lib/valuation/costOfDebtAssumption';
 
 /** Anchor for the ValidationIssues banner's "Go to the input" link. */
 export const COST_OF_DEBT_INPUT_ANCHOR = 'wacc-cost-of-debt';
 
-const DEPENDENCY_STEPS = ['Analyst assumption', 'Pre-tax cost of debt', 'WACC', 'DCF valuation'] as const;
+const DEPENDENCY_STEPS = [
+  'Analyst assumption',
+  'Pre-tax cost of debt',
+  'WACC',
+  'DCF valuation',
+] as const;
 
 /** Compact "what does this input feed" chain — wraps on narrow screens
  * instead of overflowing. */
 function AssumptionDependencyChain() {
   return (
-    <ol className="text-ink/70 mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs" aria-label="How this assumption flows through the model">
+    <ol
+      className="text-ink/70 mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs"
+      aria-label="How this assumption flows through the model"
+    >
       {DEPENDENCY_STEPS.map((step, index) => (
         <li key={step} className="flex items-center gap-1.5">
-          <span className="rounded-full border border-blue-200 bg-white px-2 py-0.5 font-medium text-blue-800">{step}</span>
+          <span className="rounded-full border border-blue-200 bg-white px-2 py-0.5 font-medium text-blue-800">
+            {step}
+          </span>
           {index < DEPENDENCY_STEPS.length - 1 && (
             <span aria-hidden="true" className="text-blue-400">
               →
@@ -50,7 +63,8 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
   const [apiError, setApiError] = useState<string | null>(null);
 
   const draft = validateCostOfDebtAssumptionDraft(percentText, sourceText, { requireSource: true });
-  const percentError = !draft.ok && (attempted || touched.percent) ? draft.errors.percent : undefined;
+  const percentError =
+    !draft.ok && (attempted || touched.percent) ? draft.errors.percent : undefined;
   const sourceError = !draft.ok && (attempted || touched.source) ? draft.errors.source : undefined;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +77,9 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
     try {
       await onSubmit(draft.ratio, draft.source);
     } catch (error) {
-      setApiError(error instanceof ApiError ? error.message : 'Failed to save the cost-of-debt assumption.');
+      setApiError(
+        error instanceof ApiError ? error.message : 'Failed to save the cost-of-debt assumption.',
+      );
     } finally {
       setSaving(false);
     }
@@ -83,19 +99,24 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
         One assumption needed
       </h3>
       <p className="mt-1 text-sm text-blue-900/90">
-        Atlas couldn&apos;t calculate a historical cost of debt because interest expense is not separately reported in the
-        latest filing. Enter a sourced pre-tax cost-of-debt assumption to complete WACC.
+        Atlas couldn&apos;t calculate a historical cost of debt because interest expense is not
+        separately reported in the latest filing. Enter a sourced pre-tax cost-of-debt assumption to
+        complete WACC.
       </p>
       <p className="mt-2 text-xs text-blue-900/70">
-        Cost of debt is used in WACC. Because WACC sets the discount rate, this assumption directly affects the DCF valuation.
-        Atlas doesn&apos;t estimate it for you — the rate and its source stay yours.
+        Cost of debt is used in WACC. Because WACC sets the discount rate, this assumption directly
+        affects the DCF valuation. Atlas doesn&apos;t estimate it for you — the rate and its source
+        stay yours.
       </p>
       <AssumptionDependencyChain />
 
       <form onSubmit={handleSubmit} noValidate className="mt-4">
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[11rem_1fr]">
           <div className="flex flex-col gap-1 text-xs">
-            <label htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-rate`} className="text-ink/60 uppercase tracking-wide">
+            <label
+              htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-rate`}
+              className="text-ink/60 uppercase tracking-wide"
+            >
               Pre-tax cost of debt <span className="text-red-700">*</span>
             </label>
             <div className={fieldClass(Boolean(percentError))}>
@@ -107,7 +128,9 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
                 required
                 aria-required="true"
                 aria-invalid={Boolean(percentError)}
-                aria-describedby={percentError ? `${COST_OF_DEBT_INPUT_ANCHOR}-rate-error` : undefined}
+                aria-describedby={
+                  percentError ? `${COST_OF_DEBT_INPUT_ANCHOR}-rate-error` : undefined
+                }
                 value={percentText}
                 onChange={(event) => setPercentText(event.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, percent: true }))}
@@ -116,14 +139,21 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
               <span className="text-ink/40 ml-1 text-xs">%</span>
             </div>
             {percentError && (
-              <p id={`${COST_OF_DEBT_INPUT_ANCHOR}-rate-error`} role="alert" className="text-xs text-red-700">
+              <p
+                id={`${COST_OF_DEBT_INPUT_ANCHOR}-rate-error`}
+                role="alert"
+                className="text-xs text-red-700"
+              >
                 {percentError}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1 text-xs">
-            <label htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-source`} className="text-ink/60 uppercase tracking-wide">
+            <label
+              htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-source`}
+              className="text-ink/60 uppercase tracking-wide"
+            >
               Source <span className="text-red-700">*</span>
             </label>
             <div className={fieldClass(Boolean(sourceError))}>
@@ -144,7 +174,11 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
               />
             </div>
             {sourceError ? (
-              <p id={`${COST_OF_DEBT_INPUT_ANCHOR}-source-error`} role="alert" className="text-xs text-red-700">
+              <p
+                id={`${COST_OF_DEBT_INPUT_ANCHOR}-source-error`}
+                role="alert"
+                className="text-xs text-red-700"
+              >
                 {sourceError}
               </p>
             ) : null}
@@ -162,7 +196,9 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
           >
             {saving ? 'Saving…' : 'Apply and save assumption'}
           </button>
-          <span className="text-ink/50 text-xs">Saved for this company and shown as an analyst assumption.</span>
+          <span className="text-ink/50 text-xs">
+            Saved for this company and shown as an analyst assumption.
+          </span>
         </div>
         {apiError && (
           <p role="alert" className="mt-2 text-xs text-red-700">

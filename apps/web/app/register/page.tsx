@@ -45,7 +45,7 @@ export default function RegisterPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border-ink/15 bg-paper text-ink mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
           />
         </div>
         <div>
@@ -59,7 +59,7 @@ export default function RegisterPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-ink/15 bg-paper text-ink mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
           />
         </div>
         <div>
@@ -74,7 +74,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border-ink/15 bg-paper text-ink mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
           />
           <p className="text-ink/40 mt-1 text-xs">At least 8 characters.</p>
         </div>

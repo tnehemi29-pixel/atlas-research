@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHARS_PER_SECTION, MAX_TOTAL_CHARS, selectSectionsForAnalysis, selectSectionsForComparison } from './sectionSelection';
+import {
+  MAX_CHARS_PER_SECTION,
+  MAX_TOTAL_CHARS,
+  selectSectionsForAnalysis,
+  selectSectionsForComparison,
+} from './sectionSelection';
 import type { SectionInput } from './sectionSelection';
 
 function section(sectionType: SectionInput['sectionType'], length: number): SectionInput {
@@ -15,7 +20,14 @@ describe('selectSectionsForAnalysis', () => {
 
   it('includes every other narrative section type', () => {
     const types: SectionInput['sectionType'][] = [
-      'BUSINESS', 'RISK_FACTORS', 'MDA', 'LIQUIDITY', 'MARKET_RISK', 'LEGAL_PROCEEDINGS', 'CONTROLS_AND_PROCEDURES', 'EIGHT_K_ITEM',
+      'BUSINESS',
+      'RISK_FACTORS',
+      'MDA',
+      'LIQUIDITY',
+      'MARKET_RISK',
+      'LEGAL_PROCEEDINGS',
+      'CONTROLS_AND_PROCEDURES',
+      'EIGHT_K_ITEM',
     ];
     const sections = types.map((t) => section(t, 50));
     const selected = selectSectionsForAnalysis(sections);
@@ -29,7 +41,9 @@ describe('selectSectionsForAnalysis', () => {
   });
 
   it('truncates a single section that exceeds the per-section budget', () => {
-    const selected = selectSectionsForAnalysis([section('RISK_FACTORS', MAX_CHARS_PER_SECTION + 5000)]);
+    const selected = selectSectionsForAnalysis([
+      section('RISK_FACTORS', MAX_CHARS_PER_SECTION + 5000),
+    ]);
     expect(selected[0]?.truncated).toBe(true);
     expect(selected[0]?.content).toHaveLength(MAX_CHARS_PER_SECTION);
     expect(selected[0]?.originalCharCount).toBe(MAX_CHARS_PER_SECTION + 5000);
@@ -51,7 +65,9 @@ describe('selectSectionsForAnalysis', () => {
   });
 
   it('drops sections entirely once the total budget is exhausted, rather than sending an empty stub', () => {
-    const sections = Array.from({ length: 10 }, (_, i) => section('RISK_FACTORS', MAX_CHARS_PER_SECTION));
+    const sections = Array.from({ length: 10 }, (_, i) =>
+      section('RISK_FACTORS', MAX_CHARS_PER_SECTION),
+    );
     const selected = selectSectionsForAnalysis(sections);
     expect(selected.length).toBeLessThan(sections.length);
   });
@@ -59,7 +75,12 @@ describe('selectSectionsForAnalysis', () => {
 
 describe('selectSectionsForComparison', () => {
   it('only includes Risk Factors, MD&A, and Liquidity — sections whose language plausibly changes between filings', () => {
-    const sections = [section('BUSINESS', 50), section('RISK_FACTORS', 50), section('MDA', 50), section('CONTROLS_AND_PROCEDURES', 50)];
+    const sections = [
+      section('BUSINESS', 50),
+      section('RISK_FACTORS', 50),
+      section('MDA', 50),
+      section('CONTROLS_AND_PROCEDURES', 50),
+    ];
     const selected = selectSectionsForComparison(sections);
     expect(selected.map((s) => s.sectionType).sort()).toEqual(['MDA', 'RISK_FACTORS']);
   });

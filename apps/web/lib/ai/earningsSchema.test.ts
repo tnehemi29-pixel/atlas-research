@@ -16,11 +16,17 @@ function validAnalysisPayload(): EarningsAnalysisPayload {
       {
         category: 'demand',
         description: 'Cloud segment demand accelerated, particularly for AI workloads.',
-        source: { speaker: 'Alex Chen (CEO)', excerpt: 'we are seeing robust demand for our AI platform' },
+        source: {
+          speaker: 'Alex Chen (CEO)',
+          excerpt: 'we are seeing robust demand for our AI platform',
+        },
       },
     ],
     management_commentary: [
-      { description: 'Management emphasized continued investment in AI infrastructure.', source: { speaker: 'Alex Chen (CEO)', excerpt: 'we continue to invest' } },
+      {
+        description: 'Management emphasized continued investment in AI infrastructure.',
+        source: { speaker: 'Alex Chen (CEO)', excerpt: 'we continue to invest' },
+      },
     ],
     guidance_observations: [
       {
@@ -29,18 +35,28 @@ function validAnalysisPayload(): EarningsAnalysisPayload {
         period: 'Q4 2025',
         low: 10.5,
         high: 11.0,
-        source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'we expect revenue in the range of $10.5 billion to $11.0 billion' },
+        source: {
+          speaker: 'Priya Natarajan (CFO)',
+          excerpt: 'we expect revenue in the range of $10.5 billion to $11.0 billion',
+        },
       },
     ],
     risks: [
       {
         category: 'supply_chain',
         description: 'Continued reliance on a concentrated set of component suppliers.',
-        source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'we remain reliant on a small number of suppliers' },
+        source: {
+          speaker: 'Priya Natarajan (CFO)',
+          excerpt: 'we remain reliant on a small number of suppliers',
+        },
       },
     ],
     capital_allocation: [
-      { category: 'buybacks', description: 'The company repurchased $500M of stock during the quarter.', source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'we repurchased $500 million' } },
+      {
+        category: 'buybacks',
+        description: 'The company repurchased $500M of stock during the quarter.',
+        source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'we repurchased $500 million' },
+      },
     ],
     analyst_topics: [
       {
@@ -48,15 +64,20 @@ function validAnalysisPayload(): EarningsAnalysisPayload {
         firm: 'Meridian Securities',
         topic: 'Pricing',
         question_summary: 'Asked whether pricing pressure has increased given the macro backdrop.',
-        response_summary: 'Management said pricing has remained stable with no meaningful pushback.',
-        source: { speaker: 'Sam Patel (Analyst, Meridian Securities)', excerpt: 'any pushback from customers given the macro backdrop' },
+        response_summary:
+          'Management said pricing has remained stable with no meaningful pushback.',
+        source: {
+          speaker: 'Sam Patel (Analyst, Meridian Securities)',
+          excerpt: 'any pushback from customers given the macro backdrop',
+        },
       },
     ],
     management_language: [
       {
         dimension: 'confidence',
         level: 'high',
-        observation: 'Repeated emphasis on "strong" and "accelerating" demand without hedging language.',
+        observation:
+          'Repeated emphasis on "strong" and "accelerating" demand without hedging language.',
         source: { speaker: 'Alex Chen (CEO)', excerpt: 'we delivered a strong quarter' },
       },
     ],
@@ -76,14 +97,27 @@ describe('earningsAnalysisSchema', () => {
 
   it('rejects an invalid risk category the model invented itself', () => {
     const payload = validAnalysisPayload();
-    payload.risks = [{ description: 'x', category: 'astrological' as never, source: { speaker: 'x', excerpt: 'x' } }];
+    payload.risks = [
+      {
+        description: 'x',
+        category: 'astrological' as never,
+        source: { speaker: 'x', excerpt: 'x' },
+      },
+    ];
     expect(earningsAnalysisSchema.safeParse(payload).success).toBe(false);
   });
 
   it('rejects an invalid guidance metric', () => {
     const payload = validAnalysisPayload();
     payload.guidance_observations = [
-      { metric: 'MOON_LANDINGS' as never, metric_label: 'x', period: 'Q4 2025', low: 1, high: 2, source: { speaker: 'x', excerpt: 'x' } },
+      {
+        metric: 'MOON_LANDINGS' as never,
+        metric_label: 'x',
+        period: 'Q4 2025',
+        low: 1,
+        high: 2,
+        source: { speaker: 'x', excerpt: 'x' },
+      },
     ];
     expect(earningsAnalysisSchema.safeParse(payload).success).toBe(false);
   });
@@ -91,18 +125,39 @@ describe('earningsAnalysisSchema', () => {
   it('accepts a guidance observation with only one side stated (single-point guidance)', () => {
     const payload = validAnalysisPayload();
     payload.guidance_observations = [
-      { metric: 'CAPEX', metric_label: 'Full Year CapEx', period: 'FY2025', low: 900, high: null, source: { speaker: 'x', excerpt: 'x' } },
+      {
+        metric: 'CAPEX',
+        metric_label: 'Full Year CapEx',
+        period: 'FY2025',
+        low: 900,
+        high: null,
+        source: { speaker: 'x', excerpt: 'x' },
+      },
     ];
     expect(earningsAnalysisSchema.safeParse(payload).success).toBe(true);
   });
 
   it('rejects an invalid management-language dimension or level', () => {
     const badDimension = validAnalysisPayload();
-    badDimension.management_language = [{ dimension: 'happiness' as never, level: 'high', observation: 'x', source: { speaker: 'x', excerpt: 'x' } }];
+    badDimension.management_language = [
+      {
+        dimension: 'happiness' as never,
+        level: 'high',
+        observation: 'x',
+        source: { speaker: 'x', excerpt: 'x' },
+      },
+    ];
     expect(earningsAnalysisSchema.safeParse(badDimension).success).toBe(false);
 
     const badLevel = validAnalysisPayload();
-    badLevel.management_language = [{ dimension: 'confidence', level: 'extreme' as never, observation: 'x', source: { speaker: 'x', excerpt: 'x' } }];
+    badLevel.management_language = [
+      {
+        dimension: 'confidence',
+        level: 'extreme' as never,
+        observation: 'x',
+        source: { speaker: 'x', excerpt: 'x' },
+      },
+    ];
     expect(earningsAnalysisSchema.safeParse(badLevel).success).toBe(false);
   });
 
@@ -143,7 +198,10 @@ describe('earningsComparisonAiSchema', () => {
           topic: 'AI spending',
           change_type: 'New topic',
           description: 'AI infrastructure investment was not discussed on the prior call.',
-          current_source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'AI infrastructure investment' },
+          current_source: {
+            speaker: 'Priya Natarajan (CFO)',
+            excerpt: 'AI infrastructure investment',
+          },
           prior_source: null,
         },
       ],
@@ -202,15 +260,24 @@ describe('earningsFilingComparisonAiSchema', () => {
         {
           topic: 'Supply chain risk',
           description: 'Both sources describe reliance on a concentrated supplier base.',
-          call_source: { speaker: 'Priya Natarajan (CFO)', excerpt: 'reliant on a small number of suppliers' },
-          filing_source: { section: 'RISK_FACTORS', excerpt: 'We depend on a limited number of suppliers.' },
+          call_source: {
+            speaker: 'Priya Natarajan (CFO)',
+            excerpt: 'reliant on a small number of suppliers',
+          },
+          filing_source: {
+            section: 'RISK_FACTORS',
+            excerpt: 'We depend on a limited number of suppliers.',
+          },
         },
       ],
       new_in_call: [
         {
           topic: 'AI infrastructure buildout',
           description: 'Discussed on the call but not yet reflected in the filing.',
-          call_source: { speaker: 'Alex Chen (CEO)', excerpt: 'multi-year AI infrastructure investment' },
+          call_source: {
+            speaker: 'Alex Chen (CEO)',
+            excerpt: 'multi-year AI infrastructure investment',
+          },
           filing_source: null,
         },
       ],
@@ -231,7 +298,9 @@ describe('earningsFilingComparisonAiSchema', () => {
       new_in_call: [],
       only_in_filing: [],
       risk_emphasis_differences: [],
-      guidance_differences: [{ topic: 'x', description: 'x', call_source: null, filing_source: null }],
+      guidance_differences: [
+        { topic: 'x', description: 'x', call_source: null, filing_source: null },
+      ],
     };
     expect(earningsFilingComparisonAiSchema.safeParse(payload).success).toBe(true);
   });

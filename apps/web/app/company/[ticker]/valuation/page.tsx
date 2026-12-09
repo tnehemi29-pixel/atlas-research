@@ -54,9 +54,9 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
         <CompanyNav ticker={ticker} active="valuation" />
         <h1 className="text-ink font-serif text-2xl">No historical financial data available</h1>
         <p className="text-ink/60 mt-2 max-w-lg text-sm">
-          A DCF valuation is built entirely from {ticker}&apos;s historical financial statements — none
-          of it is invented. Annual financial data for this company hasn&apos;t synced successfully yet,
-          so the model can&apos;t be built. Visit the{' '}
+          A DCF valuation is built entirely from {ticker}&apos;s historical financial statements —
+          none of it is invented. Annual financial data for this company hasn&apos;t synced
+          successfully yet, so the model can&apos;t be built. Visit the{' '}
           <a href={`/company/${ticker}`} className="text-accent hover:underline">
             company overview
           </a>{' '}

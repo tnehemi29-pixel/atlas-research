@@ -1,6 +1,10 @@
 import { db, withRetry } from '@/lib/db';
 import { CompanyNotFoundError } from '@/lib/services/financialDataService';
-import { MAX_COST_OF_DEBT, MIN_COST_OF_DEBT, validateCostOfDebtSource } from '@/lib/valuation/costOfDebtAssumption';
+import {
+  MAX_COST_OF_DEBT,
+  MIN_COST_OF_DEBT,
+  validateCostOfDebtSource,
+} from '@/lib/valuation/costOfDebtAssumption';
 
 export { CompanyNotFoundError };
 
@@ -48,13 +52,21 @@ export interface CostOfDebtAssumption {
 }
 
 /** The saved rate together with its source, or null if no override exists. */
-export async function getCostOfDebtAssumption(rawTicker: string): Promise<CostOfDebtAssumption | null> {
+export async function getCostOfDebtAssumption(
+  rawTicker: string,
+): Promise<CostOfDebtAssumption | null> {
   const ticker = rawTicker.trim().toUpperCase();
   const company = await withRetry(() =>
-    db.company.findUnique({ where: { ticker }, select: { costOfDebtOverride: true, costOfDebtOverrideSource: true } }),
+    db.company.findUnique({
+      where: { ticker },
+      select: { costOfDebtOverride: true, costOfDebtOverrideSource: true },
+    }),
   );
   if (!company || company.costOfDebtOverride === null) return null;
-  return { costOfDebtOverride: company.costOfDebtOverride, costOfDebtOverrideSource: company.costOfDebtOverrideSource };
+  return {
+    costOfDebtOverride: company.costOfDebtOverride,
+    costOfDebtOverrideSource: company.costOfDebtOverrideSource,
+  };
 }
 
 export async function getCostOfDebtOverride(rawTicker: string): Promise<number | null> {
@@ -71,7 +83,11 @@ export async function getCostOfDebtOverride(rawTicker: string): Promise<number |
  * the caller (the Valuation page's Save action) supplies, and must already
  * have been typed in by a human.
  */
-export async function saveCostOfDebtOverride(rawTicker: string, value: unknown, source?: unknown): Promise<number> {
+export async function saveCostOfDebtOverride(
+  rawTicker: string,
+  value: unknown,
+  source?: unknown,
+): Promise<number> {
   const ticker = rawTicker.trim().toUpperCase();
   const validated = validateCostOfDebtOverride(value);
   // Always written together with the rate: saving a new rate without a
@@ -95,5 +111,8 @@ export async function clearCostOfDebtOverride(rawTicker: string): Promise<void> 
   const company = await db.company.findUnique({ where: { ticker }, select: { id: true } });
   if (!company) throw new CompanyNotFoundError(`No company found for "${ticker}".`);
 
-  await db.company.update({ where: { id: company.id }, data: { costOfDebtOverride: null, costOfDebtOverrideSource: null } });
+  await db.company.update({
+    where: { id: company.id },
+    data: { costOfDebtOverride: null, costOfDebtOverrideSource: null },
+  });
 }

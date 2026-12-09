@@ -1,7 +1,18 @@
 'use client';
 
-import type { DcfAssumptions, DcfMarketData, DcfResult, TerminalValueMethod } from '@/lib/valuation/types';
-import { formatCompactCurrency, formatMultiple, formatPrice, formatRatioAsPercent, formatShares } from '@/lib/utils/format';
+import type {
+  DcfAssumptions,
+  DcfMarketData,
+  DcfResult,
+  TerminalValueMethod,
+} from '@/lib/valuation/types';
+import {
+  formatCompactCurrency,
+  formatMultiple,
+  formatPrice,
+  formatRatioAsPercent,
+  formatShares,
+} from '@/lib/utils/format';
 import { NumberField, PercentField, SelectField } from './fields';
 import { ProvenanceBadge } from './ProvenanceBadge';
 
@@ -19,25 +30,82 @@ interface ForecastRow {
 }
 
 const FORECAST_ROWS: ForecastRow[] = [
-  { key: 'revenue', label: 'Revenue', get: (y) => y.revenue, format: formatCompactCurrency, emphasis: true },
-  { key: 'revenueGrowth', label: 'Revenue growth', get: (y) => y.revenueGrowth, format: formatRatioAsPercent },
-  { key: 'ebitMargin', label: 'EBIT margin', get: (y) => y.ebitMargin, format: formatRatioAsPercent },
+  {
+    key: 'revenue',
+    label: 'Revenue',
+    get: (y) => y.revenue,
+    format: formatCompactCurrency,
+    emphasis: true,
+  },
+  {
+    key: 'revenueGrowth',
+    label: 'Revenue growth',
+    get: (y) => y.revenueGrowth,
+    format: formatRatioAsPercent,
+  },
+  {
+    key: 'ebitMargin',
+    label: 'EBIT margin',
+    get: (y) => y.ebitMargin,
+    format: formatRatioAsPercent,
+  },
   { key: 'ebit', label: 'EBIT', get: (y) => y.ebit, format: formatCompactCurrency },
-  { key: 'taxes', label: 'Taxes on EBIT', get: (y) => y.ebit * y.taxRate, format: formatCompactCurrency },
+  {
+    key: 'taxes',
+    label: 'Taxes on EBIT',
+    get: (y) => y.ebit * y.taxRate,
+    format: formatCompactCurrency,
+  },
   { key: 'nopat', label: 'NOPAT', get: (y) => y.nopat, format: formatCompactCurrency },
   { key: 'da', label: '+ D&A', get: (y) => y.da, format: formatCompactCurrency },
   { key: 'capex', label: '- CapEx', get: (y) => y.capex, format: formatCompactCurrency },
-  { key: 'changeInNwc', label: '- Change in NWC', get: (y) => y.changeInNwc, format: formatCompactCurrency },
-  { key: 'fcf', label: 'Unlevered FCF', get: (y) => y.unleveredFcf, format: formatCompactCurrency, emphasis: true },
-  { key: 'discountFactor', label: 'Discount factor', get: (y) => y.discountFactor, format: (v) => v.toFixed(3) },
-  { key: 'pv', label: 'PV of FCF', get: (y) => y.presentValueOfFcf, format: formatCompactCurrency, emphasis: true },
+  {
+    key: 'changeInNwc',
+    label: '- Change in NWC',
+    get: (y) => y.changeInNwc,
+    format: formatCompactCurrency,
+  },
+  {
+    key: 'fcf',
+    label: 'Unlevered FCF',
+    get: (y) => y.unleveredFcf,
+    format: formatCompactCurrency,
+    emphasis: true,
+  },
+  {
+    key: 'discountFactor',
+    label: 'Discount factor',
+    get: (y) => y.discountFactor,
+    format: (v) => v.toFixed(3),
+  },
+  {
+    key: 'pv',
+    label: 'PV of FCF',
+    get: (y) => y.presentValueOfFcf,
+    format: formatCompactCurrency,
+    emphasis: true,
+  },
 ];
 
-function BridgeRow({ label, value, emphasis }: { label: string; value: string; emphasis?: boolean }) {
+function BridgeRow({
+  label,
+  value,
+  emphasis,
+}: {
+  label: string;
+  value: string;
+  emphasis?: boolean;
+}) {
   return (
-    <div className={`flex items-center justify-between py-1.5 ${emphasis ? 'border-ink/10 border-t pt-2' : ''}`}>
-      <span className={`text-xs ${emphasis ? 'text-ink font-semibold' : 'text-ink/60'}`}>{label}</span>
-      <span className={`font-mono tabular-nums ${emphasis ? 'text-ink text-sm font-semibold' : 'text-ink text-sm'}`}>
+    <div
+      className={`flex items-center justify-between py-1.5 ${emphasis ? 'border-ink/10 border-t pt-2' : ''}`}
+    >
+      <span className={`text-xs ${emphasis ? 'text-ink font-semibold' : 'text-ink/60'}`}>
+        {label}
+      </span>
+      <span
+        className={`font-mono tabular-nums ${emphasis ? 'text-ink text-sm font-semibold' : 'text-ink text-sm'}`}
+      >
         {value}
       </span>
     </div>
@@ -116,7 +184,12 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-ink text-sm font-semibold">Terminal Value</h3>
           <div className="mt-3 flex flex-col gap-3">
-            <SelectField label="Method" value={tv.method} options={TV_METHODS} onChange={(method) => updateTv({ method })} />
+            <SelectField
+              label="Method"
+              value={tv.method}
+              options={TV_METHODS}
+              onChange={(method) => updateTv({ method })}
+            />
             {tv.method === 'perpetuityGrowth' ? (
               <PercentField
                 label="Long-Term Growth Rate (g)"
@@ -134,13 +207,26 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
             )}
           </div>
           <div className="divide-ink/5 mt-3 divide-y">
-            <BridgeRow label="Undiscounted Terminal Value" value={formatCompactCurrency(result.terminalValue.undiscountedValue)} />
-            <BridgeRow label="PV of Terminal Value" value={formatCompactCurrency(result.terminalValue.presentValue)} emphasis />
+            <BridgeRow
+              label="Undiscounted Terminal Value"
+              value={formatCompactCurrency(result.terminalValue.undiscountedValue)}
+            />
+            <BridgeRow
+              label="PV of Terminal Value"
+              value={formatCompactCurrency(result.terminalValue.presentValue)}
+              emphasis
+            />
             {result.terminalValue.impliedExitMultiple !== null && (
-              <BridgeRow label="Implied Exit Multiple (cross-check)" value={formatMultiple(result.terminalValue.impliedExitMultiple)} />
+              <BridgeRow
+                label="Implied Exit Multiple (cross-check)"
+                value={formatMultiple(result.terminalValue.impliedExitMultiple)}
+              />
             )}
             {result.terminalValue.impliedPerpetuityGrowth !== null && (
-              <BridgeRow label="Implied Perpetuity Growth (cross-check)" value={formatRatioAsPercent(result.terminalValue.impliedPerpetuityGrowth)} />
+              <BridgeRow
+                label="Implied Perpetuity Growth (cross-check)"
+                value={formatRatioAsPercent(result.terminalValue.impliedPerpetuityGrowth)}
+              />
             )}
           </div>
         </div>
@@ -148,31 +234,51 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
           <h3 className="text-ink text-sm font-semibold">Enterprise Value → Implied Share Price</h3>
           <div className="divide-ink/5 mt-3 divide-y">
-            <BridgeRow label="PV of Forecast FCF" value={formatCompactCurrency(result.pvOfForecastFcf)} />
-            <BridgeRow label="+ PV of Terminal Value" value={formatCompactCurrency(result.terminalValue.presentValue)} />
-            <BridgeRow label="= Enterprise Value" value={formatCompactCurrency(result.enterpriseValue)} emphasis />
+            <BridgeRow
+              label="PV of Forecast FCF"
+              value={formatCompactCurrency(result.pvOfForecastFcf)}
+            />
+            <BridgeRow
+              label="+ PV of Terminal Value"
+              value={formatCompactCurrency(result.terminalValue.presentValue)}
+            />
+            <BridgeRow
+              label="= Enterprise Value"
+              value={formatCompactCurrency(result.enterpriseValue)}
+              emphasis
+            />
           </div>
           <div className="mt-2 flex items-center justify-between py-1">
             <span className="text-ink/60 text-xs">+ Cash</span>
             <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">{formatCompactCurrency(marketData.cash)}</span>
+              <span className="text-ink font-mono text-sm tabular-nums">
+                {formatCompactCurrency(marketData.cash)}
+              </span>
               <ProvenanceBadge source="actual" note="Latest balance sheet" />
             </div>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="text-ink/60 text-xs">− Total Debt</span>
             <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">{formatCompactCurrency(marketData.totalDebt)}</span>
+              <span className="text-ink font-mono text-sm tabular-nums">
+                {formatCompactCurrency(marketData.totalDebt)}
+              </span>
               <ProvenanceBadge source="actual" note="Latest balance sheet" />
             </div>
           </div>
           <div className="divide-ink/5 mt-1 divide-y">
-            <BridgeRow label="= Equity Value" value={formatCompactCurrency(result.equityValue)} emphasis />
+            <BridgeRow
+              label="= Equity Value"
+              value={formatCompactCurrency(result.equityValue)}
+              emphasis
+            />
           </div>
           <div className="mt-2 flex items-center justify-between py-1">
             <span className="text-ink/60 text-xs">÷ Diluted Shares Outstanding</span>
             <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">{formatShares(marketData.dilutedSharesOutstanding)}</span>
+              <span className="text-ink font-mono text-sm tabular-nums">
+                {formatShares(marketData.dilutedSharesOutstanding)}
+              </span>
               <ProvenanceBadge source="actual" note="Latest 10-K/10-Q" />
             </div>
           </div>

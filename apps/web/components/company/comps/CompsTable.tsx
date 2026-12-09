@@ -1,8 +1,18 @@
 'use client';
 
 import { safeDivide } from '@/lib/analytics/ratios';
-import type { CompanyMultiples, CompanyValuationMetrics, MultipleKey, MultipleStatistics, SelectedPeer } from '@/lib/comps/types';
-import { formatCompactCurrency, formatMultipleOrNM, formatRatioAsPercent } from '@/lib/utils/format';
+import type {
+  CompanyMultiples,
+  CompanyValuationMetrics,
+  MultipleKey,
+  MultipleStatistics,
+  SelectedPeer,
+} from '@/lib/comps/types';
+import {
+  formatCompactCurrency,
+  formatMultipleOrNM,
+  formatRatioAsPercent,
+} from '@/lib/utils/format';
 import { ProvenanceBadge } from '@/components/company/valuation/ProvenanceBadge';
 
 interface CompsTableProps {
@@ -25,7 +35,9 @@ function ebitdaMargin(metrics: CompanyValuationMetrics): number | null {
 
 function DataCell({ children, muted }: { children: React.ReactNode; muted?: boolean }) {
   return (
-    <td className={`px-3 py-2.5 text-right font-mono text-sm tabular-nums ${muted ? 'text-ink/40' : 'text-ink'}`}>
+    <td
+      className={`px-3 py-2.5 text-right font-mono text-sm tabular-nums ${muted ? 'text-ink/40' : 'text-ink'}`}
+    >
       {children}
     </td>
   );
@@ -54,8 +66,16 @@ function CompanyRow({
       <td className="sticky left-0 z-10 min-w-[180px] bg-inherit px-3 py-2.5">
         <div className={`${isTarget ? 'text-ink font-semibold' : 'text-ink font-medium'}`}>
           {metrics.name}
-          {isTarget && <span className="text-accent ml-1.5 text-[10px] font-semibold uppercase tracking-wide">Target</span>}
-          {excluded && <span className="text-ink/50 ml-1.5 text-[10px] font-semibold uppercase tracking-wide">Excluded</span>}
+          {isTarget && (
+            <span className="text-accent ml-1.5 text-[10px] font-semibold uppercase tracking-wide">
+              Target
+            </span>
+          )}
+          {excluded && (
+            <span className="text-ink/50 ml-1.5 text-[10px] font-semibold uppercase tracking-wide">
+              Excluded
+            </span>
+          )}
         </div>
         <div className="text-ink/40 flex items-center gap-1.5 font-mono text-xs">
           {metrics.ticker}
@@ -79,7 +99,11 @@ function CompanyRow({
               <input type="checkbox" checked={!excluded} onChange={onToggleExclude} />
               Include
             </label>
-            <button type="button" onClick={onRemove} className="text-ink/40 hover:text-red-700 text-xs">
+            <button
+              type="button"
+              onClick={onRemove}
+              className="text-ink/40 text-xs hover:text-red-700"
+            >
               Remove
             </button>
           </div>
@@ -105,11 +129,19 @@ const COLUMN_HEADERS = [
   '',
 ];
 
-export function CompsTable({ target, targetMultiples, peers, statistics, onToggleExclude, onRemove }: CompsTableProps) {
-  const numberFormat = (accessor: (stat: MultipleStatistics) => number | null) => (key: MultipleKey) => {
-    const value = accessor(statistics[key]);
-    return value === null ? '—' : `${value.toFixed(1)}x`;
-  };
+export function CompsTable({
+  target,
+  targetMultiples,
+  peers,
+  statistics,
+  onToggleExclude,
+  onRemove,
+}: CompsTableProps) {
+  const numberFormat =
+    (accessor: (stat: MultipleStatistics) => number | null) => (key: MultipleKey) => {
+      const value = accessor(statistics[key]);
+      return value === null ? '—' : `${value.toFixed(1)}x`;
+    };
   const minFmt = numberFormat((s) => s.adjusted.min);
   const maxFmt = numberFormat((s) => s.adjusted.max);
   const meanFmt = numberFormat((s) => s.adjusted.mean);
@@ -132,7 +164,11 @@ export function CompsTable({ target, targetMultiples, peers, statistics, onToggl
                 <th
                   key={i}
                   className={`text-ink/40 px-3 py-2.5 text-xs font-medium uppercase tracking-wide ${
-                    i === 0 ? 'sticky left-0 z-20 min-w-[180px] bg-paper text-left' : i === COLUMN_HEADERS.length - 1 ? '' : 'text-right'
+                    i === 0
+                      ? 'bg-paper sticky left-0 z-20 min-w-[180px] text-left'
+                      : i === COLUMN_HEADERS.length - 1
+                        ? ''
+                        : 'text-right'
                   }`}
                 >
                   {header}
@@ -145,8 +181,12 @@ export function CompsTable({ target, targetMultiples, peers, statistics, onToggl
 
             {peers.length === 0 && (
               <tr>
-                <td colSpan={COLUMN_HEADERS.length} className="text-ink/50 px-3 py-6 text-center text-sm">
-                  No comparable companies selected yet — accept a suggestion or search for one above.
+                <td
+                  colSpan={COLUMN_HEADERS.length}
+                  className="text-ink/50 px-3 py-6 text-center text-sm"
+                >
+                  No comparable companies selected yet — accept a suggestion or search for one
+                  above.
                 </td>
               </tr>
             )}

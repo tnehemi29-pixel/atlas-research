@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHARS_PER_ITEM, MAX_LIST_ITEMS, truncateDescriptionList, truncateStringList, truncateText } from './reportSectionSelection';
+import {
+  MAX_CHARS_PER_ITEM,
+  MAX_LIST_ITEMS,
+  truncateDescriptionList,
+  truncateStringList,
+  truncateText,
+} from './reportSectionSelection';
 
 describe('truncateText', () => {
   it('leaves short text untouched', () => {
@@ -29,7 +35,9 @@ describe('truncateStringList', () => {
   });
 
   it('uses the documented defaults when not overridden', () => {
-    const items = Array.from({ length: MAX_LIST_ITEMS + 5 }, () => 'x'.repeat(MAX_CHARS_PER_ITEM + 100));
+    const items = Array.from({ length: MAX_LIST_ITEMS + 5 }, () =>
+      'x'.repeat(MAX_CHARS_PER_ITEM + 100),
+    );
     const result = truncateStringList(items);
     expect(result).toHaveLength(MAX_LIST_ITEMS);
     expect(result[0]).toHaveLength(MAX_CHARS_PER_ITEM);

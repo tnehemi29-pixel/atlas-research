@@ -20,7 +20,10 @@ function ScoreBar({ score }: { score: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="bg-ink/10 h-1.5 w-16 overflow-hidden rounded-full">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(100, score)}%` }} />
+        <div
+          className={`h-full rounded-full ${color}`}
+          style={{ width: `${Math.min(100, score)}%` }}
+        />
       </div>
       <span className="text-ink font-mono text-xs tabular-nums">{score.toFixed(1)}</span>
     </div>
@@ -49,7 +52,11 @@ export function PeerCandidatesPanel({
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <PeerSearchInput excludeTickers={selectedTickers} onAdd={onAddManual} isAdding={isAddingManual} />
+          <PeerSearchInput
+            excludeTickers={selectedTickers}
+            onAdd={onAddManual}
+            isAdding={isAddingManual}
+          />
           <button
             type="button"
             onClick={onReset}
@@ -74,12 +81,24 @@ export function PeerCandidatesPanel({
           <table className="w-full min-w-max border-collapse text-sm">
             <thead>
               <tr className="border-ink/10 bg-paper border-b">
-                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Company</th>
-                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Similarity Score</th>
-                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">Industry</th>
-                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Revenue</th>
-                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">Growth</th>
-                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">EBITDA Margin</th>
+                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                  Company
+                </th>
+                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                  Similarity Score
+                </th>
+                <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                  Industry
+                </th>
+                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                  Revenue
+                </th>
+                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                  Growth
+                </th>
+                <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                  EBITDA Margin
+                </th>
                 <th className="px-4 py-2.5" />
               </tr>
             </thead>
@@ -101,7 +120,9 @@ export function PeerCandidatesPanel({
                     {formatRatioAsPercent(candidate.metrics.revenueGrowth)}
                   </td>
                   <td className="text-ink px-4 py-2.5 text-right font-mono tabular-nums">
-                    {formatRatioAsPercent(safeDivide(candidate.metrics.ebitda, candidate.metrics.revenue))}
+                    {formatRatioAsPercent(
+                      safeDivide(candidate.metrics.ebitda, candidate.metrics.revenue),
+                    )}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <button

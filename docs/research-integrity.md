@@ -138,7 +138,7 @@ historical-validation result honestly discloses its own limitations: sample size
 under `MIN_SAMPLE_SIZE_FOR_CONFIDENCE = 5` outcomes as too small to support a confidence claim),
 methodology, and benchmark. The deeper guarantee — that a point-in-time snapshot genuinely cannot see
 data that wasn't filed yet — is proven, not re-implemented: a dedicated regression test imports
-Milestone 12's own `filterPeriodsAsOf` directly and constructs a period filed *after* the snapshot
+Milestone 12's own `filterPeriodsAsOf` directly and constructs a period filed _after_ the snapshot
 date, confirming it is excluded. This directly satisfies the spec's own required test case ("Future
 filing exists → Expected: Historical snapshot cannot access it") without a second point-in-time
 valuation engine anywhere in this milestone.

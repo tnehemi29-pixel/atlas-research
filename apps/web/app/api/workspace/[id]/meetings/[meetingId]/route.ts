@@ -6,7 +6,10 @@ import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 export const dynamic = 'force-dynamic';
 
 /** GET /api/workspace/[id]/meetings/[meetingId] */
-export async function GET(_request: Request, { params }: { params: { id: string; meetingId: string } }) {
+export async function GET(
+  _request: Request,
+  { params }: { params: { id: string; meetingId: string } },
+) {
   let user;
   try {
     user = await requireUser();

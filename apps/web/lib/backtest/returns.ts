@@ -13,7 +13,10 @@ import { defaultRoundTripCostBps } from './backtestConfig';
 /** Asset return minus benchmark return over the same window — the
  * "did this beat the market" figure spec section 5 calls "excess return."
  * Null propagates if either input is unavailable, never a silent 0. */
-export function excessReturn(assetReturnPct: number | null, benchmarkReturnPct: number | null): number | null {
+export function excessReturn(
+  assetReturnPct: number | null,
+  benchmarkReturnPct: number | null,
+): number | null {
   if (assetReturnPct === null || benchmarkReturnPct === null) return null;
   return assetReturnPct - benchmarkReturnPct;
 }
@@ -26,6 +29,9 @@ export function excessReturn(assetReturnPct: number | null, benchmarkReturnPct: 
  * the frictionless figure, matching spec section 17's "do not assume zero
  * friction automatically."
  */
-export function applyTransactionCosts(returnPct: number, costBps: number = defaultRoundTripCostBps()): number {
+export function applyTransactionCosts(
+  returnPct: number,
+  costBps: number = defaultRoundTripCostBps(),
+): number {
   return returnPct - costBps / 10_000;
 }

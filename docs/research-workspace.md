@@ -13,7 +13,7 @@ structured research collaboration, review, accountability, and auditability.
 A **Workspace** is the top-level container — a research team's own environment (e.g. "Atlas Investment
 Research"). A user can belong to more than one workspace, and workspaces never share data with each
 other: every workspace-scoped query is filtered by `workspaceId`, and a resource id that belongs to a
-*different* workspace behaves exactly like an id that doesn't exist at all — it never confirms or
+_different_ workspace behaves exactly like an id that doesn't exist at all — it never confirms or
 denies existence to a caller who isn't a member.
 
 Inside a workspace, a **Research Project** groups the things a team is actually working on: it has a
@@ -41,19 +41,19 @@ Every workspace member holds exactly one role, and the roles form a single order
 than a permission matrix — kept intentionally simple so it stays easy to reason about and easy to
 extend later:
 
-| Role | Can do |
-|---|---|
-| **VIEWER** | Read everything in the workspace; comment on reports, notes, and tasks. |
+| Role        | Can do                                                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **VIEWER**  | Read everything in the workspace; comment on reports, notes, and tasks.                                                                                                                           |
 | **ANALYST** | Everything a Viewer can, plus create/edit projects, tasks, notes, and coverage; review a submitted report (work the checklist, leave section comments) without being able to give final approval. |
-| **ADMIN** | Everything an Analyst can, plus approve a report under review; manage workspace members and their roles. |
-| **OWNER** | Full control, including the workspace itself. |
+| **ADMIN**   | Everything an Analyst can, plus approve a report under review; manage workspace members and their roles.                                                                                          |
+| **OWNER**   | Full control, including the workspace itself.                                                                                                                                                     |
 
 Each role includes everything the role below it can do. The rank lives in one place —
 `lib/workspace/permissions.ts`'s `ROLE_RANK` — and every permission function is `atLeast(role, X)`
 against it, so adding a finer-grained permission later means adding one function, not restructuring a
 matrix.
 
-The one deliberate split worth calling out: **`canReviewReport`** (ANALYST and above) is a *different*
+The one deliberate split worth calling out: **`canReviewReport`** (ANALYST and above) is a _different_
 permission from **`canApproveReport`** (ADMIN and above). A peer analyst can read a colleague's report
 in depth, check off checklist items, and leave section-flagged comments — but cannot give the report
 final approval. This mirrors how a real research desk separates "a peer looked at this" from "this is
@@ -64,7 +64,7 @@ Every workspace-scoped service function funnels through one authorization choke 
 in `lib/services/workspaceService.ts` — rather than each service re-querying membership independently.
 "This workspace doesn't exist" and "you're not a member of this workspace" collapse into the identical
 404 (`WorkspaceNotFoundError`); a 403 (`WorkspaceForbiddenError`) is reserved for the case where the
-caller *is* a member but their role doesn't permit the specific action, since at that point the caller
+caller _is_ a member but their role doesn't permit the specific action, since at that point the caller
 already knows the resource exists. The same "owned or 404" discipline extends to every workspace
 sub-resource (`getOwnedWorkspaceProject`, `getOwnedWorkspaceTask`, `getOwnedWorkspaceNote`,
 `getOwnedWorkspaceReview`, `getOwnedWorkspaceMeeting`) — a resource id from a different workspace 404s,
@@ -102,7 +102,7 @@ A typical piece of research moves through the workspace roughly as follows:
 
 ## 4. Review process
 
-The review workflow is a formal gate, deliberately separate from whether report *generation* succeeded.
+The review workflow is a formal gate, deliberately separate from whether report _generation_ succeeded.
 `ResearchReport.status` (`SUCCESS`/`FAILED`, from Milestone 9) is untouched; a new
 `ResearchReport.reviewStatus` field tracks `DRAFT → IN_REVIEW → APPROVED → ARCHIVED` independently.
 
@@ -119,7 +119,7 @@ The review workflow is a formal gate, deliberately separate from whether report 
 4. Resolving a comment only ever flips its status to `RESOLVED` — comments are never deleted, so the
    full history of what was raised and how it was addressed stays intact for audit.
 5. **Approval** (`approveReview`, ADMIN+ only) is blocked server-side — regardless of what the client UI
-   shows — unless every checklist item is checked *and* there are zero remaining `OPEN` section
+   shows — unless every checklist item is checked _and_ there are zero remaining `OPEN` section
    comments. Approval sets `approvedAt`/`approvedByUserId` on the review and moves the report to
    `APPROVED`.
 
@@ -167,7 +167,7 @@ exactly:
   workspace member and gives every fact a stable, citable id (`task:<id>`, `issue:<id>`, `case:<id>`,
   …).
 - **Investment-case privacy is preserved inside the AI layer, not bolted on after.** The assistant's
-  context includes only the calling user's *own* investment cases plus any case *any* user has already
+  context includes only the calling user's _own_ investment cases plus any case _any_ user has already
   submitted to Investment Committee Review — never another analyst's private, unsubmitted case. This is
   proven directly by a dedicated test, not just implied by the UI.
 - **The model's own claims about its sources are never trusted.** Every `cited_source_ids` value the
@@ -198,5 +198,5 @@ exactly:
   action item) — there is no automatic classification of which action items warrant a task.
 - **Research quality metrics (coverage dashboard, citation coverage) intentionally never compute or
   display anything performance- or return-based.** Per the spec, this workspace layer measures research
-  *activity* (coverage, reports in review, open tasks, citation support) — never an analyst's investment
+  _activity_ (coverage, reports in review, open tasks, citation support) — never an analyst's investment
   track record.

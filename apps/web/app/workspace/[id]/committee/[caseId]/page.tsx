@@ -16,7 +16,11 @@ export const metadata: Metadata = { title: 'Committee Case Review · Atlas Resea
 /** Spec section 20's worked example: Company, Thesis, Valuation, Bull/Base/
  * Bear, Evidence, Risks, Catalysts, Historical Validation, Research
  * Integrity, Open Questions — read-only for workspace peers, plus reactions. */
-export default async function CommitteeCaseDetailPage({ params }: { params: { id: string; caseId: string } }) {
+export default async function CommitteeCaseDetailPage({
+  params,
+}: {
+  params: { id: string; caseId: string };
+}) {
   const user = await getCurrentUser();
   if (!user) redirect('/login');
 
@@ -24,17 +28,24 @@ export default async function CommitteeCaseDetailPage({ params }: { params: { id
   try {
     detail = await getCommitteeReviewDetail(user.id, params.caseId);
   } catch (error) {
-    if (error instanceof WorkspaceNotFoundError || error instanceof InvestmentCaseNotFoundError) notFound();
+    if (error instanceof WorkspaceNotFoundError || error instanceof InvestmentCaseNotFoundError)
+      notFound();
     throw error;
   }
 
-  const reactions = detail.committeeReactions.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+  const reactions = detail.committeeReactions.map((r) => ({
+    ...r,
+    createdAt: r.createdAt.toISOString(),
+  }));
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
       <WorkspaceNav workspaceId={params.id} active="committee" />
       <header className="border-ink/10 border-b pb-6">
-        <Link href={`/company/${detail.company.ticker}`} className="text-accent text-sm font-medium hover:underline">
+        <Link
+          href={`/company/${detail.company.ticker}`}
+          className="text-accent text-sm font-medium hover:underline"
+        >
           {detail.company.ticker} · {detail.company.name}
         </Link>
         <h1 className="text-ink font-serif text-2xl font-semibold">Committee Review</h1>
@@ -66,8 +77,10 @@ export default async function CommitteeCaseDetailPage({ params }: { params: { id
       </section>
 
       <p className="text-ink/40 mt-4 text-xs">
-        For the full thesis (valuation, evidence matrix, historical validation, research integrity), view this case&apos;s owner-side detail page if you have access, or ask them directly — committee
-        review here intentionally shows a read-only summary, not the full editing workspace.
+        For the full thesis (valuation, evidence matrix, historical validation, research integrity),
+        view this case&apos;s owner-side detail page if you have access, or ask them directly —
+        committee review here intentionally shows a read-only summary, not the full editing
+        workspace.
       </p>
 
       <CommitteeReactionForm caseId={params.caseId} initialReactions={reactions} />

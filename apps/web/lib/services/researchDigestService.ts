@@ -1,6 +1,9 @@
 import { db } from '@/lib/db';
 import { requireWorkspaceMember } from '@/lib/services/workspaceService';
-import { buildWorkspaceAssistantContext, collectValidWorkspaceContextIds } from '@/lib/workspace/assistantContext';
+import {
+  buildWorkspaceAssistantContext,
+  collectValidWorkspaceContextIds,
+} from '@/lib/workspace/assistantContext';
 import { answerWorkspaceQuestion } from '@/lib/ai/answerWorkspaceQuestion';
 import { AiNotConfiguredError } from '@/lib/ai/anthropicClient';
 
@@ -46,28 +49,63 @@ export interface ResearchDigestSummary {
 const PERIOD_DAYS: Record<DigestPeriod, number> = { DAILY: 1, WEEKLY: 7 };
 const MAX_HIGHLIGHTS = 8;
 
-export async function computeResearchDigest(userId: string, workspaceId: string, period: DigestPeriod): Promise<Omit<ResearchDigestSummary, 'narrative'>> {
+export async function computeResearchDigest(
+  userId: string,
+  workspaceId: string,
+  period: DigestPeriod,
+): Promise<Omit<ResearchDigestSummary, 'narrative'>> {
   await requireWorkspaceMember(userId, workspaceId);
 
   const periodEnd = new Date();
   const periodStart = new Date(periodEnd.getTime() - PERIOD_DAYS[period] * 24 * 60 * 60 * 1000);
 
-  const coverage = await db.companyCoverage.findMany({ where: { workspaceId }, select: { companyId: true } });
+  const coverage = await db.companyCoverage.findMany({
+    where: { workspaceId },
+    select: { companyId: true },
+  });
   const companyIds = coverage.map((c) => c.companyId);
 
-  const [majorEvents, investmentCasesChanged, secFilingsReviewed, thesisChallenges, researchReportsUpdated] = await Promise.all([
+  const [
+    majorEvents,
+    investmentCasesChanged,
+    secFilingsReviewed,
+    thesisChallenges,
+    researchReportsUpdated,
+  ] = await Promise.all([
     companyIds.length > 0
       ? db.researchEvent.findMany({
-          where: { companyId: { in: companyIds }, eventDate: { gte: periodStart }, materiality: { in: ['HIGH', 'CRITICAL'] } },
+          where: {
+            companyId: { in: companyIds },
+            eventDate: { gte: periodStart },
+            materiality: { in: ['HIGH', 'CRITICAL'] },
+          },
           include: { company: { select: { ticker: true } } },
           orderBy: { eventDate: 'desc' },
           take: MAX_HIGHLIGHTS,
         })
       : [],
-    db.investmentCase.count({ where: { userId, project: { workspaceId }, updatedAt: { gte: periodStart } } }),
-    companyIds.length > 0 ? db.filingAnalysis.count({ where: { filing: { companyId: { in: companyIds } }, generatedAt: { gte: periodStart } } }) : 0,
-    companyIds.length > 0 ? db.assumptionComparison.count({ where: { flagged: true, createdAt: { gte: periodStart }, assumption: { researchReport: { companyId: { in: companyIds } } } } }) : 0,
-    companyIds.length > 0 ? db.researchReport.count({ where: { companyId: { in: companyIds }, createdAt: { gte: periodStart } } }) : 0,
+    db.investmentCase.count({
+      where: { userId, project: { workspaceId }, updatedAt: { gte: periodStart } },
+    }),
+    companyIds.length > 0
+      ? db.filingAnalysis.count({
+          where: { filing: { companyId: { in: companyIds } }, generatedAt: { gte: periodStart } },
+        })
+      : 0,
+    companyIds.length > 0
+      ? db.assumptionComparison.count({
+          where: {
+            flagged: true,
+            createdAt: { gte: periodStart },
+            assumption: { researchReport: { companyId: { in: companyIds } } },
+          },
+        })
+      : 0,
+    companyIds.length > 0
+      ? db.researchReport.count({
+          where: { companyId: { in: companyIds }, createdAt: { gte: periodStart } },
+        })
+      : 0,
   ]);
 
   return {
@@ -79,13 +117,22 @@ export async function computeResearchDigest(userId: string, workspaceId: string,
     secFilingsReviewed,
     thesisChallenges,
     researchReportsUpdated,
-    highlights: majorEvents.map((e) => ({ ticker: e.company.ticker, title: e.title, materiality: e.materiality, eventDate: e.eventDate.toISOString() })),
+    highlights: majorEvents.map((e) => ({
+      ticker: e.company.ticker,
+      title: e.title,
+      materiality: e.materiality,
+      eventDate: e.eventDate.toISOString(),
+    })),
   };
 }
 
 /** Best-effort AI narrative over the same authorized context the workspace
  * assistant uses — never blocks the deterministic digest above. */
-export async function generateResearchDigestNarrative(userId: string, workspaceId: string, digest: Omit<ResearchDigestSummary, 'narrative'>): Promise<string | null> {
+export async function generateResearchDigestNarrative(
+  userId: string,
+  workspaceId: string,
+  digest: Omit<ResearchDigestSummary, 'narrative'>,
+): Promise<string | null> {
   try {
     const context = await buildWorkspaceAssistantContext(userId, workspaceId);
     const validIds = collectValidWorkspaceContextIds(context);
@@ -99,7 +146,11 @@ export async function generateResearchDigestNarrative(userId: string, workspaceI
   }
 }
 
-export async function getResearchDigest(userId: string, workspaceId: string, period: DigestPeriod): Promise<ResearchDigestSummary> {
+export async function getResearchDigest(
+  userId: string,
+  workspaceId: string,
+  period: DigestPeriod,
+): Promise<ResearchDigestSummary> {
   const digest = await computeResearchDigest(userId, workspaceId, period);
   const narrative = await generateResearchDigestNarrative(userId, workspaceId, digest);
   return { ...digest, narrative };

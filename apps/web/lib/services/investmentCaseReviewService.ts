@@ -1,8 +1,20 @@
-import { Prisma, type InvestmentCaseReview, type ReviewOutcome, type ReviewType } from '@prisma/client';
+import {
+  Prisma,
+  type InvestmentCaseReview,
+  type ReviewOutcome,
+  type ReviewType,
+} from '@prisma/client';
 import { db } from '@/lib/db';
-import { getInvestmentCaseDetail, getOwnedInvestmentCase } from '@/lib/services/investmentCaseService';
+import {
+  getInvestmentCaseDetail,
+  getOwnedInvestmentCase,
+} from '@/lib/services/investmentCaseService';
 import { getCompanyTimeline } from '@/lib/services/researchEventFeedService';
-import { getQuickComps, getQuickDcfScenarios, getQuickFundamentals } from '@/lib/valuation/quickValuation';
+import {
+  getQuickComps,
+  getQuickDcfScenarios,
+  getQuickFundamentals,
+} from '@/lib/valuation/quickValuation';
 import { runDcfForecastValidation } from '@/lib/services/backtestService';
 import { getThesisChallenges } from '@/lib/services/investmentCaseChallengeService';
 import type { ReviewSummary } from '@/lib/investmentCase/reviewTypes';
@@ -32,23 +44,45 @@ async function buildReviewSummary(userId: string, caseId: string): Promise<Revie
   const investmentCase = await getInvestmentCaseDetail(userId, caseId);
   const ticker = investmentCase.company.ticker;
 
-  const previousReview = await db.investmentCaseReview.findFirst({ where: { investmentCaseId: caseId }, orderBy: { reviewedAt: 'desc' } });
+  const previousReview = await db.investmentCaseReview.findFirst({
+    where: { investmentCaseId: caseId },
+    orderBy: { reviewedAt: 'desc' },
+  });
   const sinceDate = previousReview?.reviewedAt ?? investmentCase.createdAt;
 
-  const [timeline, challenges, dcfScenarios, comps, forecastValidation, openRisks, catalysts, evidence] = await Promise.all([
+  const [
+    timeline,
+    challenges,
+    dcfScenarios,
+    comps,
+    forecastValidation,
+    openRisks,
+    catalysts,
+    evidence,
+  ] = await Promise.all([
     getCompanyTimeline(ticker),
     getThesisChallenges(userId, caseId),
     getQuickDcfScenarios(ticker).catch(() => null),
     getQuickComps(ticker).catch(() => null),
     runDcfForecastValidation(ticker).catch(() => null),
-    db.investmentCaseRisk.findMany({ where: { investmentCaseId: caseId, createdAt: { gt: sinceDate } } }),
-    db.investmentCaseCatalyst.findMany({ where: { investmentCaseId: caseId, createdAt: { gt: sinceDate } } }),
+    db.investmentCaseRisk.findMany({
+      where: { investmentCaseId: caseId, createdAt: { gt: sinceDate } },
+    }),
+    db.investmentCaseCatalyst.findMany({
+      where: { investmentCaseId: caseId, createdAt: { gt: sinceDate } },
+    }),
     db.investmentCaseEvidence.findMany({ where: { investmentCaseId: caseId } }),
   ]);
 
   const newResearchEvents = timeline
     .filter((e) => new Date(e.eventDate) > sinceDate)
-    .map((e) => ({ id: e.id, type: e.type, title: e.title, materiality: e.materiality, eventDate: e.eventDate }));
+    .map((e) => ({
+      id: e.id,
+      type: e.type,
+      title: e.title,
+      materiality: e.materiality,
+      eventDate: e.eventDate,
+    }));
 
   return {
     sinceDate: previousReview ? previousReview.reviewedAt.toISOString() : null,
@@ -75,12 +109,15 @@ async function buildReviewSummary(userId: string, caseId: string): Promise<Revie
     },
     historicalValidation: {
       available: forecastValidation !== null && forecastValidation.comparisons.length > 0,
-      summary: forecastValidation && forecastValidation.comparisons.length > 0
-        ? `Atlas's own historical DCF forecasts for ${ticker} have been scored against ${forecastValidation.comparisons.length} actual reported fiscal-year outcomes.`
-        : 'No historical forecast-validation data is available yet for this company.',
+      summary:
+        forecastValidation && forecastValidation.comparisons.length > 0
+          ? `Atlas's own historical DCF forecasts for ${ticker} have been scored against ${forecastValidation.comparisons.length} actual reported fiscal-year outcomes.`
+          : 'No historical forecast-validation data is available yet for this company.',
       sampleSize: forecastValidation?.comparisons.length ?? null,
       methodology: forecastValidation?.methodology ?? [],
-      limitations: ['Historical forecast accuracy and valuation relationships are not a guarantee of future performance — see /research-backtest/methodology.'],
+      limitations: [
+        'Historical forecast accuracy and valuation relationships are not a guarantee of future performance — see /research-backtest/methodology.',
+      ],
     },
     evidenceMatrix: {
       supportsCount: evidence.filter((e) => e.direction === 'SUPPORTS').length,
@@ -90,23 +127,40 @@ async function buildReviewSummary(userId: string, caseId: string): Promise<Revie
   };
 }
 
-export async function startReview(userId: string, caseId: string, type: ReviewType): Promise<InvestmentCaseReview> {
+export async function startReview(
+  userId: string,
+  caseId: string,
+  type: ReviewType,
+): Promise<InvestmentCaseReview> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
   const summary = await buildReviewSummary(userId, caseId);
 
   return db.investmentCaseReview.create({
-    data: { investmentCaseId: investmentCase.id, type, summary: summary as unknown as Prisma.InputJsonValue },
+    data: {
+      investmentCaseId: investmentCase.id,
+      type,
+      summary: summary as unknown as Prisma.InputJsonValue,
+    },
   });
 }
 
 export async function listReviews(userId: string, caseId: string): Promise<InvestmentCaseReview[]> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  return db.investmentCaseReview.findMany({ where: { investmentCaseId: investmentCase.id }, orderBy: { reviewedAt: 'desc' } });
+  return db.investmentCaseReview.findMany({
+    where: { investmentCaseId: investmentCase.id },
+    orderBy: { reviewedAt: 'desc' },
+  });
 }
 
-export async function getReview(userId: string, caseId: string, reviewId: string): Promise<InvestmentCaseReview> {
+export async function getReview(
+  userId: string,
+  caseId: string,
+  reviewId: string,
+): Promise<InvestmentCaseReview> {
   const investmentCase = await getOwnedInvestmentCase(userId, caseId);
-  const review = await db.investmentCaseReview.findFirst({ where: { id: reviewId, investmentCaseId: investmentCase.id } });
+  const review = await db.investmentCaseReview.findFirst({
+    where: { id: reviewId, investmentCaseId: investmentCase.id },
+  });
   if (!review) throw new InvestmentCaseReviewNotFoundError();
   return review;
 }
@@ -116,7 +170,16 @@ export async function getReview(userId: string, caseId: string, reviewId: string
  * InvestmentCase.status by itself; the API layer surfaces the outcome and
  * leaves the actual status transition to the same explicit
  * `updateInvestmentCase` call every other status change goes through. */
-export async function confirmReview(userId: string, caseId: string, reviewId: string, outcome: ReviewOutcome, notes?: string | null): Promise<InvestmentCaseReview> {
+export async function confirmReview(
+  userId: string,
+  caseId: string,
+  reviewId: string,
+  outcome: ReviewOutcome,
+  notes?: string | null,
+): Promise<InvestmentCaseReview> {
   await getReview(userId, caseId, reviewId);
-  return db.investmentCaseReview.update({ where: { id: reviewId }, data: { outcome, notes: notes ?? null } });
+  return db.investmentCaseReview.update({
+    where: { id: reviewId },
+    data: { outcome, notes: notes ?? null },
+  });
 }

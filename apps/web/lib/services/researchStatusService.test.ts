@@ -32,9 +32,19 @@ describe('getResearchStatus', () => {
       status: 'SUCCESS',
       createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
     } as never);
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date('2026-07-30') } as never]);
-    vi.mocked(listEarningsCalls).mockResolvedValue([{ id: 'c1', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-07-01') } as never]);
-    vi.mocked(getFinancials).mockResolvedValue({ ticker: 'ACME', periodType: 'annual', periods: [], stale: false, dataAsOf: '2026-08-01' });
+    vi.mocked(listFilings).mockResolvedValue([
+      { id: 'f1', formType: '10-Q', filingDate: new Date('2026-07-30') } as never,
+    ]);
+    vi.mocked(listEarningsCalls).mockResolvedValue([
+      { id: 'c1', fiscalYear: 2026, fiscalQuarter: 2, callDate: new Date('2026-07-01') } as never,
+    ]);
+    vi.mocked(getFinancials).mockResolvedValue({
+      ticker: 'ACME',
+      periodType: 'annual',
+      periods: [],
+      stale: false,
+      dataAsOf: '2026-08-01',
+    });
 
     const status = await getResearchStatus('ACME', 45);
 
@@ -54,7 +64,13 @@ describe('getResearchStatus', () => {
     } as never);
     vi.mocked(listFilings).mockResolvedValue([]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
-    vi.mocked(getFinancials).mockResolvedValue({ ticker: 'ACME', periodType: 'annual', periods: [], stale: false, dataAsOf: null });
+    vi.mocked(getFinancials).mockResolvedValue({
+      ticker: 'ACME',
+      periodType: 'annual',
+      periods: [],
+      stale: false,
+      dataAsOf: null,
+    });
 
     const status = await getResearchStatus('ACME', 45);
     expect(status.isStale).toBe(true);
@@ -65,7 +81,13 @@ describe('getResearchStatus', () => {
     vi.mocked(getLatestReport).mockResolvedValue(null);
     vi.mocked(listFilings).mockResolvedValue([]);
     vi.mocked(listEarningsCalls).mockResolvedValue([]);
-    vi.mocked(getFinancials).mockResolvedValue({ ticker: 'ACME', periodType: 'annual', periods: [], stale: false, dataAsOf: null });
+    vi.mocked(getFinancials).mockResolvedValue({
+      ticker: 'ACME',
+      periodType: 'annual',
+      periods: [],
+      stale: false,
+      dataAsOf: null,
+    });
 
     const status = await getResearchStatus('ACME');
     expect(status.latestReport).toBeNull();

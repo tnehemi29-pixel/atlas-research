@@ -26,7 +26,11 @@ export interface MonotonicityViolation {
 // "violation" — only a real, directionally-wrong move does.
 const FLAT_TOLERANCE_PERCENT = 0.001;
 
-function isViolation(direction: MonotonicityDirection, fromPrice: number, toPrice: number): boolean {
+function isViolation(
+  direction: MonotonicityDirection,
+  fromPrice: number,
+  toPrice: number,
+): boolean {
   const tolerance = Math.abs(fromPrice) * FLAT_TOLERANCE_PERCENT;
   if (direction === 'decreasing') return toPrice > fromPrice + tolerance;
   return toPrice < fromPrice - tolerance;
@@ -36,7 +40,11 @@ function isViolation(direction: MonotonicityDirection, fromPrice: number, toPric
  * adjacent-cell step that moves the wrong direction. `axis: 'row'` walks
  * down increasing row values for each column; `axis: 'column'` walks across
  * increasing column values for each row. */
-export function checkAxisMonotonicity(grid: SensitivityGrid, axis: 'row' | 'column', direction: MonotonicityDirection): MonotonicityViolation[] {
+export function checkAxisMonotonicity(
+  grid: SensitivityGrid,
+  axis: 'row' | 'column',
+  direction: MonotonicityDirection,
+): MonotonicityViolation[] {
   const violations: MonotonicityViolation[] = [];
 
   if (axis === 'row') {
@@ -46,7 +54,14 @@ export function checkAxisMonotonicity(grid: SensitivityGrid, axis: 'row' | 'colu
         const b = grid.cells[row + 1]?.[col];
         if (!a || !b || a.impliedSharePrice === null || b.impliedSharePrice === null) continue;
         if (isViolation(direction, a.impliedSharePrice, b.impliedSharePrice)) {
-          violations.push({ fixedAxis: 'column', fixedValue: grid.columnValues[col]!, fromValue: a.rowValue, toValue: b.rowValue, fromPrice: a.impliedSharePrice, toPrice: b.impliedSharePrice });
+          violations.push({
+            fixedAxis: 'column',
+            fixedValue: grid.columnValues[col]!,
+            fromValue: a.rowValue,
+            toValue: b.rowValue,
+            fromPrice: a.impliedSharePrice,
+            toPrice: b.impliedSharePrice,
+          });
         }
       }
     }
@@ -57,7 +72,14 @@ export function checkAxisMonotonicity(grid: SensitivityGrid, axis: 'row' | 'colu
         const b = grid.cells[row]?.[col + 1];
         if (!a || !b || a.impliedSharePrice === null || b.impliedSharePrice === null) continue;
         if (isViolation(direction, a.impliedSharePrice, b.impliedSharePrice)) {
-          violations.push({ fixedAxis: 'row', fixedValue: grid.rowValues[row]!, fromValue: a.columnValue, toValue: b.columnValue, fromPrice: a.impliedSharePrice, toPrice: b.impliedSharePrice });
+          violations.push({
+            fixedAxis: 'row',
+            fixedValue: grid.rowValues[row]!,
+            fromValue: a.columnValue,
+            toValue: b.columnValue,
+            fromPrice: a.impliedSharePrice,
+            toPrice: b.impliedSharePrice,
+          });
         }
       }
     }
@@ -78,7 +100,10 @@ export interface DcfSensitivityAuditResult {
  * shaped input under test — terminal growth, revenue growth, or margin
  * (expected to raise value as it rises) — since a caller may build the grid
  * with either axis on rows or columns. */
-export function auditDcfSensitivity(grid: SensitivityGrid, config: { waccAxis: 'row' | 'column'; growthAxis: 'row' | 'column' }): DcfSensitivityAuditResult {
+export function auditDcfSensitivity(
+  grid: SensitivityGrid,
+  config: { waccAxis: 'row' | 'column'; growthAxis: 'row' | 'column' },
+): DcfSensitivityAuditResult {
   const waccViolations = checkAxisMonotonicity(grid, config.waccAxis, 'decreasing');
   const growthViolations = checkAxisMonotonicity(grid, config.growthAxis, 'increasing');
   const passed = waccViolations.length === 0 && growthViolations.length === 0;

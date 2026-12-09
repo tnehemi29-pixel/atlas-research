@@ -29,7 +29,10 @@ const CONTEXT_RADIUS = 120;
 const MAX_RESULTS_PER_SECTION = 5;
 const MAX_TOTAL_RESULTS = 50;
 
-export function searchSections(sections: SearchableSection[], rawQuery: string): FilingSearchResult[] {
+export function searchSections(
+  sections: SearchableSection[],
+  rawQuery: string,
+): FilingSearchResult[] {
   const query = rawQuery.trim();
   if (query.length === 0) return [];
 
@@ -51,7 +54,10 @@ export function searchSections(sections: SearchableSection[], rawQuery: string):
         anchor: section.anchor,
         before: section.content.slice(Math.max(0, matchIndex - CONTEXT_RADIUS), matchIndex),
         match: section.content.slice(matchIndex, matchIndex + query.length),
-        after: section.content.slice(matchIndex + query.length, matchIndex + query.length + CONTEXT_RADIUS),
+        after: section.content.slice(
+          matchIndex + query.length,
+          matchIndex + query.length + CONTEXT_RADIUS,
+        ),
       });
 
       searchFrom = matchIndex + query.length;

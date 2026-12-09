@@ -32,7 +32,10 @@ export function CompanyOverviewSection({
           <Fact label="Price" value={formatPrice(overview.price)} />
           <Fact label="Market Cap" value={formatCompactCurrency(overview.marketCap)} />
           <Fact label="Enterprise Value" value={formatCompactCurrency(overview.enterpriseValue)} />
-          <Fact label="52-Week Range" value={`${formatPrice(overview.yearLow)} – ${formatPrice(overview.yearHigh)}`} />
+          <Fact
+            label="52-Week Range"
+            value={`${formatPrice(overview.yearLow)} – ${formatPrice(overview.yearHigh)}`}
+          />
         </dl>
       }
     />

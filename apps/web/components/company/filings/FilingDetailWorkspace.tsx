@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { FilingAnalysisResponse, FilingComparisonResponse, FilingDetailResponse, FilingSectionResponse } from '@/lib/api/filings';
+import type {
+  FilingAnalysisResponse,
+  FilingComparisonResponse,
+  FilingDetailResponse,
+  FilingSectionResponse,
+} from '@/lib/api/filings';
 import { generateFilingAnalysis } from '@/lib/api/filings';
 import { CompanyNav } from '@/components/company/CompanyNav';
 import { formatDate } from '@/lib/utils/format';
@@ -56,7 +61,8 @@ export function FilingDetailWorkspace({
   // A FAILED row cached from before AI was disabled is treated as if
   // nothing had been generated — a visitor never sees an API-key failure
   // message. A SUCCESS row is always shown regardless of current configuration.
-  const displayAnalysis = analysis && (aiConfigured || analysis.status === 'SUCCESS') ? analysis : null;
+  const displayAnalysis =
+    analysis && (aiConfigured || analysis.status === 'SUCCESS') ? analysis : null;
 
   async function handleGenerateAnalysis(regenerate: boolean) {
     setIsGenerating(true);
@@ -102,7 +108,9 @@ export function FilingDetailWorkspace({
             View Original SEC Filing ↗
           </a>
           {filing.processingStatus === 'FAILED' && (
-            <span className="text-xs text-red-700">Processing failed: {filing.processingError}</span>
+            <span className="text-xs text-red-700">
+              Processing failed: {filing.processingError}
+            </span>
           )}
         </div>
       </header>
@@ -136,19 +144,20 @@ export function FilingDetailWorkspace({
         {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
         {!aiConfigured && !displayAnalysis && (
           <p className="text-ink/50 mt-2 text-sm">
-            AI-generated analysis isn&apos;t enabled in this environment. The extracted source sections below are
-            still fully available.
+            AI-generated analysis isn&apos;t enabled in this environment. The extracted source
+            sections below are still fully available.
           </p>
         )}
         {aiConfigured && !displayAnalysis && filing.processingStatus !== 'COMPLETE' && (
           <p className="text-ink/50 mt-2 text-sm">
-            This filing hasn&apos;t been processed into sections yet — analysis isn&apos;t available until it has.
+            This filing hasn&apos;t been processed into sections yet — analysis isn&apos;t available
+            until it has.
           </p>
         )}
         {aiConfigured && !displayAnalysis && filing.processingStatus === 'COMPLETE' && (
           <p className="text-ink/50 mt-2 text-sm">
-            No analysis has been generated yet. Generating one calls Atlas&apos;s AI provider once and caches the
-            result — it won&apos;t be regenerated automatically on future visits.
+            No analysis has been generated yet. Generating one calls Atlas&apos;s AI provider once
+            and caches the result — it won&apos;t be regenerated automatically on future visits.
           </p>
         )}
         {displayAnalysis && <AnalysisPanel analysis={displayAnalysis} sections={sections} />}
@@ -157,8 +166,8 @@ export function FilingDetailWorkspace({
       <section className="mt-8">
         <h2 className="text-ink font-serif text-lg font-semibold">Source Document</h2>
         <p className="text-ink/50 mt-1 text-xs">
-          Extracted, cleaned sections from the filing above — click &ldquo;View Source&rdquo; on any analysis item to
-          jump directly to the section it was drawn from.
+          Extracted, cleaned sections from the filing above — click &ldquo;View Source&rdquo; on any
+          analysis item to jump directly to the section it was drawn from.
         </p>
         <div className="mt-3">
           <SourceSectionsViewer sections={sections} highlightQuery={searchQuery} />

@@ -29,13 +29,17 @@ export function computeImpliedSharePrice(
   equityValue: number | null,
   dilutedSharesOutstanding: number | null,
 ): number | null {
-  if (equityValue === null || dilutedSharesOutstanding === null || dilutedSharesOutstanding <= 0) return null;
+  if (equityValue === null || dilutedSharesOutstanding === null || dilutedSharesOutstanding <= 0)
+    return null;
   return equityValue / dilutedSharesOutstanding;
 }
 
 /** (Implied Price / Current Price) - 1 — a model output, not a guaranteed
  * return; the UI is responsible for labeling it as such. */
-export function computeUpsideDownside(impliedPrice: number | null, currentPrice: number | null): number | null {
+export function computeUpsideDownside(
+  impliedPrice: number | null,
+  currentPrice: number | null,
+): number | null {
   if (impliedPrice === null || currentPrice === null || currentPrice === 0) return null;
   return impliedPrice / currentPrice - 1;
 }

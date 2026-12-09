@@ -68,7 +68,12 @@ export function addMonths(dateStr: string, months: number): string {
   return formatDateOnly(d);
 }
 
-async function fetchAndStore(companyId: string, ticker: string, from: string, to: string): Promise<void> {
+async function fetchAndStore(
+  companyId: string,
+  ticker: string,
+  from: string,
+  to: string,
+): Promise<void> {
   if (from > to) return;
   let bars;
   try {
@@ -107,8 +112,17 @@ async function fetchAndStore(companyId: string, ticker: string, from: string, to
  * coverage-tracking table, which would be new complexity for a
  * correctness-neutral efficiency edge case.
  */
-async function ensureCachedRange(companyId: string, ticker: string, from: string, to: string): Promise<void> {
-  const existing = await db.historicalPriceBar.aggregate({ where: { companyId }, _min: { date: true }, _max: { date: true } });
+async function ensureCachedRange(
+  companyId: string,
+  ticker: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  const existing = await db.historicalPriceBar.aggregate({
+    where: { companyId },
+    _min: { date: true },
+    _max: { date: true },
+  });
 
   if (!existing._min.date || !existing._max.date) {
     await fetchAndStore(companyId, ticker, from, to);
@@ -126,14 +140,34 @@ async function ensureCachedRange(companyId: string, ticker: string, from: string
   }
 }
 
-function toRow(bar: { date: Date; close: number; adjClose: number | null; open: number | null; high: number | null; low: number | null; volume: number | null }): PriceBarRow {
-  return { date: formatDateOnly(bar.date), close: bar.close, adjClose: bar.adjClose, open: bar.open, high: bar.high, low: bar.low, volume: bar.volume };
+function toRow(bar: {
+  date: Date;
+  close: number;
+  adjClose: number | null;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  volume: number | null;
+}): PriceBarRow {
+  return {
+    date: formatDateOnly(bar.date),
+    close: bar.close,
+    adjClose: bar.adjClose,
+    open: bar.open,
+    high: bar.high,
+    low: bar.low,
+    volume: bar.volume,
+  };
 }
 
 /** Every daily bar cached for [from, to] (inclusive, `YYYY-MM-DD`),
  * backfilling from the provider first if the cache doesn't yet cover the
  * requested span. */
-export async function getHistoricalPrices(rawTicker: string, from: string, to: string): Promise<PriceBarRow[]> {
+export async function getHistoricalPrices(
+  rawTicker: string,
+  from: string,
+  to: string,
+): Promise<PriceBarRow[]> {
   const company = await ensureCompanyByTicker(rawTicker);
   await ensureCachedRange(company.id, company.ticker, from, to);
 
@@ -150,7 +184,10 @@ export async function getHistoricalPrices(rawTicker: string, from: string, to: s
  * Looks back up to 10 calendar days to cross a holiday cluster; returns
  * null only when genuinely nothing is available (never a fabricated
  * price). */
-export async function getPriceAsOf(rawTicker: string, asOfDate: string): Promise<{ date: string; close: number } | null> {
+export async function getPriceAsOf(
+  rawTicker: string,
+  asOfDate: string,
+): Promise<{ date: string; close: number } | null> {
   const company = await ensureCompanyByTicker(rawTicker);
   const lookbackFrom = addDays(asOfDate, -10);
   await ensureCachedRange(company.id, company.ticker, lookbackFrom, asOfDate);
@@ -176,7 +213,11 @@ export interface ForwardReturn {
  * horizon hasn't actually elapsed yet in the available price history (the
  * nearest bar on/before the target date is the same bar as the starting
  * point, meaning no new trading data exists past `fromDate`). */
-export async function getForwardReturn(rawTicker: string, fromDate: string, horizonMonths: number): Promise<ForwardReturn | null> {
+export async function getForwardReturn(
+  rawTicker: string,
+  fromDate: string,
+  horizonMonths: number,
+): Promise<ForwardReturn | null> {
   const fromBar = await getPriceAsOf(rawTicker, fromDate);
   if (!fromBar) return null;
 
@@ -187,5 +228,11 @@ export async function getForwardReturn(rawTicker: string, fromDate: string, hori
   const returnPct = growthRate(toBar.close, fromBar.close);
   if (returnPct === null) return null;
 
-  return { fromDate: fromBar.date, fromPrice: fromBar.close, toDate: toBar.date, toPrice: toBar.close, returnPct };
+  return {
+    fromDate: fromBar.date,
+    fromPrice: fromBar.close,
+    toDate: toBar.date,
+    toPrice: toBar.close,
+    returnPct,
+  };
 }

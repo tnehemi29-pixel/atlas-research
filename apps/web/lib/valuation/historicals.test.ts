@@ -52,7 +52,10 @@ describe('computeNwc', () => {
   });
 });
 
-function period(fiscalYear: number, overrides: Partial<FinancialPeriodData> = {}): FinancialPeriodData {
+function period(
+  fiscalYear: number,
+  overrides: Partial<FinancialPeriodData> = {},
+): FinancialPeriodData {
   return {
     fiscalYear,
     fiscalPeriod: 'FY',
@@ -71,13 +74,37 @@ function period(fiscalYear: number, overrides: Partial<FinancialPeriodData> = {}
 describe('deriveHistoricalYears', () => {
   const periods: FinancialPeriodData[] = [
     period(2022, {
-      incomeStatement: { ...EMPTY_INCOME_STATEMENT, revenue: 1000, operatingIncome: 200, incomeTax: 42, pretaxIncome: 200 },
-      balanceSheet: { ...EMPTY_BALANCE_SHEET, totalCurrentAssets: 500, cashAndEquivalents: 100, totalCurrentLiabilities: 300, shortTermDebt: 50 },
+      incomeStatement: {
+        ...EMPTY_INCOME_STATEMENT,
+        revenue: 1000,
+        operatingIncome: 200,
+        incomeTax: 42,
+        pretaxIncome: 200,
+      },
+      balanceSheet: {
+        ...EMPTY_BALANCE_SHEET,
+        totalCurrentAssets: 500,
+        cashAndEquivalents: 100,
+        totalCurrentLiabilities: 300,
+        shortTermDebt: 50,
+      },
       cashFlow: { ...EMPTY_CASH_FLOW, depreciationAmortization: 40, capex: 60 },
     }),
     period(2023, {
-      incomeStatement: { ...EMPTY_INCOME_STATEMENT, revenue: 1100, operatingIncome: 231, incomeTax: 48.51, pretaxIncome: 231 },
-      balanceSheet: { ...EMPTY_BALANCE_SHEET, totalCurrentAssets: 560, cashAndEquivalents: 120, totalCurrentLiabilities: 330, shortTermDebt: 55 },
+      incomeStatement: {
+        ...EMPTY_INCOME_STATEMENT,
+        revenue: 1100,
+        operatingIncome: 231,
+        incomeTax: 48.51,
+        pretaxIncome: 231,
+      },
+      balanceSheet: {
+        ...EMPTY_BALANCE_SHEET,
+        totalCurrentAssets: 560,
+        cashAndEquivalents: 120,
+        totalCurrentLiabilities: 330,
+        shortTermDebt: 55,
+      },
       cashFlow: { ...EMPTY_CASH_FLOW, depreciationAmortization: 44, capex: 66 },
     }),
   ];

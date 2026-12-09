@@ -29,22 +29,26 @@ export const INVESTMENT_THESIS_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   properties: {
     answer: {
       type: 'string',
-      description: 'The answer to the user\'s question, grounded only in the provided case context. Never invent a fact, figure, or source. Never a buy/sell recommendation or personalized financial advice.',
+      description:
+        "The answer to the user's question, grounded only in the provided case context. Never invent a fact, figure, or source. Never a buy/sell recommendation or personalized financial advice.",
     },
     cited_evidence_ids: {
       type: 'array',
       items: { type: 'string' },
-      description: 'The exact evidence "id" values (from the context\'s Evidence section) that support this answer. Only ids that literally appear in the context — never invent one.',
+      description:
+        'The exact evidence "id" values (from the context\'s Evidence section) that support this answer. Only ids that literally appear in the context — never invent one.',
     },
     cited_research_event_ids: {
       type: 'array',
       items: { type: 'string' },
-      description: 'The exact research-event "id" values (from the context\'s Recent Research Events section) that support this answer. Only ids that literally appear in the context — never invent one.',
+      description:
+        'The exact research-event "id" values (from the context\'s Recent Research Events section) that support this answer. Only ids that literally appear in the context — never invent one.',
     },
     caveats: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Anything relevant that could not be determined from the given context, or an important limitation of the answer.',
+      description:
+        'Anything relevant that could not be determined from the given context, or an important limitation of the answer.',
     },
   },
   required: ['answer', 'cited_evidence_ids', 'cited_research_event_ids', 'caveats'],

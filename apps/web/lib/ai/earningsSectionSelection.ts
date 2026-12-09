@@ -52,12 +52,16 @@ function selectWithBudget<T extends TranscriptSegmentInput>(
   return selected;
 }
 
-export function selectSegmentsForAnalysis(segments: TranscriptSegmentInput[]): SelectedTranscriptSegment[] {
+export function selectSegmentsForAnalysis(
+  segments: TranscriptSegmentInput[],
+): SelectedTranscriptSegment[] {
   const relevant = segments.filter((s) => ANALYTICAL_SECTIONS.has(s.section));
   return selectWithBudget(relevant, MAX_CHARS_PER_SEGMENT, MAX_TOTAL_CHARS_ANALYSIS);
 }
 
-export function selectSegmentsForComparison(segments: TranscriptSegmentInput[]): SelectedTranscriptSegment[] {
+export function selectSegmentsForComparison(
+  segments: TranscriptSegmentInput[],
+): SelectedTranscriptSegment[] {
   const relevant = segments.filter((s) => ANALYTICAL_SECTIONS.has(s.section));
   return selectWithBudget(relevant, MAX_CHARS_PER_SEGMENT, MAX_TOTAL_CHARS_COMPARISON);
 }

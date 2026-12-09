@@ -4,7 +4,13 @@ import { computeFinancialChanges } from './financialChanges';
 describe('computeFinancialChanges — hand-verified case', () => {
   // current: revenue 1100, opInc 220 (20% margin), netIncome 150, cash 500, debt 300
   // prior:   revenue 1000, opInc 150 (15% margin), netIncome 100, cash 400, debt 350
-  const current = { revenue: 1100, operatingIncome: 220, netIncome: 150, cash: 500, totalDebt: 300 };
+  const current = {
+    revenue: 1100,
+    operatingIncome: 220,
+    netIncome: 150,
+    cash: 500,
+    totalDebt: 300,
+  };
   const prior = { revenue: 1000, operatingIncome: 150, netIncome: 100, cash: 400, totalDebt: 350 };
 
   const changes = computeFinancialChanges(current, prior);

@@ -84,7 +84,11 @@ export async function createWatchlist(userId: string, name: string): Promise<Wat
   }
 }
 
-export async function renameWatchlist(userId: string, watchlistId: string, name: string): Promise<Watchlist> {
+export async function renameWatchlist(
+  userId: string,
+  watchlistId: string,
+  name: string,
+): Promise<Watchlist> {
   await getOwnedWatchlist(userId, watchlistId);
 
   const trimmed = name.trim();
@@ -130,7 +134,10 @@ export interface WatchlistDetail {
  * reuses the same TTL-cached Company row/financial statements every other
  * page already shares, so two different users watching the same ticker
  * never doubles the underlying FMP/SEC requests. */
-export async function getWatchlistDetail(userId: string, watchlistId: string): Promise<WatchlistDetail> {
+export async function getWatchlistDetail(
+  userId: string,
+  watchlistId: string,
+): Promise<WatchlistDetail> {
   const watchlist = await getOwnedWatchlist(userId, watchlistId);
 
   const entries = await db.watchlistCompany.findMany({
@@ -167,16 +174,25 @@ export async function getWatchlistDetail(userId: string, watchlistId: string): P
   return { watchlist, rows };
 }
 
-export async function addCompanyToWatchlist(userId: string, watchlistId: string, rawTicker: string) {
+export async function addCompanyToWatchlist(
+  userId: string,
+  watchlistId: string,
+  rawTicker: string,
+) {
   await getOwnedWatchlist(userId, watchlistId);
   const ticker = rawTicker.trim().toUpperCase();
   const company = await ensureCompanyByTicker(ticker);
 
-  const maxOrder = await db.watchlistCompany.aggregate({ where: { watchlistId }, _max: { orderIndex: true } });
+  const maxOrder = await db.watchlistCompany.aggregate({
+    where: { watchlistId },
+    _max: { orderIndex: true },
+  });
   const orderIndex = (maxOrder._max.orderIndex ?? -1) + 1;
 
   try {
-    return await db.watchlistCompany.create({ data: { watchlistId, companyId: company.id, orderIndex } });
+    return await db.watchlistCompany.create({
+      data: { watchlistId, companyId: company.id, orderIndex },
+    });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       throw new DuplicateWatchlistCompanyError(`${ticker} is already on this watchlist.`);
@@ -185,15 +201,23 @@ export async function addCompanyToWatchlist(userId: string, watchlistId: string,
   }
 }
 
-export async function removeCompanyFromWatchlist(userId: string, watchlistId: string, rawTicker: string): Promise<void> {
+export async function removeCompanyFromWatchlist(
+  userId: string,
+  watchlistId: string,
+  rawTicker: string,
+): Promise<void> {
   await getOwnedWatchlist(userId, watchlistId);
   const ticker = rawTicker.trim().toUpperCase();
 
   const company = await db.company.findUnique({ where: { ticker } });
-  if (!company) throw new CompanyNotFoundInWatchlistError(`No company found for ticker "${ticker}".`);
+  if (!company)
+    throw new CompanyNotFoundInWatchlistError(`No company found for ticker "${ticker}".`);
 
-  const result = await db.watchlistCompany.deleteMany({ where: { watchlistId, companyId: company.id } });
-  if (result.count === 0) throw new CompanyNotFoundInWatchlistError(`${ticker} is not on this watchlist.`);
+  const result = await db.watchlistCompany.deleteMany({
+    where: { watchlistId, companyId: company.id },
+  });
+  if (result.count === 0)
+    throw new CompanyNotFoundInWatchlistError(`${ticker} is not on this watchlist.`);
 }
 
 /** Reassigns `orderIndex` for the given companies (identified by ticker), in
@@ -201,7 +225,11 @@ export async function removeCompanyFromWatchlist(userId: string, watchlistId: st
  * ownership-checked) AND `companyId` together, so a ticker that isn't
  * actually on this watchlist simply matches zero rows rather than being
  * able to affect another watchlist's ordering. */
-export async function reorderWatchlistCompanies(userId: string, watchlistId: string, orderedTickers: string[]): Promise<void> {
+export async function reorderWatchlistCompanies(
+  userId: string,
+  watchlistId: string,
+  orderedTickers: string[],
+): Promise<void> {
   await getOwnedWatchlist(userId, watchlistId);
 
   const tickers = orderedTickers.map((t) => t.trim().toUpperCase());
@@ -213,7 +241,10 @@ export async function reorderWatchlistCompanies(userId: string, watchlistId: str
       .map((ticker, index) => ({ companyId: idByTicker.get(ticker), index }))
       .filter((entry): entry is { companyId: string; index: number } => Boolean(entry.companyId))
       .map(({ companyId, index }) =>
-        db.watchlistCompany.updateMany({ where: { watchlistId, companyId }, data: { orderIndex: index } }),
+        db.watchlistCompany.updateMany({
+          where: { watchlistId, companyId },
+          data: { orderIndex: index },
+        }),
       ),
   );
 }

@@ -3,7 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CompanySearch } from '@/components/company-search/CompanySearch';
-import { addHolding, editHolding, removeHolding, type PortfolioHoldingRow } from '@/lib/api/portfolio';
+import {
+  addHolding,
+  editHolding,
+  removeHolding,
+  type PortfolioHoldingRow,
+} from '@/lib/api/portfolio';
 import { ApiError } from '@/lib/api/companies';
 import { formatCompactCurrency, formatPrice, formatRatioAsPercent } from '@/lib/utils/format';
 
@@ -47,7 +52,9 @@ function AddHoldingForm({ onAdded }: { onAdded: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="border-ink/10 bg-paper mb-6 rounded-xl border p-4">
-      <p className="text-ink/40 mb-2 text-[10px] font-medium uppercase tracking-wide">Add Holding</p>
+      <p className="text-ink/40 mb-2 text-[10px] font-medium uppercase tracking-wide">
+        Add Holding
+      </p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="w-56">
           <label className="text-ink/50 text-xs">Company</label>
@@ -56,23 +63,53 @@ function AddHoldingForm({ onAdded }: { onAdded: () => void }) {
         </div>
         <div className="w-28">
           <label className="text-ink/50 text-xs">Shares</label>
-          <input type="number" step="any" min="0" required value={shares} onChange={(e) => setShares(e.target.value)} className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm" />
+          <input
+            type="number"
+            step="any"
+            min="0"
+            required
+            value={shares}
+            onChange={(e) => setShares(e.target.value)}
+            className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm"
+          />
         </div>
         <div className="w-32">
           <label className="text-ink/50 text-xs">Avg. Cost</label>
-          <input type="number" step="any" min="0" required value={averageCost} onChange={(e) => setAverageCost(e.target.value)} className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm" />
+          <input
+            type="number"
+            step="any"
+            min="0"
+            required
+            value={averageCost}
+            onChange={(e) => setAverageCost(e.target.value)}
+            className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm"
+          />
         </div>
         <div className="w-36">
           <label className="text-ink/50 text-xs">Purchase Date</label>
-          <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm" />
+          <input
+            type="date"
+            value={purchaseDate}
+            onChange={(e) => setPurchaseDate(e.target.value)}
+            className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm"
+          />
         </div>
         <div className="min-w-[10rem] flex-1">
           <label className="text-ink/50 text-xs">
             Notes <span className="text-ink/30">(optional)</span>
           </label>
-          <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm" />
+          <input
+            type="text"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="border-ink/15 bg-paper text-ink mt-0.5 w-full rounded-lg border px-2 py-1.5 text-sm"
+          />
         </div>
-        <button type="submit" disabled={submitting} className="bg-accent shrink-0 rounded-lg px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="bg-accent shrink-0 rounded-lg px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+        >
           {submitting ? 'Adding…' : 'Add'}
         </button>
       </div>
@@ -81,7 +118,15 @@ function AddHoldingForm({ onAdded }: { onAdded: () => void }) {
   );
 }
 
-function EditableRow({ row, onSaved, onRemoved }: { row: PortfolioHoldingRow; onSaved: () => void; onRemoved: () => void }) {
+function EditableRow({
+  row,
+  onSaved,
+  onRemoved,
+}: {
+  row: PortfolioHoldingRow;
+  onSaved: () => void;
+  onRemoved: () => void;
+}) {
   const [editing, setEditing] = useState(false);
   const [shares, setShares] = useState(String(row.shares));
   const [averageCost, setAverageCost] = useState(String(row.averageCost));
@@ -91,7 +136,11 @@ function EditableRow({ row, onSaved, onRemoved }: { row: PortfolioHoldingRow; on
   async function handleSave() {
     setSaving(true);
     try {
-      await editHolding(row.id, { shares: Number(shares), averageCost: Number(averageCost), notes: notes.trim() || null });
+      await editHolding(row.id, {
+        shares: Number(shares),
+        averageCost: Number(averageCost),
+        notes: notes.trim() || null,
+      });
       setEditing(false);
       onSaved();
     } finally {
@@ -104,24 +153,53 @@ function EditableRow({ row, onSaved, onRemoved }: { row: PortfolioHoldingRow; on
     onRemoved();
   }
 
-  const gainLossTone = row.unrealizedGainLoss === null ? '' : row.unrealizedGainLoss >= 0 ? 'text-emerald-700' : 'text-red-700';
+  const gainLossTone =
+    row.unrealizedGainLoss === null
+      ? ''
+      : row.unrealizedGainLoss >= 0
+        ? 'text-emerald-700'
+        : 'text-red-700';
 
   if (editing) {
     return (
       <tr className="border-ink/5 border-b bg-black/[0.02]">
         <td className="py-2 pr-3 font-medium">{row.ticker}</td>
         <td className="text-ink/70 py-2 pr-3">{row.name}</td>
-        <td className="py-2 px-2 text-right">
-          <input type="number" step="any" value={shares} onChange={(e) => setShares(e.target.value)} className="border-ink/15 w-20 rounded border px-1.5 py-1 text-right text-sm" />
+        <td className="px-2 py-2 text-right">
+          <input
+            type="number"
+            step="any"
+            value={shares}
+            onChange={(e) => setShares(e.target.value)}
+            className="border-ink/15 w-20 rounded border px-1.5 py-1 text-right text-sm"
+          />
         </td>
-        <td colSpan={2} className="py-2 px-2 text-right">
-          <input type="number" step="any" value={averageCost} onChange={(e) => setAverageCost(e.target.value)} className="border-ink/15 w-24 rounded border px-1.5 py-1 text-right text-sm" placeholder="Avg. cost" />
+        <td colSpan={2} className="px-2 py-2 text-right">
+          <input
+            type="number"
+            step="any"
+            value={averageCost}
+            onChange={(e) => setAverageCost(e.target.value)}
+            className="border-ink/15 w-24 rounded border px-1.5 py-1 text-right text-sm"
+            placeholder="Avg. cost"
+          />
         </td>
-        <td colSpan={3} className="py-2 px-2">
-          <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="border-ink/15 w-full rounded border px-1.5 py-1 text-sm" placeholder="Notes" />
+        <td colSpan={3} className="px-2 py-2">
+          <input
+            type="text"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="border-ink/15 w-full rounded border px-1.5 py-1 text-sm"
+            placeholder="Notes"
+          />
         </td>
         <td className="py-2 pl-2 text-right">
-          <button type="button" disabled={saving} onClick={handleSave} className="text-accent mr-2 text-xs font-medium">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="text-accent mr-2 text-xs font-medium"
+          >
             Save
           </button>
           <button type="button" onClick={() => setEditing(false)} className="text-ink/40 text-xs">
@@ -140,17 +218,31 @@ function EditableRow({ row, onSaved, onRemoved }: { row: PortfolioHoldingRow; on
         </Link>
       </td>
       <td className="text-ink/70 py-2 pr-3">{row.name}</td>
-      <td className="text-ink/80 py-2 px-2 text-right">{row.shares}</td>
-      <td className="text-ink py-2 px-2 text-right">{formatPrice(row.currentPrice)}</td>
-      <td className="text-ink py-2 px-2 text-right font-medium">{formatCompactCurrency(row.marketValue)}</td>
-      <td className="text-ink/80 py-2 px-2 text-right">{formatRatioAsPercent(row.weight)}</td>
-      <td className={`py-2 px-2 text-right font-medium ${gainLossTone}`}>{formatCompactCurrency(row.unrealizedGainLoss)}</td>
-      <td className={`py-2 px-2 text-right font-medium ${gainLossTone}`}>{formatRatioAsPercent(row.unrealizedReturn)}</td>
+      <td className="text-ink/80 px-2 py-2 text-right">{row.shares}</td>
+      <td className="text-ink px-2 py-2 text-right">{formatPrice(row.currentPrice)}</td>
+      <td className="text-ink px-2 py-2 text-right font-medium">
+        {formatCompactCurrency(row.marketValue)}
+      </td>
+      <td className="text-ink/80 px-2 py-2 text-right">{formatRatioAsPercent(row.weight)}</td>
+      <td className={`px-2 py-2 text-right font-medium ${gainLossTone}`}>
+        {formatCompactCurrency(row.unrealizedGainLoss)}
+      </td>
+      <td className={`px-2 py-2 text-right font-medium ${gainLossTone}`}>
+        {formatRatioAsPercent(row.unrealizedReturn)}
+      </td>
       <td className="py-2 pl-2 text-right">
-        <button type="button" onClick={() => setEditing(true)} className="text-ink/40 mr-2 text-xs hover:text-ink/70">
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="text-ink/40 hover:text-ink/70 mr-2 text-xs"
+        >
           Edit
         </button>
-        <button type="button" onClick={handleRemove} className="text-ink/40 text-xs hover:text-red-700">
+        <button
+          type="button"
+          onClick={handleRemove}
+          className="text-ink/40 text-xs hover:text-red-700"
+        >
           Remove
         </button>
       </td>
@@ -158,7 +250,13 @@ function EditableRow({ row, onSaved, onRemoved }: { row: PortfolioHoldingRow; on
   );
 }
 
-export function HoldingsTable({ holdings, onChanged }: { holdings: PortfolioHoldingRow[]; onChanged: () => void }) {
+export function HoldingsTable({
+  holdings,
+  onChanged,
+}: {
+  holdings: PortfolioHoldingRow[];
+  onChanged: () => void;
+}) {
   return (
     <section>
       <h2 className="text-ink font-serif text-lg font-medium">Holdings</h2>
@@ -173,14 +271,30 @@ export function HoldingsTable({ holdings, onChanged }: { holdings: PortfolioHold
           <table className="w-full text-sm">
             <thead>
               <tr className="border-ink/10 border-b text-left">
-                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">Ticker</th>
-                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">Company</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Shares</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Price</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Market Value</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Weight</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Gain/Loss</th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">Return</th>
+                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
+                  Ticker
+                </th>
+                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
+                  Company
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Shares
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Price
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Market Value
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Weight
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Gain/Loss
+                </th>
+                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                  Return
+                </th>
                 <th className="py-2 pl-2"></th>
               </tr>
             </thead>

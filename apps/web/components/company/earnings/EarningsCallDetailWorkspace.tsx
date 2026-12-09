@@ -72,7 +72,8 @@ export function EarningsCallDetailWorkspace({
   // A FAILED row cached from before AI was disabled is treated as if
   // nothing had been generated — a visitor never sees an API-key failure
   // message. A SUCCESS row is always shown regardless of current configuration.
-  const displayAnalysis = analysis && (aiConfigured || analysis.status === 'SUCCESS') ? analysis : null;
+  const displayAnalysis =
+    analysis && (aiConfigured || analysis.status === 'SUCCESS') ? analysis : null;
 
   async function handleGenerateAnalysis(regenerate: boolean) {
     setIsGenerating(true);
@@ -108,7 +109,9 @@ export function EarningsCallDetailWorkspace({
           {call.callDate && <span>Call date {formatDate(call.callDate)}</span>}
         </div>
         {call.processingStatus === 'UNAVAILABLE' && (
-          <p className="mt-3 text-xs text-amber-700">Transcript unavailable: {call.processingError}</p>
+          <p className="mt-3 text-xs text-amber-700">
+            Transcript unavailable: {call.processingError}
+          </p>
         )}
         {call.processingStatus === 'FAILED' && (
           <p className="mt-3 text-xs text-red-700">Processing failed: {call.processingError}</p>
@@ -151,7 +154,8 @@ export function EarningsCallDetailWorkspace({
         {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
         {!aiConfigured && !displayAnalysis && (
           <p className="text-ink/50 mt-2 text-sm">
-            AI-generated analysis isn&apos;t enabled in this environment. Financial results above are unaffected.
+            AI-generated analysis isn&apos;t enabled in this environment. Financial results above
+            are unaffected.
           </p>
         )}
         {aiConfigured && !displayAnalysis && call.processingStatus !== 'COMPLETE' && (
@@ -163,19 +167,21 @@ export function EarningsCallDetailWorkspace({
         )}
         {aiConfigured && !displayAnalysis && call.processingStatus === 'COMPLETE' && (
           <p className="text-ink/50 mt-2 text-sm">
-            No analysis has been generated yet. Generating one calls Atlas&apos;s AI provider once and caches the
-            result — it won&apos;t be regenerated automatically on future visits.
+            No analysis has been generated yet. Generating one calls Atlas&apos;s AI provider once
+            and caches the result — it won&apos;t be regenerated automatically on future visits.
           </p>
         )}
-        {displayAnalysis && <EarningsAnalysisPanel analysis={displayAnalysis} segments={segments} />}
+        {displayAnalysis && (
+          <EarningsAnalysisPanel analysis={displayAnalysis} segments={segments} />
+        )}
       </section>
 
       <section className="mt-8">
         <h2 className="text-ink font-serif text-lg font-semibold">Guidance</h2>
         <p className="text-ink/50 mt-1 text-xs">
-          Low/high figures are what management stated; midpoint and the change label are always computed
-          deterministically against the prior call&apos;s guidance for the same metric and period — never by the
-          AI itself.
+          Low/high figures are what management stated; midpoint and the change label are always
+          computed deterministically against the prior call&apos;s guidance for the same metric and
+          period — never by the AI itself.
         </p>
         <div className="mt-3">
           <GuidancePanel observations={initialGuidance} />
@@ -185,7 +191,10 @@ export function EarningsCallDetailWorkspace({
       <section className="mt-8">
         <h2 className="text-ink font-serif text-lg font-semibold">Management Language</h2>
         <div className="mt-3">
-          <ManagementTonePanel items={analysis?.status === 'SUCCESS' ? analysis.managementLanguage : []} segments={segments} />
+          <ManagementTonePanel
+            items={analysis?.status === 'SUCCESS' ? analysis.managementLanguage : []}
+            segments={segments}
+          />
         </div>
       </section>
 
@@ -199,8 +208,8 @@ export function EarningsCallDetailWorkspace({
       <section className="mt-8">
         <h2 className="text-ink font-serif text-lg font-semibold">Source Transcript</h2>
         <p className="text-ink/50 mt-1 text-xs">
-          The parsed transcript this analysis was drawn from — click &ldquo;View Source&rdquo; on any analysis item
-          to jump directly to the speaker turn it came from.
+          The parsed transcript this analysis was drawn from — click &ldquo;View Source&rdquo; on
+          any analysis item to jump directly to the speaker turn it came from.
         </p>
         <div className="mt-3">
           <SourceTranscriptViewer segments={segments} highlightQuery={searchQuery} />

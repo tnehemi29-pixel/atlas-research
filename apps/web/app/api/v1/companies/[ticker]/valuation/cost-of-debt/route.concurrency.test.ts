@@ -28,7 +28,10 @@ vi.mock('@/lib/services/compsDataService', async (importOriginal) => {
 
 import { PUT, DELETE } from './route';
 import { requireUser } from '@/lib/auth/requireUser';
-import { saveCostOfDebtOverride, clearCostOfDebtOverride } from '@/lib/services/valuationOverrideService';
+import {
+  saveCostOfDebtOverride,
+  clearCostOfDebtOverride,
+} from '@/lib/services/valuationOverrideService';
 import { getCompanyOverview } from '@/lib/services/companyService';
 import { getPeerCandidates } from '@/lib/services/compsDataService';
 import { db } from '@/lib/db';
@@ -52,14 +55,20 @@ import { getCompanyIntegritySnapshot } from '@/lib/services/integritySnapshotSer
 const TICKER = 'ZZCOD1';
 
 function makePutRequest(ticker: string, costOfDebtOverride: number): NextRequest {
-  return new NextRequest(new URL(`/api/v1/companies/${ticker}/valuation/cost-of-debt`, 'http://localhost:3000'), {
-    method: 'PUT',
-    body: JSON.stringify({ costOfDebtOverride }),
-  });
+  return new NextRequest(
+    new URL(`/api/v1/companies/${ticker}/valuation/cost-of-debt`, 'http://localhost:3000'),
+    {
+      method: 'PUT',
+      body: JSON.stringify({ costOfDebtOverride }),
+    },
+  );
 }
 
 function makeDeleteRequest(ticker: string): NextRequest {
-  return new NextRequest(new URL(`/api/v1/companies/${ticker}/valuation/cost-of-debt`, 'http://localhost:3000'), { method: 'DELETE' });
+  return new NextRequest(
+    new URL(`/api/v1/companies/${ticker}/valuation/cost-of-debt`, 'http://localhost:3000'),
+    { method: 'DELETE' },
+  );
 }
 
 async function cleanup() {
@@ -89,7 +98,9 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
   });
 
   it('[1] refresh with no competing computation: succeeds, produces a real (non-placeholder) snapshot', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Cost of Debt Test Co.' },
+    });
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.0578);
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
@@ -105,12 +116,17 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
   });
 
   it('[2] refresh while another integrity computation owns the claim: does not independently compute, waits, and still succeeds', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Cost of Debt Test Co.' },
+    });
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.0578);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
     let releaseOwner: () => void = () => {};
     vi.mocked(getCompanyOverview).mockImplementation(
-      () => new Promise((resolve) => { releaseOwner = () => resolve(null); }),
+      () =>
+        new Promise((resolve) => {
+          releaseOwner = () => resolve(null);
+        }),
     );
 
     // A real, independent computation claims the row first (as if a normal
@@ -133,7 +149,9 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
   }, 15000);
 
   it('[3] two simultaneous cost-of-debt refreshes for the same company: effectively one computation', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Cost of Debt Test Co.' },
+    });
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.06);
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
@@ -173,7 +191,9 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
-    const preExisting = await db.integritySnapshot.findUnique({ where: { companyId: (await db.company.findUnique({ where: { ticker: TICKER } }))!.id } });
+    const preExisting = await db.integritySnapshot.findUnique({
+      where: { companyId: (await db.company.findUnique({ where: { ticker: TICKER } }))!.id },
+    });
     expect(preExisting).toBeNull(); // confirms this really is the first-ever case
 
     const response = await DELETE(makeDeleteRequest(TICKER), { params: { ticker: TICKER } });
@@ -186,9 +206,11 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
     expect(Object.keys(row!.dimensions as object).length).toBeGreaterThan(0);
   });
 
-  it('[6] a failed cost-of-debt-triggered computation is swallowed by the route\'s existing best-effort behavior, and leaves no placeholder behind', async () => {
+  it("[6] a failed cost-of-debt-triggered computation is swallowed by the route's existing best-effort behavior, and leaves no placeholder behind", async () => {
     const { fetchTargetAndPeers } = await import('@/lib/services/compsDataService');
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Cost of Debt Test Co.' },
+    });
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.0578);
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([{ metrics: { ticker: 'PEER1' } }] as never);
@@ -211,14 +233,23 @@ describe('cost-of-debt route concurrency (real claim mechanism, mocked external 
   });
 
   it('[7] an abandoned computation (lease already expired) is safely reclaimed by the cost-of-debt refresh rather than hanging', async () => {
-    const company = await db.company.create({ data: { ticker: TICKER, name: 'Cost of Debt Test Co.' } });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Cost of Debt Test Co.' },
+    });
     vi.mocked(saveCostOfDebtOverride).mockResolvedValue(0.0578);
     vi.mocked(getCompanyOverview).mockResolvedValue(null);
     vi.mocked(getPeerCandidates).mockResolvedValue([]);
 
     const abandonedClaim = new Date(Date.now() - 10 * 60 * 1000); // well past the 180s lease
     await db.integritySnapshot.create({
-      data: { companyId: company.id, status: 'REVIEW_REQUIRED', reasons: [], dimensions: {}, computedAt: abandonedClaim, computingSince: abandonedClaim },
+      data: {
+        companyId: company.id,
+        status: 'REVIEW_REQUIRED',
+        reasons: [],
+        dimensions: {},
+        computedAt: abandonedClaim,
+        computingSince: abandonedClaim,
+      },
     });
 
     const response = await PUT(makePutRequest(TICKER, 0.0578), { params: { ticker: TICKER } });

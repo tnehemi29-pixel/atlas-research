@@ -1,4 +1,9 @@
-import { buildCheck, DEFAULT_TOLERANCE_ABSOLUTE_FLOOR, DEFAULT_TOLERANCE_PERCENT, type ReconciliationCheck } from './financialReconciliation';
+import {
+  buildCheck,
+  DEFAULT_TOLERANCE_ABSOLUTE_FLOOR,
+  DEFAULT_TOLERANCE_PERCENT,
+  type ReconciliationCheck,
+} from './financialReconciliation';
 
 /**
  * Milestone 14 spec section 8 — market data validation. Same tolerance-based
@@ -41,7 +46,11 @@ export function checkMarketCapReconciliation(
   },
   tolerancePercent: number = DEFAULT_TOLERANCE_PERCENT,
 ): ReconciliationCheck {
-  if (input.quoteUpdatedAt && input.filingDate && daysBetween(input.quoteUpdatedAt, input.filingDate) > MARKET_CAP_STALENESS_THRESHOLD_DAYS) {
+  if (
+    input.quoteUpdatedAt &&
+    input.filingDate &&
+    daysBetween(input.quoteUpdatedAt, input.filingDate) > MARKET_CAP_STALENESS_THRESHOLD_DAYS
+  ) {
     return {
       check: 'Market cap (Price × Shares Outstanding)',
       checkable: false,
@@ -56,18 +65,40 @@ export function checkMarketCapReconciliation(
     };
   }
 
-  const expected = input.sharePrice !== null && input.sharesOutstanding !== null ? input.sharePrice * input.sharesOutstanding : null;
-  return buildCheck('Market cap (Price × Shares Outstanding)', input.marketCap, expected, tolerancePercent, DEFAULT_TOLERANCE_ABSOLUTE_FLOOR);
+  const expected =
+    input.sharePrice !== null && input.sharesOutstanding !== null
+      ? input.sharePrice * input.sharesOutstanding
+      : null;
+  return buildCheck(
+    'Market cap (Price × Shares Outstanding)',
+    input.marketCap,
+    expected,
+    tolerancePercent,
+    DEFAULT_TOLERANCE_ABSOLUTE_FLOOR,
+  );
 }
 
 /** Enterprise Value ≈ Market Cap + Debt - Cash. */
 export function checkEnterpriseValueReconciliation(
-  input: { marketCap: number | null; totalDebt: number | null; cashAndEquivalents: number | null; enterpriseValue: number | null },
+  input: {
+    marketCap: number | null;
+    totalDebt: number | null;
+    cashAndEquivalents: number | null;
+    enterpriseValue: number | null;
+  },
   tolerancePercent: number = DEFAULT_TOLERANCE_PERCENT,
 ): ReconciliationCheck {
   const expected =
-    input.marketCap !== null && input.totalDebt !== null && input.cashAndEquivalents !== null ? input.marketCap + input.totalDebt - input.cashAndEquivalents : null;
-  return buildCheck('Enterprise value (Market Cap + Debt - Cash)', input.enterpriseValue, expected, tolerancePercent, DEFAULT_TOLERANCE_ABSOLUTE_FLOOR);
+    input.marketCap !== null && input.totalDebt !== null && input.cashAndEquivalents !== null
+      ? input.marketCap + input.totalDebt - input.cashAndEquivalents
+      : null;
+  return buildCheck(
+    'Enterprise value (Market Cap + Debt - Cash)',
+    input.enterpriseValue,
+    expected,
+    tolerancePercent,
+    DEFAULT_TOLERANCE_ABSOLUTE_FLOOR,
+  );
 }
 
 export function runMarketDataValidation(input: {

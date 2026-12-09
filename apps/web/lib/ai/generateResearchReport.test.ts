@@ -29,7 +29,13 @@ function makeContext(sourceCount: number): ResearchContext {
       yearLow: 80,
       quoteStale: false,
     },
-    financialPerformance: { periodType: 'annual', metrics: [], dataAsOf: null, stale: false, sourceId: 1 },
+    financialPerformance: {
+      periodType: 'annual',
+      metrics: [],
+      dataAsOf: null,
+      stale: false,
+      sourceId: 1,
+    },
     dcfAnalysis: null,
     compsAnalysis: null,
     secFilingContext: null,
@@ -41,22 +47,42 @@ function makeContext(sourceCount: number): ResearchContext {
   };
 }
 
-function validAiResponse(sourceIds: number[]): { data: ResearchReportAiPayload; model: string; inputTokens: number; outputTokens: number } {
+function validAiResponse(sourceIds: number[]): {
+  data: ResearchReportAiPayload;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+} {
   return {
     data: {
       executive_summary: { text: 'Steady growth with expanding margins.', source_ids: sourceIds },
-      company_overview_narrative: { text: 'A diversified technology company.', source_ids: sourceIds },
-      financial_analysis_narrative: { text: 'Revenue accelerated while margins expanded.', source_ids: sourceIds },
+      company_overview_narrative: {
+        text: 'A diversified technology company.',
+        source_ids: sourceIds,
+      },
+      financial_analysis_narrative: {
+        text: 'Revenue accelerated while margins expanded.',
+        source_ids: sourceIds,
+      },
       growth_analysis: { drivers: [] },
-      valuation_commentary: { text: 'DCF and comps are broadly consistent.', source_ids: sourceIds },
+      valuation_commentary: {
+        text: 'DCF and comps are broadly consistent.',
+        source_ids: sourceIds,
+      },
       dcf_commentary: { text: 'The Base case implies modest upside.', source_ids: sourceIds },
       comps_commentary: { text: 'Trades near the peer median.', source_ids: sourceIds },
       sec_analysis: { insights: [] },
       earnings_analysis: { insights: [] },
       catalysts: [],
       risks: [],
-      management_capital_allocation: { text: 'Management emphasized buybacks.', source_ids: sourceIds },
-      scenario_commentary: { text: 'The Bull case assumes faster margin expansion.', source_ids: sourceIds },
+      management_capital_allocation: {
+        text: 'Management emphasized buybacks.',
+        source_ids: sourceIds,
+      },
+      scenario_commentary: {
+        text: 'The Bull case assumes faster margin expansion.',
+        source_ids: sourceIds,
+      },
       conclusion: {
         what_is_working: 'Revenue growth.',
         what_is_deteriorating: 'Insufficient data to determine.',
@@ -78,7 +104,9 @@ describe('generateResearchReport', () => {
   });
 
   it('returns the validated payload and token usage when every cited source is real', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAiResponse([1, 2]));
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+      validAiResponse([1, 2]),
+    );
 
     const result = await generateResearchReport(makeContext(3));
 
@@ -88,7 +116,9 @@ describe('generateResearchReport', () => {
   });
 
   it('strips a source_id the model invented that does not exist in the registry', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validAiResponse([1, 99]));
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+      validAiResponse([1, 99]),
+    );
 
     const result = await generateResearchReport(makeContext(3));
 
@@ -99,10 +129,24 @@ describe('generateResearchReport', () => {
   it('strips invented source_ids from nested category items (risks, catalysts, growth drivers)', async () => {
     const response = validAiResponse([1]);
     response.data.risks = [
-      { category: 'competitive', risk: 'Rising competition.', why_it_matters: 'Pricing pressure.', evidence: 'Noted on the call.', source_ids: [1, 50] },
+      {
+        category: 'competitive',
+        risk: 'Rising competition.',
+        why_it_matters: 'Pricing pressure.',
+        evidence: 'Noted on the call.',
+        source_ids: [1, 50],
+      },
     ];
-    response.data.catalysts = [{ category: 'earnings', description: 'Potential catalyst: next earnings report.', source_ids: [42] }];
-    response.data.growth_analysis.drivers = [{ category: 'pricing', description: 'Pricing power supported growth.', source_ids: [2, 7] }];
+    response.data.catalysts = [
+      {
+        category: 'earnings',
+        description: 'Potential catalyst: next earnings report.',
+        source_ids: [42],
+      },
+    ];
+    response.data.growth_analysis.drivers = [
+      { category: 'pricing', description: 'Pricing power supported growth.', source_ids: [2, 7] },
+    ];
     vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(response);
 
     const result = await generateResearchReport(makeContext(3));
@@ -113,8 +157,12 @@ describe('generateResearchReport', () => {
   });
 
   it('propagates AiNotConfiguredError untouched when no API key is set', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(new anthropicClient.AiNotConfiguredError());
+    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
+      new anthropicClient.AiNotConfiguredError(),
+    );
 
-    await expect(generateResearchReport(makeContext(3))).rejects.toBeInstanceOf(anthropicClient.AiNotConfiguredError);
+    await expect(generateResearchReport(makeContext(3))).rejects.toBeInstanceOf(
+      anthropicClient.AiNotConfiguredError,
+    );
   });
 });

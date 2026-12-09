@@ -22,7 +22,10 @@ export interface CompanyCoverageRow {
   investmentCaseStatus: string | null;
 }
 
-export async function getCoverageTable(userId: string, workspaceId: string): Promise<CompanyCoverageRow[]> {
+export async function getCoverageTable(
+  userId: string,
+  workspaceId: string,
+): Promise<CompanyCoverageRow[]> {
   await requireWorkspaceMember(userId, workspaceId);
 
   const coverage = await db.companyCoverage.findMany({
@@ -33,13 +36,34 @@ export async function getCoverageTable(userId: string, workspaceId: string): Pro
 
   const rows: CompanyCoverageRow[] = [];
   for (const entry of coverage) {
-    const [latestReport, latestApprovedReview, openTasks, openIntegrityIssues, analystCase] = await Promise.all([
-      db.researchReport.findFirst({ where: { companyId: entry.companyId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
-      db.researchReview.findFirst({ where: { workspaceId, researchReport: { companyId: entry.companyId }, approvedAt: { not: null } }, orderBy: { approvedAt: 'desc' }, select: { approvedAt: true } }),
-      db.researchTask.count({ where: { workspaceId, companyId: entry.companyId, status: { not: 'COMPLETED' } } }),
-      db.researchIntegrityIssue.count({ where: { companyId: entry.companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] } } }),
-      db.investmentCase.findFirst({ where: { companyId: entry.companyId, userId: entry.analystUserId }, orderBy: { updatedAt: 'desc' }, select: { status: true } }),
-    ]);
+    const [latestReport, latestApprovedReview, openTasks, openIntegrityIssues, analystCase] =
+      await Promise.all([
+        db.researchReport.findFirst({
+          where: { companyId: entry.companyId },
+          orderBy: { createdAt: 'desc' },
+          select: { createdAt: true },
+        }),
+        db.researchReview.findFirst({
+          where: {
+            workspaceId,
+            researchReport: { companyId: entry.companyId },
+            approvedAt: { not: null },
+          },
+          orderBy: { approvedAt: 'desc' },
+          select: { approvedAt: true },
+        }),
+        db.researchTask.count({
+          where: { workspaceId, companyId: entry.companyId, status: { not: 'COMPLETED' } },
+        }),
+        db.researchIntegrityIssue.count({
+          where: { companyId: entry.companyId, status: { in: ['OPEN', 'ACKNOWLEDGED'] } },
+        }),
+        db.investmentCase.findFirst({
+          where: { companyId: entry.companyId, userId: entry.analystUserId },
+          orderBy: { updatedAt: 'desc' },
+          select: { status: true },
+        }),
+      ]);
 
     rows.push({
       ticker: entry.company.ticker,
@@ -63,19 +87,32 @@ export interface AnalystCoverageRow {
   openTasks: number;
 }
 
-export async function getAnalystCoverageSummary(userId: string, workspaceId: string): Promise<AnalystCoverageRow[]> {
+export async function getAnalystCoverageSummary(
+  userId: string,
+  workspaceId: string,
+): Promise<AnalystCoverageRow[]> {
   await requireWorkspaceMember(userId, workspaceId);
 
-  const members = await db.workspaceMember.findMany({ where: { workspaceId }, include: { user: { select: { id: true, name: true, email: true } } } });
+  const members = await db.workspaceMember.findMany({
+    where: { workspaceId },
+    include: { user: { select: { id: true, name: true, email: true } } },
+  });
 
   const rows: AnalystCoverageRow[] = [];
   for (const member of members) {
-    const coverage = await db.companyCoverage.findMany({ where: { workspaceId, analystUserId: member.userId }, select: { companyId: true } });
+    const coverage = await db.companyCoverage.findMany({
+      where: { workspaceId, analystUserId: member.userId },
+      select: { companyId: true },
+    });
     const companyIds = coverage.map((c) => c.companyId);
 
     const [reports, openTasks] = await Promise.all([
-      companyIds.length > 0 ? db.researchReport.count({ where: { companyId: { in: companyIds } } }) : 0,
-      db.researchTask.count({ where: { workspaceId, assignedUserId: member.userId, status: { not: 'COMPLETED' } } }),
+      companyIds.length > 0
+        ? db.researchReport.count({ where: { companyId: { in: companyIds } } })
+        : 0,
+      db.researchTask.count({
+        where: { workspaceId, assignedUserId: member.userId, status: { not: 'COMPLETED' } },
+      }),
     ]);
 
     rows.push({ analyst: member.user, companies: companyIds.length, reports, openTasks });

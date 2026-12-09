@@ -8,7 +8,12 @@
 
 export type SecFilingTypeValue = 'TEN_K' | 'TEN_Q' | 'EIGHT_K' | 'DEF_14A' | 'TWENTY_F' | 'OTHER';
 
-export type FilingProcessingStatusValue = 'PENDING' | 'FETCHING' | 'EXTRACTING' | 'COMPLETE' | 'FAILED';
+export type FilingProcessingStatusValue =
+  | 'PENDING'
+  | 'FETCHING'
+  | 'EXTRACTING'
+  | 'COMPLETE'
+  | 'FAILED';
 
 export type ImportanceLevel = 'High' | 'Medium' | 'Low';
 

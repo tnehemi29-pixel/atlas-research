@@ -14,7 +14,9 @@ export function FinancialPerformanceSection({
   narrative: { text: string; source_ids: number[] };
 }) {
   const hasData = performance.metrics.some((m) => m.values.length > 0);
-  const years = hasData ? performance.metrics.find((m) => m.values.length > 0)!.values.map((v) => v.fiscalYear) : [];
+  const years = hasData
+    ? performance.metrics.find((m) => m.values.length > 0)!.values.map((v) => v.fiscalYear)
+    : [];
 
   return (
     <NarrativeSection
@@ -31,13 +33,20 @@ export function FinancialPerformanceSection({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-ink/10 border-b text-left">
-                  <th className="text-ink/40 py-1.5 pr-3 text-[10px] font-medium uppercase tracking-wide">Metric</th>
+                  <th className="text-ink/40 py-1.5 pr-3 text-[10px] font-medium uppercase tracking-wide">
+                    Metric
+                  </th>
                   {years.map((y) => (
-                    <th key={y} className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide">
+                    <th
+                      key={y}
+                      className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide"
+                    >
                       FY{y}
                     </th>
                   ))}
-                  <th className="text-ink/40 py-1.5 pl-2 text-right text-[10px] font-medium uppercase tracking-wide">YoY</th>
+                  <th className="text-ink/40 py-1.5 pl-2 text-right text-[10px] font-medium uppercase tracking-wide">
+                    YoY
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -46,18 +55,27 @@ export function FinancialPerformanceSection({
                     <td className="text-ink py-1.5 pr-3">{metric.label}</td>
                     {metric.values.map((v) => (
                       <td key={v.fiscalYear} className="text-ink/80 px-2 py-1.5 text-right">
-                        {metric.changeKind === 'points' ? formatRatioAsPercent(v.value) : formatCompactCurrency(v.value)}
+                        {metric.changeKind === 'points'
+                          ? formatRatioAsPercent(v.value)
+                          : formatCompactCurrency(v.value)}
                       </td>
                     ))}
-                    <td className="py-1.5 pl-2 text-right font-medium text-ink">{formatRatioAsPercent(metric.latestYoyChange)}</td>
+                    <td className="text-ink py-1.5 pl-2 text-right font-medium">
+                      {formatRatioAsPercent(metric.latestYoyChange)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <p className="text-ink/40 mt-1 text-[10px]">
-              Source: {performance.dataAsOf ? `data as of ${performance.dataAsOf.slice(0, 10)}` : 'Atlas normalized financial statements'}
+              Source:{' '}
+              {performance.dataAsOf
+                ? `data as of ${performance.dataAsOf.slice(0, 10)}`
+                : 'Atlas normalized financial statements'}
               <SourceCitation sourceIds={[performance.sourceId]} />
-              {performance.stale && <span className="text-amber-700"> — stale cached snapshot</span>}
+              {performance.stale && (
+                <span className="text-amber-700"> — stale cached snapshot</span>
+              )}
             </p>
           </div>
         )

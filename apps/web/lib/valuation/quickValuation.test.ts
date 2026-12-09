@@ -88,7 +88,11 @@ function makePeriod(fiscalYear: number, revenue: number): FinancialPeriodData {
   };
 }
 
-const FULL_PERIODS: FinancialPeriodData[] = [makePeriod(2023, 100_000_000_000), makePeriod(2024, 110_000_000_000), makePeriod(2025, 121_000_000_000)];
+const FULL_PERIODS: FinancialPeriodData[] = [
+  makePeriod(2023, 100_000_000_000),
+  makePeriod(2024, 110_000_000_000),
+  makePeriod(2025, 121_000_000_000),
+];
 
 function makeValuationMetrics(ticker: string): CompanyValuationMetrics {
   return {
@@ -140,7 +144,12 @@ vi.mock('@/lib/services/financialDataService', async (importOriginal) => {
 });
 vi.mock('@/lib/services/compsDataService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/services/compsDataService')>();
-  return { ...actual, getCompanyValuationMetrics: vi.fn(), getPeerCandidates: vi.fn(), fetchTargetAndPeers: vi.fn() };
+  return {
+    ...actual,
+    getCompanyValuationMetrics: vi.fn(),
+    getPeerCandidates: vi.fn(),
+    fetchTargetAndPeers: vi.fn(),
+  };
 });
 
 async function importMocks() {
@@ -157,7 +166,9 @@ describe('getQuickFundamentals', () => {
 
   it('returns fundamentals + multiples for a real ticker', async () => {
     const { financialDataService, compsDataService } = await importMocks();
-    vi.mocked(compsDataService.getCompanyValuationMetrics).mockResolvedValue(makeValuationMetrics('ACME'));
+    vi.mocked(compsDataService.getCompanyValuationMetrics).mockResolvedValue(
+      makeValuationMetrics('ACME'),
+    );
     // getFinancials genuinely returns newest-first (orderBy periodEnd desc) —
     // mirror that real ordering here rather than the fixture's declaration order.
     vi.mocked(financialDataService.getFinancials).mockResolvedValue({
@@ -173,7 +184,9 @@ describe('getQuickFundamentals', () => {
 
     expect(result?.ticker).toBe('ACME');
     expect(result?.revenueGrowth).toBe(0.1);
-    expect(result?.evToEbitda).toBeCloseTo((400_000_000_000 + 22_000_000_000 - 30_000_000_000) / 33_000_000_000);
+    expect(result?.evToEbitda).toBeCloseTo(
+      (400_000_000_000 + 22_000_000_000 - 30_000_000_000) / 33_000_000_000,
+    );
     expect(result?.freeCashFlow).toBe(121_000_000_000 * 0.2);
   });
 
@@ -187,7 +200,9 @@ describe('getQuickFundamentals', () => {
 
   it('leaves freeCashFlow null rather than throwing when financials are unavailable', async () => {
     const { financialDataService, compsDataService } = await importMocks();
-    vi.mocked(compsDataService.getCompanyValuationMetrics).mockResolvedValue(makeValuationMetrics('ACME'));
+    vi.mocked(compsDataService.getCompanyValuationMetrics).mockResolvedValue(
+      makeValuationMetrics('ACME'),
+    );
     vi.mocked(financialDataService.getFinancials).mockRejectedValue(new Error('SEC unreachable'));
 
     const { getQuickFundamentals } = await import('./quickValuation');
@@ -270,7 +285,11 @@ describe('getQuickDcfScenarios', () => {
     expect(result?.base.label).toBe('Base');
     expect(result?.bull.label).toBe('Bull');
     // A more optimistic growth/margin delta should never imply a lower value than a more pessimistic one.
-    if (result?.bear.impliedSharePrice !== null && result?.base.impliedSharePrice !== null && result?.bull.impliedSharePrice !== null) {
+    if (
+      result?.bear.impliedSharePrice !== null &&
+      result?.base.impliedSharePrice !== null &&
+      result?.bull.impliedSharePrice !== null
+    ) {
       expect(result!.bear.impliedSharePrice!).toBeLessThanOrEqual(result!.base.impliedSharePrice!);
       expect(result!.base.impliedSharePrice!).toBeLessThanOrEqual(result!.bull.impliedSharePrice!);
     }
@@ -292,7 +311,10 @@ describe('getQuickComps', () => {
 
   it('runs the real comps engine against an auto-selected peer set', async () => {
     const { compsDataService } = await importMocks();
-    vi.mocked(compsDataService.getPeerCandidates).mockResolvedValue([makePeerCandidate('PEER1'), makePeerCandidate('PEER2')]);
+    vi.mocked(compsDataService.getPeerCandidates).mockResolvedValue([
+      makePeerCandidate('PEER1'),
+      makePeerCandidate('PEER2'),
+    ]);
     vi.mocked(compsDataService.fetchTargetAndPeers).mockResolvedValue({
       target: makeValuationMetrics('ACME'),
       peers: [makeValuationMetrics('PEER1'), makeValuationMetrics('PEER2')],

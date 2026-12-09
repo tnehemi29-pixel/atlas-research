@@ -28,9 +28,16 @@ function AllocationList({ title, slices }: { title: string; slices: AllocationSl
               </span>
             </div>
             <div className="bg-accent-soft mt-1 h-2 overflow-hidden rounded-full">
-              <div className="bg-accent h-full rounded-full" style={{ width: `${Math.min(slice.weight * 100, 100)}%` }} />
+              <div
+                className="bg-accent h-full rounded-full"
+                style={{ width: `${Math.min(slice.weight * 100, 100)}%` }}
+              />
             </div>
-            {slice.isConcentrated && <p className="text-ink/50 mt-1 text-xs">High concentration relative to the rest of the portfolio.</p>}
+            {slice.isConcentrated && (
+              <p className="text-ink/50 mt-1 text-xs">
+                High concentration relative to the rest of the portfolio.
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -38,7 +45,13 @@ function AllocationList({ title, slices }: { title: string; slices: AllocationSl
   );
 }
 
-export function AllocationSection({ sectorAllocation, industryAllocation }: { sectorAllocation: AllocationSliceResponse[]; industryAllocation: AllocationSliceResponse[] }) {
+export function AllocationSection({
+  sectorAllocation,
+  industryAllocation,
+}: {
+  sectorAllocation: AllocationSliceResponse[];
+  industryAllocation: AllocationSliceResponse[];
+}) {
   return (
     <section>
       <h2 className="text-ink font-serif text-lg font-medium">Allocation</h2>

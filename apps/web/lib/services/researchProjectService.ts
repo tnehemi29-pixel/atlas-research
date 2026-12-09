@@ -33,7 +33,10 @@ function assertNonEmpty(value: string, field: string): string {
   return trimmed;
 }
 
-export async function getOwnedWorkspaceProject(workspaceId: string, projectId: string): Promise<ResearchProject> {
+export async function getOwnedWorkspaceProject(
+  workspaceId: string,
+  projectId: string,
+): Promise<ResearchProject> {
   const project = await db.researchProject.findUnique({ where: { id: projectId } });
   if (!project || project.workspaceId !== workspaceId) throw new ResearchProjectNotFoundError();
   return project;
@@ -46,8 +49,17 @@ export interface CreateResearchProjectInput {
   ownerUserId?: string;
 }
 
-export async function createResearchProject(userId: string, workspaceId: string, input: CreateResearchProjectInput): Promise<ResearchProject> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to create research projects in this workspace.');
+export async function createResearchProject(
+  userId: string,
+  workspaceId: string,
+  input: CreateResearchProjectInput,
+): Promise<ResearchProject> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to create research projects in this workspace.',
+  );
   const name = assertNonEmpty(input.name, 'Name');
 
   const ownerUserId = input.ownerUserId ?? userId;
@@ -58,10 +70,23 @@ export async function createResearchProject(userId: string, workspaceId: string,
   }
 
   const project = await db.researchProject.create({
-    data: { workspaceId, name, description: input.description?.trim() || null, status: input.status ?? 'PLANNED', ownerUserId },
+    data: {
+      workspaceId,
+      name,
+      description: input.description?.trim() || null,
+      status: input.status ?? 'PLANNED',
+      ownerUserId,
+    },
   });
 
-  await writeAuditLogEntry({ workspaceId, entityType: 'ResearchProject', entityId: project.id, action: 'PROJECT_CREATED', actorUserId: userId, detail: { name, status: project.status } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'ResearchProject',
+    entityId: project.id,
+    action: 'PROJECT_CREATED',
+    actorUserId: userId,
+    detail: { name, status: project.status },
+  });
   return project;
 }
 
@@ -69,19 +94,35 @@ export interface ListResearchProjectsFilters {
   status?: ResearchProjectStatus;
 }
 
-export async function listResearchProjects(userId: string, workspaceId: string, filters: ListResearchProjectsFilters = {}) {
+export async function listResearchProjects(
+  userId: string,
+  workspaceId: string,
+  filters: ListResearchProjectsFilters = {},
+) {
   await requireWorkspaceMember(userId, workspaceId);
   return db.researchProject.findMany({
     where: { workspaceId, status: filters.status },
     include: {
       owner: { select: { id: true, name: true, email: true } },
-      _count: { select: { companies: true, reports: true, investmentCases: true, tasks: true, members: true } },
+      _count: {
+        select: {
+          companies: true,
+          reports: true,
+          investmentCases: true,
+          tasks: true,
+          members: true,
+        },
+      },
     },
     orderBy: { updatedAt: 'desc' },
   });
 }
 
-export async function getResearchProjectDetail(userId: string, workspaceId: string, projectId: string) {
+export async function getResearchProjectDetail(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+) {
   await requireWorkspaceMember(userId, workspaceId);
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
   return db.researchProject.findUniqueOrThrow({
@@ -89,9 +130,15 @@ export async function getResearchProjectDetail(userId: string, workspaceId: stri
     include: {
       owner: { select: { id: true, name: true, email: true } },
       members: { include: { user: { select: { id: true, name: true, email: true } } } },
-      companies: { include: { company: { select: { id: true, ticker: true, name: true, sector: true } } } },
-      reports: { select: { id: true, version: true, reviewStatus: true, companyId: true, createdAt: true } },
-      investmentCases: { select: { id: true, status: true, companyId: true, userId: true, createdAt: true } },
+      companies: {
+        include: { company: { select: { id: true, ticker: true, name: true, sector: true } } },
+      },
+      reports: {
+        select: { id: true, version: true, reviewStatus: true, companyId: true, createdAt: true },
+      },
+      investmentCases: {
+        select: { id: true, status: true, companyId: true, userId: true, createdAt: true },
+      },
       tasks: { select: { id: true, title: true, status: true, priority: true, dueDate: true } },
       _count: { select: { notes: true } },
     },
@@ -105,8 +152,18 @@ export interface UpdateResearchProjectInput {
   ownerUserId?: string;
 }
 
-export async function updateResearchProject(userId: string, workspaceId: string, projectId: string, input: UpdateResearchProjectInput): Promise<ResearchProject> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to edit research projects in this workspace.');
+export async function updateResearchProject(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  input: UpdateResearchProjectInput,
+): Promise<ResearchProject> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to edit research projects in this workspace.',
+  );
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
 
   if (input.ownerUserId && input.ownerUserId !== project.ownerUserId) {
@@ -123,12 +180,29 @@ export async function updateResearchProject(userId: string, workspaceId: string,
     },
   });
 
-  await writeAuditLogEntry({ workspaceId, entityType: 'ResearchProject', entityId: updated.id, action: 'PROJECT_UPDATED', actorUserId: userId, detail: { status: updated.status } });
+  await writeAuditLogEntry({
+    workspaceId,
+    entityType: 'ResearchProject',
+    entityId: updated.id,
+    action: 'PROJECT_UPDATED',
+    actorUserId: userId,
+    detail: { status: updated.status },
+  });
   return updated;
 }
 
-export async function addResearchProjectMember(userId: string, workspaceId: string, projectId: string, memberUserId: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to manage this project.');
+export async function addResearchProjectMember(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  memberUserId: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to manage this project.',
+  );
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
   await requireWorkspaceMember(memberUserId, workspaceId);
 
@@ -139,20 +213,45 @@ export async function addResearchProjectMember(userId: string, workspaceId: stri
   });
 }
 
-export async function removeResearchProjectMember(userId: string, workspaceId: string, projectId: string, memberUserId: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to manage this project.');
+export async function removeResearchProjectMember(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  memberUserId: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to manage this project.',
+  );
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
-  await db.researchProjectMember.deleteMany({ where: { projectId: project.id, userId: memberUserId } });
+  await db.researchProjectMember.deleteMany({
+    where: { projectId: project.id, userId: memberUserId },
+  });
 }
 
 /** `ticker` is looked up, never created — assigning a company to a project
  * should never silently mint a phantom Company row for a typo. */
-export async function addResearchProjectCompany(userId: string, workspaceId: string, projectId: string, ticker: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to manage this project.');
+export async function addResearchProjectCompany(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  ticker: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to manage this project.',
+  );
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
 
   const company = await db.company.findUnique({ where: { ticker: ticker.trim().toUpperCase() } });
-  if (!company) throw new InvalidResearchProjectInputError(`Atlas has no company on record for ticker "${ticker}".`);
+  if (!company)
+    throw new InvalidResearchProjectInputError(
+      `Atlas has no company on record for ticker "${ticker}".`,
+    );
 
   await db.researchProjectCompany.upsert({
     where: { projectId_companyId: { projectId: project.id, companyId: company.id } },
@@ -161,8 +260,18 @@ export async function addResearchProjectCompany(userId: string, workspaceId: str
   });
 }
 
-export async function removeResearchProjectCompany(userId: string, workspaceId: string, projectId: string, companyId: string): Promise<void> {
-  await requireWorkspaceRole(userId, workspaceId, canManageProject, 'You do not have permission to manage this project.');
+export async function removeResearchProjectCompany(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  companyId: string,
+): Promise<void> {
+  await requireWorkspaceRole(
+    userId,
+    workspaceId,
+    canManageProject,
+    'You do not have permission to manage this project.',
+  );
   const project = await getOwnedWorkspaceProject(workspaceId, projectId);
   await db.researchProjectCompany.deleteMany({ where: { projectId: project.id, companyId } });
 }

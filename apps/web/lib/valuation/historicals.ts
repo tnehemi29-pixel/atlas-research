@@ -18,7 +18,10 @@ const MAX_PLAUSIBLE_TAX_RATE = 1.0;
  * distorted ratio (e.g. a small tax bill on a near-zero pretax loss) — that
  * year is excluded (null) rather than let it skew an average silently.
  */
-export function historicalTaxRate(incomeTax: number | null, pretaxIncome: number | null): number | null {
+export function historicalTaxRate(
+  incomeTax: number | null,
+  pretaxIncome: number | null,
+): number | null {
   if (incomeTax === null || pretaxIncome === null || pretaxIncome <= 0) return null;
   const rate = incomeTax / pretaxIncome;
   if (rate < MIN_PLAUSIBLE_TAX_RATE || rate > MAX_PLAUSIBLE_TAX_RATE) return null;
@@ -36,7 +39,8 @@ export function historicalTaxRate(incomeTax: number | null, pretaxIncome: number
  * documented here and in the methodology page, not hidden.
  */
 export function computeNwc(balanceSheet: BalanceSheetData): number | null {
-  const { totalCurrentAssets, totalCurrentLiabilities, cashAndEquivalents, shortTermDebt } = balanceSheet;
+  const { totalCurrentAssets, totalCurrentLiabilities, cashAndEquivalents, shortTermDebt } =
+    balanceSheet;
   if (totalCurrentAssets === null || totalCurrentLiabilities === null) return null;
 
   const cashExclusion = cashAndEquivalents ?? 0;
@@ -64,7 +68,10 @@ export function deriveHistoricalYears(periods: FinancialPeriodData[]): Historica
     const ebit = period.incomeStatement.operatingIncome;
     const ebitMargin = safeDivide(ebit, revenue);
 
-    const taxRate = historicalTaxRate(period.incomeStatement.incomeTax, period.incomeStatement.pretaxIncome);
+    const taxRate = historicalTaxRate(
+      period.incomeStatement.incomeTax,
+      period.incomeStatement.pretaxIncome,
+    );
 
     const da = period.cashFlow.depreciationAmortization;
     const capex = period.cashFlow.capex;

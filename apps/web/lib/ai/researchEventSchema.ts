@@ -43,7 +43,8 @@ export const RESEARCH_EVENT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
   properties: {
     summary: {
       type: 'string',
-      description: 'A concise, neutral summary of what changed. Grounded only in the provided event data — never invent a fact not given.',
+      description:
+        'A concise, neutral summary of what changed. Grounded only in the provided event data — never invent a fact not given.',
     },
     why_it_matters: {
       type: 'string',
@@ -53,12 +54,14 @@ export const RESEARCH_EVENT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
     affected_research_areas: {
       type: 'array',
       items: { type: 'string', enum: researchEventAreaSchema.options },
-      description: 'Which of the given research areas this event potentially touches. Only select from the provided list — never invent a new area.',
+      description:
+        'Which of the given research areas this event potentially touches. Only select from the provided list — never invent a new area.',
     },
     questions_to_investigate: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Specific, concrete questions a research analyst should look into next as a result of this event.',
+      description:
+        'Specific, concrete questions a research analyst should look into next as a result of this event.',
     },
     confidence: {
       type: 'string',
@@ -67,5 +70,11 @@ export const RESEARCH_EVENT_TOOL_SCHEMA: Anthropic.Tool.InputSchema = {
         'Your confidence in this explanation given the provided data — reflects how directly the source data supports the explanation, never a prediction about future outcomes.',
     },
   },
-  required: ['summary', 'why_it_matters', 'affected_research_areas', 'questions_to_investigate', 'confidence'],
+  required: [
+    'summary',
+    'why_it_matters',
+    'affected_research_areas',
+    'questions_to_investigate',
+    'confidence',
+  ],
 };

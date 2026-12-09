@@ -2,13 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { buildWalkForwardWindows } from './walkForward';
 
 describe('buildWalkForwardWindows', () => {
-  it('matches the milestone spec\'s own worked example exactly (train 2015-2018 -> test 2019, train 2015-2019 -> test 2020, ...)', () => {
+  it("matches the milestone spec's own worked example exactly (train 2015-2018 -> test 2019, train 2015-2019 -> test 2020, ...)", () => {
     const windows = buildWalkForwardWindows('2015-01-01', '2021-12-31', 4, 1);
 
     expect(windows).toEqual([
-      { trainStart: '2015-01-01', trainEnd: '2018-12-31', testStart: '2019-01-01', testEnd: '2019-12-31' },
-      { trainStart: '2015-01-01', trainEnd: '2019-12-31', testStart: '2020-01-01', testEnd: '2020-12-31' },
-      { trainStart: '2015-01-01', trainEnd: '2020-12-31', testStart: '2021-01-01', testEnd: '2021-12-31' },
+      {
+        trainStart: '2015-01-01',
+        trainEnd: '2018-12-31',
+        testStart: '2019-01-01',
+        testEnd: '2019-12-31',
+      },
+      {
+        trainStart: '2015-01-01',
+        trainEnd: '2019-12-31',
+        testStart: '2020-01-01',
+        testEnd: '2020-12-31',
+      },
+      {
+        trainStart: '2015-01-01',
+        trainEnd: '2020-12-31',
+        testStart: '2021-01-01',
+        testEnd: '2021-12-31',
+      },
     ]);
   });
 
@@ -20,8 +35,18 @@ describe('buildWalkForwardWindows', () => {
   it('supports a multi-year test window', () => {
     const windows = buildWalkForwardWindows('2015-01-01', '2022-12-31', 4, 2);
     expect(windows).toEqual([
-      { trainStart: '2015-01-01', trainEnd: '2018-12-31', testStart: '2019-01-01', testEnd: '2020-12-31' },
-      { trainStart: '2015-01-01', trainEnd: '2020-12-31', testStart: '2021-01-01', testEnd: '2022-12-31' },
+      {
+        trainStart: '2015-01-01',
+        trainEnd: '2018-12-31',
+        testStart: '2019-01-01',
+        testEnd: '2020-12-31',
+      },
+      {
+        trainStart: '2015-01-01',
+        trainEnd: '2020-12-31',
+        testStart: '2021-01-01',
+        testEnd: '2022-12-31',
+      },
     ]);
   });
 

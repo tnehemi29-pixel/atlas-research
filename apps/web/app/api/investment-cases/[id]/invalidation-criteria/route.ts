@@ -1,12 +1,31 @@
 import { NextResponse } from 'next/server';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
-import { createInvalidationCriterion, listInvalidationCriteria } from '@/lib/services/investmentCaseInvalidationCriterionService';
+import {
+  createInvalidationCriterion,
+  listInvalidationCriteria,
+} from '@/lib/services/investmentCaseInvalidationCriterionService';
 import { InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseService';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_METRICS = ['REVENUE_GROWTH', 'REVENUE_CAGR', 'OPERATING_MARGIN', 'FCF_MARGIN', 'WACC', 'TERMINAL_GROWTH', 'EXIT_MULTIPLE', 'EPS_GROWTH', 'DEBT', 'SHARE_COUNT'];
-const VALID_COMPARATORS = ['LESS_THAN', 'LESS_THAN_OR_EQUAL', 'GREATER_THAN', 'GREATER_THAN_OR_EQUAL'];
+const VALID_METRICS = [
+  'REVENUE_GROWTH',
+  'REVENUE_CAGR',
+  'OPERATING_MARGIN',
+  'FCF_MARGIN',
+  'WACC',
+  'TERMINAL_GROWTH',
+  'EXIT_MULTIPLE',
+  'EPS_GROWTH',
+  'DEBT',
+  'SHARE_COUNT',
+];
+const VALID_COMPARATORS = [
+  'LESS_THAN',
+  'LESS_THAN_OR_EQUAL',
+  'GREATER_THAN',
+  'GREATER_THAN_OR_EQUAL',
+];
 
 /** GET /api/investment-cases/[id]/invalidation-criteria */
 export async function GET(_request: Request, { params }: { params: { id: string } }) {
@@ -22,7 +41,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const criteria = await listInvalidationCriteria(user.id, params.id);
     return NextResponse.json(criteria);
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }
@@ -42,15 +62,22 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const body = await request.json().catch(() => null);
   const description = typeof body?.description === 'string' ? body.description : '';
-  if (!description) return NextResponse.json({ error: 'description is required.' }, { status: 400 });
+  if (!description)
+    return NextResponse.json({ error: 'description is required.' }, { status: 400 });
 
   const metric = typeof body?.metric === 'string' ? body.metric : undefined;
   if (metric !== undefined && !VALID_METRICS.includes(metric)) {
-    return NextResponse.json({ error: `metric must be one of: ${VALID_METRICS.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `metric must be one of: ${VALID_METRICS.join(', ')}` },
+      { status: 400 },
+    );
   }
   const comparator = typeof body?.comparator === 'string' ? body.comparator : undefined;
   if (comparator !== undefined && !VALID_COMPARATORS.includes(comparator)) {
-    return NextResponse.json({ error: `comparator must be one of: ${VALID_COMPARATORS.join(', ')}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `comparator must be one of: ${VALID_COMPARATORS.join(', ')}` },
+      { status: 400 },
+    );
   }
 
   try {
@@ -60,11 +87,13 @@ export async function POST(request: Request, { params }: { params: { id: string 
       comparator: (comparator as never) ?? null,
       thresholdValue: typeof body?.thresholdValue === 'number' ? body.thresholdValue : null,
       thresholdUnit: typeof body?.thresholdUnit === 'string' ? body.thresholdUnit : null,
-      consecutivePeriods: typeof body?.consecutivePeriods === 'number' ? body.consecutivePeriods : null,
+      consecutivePeriods:
+        typeof body?.consecutivePeriods === 'number' ? body.consecutivePeriods : null,
     });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    if (error instanceof InvestmentCaseNotFoundError) return NextResponse.json({ error: error.message }, { status: 404 });
+    if (error instanceof InvestmentCaseNotFoundError)
+      return NextResponse.json({ error: error.message }, { status: 404 });
     throw error;
   }
 }

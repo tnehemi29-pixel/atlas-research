@@ -10,7 +10,10 @@ function validAnalysisPayload() {
   return {
     summary: 'The company reported strong revenue growth and expanded margins.',
     key_changes: [
-      { description: 'Revenue growth accelerated to 12% from 8%.', source: { section: 'MDA', excerpt: 'Revenue grew 12%.' } },
+      {
+        description: 'Revenue growth accelerated to 12% from 8%.',
+        source: { section: 'MDA', excerpt: 'Revenue grew 12%.' },
+      },
     ],
     risks: [
       {
@@ -20,10 +23,16 @@ function validAnalysisPayload() {
       },
     ],
     management_commentary: [
-      { description: 'Management highlighted continued investment in R&D.', source: { section: 'MDA', excerpt: 'We continue to invest.' } },
+      {
+        description: 'Management highlighted continued investment in R&D.',
+        source: { section: 'MDA', excerpt: 'We continue to invest.' },
+      },
     ],
     capital_allocation: [
-      { description: 'The company repurchased $500M of shares.', source: { section: 'LIQUIDITY', excerpt: 'Repurchased $500M.' } },
+      {
+        description: 'The company repurchased $500M of shares.',
+        source: { section: 'LIQUIDITY', excerpt: 'Repurchased $500M.' },
+      },
     ],
     accounting_changes: [],
   };
@@ -45,7 +54,11 @@ describe('filingAnalysisSchema', () => {
   it('rejects an invalid risk category — the model cannot invent its own category', () => {
     const payload = validAnalysisPayload();
     payload.risks = [
-      { description: 'Some risk.', category: 'astrological' as never, source: { section: 'RISK_FACTORS', excerpt: 'x' } },
+      {
+        description: 'Some risk.',
+        category: 'astrological' as never,
+        source: { section: 'RISK_FACTORS', excerpt: 'x' },
+      },
     ];
     const result = filingAnalysisSchema.safeParse(payload);
     expect(result.success).toBe(false);
@@ -60,7 +73,14 @@ describe('filingAnalysisSchema', () => {
   });
 
   it('accepts empty arrays for every list field — a filing with no notable accounting changes is valid, not an error', () => {
-    const payload = { ...validAnalysisPayload(), key_changes: [], risks: [], management_commentary: [], capital_allocation: [], accounting_changes: [] };
+    const payload = {
+      ...validAnalysisPayload(),
+      key_changes: [],
+      risks: [],
+      management_commentary: [],
+      capital_allocation: [],
+      accounting_changes: [],
+    };
     expect(filingAnalysisSchema.safeParse(payload).success).toBe(true);
   });
 });
@@ -68,8 +88,18 @@ describe('filingAnalysisSchema', () => {
 describe('filingComparisonAiSchema', () => {
   it('accepts a valid comparison payload', () => {
     const payload = {
-      new_risks: [{ description: 'A new cybersecurity risk was added.', source: { section: 'RISK_FACTORS', excerpt: 'New risk text.' } }],
-      removed_risks: [{ description: 'The pandemic-related risk factor was removed.', priorSource: { section: 'RISK_FACTORS', excerpt: 'Prior risk text.' } }],
+      new_risks: [
+        {
+          description: 'A new cybersecurity risk was added.',
+          source: { section: 'RISK_FACTORS', excerpt: 'New risk text.' },
+        },
+      ],
+      removed_risks: [
+        {
+          description: 'The pandemic-related risk factor was removed.',
+          priorSource: { section: 'RISK_FACTORS', excerpt: 'Prior risk text.' },
+        },
+      ],
       changed_language: [
         {
           description: 'The competition risk language was expanded.',

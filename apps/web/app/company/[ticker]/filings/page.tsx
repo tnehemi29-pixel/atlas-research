@@ -29,8 +29,8 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
           <CompanyNav ticker={ticker} active="filings" />
           <h1 className="text-ink font-serif text-2xl">No SEC filer found</h1>
           <p className="text-ink/60 mt-2 max-w-lg text-sm">
-            SEC EDGAR has no registered filer for &ldquo;{ticker}&rdquo;. Double check the ticker, or this may be a
-            non-US-listed company that doesn&apos;t file with the SEC.
+            SEC EDGAR has no registered filer for &ldquo;{ticker}&rdquo;. Double check the ticker,
+            or this may be a non-US-listed company that doesn&apos;t file with the SEC.
           </p>
         </main>
       );
@@ -40,7 +40,8 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
         <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
         <p className="text-ink/60 mt-2">
-          We couldn&apos;t reach SEC EDGAR for {ticker}&apos;s filing history. Please try again shortly.
+          We couldn&apos;t reach SEC EDGAR for {ticker}&apos;s filing history. Please try again
+          shortly.
         </p>
       </main>
     );
@@ -62,7 +63,10 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
     processingError: filing.processingError,
     createdAt: filing.createdAt.toISOString(),
     updatedAt: filing.updatedAt.toISOString(),
-    importance: classifyFilingImportance(filing.filingType as SecFilingTypeValue, parseItemCodes(filing.items)),
+    importance: classifyFilingImportance(
+      filing.filingType as SecFilingTypeValue,
+      parseItemCodes(filing.items),
+    ),
   }));
 
   return <FilingsWorkspace ticker={ticker} initialFilings={initialFilings} />;

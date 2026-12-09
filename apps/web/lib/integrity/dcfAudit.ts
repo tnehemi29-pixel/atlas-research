@@ -1,4 +1,8 @@
-import { computeEnterpriseValue, computeEquityValue, computeImpliedSharePrice } from '@/lib/valuation/bridge';
+import {
+  computeEnterpriseValue,
+  computeEquityValue,
+  computeImpliedSharePrice,
+} from '@/lib/valuation/bridge';
 import type { DcfAssumptions, DcfMarketData, DcfResult } from '@/lib/valuation/types';
 import type { IntegrityFinding, IntegrityFindingSeverity } from './types';
 
@@ -26,13 +30,26 @@ const INTERNAL_TOLERANCE_ABSOLUTE_FLOOR = 10;
 
 function withinInternalTolerance(actual: number, expected: number): boolean {
   const diff = Math.abs(actual - expected);
-  const allowed = Math.max(Math.abs(expected) * INTERNAL_TOLERANCE_PERCENT, INTERNAL_TOLERANCE_ABSOLUTE_FLOOR);
+  const allowed = Math.max(
+    Math.abs(expected) * INTERNAL_TOLERANCE_PERCENT,
+    INTERNAL_TOLERANCE_ABSOLUTE_FLOOR,
+  );
   return diff <= allowed;
 }
 
-function relationshipCheck(check: string, actual: number | null, expected: number | null, severity: IntegrityFindingSeverity = 'HIGH'): IntegrityFinding {
+function relationshipCheck(
+  check: string,
+  actual: number | null,
+  expected: number | null,
+  severity: IntegrityFindingSeverity = 'HIGH',
+): IntegrityFinding {
   if (actual === null || expected === null) {
-    return { check, severity: 'INFO', passed: true, message: `${check}: not applicable — one or both values are unavailable.` };
+    return {
+      check,
+      severity: 'INFO',
+      passed: true,
+      message: `${check}: not applicable — one or both values are unavailable.`,
+    };
   }
   const passed = withinInternalTolerance(actual, expected);
   return {
@@ -49,14 +66,27 @@ function relationshipCheck(check: string, actual: number | null, expected: numbe
  * produce a result" for. Only meaningful when the terminal value method is
  * perpetuity growth — an exit-multiple terminal value has no growth-vs-WACC
  * relationship to violate. */
-export function checkTerminalGrowthBelowWacc(assumptions: DcfAssumptions, result: DcfResult): IntegrityFinding {
+export function checkTerminalGrowthBelowWacc(
+  assumptions: DcfAssumptions,
+  result: DcfResult,
+): IntegrityFinding {
   if (assumptions.terminalValue.method !== 'perpetuityGrowth') {
-    return { check: 'Terminal growth < WACC', severity: 'INFO', passed: true, message: 'Not applicable — terminal value uses the exit-multiple method.' };
+    return {
+      check: 'Terminal growth < WACC',
+      severity: 'INFO',
+      passed: true,
+      message: 'Not applicable — terminal value uses the exit-multiple method.',
+    };
   }
   const wacc = result.wacc.wacc.value;
   const terminalGrowth = assumptions.terminalValue.perpetuityGrowthRate;
   if (wacc === null) {
-    return { check: 'Terminal growth < WACC', severity: 'INFO', passed: true, message: 'Cannot verify — WACC could not be computed.' };
+    return {
+      check: 'Terminal growth < WACC',
+      severity: 'INFO',
+      passed: true,
+      message: 'Cannot verify — WACC could not be computed.',
+    };
   }
   const passed = terminalGrowth < wacc;
   return {
@@ -102,7 +132,9 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
       message: issue.message,
     }));
 
-  const hasFailingWaccFinding = findings.some((finding) => finding.check === 'DCF validation: wacc');
+  const hasFailingWaccFinding = findings.some(
+    (finding) => finding.check === 'DCF validation: wacc',
+  );
   // result.wacc.wacc.value !== null is a defensive re-check, not an
   // independent source of truth: the absence of a wacc ERROR issue above
   // already means whatever WACC value was validated was non-null and
@@ -121,16 +153,42 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
   return findings;
 }
 
-export function auditDcf(assumptions: DcfAssumptions, result: DcfResult, marketData: DcfMarketData): IntegrityFinding[] {
-  const expectedEnterpriseValue = computeEnterpriseValue(result.pvOfForecastFcf, result.terminalValue.presentValue);
-  const expectedEquityValue = computeEquityValue(result.enterpriseValue, marketData.cash, marketData.totalDebt);
-  const expectedImpliedSharePrice = computeImpliedSharePrice(result.equityValue, marketData.dilutedSharesOutstanding);
+export function auditDcf(
+  assumptions: DcfAssumptions,
+  result: DcfResult,
+  marketData: DcfMarketData,
+): IntegrityFinding[] {
+  const expectedEnterpriseValue = computeEnterpriseValue(
+    result.pvOfForecastFcf,
+    result.terminalValue.presentValue,
+  );
+  const expectedEquityValue = computeEquityValue(
+    result.enterpriseValue,
+    marketData.cash,
+    marketData.totalDebt,
+  );
+  const expectedImpliedSharePrice = computeImpliedSharePrice(
+    result.equityValue,
+    marketData.dilutedSharesOutstanding,
+  );
 
   return [
     checkTerminalGrowthBelowWacc(assumptions, result),
-    relationshipCheck('Enterprise value (PV of FCF + PV of Terminal Value)', result.enterpriseValue, expectedEnterpriseValue),
-    relationshipCheck('Equity value (Enterprise Value + Cash - Debt)', result.equityValue, expectedEquityValue),
-    relationshipCheck('Implied share price (Equity Value / Diluted Shares)', result.impliedSharePrice, expectedImpliedSharePrice),
+    relationshipCheck(
+      'Enterprise value (PV of FCF + PV of Terminal Value)',
+      result.enterpriseValue,
+      expectedEnterpriseValue,
+    ),
+    relationshipCheck(
+      'Equity value (Enterprise Value + Cash - Debt)',
+      result.equityValue,
+      expectedEquityValue,
+    ),
+    relationshipCheck(
+      'Implied share price (Equity Value / Diluted Shares)',
+      result.impliedSharePrice,
+      expectedImpliedSharePrice,
+    ),
     ...checkDcfOwnValidation(result),
   ];
 }

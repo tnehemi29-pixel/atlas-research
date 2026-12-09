@@ -37,9 +37,17 @@ async function makeUser(suffix: string) {
 }
 
 async function makeFollowedCompany(userId: string, ticker: string) {
-  const company = await db.company.upsert({ where: { ticker }, create: { ticker, name: `${ticker} Inc.` }, update: {} });
-  const watchlist = await db.watchlist.create({ data: { userId, name: `Watch-${ticker}-${userId.slice(0, 6)}` } });
-  await db.watchlistCompany.create({ data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 } });
+  const company = await db.company.upsert({
+    where: { ticker },
+    create: { ticker, name: `${ticker} Inc.` },
+    update: {},
+  });
+  const watchlist = await db.watchlist.create({
+    data: { userId, name: `Watch-${ticker}-${userId.slice(0, 6)}` },
+  });
+  await db.watchlistCompany.create({
+    data: { watchlistId: watchlist.id, companyId: company.id, orderIndex: 0 },
+  });
   return company;
 }
 
@@ -81,13 +89,17 @@ describe('alertService', () => {
 
   it('rejects a non-positive threshold', async () => {
     const user = await makeUser('bad-threshold');
-    await expect(createAlert(user.id, { type: 'DCF_VALUATION_CHANGE', thresholdPercent: -5 })).rejects.toBeInstanceOf(InvalidAlertInputError);
+    await expect(
+      createAlert(user.id, { type: 'DCF_VALUATION_CHANGE', thresholdPercent: -5 }),
+    ).rejects.toBeInstanceOf(InvalidAlertInputError);
   });
 
   it('triggers a NEW_SEC_FILING alert when a followed company has a recent filing', async () => {
     const user = await makeUser('filing-trigger');
     await makeFollowedCompany(user.id, 'ZZALERT1');
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date() } as never]);
+    vi.mocked(listFilings).mockResolvedValue([
+      { id: 'f1', formType: '10-Q', filingDate: new Date() } as never,
+    ]);
 
     await createAlert(user.id, { type: 'NEW_SEC_FILING' });
     const [evaluated] = await evaluateAlerts(user.id);
@@ -100,7 +112,13 @@ describe('alertService', () => {
   it('does not trigger when the filing is old', async () => {
     const user = await makeUser('filing-no-trigger');
     await makeFollowedCompany(user.id, 'ZZALERT1');
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000) } as never]);
+    vi.mocked(listFilings).mockResolvedValue([
+      {
+        id: 'f1',
+        formType: '10-Q',
+        filingDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+      } as never,
+    ]);
 
     await createAlert(user.id, { type: 'NEW_SEC_FILING' });
     const [evaluated] = await evaluateAlerts(user.id);
@@ -112,7 +130,9 @@ describe('alertService', () => {
   it('never evaluates an inactive alert', async () => {
     const user = await makeUser('inactive');
     await makeFollowedCompany(user.id, 'ZZALERT1');
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date() } as never]);
+    vi.mocked(listFilings).mockResolvedValue([
+      { id: 'f1', formType: '10-Q', filingDate: new Date() } as never,
+    ]);
 
     const alert = await createAlert(user.id, { type: 'NEW_SEC_FILING' });
     await setAlertActive(user.id, alert.id, false);
@@ -129,7 +149,8 @@ describe('alertService', () => {
 
     vi.mocked(listFilings).mockImplementation(async (ticker: string) => {
       // Only ZZALERT2 has a recent filing — the alert is scoped to ZZALERT1, so it must NOT trigger.
-      if (ticker === 'ZZALERT2') return [{ id: 'f2', formType: '8-K', filingDate: new Date() } as never];
+      if (ticker === 'ZZALERT2')
+        return [{ id: 'f2', formType: '8-K', filingDate: new Date() } as never];
       return [];
     });
 
@@ -143,7 +164,9 @@ describe('alertService', () => {
     const userB = await makeUser('secure-b');
     const alert = await createAlert(userA.id, { type: 'NEW_SEC_FILING' });
 
-    await expect(setAlertActive(userB.id, alert.id, false)).rejects.toBeInstanceOf(AlertNotFoundError);
+    await expect(setAlertActive(userB.id, alert.id, false)).rejects.toBeInstanceOf(
+      AlertNotFoundError,
+    );
     await expect(deleteAlert(userB.id, alert.id)).rejects.toBeInstanceOf(AlertNotFoundError);
 
     const stillThere = await listAlerts(userA.id);
@@ -155,7 +178,9 @@ describe('alertService', () => {
     const userB = await makeUser('cross-b');
     // userB follows a company with a fresh filing, userA follows nothing.
     await makeFollowedCompany(userB.id, 'ZZALERT1');
-    vi.mocked(listFilings).mockResolvedValue([{ id: 'f1', formType: '10-Q', filingDate: new Date() } as never]);
+    vi.mocked(listFilings).mockResolvedValue([
+      { id: 'f1', formType: '10-Q', filingDate: new Date() } as never,
+    ]);
 
     await createAlert(userA.id, { type: 'NEW_SEC_FILING' });
     const [evaluated] = await evaluateAlerts(userA.id);
@@ -166,7 +191,16 @@ describe('alertService', () => {
     const user = await makeUser('high-importance');
     await makeFollowedCompany(user.id, 'ZZALERT1');
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e1', category: 'EARNINGS', type: 'GUIDANCE_CHANGE', title: 'Guidance lowered', description: 'x', materiality: 'MEDIUM', confidence: 'HIGH', eventDate: new Date().toISOString() },
+      {
+        id: 'e1',
+        category: 'EARNINGS',
+        type: 'GUIDANCE_CHANGE',
+        title: 'Guidance lowered',
+        description: 'x',
+        materiality: 'MEDIUM',
+        confidence: 'HIGH',
+        eventDate: new Date().toISOString(),
+      },
     ]);
 
     await createAlert(user.id, { type: 'HIGH_IMPORTANCE_RESEARCH_EVENT' });
@@ -174,7 +208,16 @@ describe('alertService', () => {
     expect(notTriggered?.lastTriggeredAt).toBeNull();
 
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e2', category: 'VALUATION', type: 'DCF_VALUATION_CHANGE', title: 'DCF valuation changed', description: 'x', materiality: 'HIGH', confidence: 'HIGH', eventDate: new Date().toISOString() },
+      {
+        id: 'e2',
+        category: 'VALUATION',
+        type: 'DCF_VALUATION_CHANGE',
+        title: 'DCF valuation changed',
+        description: 'x',
+        materiality: 'HIGH',
+        confidence: 'HIGH',
+        eventDate: new Date().toISOString(),
+      },
     ]);
     const [triggered] = await evaluateAlerts(user.id);
     expect(triggered?.lastTriggeredAt).not.toBeNull();
@@ -185,7 +228,16 @@ describe('alertService', () => {
     const user = await makeUser('critical');
     await makeFollowedCompany(user.id, 'ZZALERT1');
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e1', category: 'CORPORATE_EVENT', type: 'CORPORATE_EVENT', title: 'Major event', description: 'x', materiality: 'HIGH', confidence: 'HIGH', eventDate: new Date().toISOString() },
+      {
+        id: 'e1',
+        category: 'CORPORATE_EVENT',
+        type: 'CORPORATE_EVENT',
+        title: 'Major event',
+        description: 'x',
+        materiality: 'HIGH',
+        confidence: 'HIGH',
+        eventDate: new Date().toISOString(),
+      },
     ]);
 
     await createAlert(user.id, { type: 'CRITICAL_RESEARCH_EVENT' });
@@ -193,7 +245,16 @@ describe('alertService', () => {
     expect(notTriggered?.lastTriggeredAt).toBeNull();
 
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e2', category: 'CORPORATE_EVENT', type: 'CORPORATE_EVENT', title: 'Bankruptcy filing', description: 'x', materiality: 'CRITICAL', confidence: 'HIGH', eventDate: new Date().toISOString() },
+      {
+        id: 'e2',
+        category: 'CORPORATE_EVENT',
+        type: 'CORPORATE_EVENT',
+        title: 'Bankruptcy filing',
+        description: 'x',
+        materiality: 'CRITICAL',
+        confidence: 'HIGH',
+        eventDate: new Date().toISOString(),
+      },
     ]);
     const [triggered] = await evaluateAlerts(user.id);
     expect(triggered?.lastTriggeredSummary).toContain('CRITICAL');
@@ -203,7 +264,16 @@ describe('alertService', () => {
     const user = await makeUser('new-risk');
     await makeFollowedCompany(user.id, 'ZZALERT1');
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e1', category: 'SEC_FILING', type: 'NEW_RISK', title: 'New risk disclosed', description: 'A new supply-chain risk was disclosed.', materiality: 'MEDIUM', confidence: 'MEDIUM', eventDate: new Date().toISOString() },
+      {
+        id: 'e1',
+        category: 'SEC_FILING',
+        type: 'NEW_RISK',
+        title: 'New risk disclosed',
+        description: 'A new supply-chain risk was disclosed.',
+        materiality: 'MEDIUM',
+        confidence: 'MEDIUM',
+        eventDate: new Date().toISOString(),
+      },
     ]);
 
     await createAlert(user.id, { type: 'NEW_MATERIAL_RISK' });
@@ -215,7 +285,16 @@ describe('alertService', () => {
     const user = await makeUser('stale-event');
     await makeFollowedCompany(user.id, 'ZZALERT1');
     vi.mocked(getCompanyTimeline).mockResolvedValue([
-      { id: 'e1', category: 'VALUATION', type: 'DCF_VALUATION_CHANGE', title: 'DCF valuation changed', description: 'x', materiality: 'HIGH', confidence: 'HIGH', eventDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString() },
+      {
+        id: 'e1',
+        category: 'VALUATION',
+        type: 'DCF_VALUATION_CHANGE',
+        title: 'DCF valuation changed',
+        description: 'x',
+        materiality: 'HIGH',
+        confidence: 'HIGH',
+        eventDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+      },
     ]);
 
     await createAlert(user.id, { type: 'HIGH_IMPORTANCE_RESEARCH_EVENT' });
@@ -228,7 +307,14 @@ describe('alertService', () => {
       const user = await makeUser('critical-integrity');
       const company = await makeFollowedCompany(user.id, 'ZZALERT1');
       await db.researchIntegrityIssue.create({
-        data: { companyId: company.id, category: 'FINANCIAL_RECONCILIATION', severity: 'HIGH', description: 'A high-severity mismatch.', source: 'test', dedupeKey: 'test:high' },
+        data: {
+          companyId: company.id,
+          category: 'FINANCIAL_RECONCILIATION',
+          severity: 'HIGH',
+          description: 'A high-severity mismatch.',
+          source: 'test',
+          dedupeKey: 'test:high',
+        },
       });
 
       await createAlert(user.id, { type: 'CRITICAL_INTEGRITY_ISSUE' });
@@ -236,7 +322,14 @@ describe('alertService', () => {
       expect(notTriggered?.lastTriggeredAt).toBeNull();
 
       await db.researchIntegrityIssue.create({
-        data: { companyId: company.id, category: 'DCF_MODEL_ERROR', severity: 'CRITICAL', description: 'Terminal growth exceeds WACC.', source: 'test', dedupeKey: 'test:critical' },
+        data: {
+          companyId: company.id,
+          category: 'DCF_MODEL_ERROR',
+          severity: 'CRITICAL',
+          description: 'Terminal growth exceeds WACC.',
+          source: 'test',
+          dedupeKey: 'test:critical',
+        },
       });
       const [triggered] = await evaluateAlerts(user.id);
       expect(triggered?.lastTriggeredSummary).toContain('CRITICAL');
@@ -248,7 +341,14 @@ describe('alertService', () => {
       const user = await makeUser('data-mismatch');
       const company = await makeFollowedCompany(user.id, 'ZZALERT1');
       await db.researchIntegrityIssue.create({
-        data: { companyId: company.id, category: 'FINANCIAL_RECONCILIATION', severity: 'HIGH', description: 'Balance sheet does not reconcile.', source: 'test', dedupeKey: 'test:mismatch' },
+        data: {
+          companyId: company.id,
+          category: 'FINANCIAL_RECONCILIATION',
+          severity: 'HIGH',
+          description: 'Balance sheet does not reconcile.',
+          source: 'test',
+          dedupeKey: 'test:mismatch',
+        },
       });
 
       await createAlert(user.id, { type: 'RESEARCH_DATA_MISMATCH' });
@@ -262,7 +362,14 @@ describe('alertService', () => {
       const user = await makeUser('dcf-error');
       const company = await makeFollowedCompany(user.id, 'ZZALERT1');
       await db.researchIntegrityIssue.create({
-        data: { companyId: company.id, category: 'COMPS_MODEL_ERROR', severity: 'HIGH', description: 'A comps issue.', source: 'test', dedupeKey: 'test:comps' },
+        data: {
+          companyId: company.id,
+          category: 'COMPS_MODEL_ERROR',
+          severity: 'HIGH',
+          description: 'A comps issue.',
+          source: 'test',
+          dedupeKey: 'test:comps',
+        },
       });
 
       await createAlert(user.id, { type: 'DCF_MODEL_ERROR' });
@@ -270,7 +377,14 @@ describe('alertService', () => {
       expect(notTriggered?.lastTriggeredAt).toBeNull();
 
       await db.researchIntegrityIssue.create({
-        data: { companyId: company.id, category: 'DCF_MODEL_ERROR', severity: 'CRITICAL', description: 'CRITICAL MODEL ERROR: terminal growth >= WACC.', source: 'test', dedupeKey: 'test:dcf' },
+        data: {
+          companyId: company.id,
+          category: 'DCF_MODEL_ERROR',
+          severity: 'CRITICAL',
+          description: 'CRITICAL MODEL ERROR: terminal growth >= WACC.',
+          source: 'test',
+          dedupeKey: 'test:dcf',
+        },
       });
       const [triggered] = await evaluateAlerts(user.id);
       expect(triggered?.lastTriggeredSummary).toContain('MODEL ERROR');
@@ -283,23 +397,64 @@ describe('alertService', () => {
       const otherUser = await makeUser('thesis-conflict-other');
       const company = await makeFollowedCompany(user.id, 'ZZALERT1');
       await db.financialPeriod.create({
-        data: { companyId: company.id, fiscalYear: 2025, fiscalPeriod: 'FY', periodType: 'ANNUAL', periodEnd: new Date('2025-12-31'), incomeStatement: { create: { revenue: 10_000_000_000 } } },
+        data: {
+          companyId: company.id,
+          fiscalYear: 2025,
+          fiscalPeriod: 'FY',
+          periodType: 'ANNUAL',
+          periodEnd: new Date('2025-12-31'),
+          incomeStatement: { create: { revenue: 10_000_000_000 } },
+        },
       });
-      const call = await db.earningsCall.create({ data: { companyId: company.id, fiscalYear: 2026, fiscalQuarter: 1, provider: 'test' } });
+      const call = await db.earningsCall.create({
+        data: { companyId: company.id, fiscalYear: 2026, fiscalQuarter: 1, provider: 'test' },
+      });
       await db.guidanceObservation.create({
-        data: { earningsCallId: call.id, metric: 'REVENUE', metricLabel: 'Revenue', period: 'FY2026', low: 10_800_000_000, high: 11_000_000_000, midpoint: 10_900_000_000, change: 'NEW', sourceExcerpt: 'x' },
+        data: {
+          earningsCallId: call.id,
+          metric: 'REVENUE',
+          metricLabel: 'Revenue',
+          period: 'FY2026',
+          low: 10_800_000_000,
+          high: 11_000_000_000,
+          midpoint: 10_900_000_000,
+          change: 'NEW',
+          sourceExcerpt: 'x',
+        },
       });
 
       // otherUser's own case should never affect user's alert evaluation.
-      const otherCase = await createInvestmentCase(otherUser.id, { ticker: 'ZZALERT1', horizon: '3-5 years', coreThesis: 'x' });
-      await setAssumption(otherUser.id, otherCase.id, { metric: 'REVENUE_GROWTH', scenario: 'BASE', value: 0.15, unit: 'ratio', asOfDate: new Date(), source: 'x' });
+      const otherCase = await createInvestmentCase(otherUser.id, {
+        ticker: 'ZZALERT1',
+        horizon: '3-5 years',
+        coreThesis: 'x',
+      });
+      await setAssumption(otherUser.id, otherCase.id, {
+        metric: 'REVENUE_GROWTH',
+        scenario: 'BASE',
+        value: 0.15,
+        unit: 'ratio',
+        asOfDate: new Date(),
+        source: 'x',
+      });
 
       await createAlert(user.id, { type: 'THESIS_ASSUMPTION_CONFLICT' });
       const [noOwnCase] = await evaluateAlerts(user.id);
       expect(noOwnCase?.lastTriggeredAt).toBeNull();
 
-      const ownCase = await createInvestmentCase(user.id, { ticker: 'ZZALERT1', horizon: '3-5 years', coreThesis: 'x' });
-      await setAssumption(user.id, ownCase.id, { metric: 'REVENUE_GROWTH', scenario: 'BASE', value: 0.15, unit: 'ratio', asOfDate: new Date(), source: 'My model' });
+      const ownCase = await createInvestmentCase(user.id, {
+        ticker: 'ZZALERT1',
+        horizon: '3-5 years',
+        coreThesis: 'x',
+      });
+      await setAssumption(user.id, ownCase.id, {
+        metric: 'REVENUE_GROWTH',
+        scenario: 'BASE',
+        value: 0.15,
+        unit: 'ratio',
+        asOfDate: new Date(),
+        source: 'My model',
+      });
 
       const [triggered] = await evaluateAlerts(user.id);
       expect(triggered?.lastTriggeredSummary).toMatch(/ASSUMPTION CONFLICT/);

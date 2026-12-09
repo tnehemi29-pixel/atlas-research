@@ -1,12 +1,35 @@
 import { NextResponse } from 'next/server';
-import { WorkspaceForbiddenError, WorkspaceMemberNotFoundError, WorkspaceNotFoundError, InvalidWorkspaceInputError } from '@/lib/services/workspaceService';
-import { ResearchProjectNotFoundError, InvalidResearchProjectInputError } from '@/lib/services/researchProjectService';
+import {
+  WorkspaceForbiddenError,
+  WorkspaceMemberNotFoundError,
+  WorkspaceNotFoundError,
+  InvalidWorkspaceInputError,
+} from '@/lib/services/workspaceService';
+import {
+  ResearchProjectNotFoundError,
+  InvalidResearchProjectInputError,
+} from '@/lib/services/researchProjectService';
 import { InvalidCompanyCoverageInputError } from '@/lib/services/companyCoverageService';
-import { ResearchTaskNotFoundError, InvalidResearchTaskInputError } from '@/lib/services/researchTaskService';
-import { ResearchNoteNotFoundError, InvalidResearchNoteInputError } from '@/lib/services/researchNoteService';
-import { InvalidResearchCommentInputError, ResearchCommentNotFoundError } from '@/lib/services/researchCommentService';
-import { ResearchReviewNotFoundError, InvalidReviewActionError } from '@/lib/services/researchReviewService';
-import { ResearchMeetingNotFoundError, InvalidResearchMeetingInputError } from '@/lib/services/researchMeetingService';
+import {
+  ResearchTaskNotFoundError,
+  InvalidResearchTaskInputError,
+} from '@/lib/services/researchTaskService';
+import {
+  ResearchNoteNotFoundError,
+  InvalidResearchNoteInputError,
+} from '@/lib/services/researchNoteService';
+import {
+  InvalidResearchCommentInputError,
+  ResearchCommentNotFoundError,
+} from '@/lib/services/researchCommentService';
+import {
+  ResearchReviewNotFoundError,
+  InvalidReviewActionError,
+} from '@/lib/services/researchReviewService';
+import {
+  ResearchMeetingNotFoundError,
+  InvalidResearchMeetingInputError,
+} from '@/lib/services/researchMeetingService';
 import { InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseService';
 import { CommitteeReviewNotAvailableError } from '@/lib/services/committeeReviewService';
 
@@ -20,7 +43,8 @@ import { CommitteeReviewNotAvailableError } from '@/lib/services/committeeReview
  * service layer at all).
  */
 export function mapWorkspaceServiceError(error: unknown): NextResponse | null {
-  if (error instanceof WorkspaceForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 });
+  if (error instanceof WorkspaceForbiddenError)
+    return NextResponse.json({ error: error.message }, { status: 403 });
   if (
     error instanceof WorkspaceNotFoundError ||
     error instanceof WorkspaceMemberNotFoundError ||

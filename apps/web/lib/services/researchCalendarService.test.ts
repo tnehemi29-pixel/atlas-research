@@ -32,7 +32,10 @@ describe('researchCalendarService', () => {
     const laterDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
     const soonerDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
     await createResearchTask(owner.id, workspace.id, { title: 'Later task', dueDate: laterDate });
-    await createResearchMeeting(owner.id, workspace.id, { title: 'Sooner meeting', date: soonerDate });
+    await createResearchMeeting(owner.id, workspace.id, {
+      title: 'Sooner meeting',
+      date: soonerDate,
+    });
 
     const calendar = await getWorkspaceCalendar(owner.id, workspace.id);
     expect(calendar).toHaveLength(2);
@@ -46,7 +49,10 @@ describe('researchCalendarService', () => {
     const owner = await makeUser('exclude-owner');
     const workspace = await createWorkspace(owner.id, { name: 'Calendar Exclude Test' });
     await createResearchTask(owner.id, workspace.id, { title: 'No due date' });
-    const withDueDate = await createResearchTask(owner.id, workspace.id, { title: 'Has due date', dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000) });
+    const withDueDate = await createResearchTask(owner.id, workspace.id, {
+      title: 'Has due date',
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
     await db.researchTask.update({ where: { id: withDueDate.id }, data: { status: 'COMPLETED' } });
 
     const calendar = await getWorkspaceCalendar(owner.id, workspace.id);

@@ -27,7 +27,10 @@ async function headers() {
         // Send the full referrer only to same-origin requests; a trimmed, origin-only referrer cross-origin.
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         // This app never uses camera/mic/geolocation/payment APIs — lock them off explicitly.
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+        {
+          key: 'Permissions-Policy',
+          value: 'camera=(), microphone=(), geolocation=(), payment=()',
+        },
         // Only meaningful to browsers over an actual HTTPS connection (e.g. Vercel) — inert over local HTTP dev.
         // `preload` intentionally omitted: submitting to the browser preload list is a separate, hard-to-reverse
         // decision that shouldn't be made silently on the app's behalf.

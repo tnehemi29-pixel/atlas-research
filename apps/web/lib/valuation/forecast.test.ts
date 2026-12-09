@@ -8,7 +8,12 @@ import {
   forecastTaxRate,
   projectRevenue,
 } from './forecast';
-import type { DriverAssumptions, MarginAssumptions, RevenueAssumptions, TaxAssumptions } from './types';
+import type {
+  DriverAssumptions,
+  MarginAssumptions,
+  RevenueAssumptions,
+  TaxAssumptions,
+} from './types';
 
 describe('forecastRevenueGrowthRates', () => {
   it('historicalGrowth repeats the historical average for every forecast year', () => {
@@ -99,7 +104,12 @@ describe('forecastMargins', () => {
   });
 
   it('user applies one flat margin to every year', () => {
-    const assumptions: MarginAssumptions = { method: 'user', userMargin: 0.18, gradualStartMargin: 0, gradualEndMargin: 0 };
+    const assumptions: MarginAssumptions = {
+      method: 'user',
+      userMargin: 0.18,
+      gradualStartMargin: 0,
+      gradualEndMargin: 0,
+    };
     expect(forecastMargins(assumptions, 3, null)).toEqual([0.18, 0.18, 0.18]);
   });
 });
@@ -121,29 +131,49 @@ describe('D&A / CapEx driver forecasting', () => {
   const revenues = [1000, 1100, 1210];
 
   it('historicalAverage scales by the computed historical percent of revenue', () => {
-    const assumptions: DriverAssumptions = { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 };
+    const assumptions: DriverAssumptions = {
+      method: 'historicalAverage',
+      percentOfRevenue: 0,
+      flatAmount: 0,
+    };
     expect(forecastDriverValues(assumptions, revenues, 0.05)).toEqual([50, 55, 60.5]);
   });
 
   it('percentOfRevenue scales by the user-provided percent', () => {
-    const assumptions: DriverAssumptions = { method: 'percentOfRevenue', percentOfRevenue: 0.1, flatAmount: 0 };
+    const assumptions: DriverAssumptions = {
+      method: 'percentOfRevenue',
+      percentOfRevenue: 0.1,
+      flatAmount: 0,
+    };
     expect(forecastDriverValues(assumptions, revenues, null)).toEqual([100, 110, 121]);
   });
 
   it('flatAmount ignores revenue entirely and repeats the same dollar figure', () => {
-    const assumptions: DriverAssumptions = { method: 'flatAmount', percentOfRevenue: 0, flatAmount: 75 };
+    const assumptions: DriverAssumptions = {
+      method: 'flatAmount',
+      percentOfRevenue: 0,
+      flatAmount: 75,
+    };
     expect(forecastDriverValues(assumptions, revenues, 0.05)).toEqual([75, 75, 75]);
   });
 
   it('historicalAverage is null across the board when no historical percent exists', () => {
-    const assumptions: DriverAssumptions = { method: 'historicalAverage', percentOfRevenue: 0, flatAmount: 0 };
+    const assumptions: DriverAssumptions = {
+      method: 'historicalAverage',
+      percentOfRevenue: 0,
+      flatAmount: 0,
+    };
     expect(forecastDriverValues(assumptions, revenues, null)).toEqual([null, null, null]);
   });
 });
 
 describe('NWC level forecasting and change-in-NWC', () => {
   it('forecasts NWC level as percent of revenue, then diffs against the prior level', () => {
-    const assumptions: DriverAssumptions = { method: 'percentOfRevenue', percentOfRevenue: 0.15, flatAmount: 0 };
+    const assumptions: DriverAssumptions = {
+      method: 'percentOfRevenue',
+      percentOfRevenue: 0.15,
+      flatAmount: 0,
+    };
     const revenues = [1000, 1100];
     const levels = forecastNwcLevels(assumptions, revenues, null);
     expect(levels).toEqual([150, 165]);
