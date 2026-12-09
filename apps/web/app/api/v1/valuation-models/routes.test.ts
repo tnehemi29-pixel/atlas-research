@@ -20,6 +20,8 @@ vi.mock('@/lib/services/valuationModelService', async (importOriginal) => {
   };
 });
 
+vi.mock('@/lib/entitlements/savedModelLimit', () => ({ assertCanCreateSavedModel: vi.fn() }));
+
 import { requireUser, UnauthorizedError } from '@/lib/auth/requireUser';
 import {
   InvalidValuationModelInputError,

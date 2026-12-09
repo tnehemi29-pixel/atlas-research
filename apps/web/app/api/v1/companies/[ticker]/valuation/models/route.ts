@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readJsonBody, withSignedInUser } from '@/lib/http/valuationModelRoutes';
 import { createValuationModel, listValuationModels } from '@/lib/services/valuationModelService';
+import { assertCanCreateSavedModel } from '@/lib/entitlements/savedModelLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export async function GET(_request: Request, { params }: { params: { ticker: str
 export async function POST(request: Request, { params }: { params: { ticker: string } }) {
   return withSignedInUser(async (user) => {
     const body = await readJsonBody(request);
+    await assertCanCreateSavedModel(user);
     const { model, version } = await createValuationModel(user.id, params.ticker, {
       name: body.name,
       description: body.description,

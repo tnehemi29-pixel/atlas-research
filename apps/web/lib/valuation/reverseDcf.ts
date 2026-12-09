@@ -63,7 +63,8 @@ export interface ReverseDcfResult {
 }
 
 const GRID_POINTS = 60;
-const TOLERANCE = 1e-4;
+/** Width of the final bracket on the assumption itself (1e-7 = 0.00001 percentage points). */
+const TOLERANCE = 1e-7;
 const MAX_ITERATIONS = 60;
 
 interface Inputs {

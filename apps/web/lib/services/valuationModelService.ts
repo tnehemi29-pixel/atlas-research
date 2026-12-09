@@ -420,3 +420,42 @@ export async function listOwnedValuationModels(
 export async function countOwnedValuationModels(userId: string): Promise<number> {
   return db.valuationModel.count({ where: { ownerUserId: userId } });
 }
+
+export interface RetailLoadedModel {
+  id: string;
+  name: string;
+  version: number;
+  canWrite: boolean;
+  assumptions: DcfAssumptions;
+}
+
+/** The latest version of a model the user can read, for a Retail company
+ * page. Null (never an error page) when it does not exist, is not theirs,
+ * belongs to a different company, or has no versions. */
+export async function loadModelForCompany(
+  userId: string,
+  modelId: string,
+  rawTicker: string,
+): Promise<RetailLoadedModel | null> {
+  try {
+    const { model, canWrite } = await resolveAccess(userId, modelId);
+    const company = await resolveCompanyId(rawTicker);
+    if (model.companyId !== company.id || model.latestVersion < 1) return null;
+    const row = await db.valuationModelVersion.findUnique({
+      where: { modelId_version: { modelId, version: model.latestVersion } },
+    });
+    if (!row) return null;
+    const parsed = dcfAssumptionsSchema.safeParse(row.assumptions);
+    if (!parsed.success) return null;
+    return {
+      id: model.id,
+      name: model.name,
+      version: row.version,
+      canWrite,
+      assumptions: parsed.data,
+    };
+  } catch (error) {
+    if (error instanceof ValuationModelNotFoundError) return null;
+    throw error;
+  }
+}

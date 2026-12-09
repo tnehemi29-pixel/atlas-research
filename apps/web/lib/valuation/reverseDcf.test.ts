@@ -58,7 +58,8 @@ describe('runReverseDcf (round trips through the real engine)', () => {
     });
     const growth = r.implied.find((i) => i.driver === 'revenueGrowth')!;
     expect(growth.impliedValue).toBeCloseTo(0.09, 3);
-    expect(Math.abs(growth.residual!)).toBeLessThan(0.01);
+    // Bracket narrower than 1e-7 on the assumption: the price gap is a fraction of a cent.
+    expect(Math.abs(growth.residual!)).toBeLessThan(0.001);
   });
 
   it('recovers a constant 25% operating margin', () => {
