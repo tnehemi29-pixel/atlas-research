@@ -264,6 +264,31 @@ describe('auditDcf', () => {
     expect(priceFinding?.passed).toBe(false);
   });
 
+  it('checks equity value against the full bridge, not just cash and debt', () => {
+    // 1,700M + 100M cash + 40M ST investments - 200M debt - 30M preferred
+    // - 10M minority interest = 1,600M; with operating leases opted in,
+    // another 60M comes off: 1,540M.
+    const marketData = makeMarketData({
+      shortTermInvestments: 40_000_000,
+      preferredStock: 30_000_000,
+      noncontrollingInterest: 10_000_000,
+      operatingLeaseLiabilities: 60_000_000,
+    });
+    const equityCheck = (assumptions: ReturnType<typeof makeAssumptions>, equityValue: number) =>
+      auditDcf(
+        assumptions,
+        makeResult({ equityValue, impliedSharePrice: equityValue / 10_000_000 }),
+        marketData,
+      ).find((f) => f.check.startsWith('Equity value'))?.passed;
+
+    expect(equityCheck(makeAssumptions(), 1_600_000_000)).toBe(true);
+    // Cash and debt alone also give 1,600M here (the extra items net to
+    // zero), so the opted-in case is what tells the two bridges apart.
+    const optedIn = makeAssumptions({ equityBridge: { subtractOperatingLeases: true } });
+    expect(equityCheck(optedIn, 1_540_000_000)).toBe(true);
+    expect(equityCheck(optedIn, 1_600_000_000)).toBe(false);
+  });
+
   it('includes the critical terminal-growth check in its output', () => {
     const assumptions = makeAssumptions({
       terminalValue: { method: 'perpetuityGrowth', perpetuityGrowthRate: 0.12, exitMultiple: 12 },

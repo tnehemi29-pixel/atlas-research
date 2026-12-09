@@ -37,10 +37,16 @@ export function validatePeriod(
     message,
   });
 
-  // 1. Balance equation: Assets = Liabilities + Stockholders' Equity.
+  // 1. Balance equation: Assets = Liabilities + Stockholders' Equity
+  // (+ noncontrolling interest, when equity was read from the parent-only
+  // StockholdersEquity tag and the company reports a minority interest).
   const totalAssets = readField(period.balanceSheet, 'totalAssets');
   const totalLiabilities = readField(period.balanceSheet, 'totalLiabilities');
-  const stockholdersEquity = readField(period.balanceSheet, 'stockholdersEquity');
+  const parentEquity = readField(period.balanceSheet, 'stockholdersEquity');
+  const nci = readField(period.balanceSheet, 'noncontrollingInterest');
+  const equityExcludesNci = period.sources.stockholdersEquity?.tag === 'StockholdersEquity';
+  const stockholdersEquity =
+    parentEquity !== null && equityExcludesNci && nci !== null ? parentEquity + nci : parentEquity;
   if (totalAssets && totalLiabilities !== null && stockholdersEquity !== null) {
     const diff = Math.abs(totalAssets - (totalLiabilities + stockholdersEquity));
     if (diff / totalAssets > BALANCE_EQUATION_TOLERANCE) {

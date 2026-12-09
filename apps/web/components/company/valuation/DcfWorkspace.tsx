@@ -15,6 +15,7 @@ import {
 } from '@/lib/valuation/scenarios';
 import type { DcfAssumptions } from '@/lib/valuation/types';
 import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
+import { assessDcfFit } from '@/lib/valuation/sectorFit';
 import { formatMultiple, formatRatioAsPercent } from '@/lib/utils/format';
 import { clearCostOfDebtOverride, saveCostOfDebtOverride } from '@/lib/api/valuationOverride';
 import { ValuationHeader } from './ValuationHeader';
@@ -62,6 +63,10 @@ export function DcfWorkspace({
     [overview, financials],
   );
   const averages = useMemo(() => computeHistoricalAverages(historicals), [historicals]);
+  const fitIssues = useMemo(
+    () => assessDcfFit(overview, financials.periods),
+    [overview, financials],
+  );
 
   const [assumptions, setAssumptions] = useState<DcfAssumptions>(() => {
     const defaults = buildDefaultAssumptions(marketData);
@@ -162,7 +167,7 @@ export function DcfWorkspace({
       </div>
 
       <ValuationHeader overview={overview} result={result} />
-      <ValidationIssues issues={result.issues} />
+      <ValidationIssues issues={[...fitIssues, ...result.issues]} />
       <StaleFinancialDataWarning stale={financials.stale} dataAsOf={financials.dataAsOf} />
 
       <HistoricalPerformanceTable historicals={historicals} />

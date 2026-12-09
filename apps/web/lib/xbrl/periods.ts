@@ -50,6 +50,19 @@ interface Span {
  * the company's actual annual and quarterly period boundaries, independent
  * of which specific line items we end up mapping.
  */
+/**
+ * The fiscal year a period ending on this date belongs to. Usually the
+ * calendar year of the end date, except for 52/53-week years that end in
+ * the first week of January (e.g. "Saturday nearest December 31" ending on
+ * 2022-01-01): those belong to the year before. Without this, that year and
+ * the next (ending 2022-12-31) would both be labelled 2022 and collide.
+ */
+export function fiscalYearOfEndDate(endIso: string | number): number {
+  const end = new Date(endIso);
+  const year = end.getUTCFullYear();
+  return end.getUTCMonth() === 0 && end.getUTCDate() <= 7 ? year - 1 : year;
+}
+
 export function buildPeriodCalendar(usGaap: Record<string, SecXbrlConcept>): PeriodKey[] {
   const annualSpans = new Map<string, Span>();
   const quarterlySpans = new Map<string, Span>();
@@ -69,7 +82,7 @@ export function buildPeriodCalendar(usGaap: Record<string, SecXbrlConcept>): Per
   const annualPeriods: PeriodKey[] = [...annualSpans.values()]
     .sort((a, b) => a.end.localeCompare(b.end))
     .map((span) => ({
-      fiscalYear: new Date(span.end).getUTCFullYear(),
+      fiscalYear: fiscalYearOfEndDate(span.end),
       fiscalPeriod: 'FY',
       periodType: 'annual',
       periodStart: new Date(span.start),
@@ -91,8 +104,8 @@ export function buildPeriodCalendar(usGaap: Record<string, SecXbrlConcept>): Per
       (annualEnd) => annualEnd >= endTime && annualEnd - endTime < 370 * DAY_MS,
     );
     const fiscalYear = fiscalYearEnd
-      ? new Date(fiscalYearEnd).getUTCFullYear()
-      : new Date(span.end).getUTCFullYear();
+      ? fiscalYearOfEndDate(fiscalYearEnd)
+      : fiscalYearOfEndDate(span.end);
 
     const bucket = quarterlyByFiscalYear.get(fiscalYear) ?? [];
     bucket.push(span);
