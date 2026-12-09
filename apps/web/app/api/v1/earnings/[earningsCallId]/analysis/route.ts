@@ -4,12 +4,7 @@ import {
   EarningsCallNotFoundError,
   getOrCreateEarningsAnalysis,
 } from '@/lib/services/earningsCallService';
-import {
-  AI_RATE_LIMIT,
-  checkRateLimit,
-  getClientIp,
-  rateLimitResponse,
-} from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,17 +34,15 @@ export async function GET(_request: Request, { params }: { params: { earningsCal
  * generation is itself a successfully *recorded* outcome (status: 'FAILED',
  * with `error` explaining why), not an HTTP failure; the original transcript
  * remains fully accessible either way.
- * Rate-limited by IP — this route is intentionally public. */
+ * Requires sign-in; rate-limited per user across all server instances. */
 export async function POST(
   request: NextRequest,
   { params }: { params: { earningsCallId: string } },
 ) {
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many analysis requests from this client. Please try again shortly.',
-    );
+  const guard = await guardAiRoute(
+    'Too many analysis requests from this client. Please try again shortly.',
+  );
+  if (!guard.ok) return guard.response;
 
   const regenerate = request.nextUrl.searchParams.get('regenerate') === 'true';
 

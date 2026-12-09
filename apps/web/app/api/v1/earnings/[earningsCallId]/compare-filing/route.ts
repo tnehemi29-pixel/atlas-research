@@ -6,12 +6,7 @@ import {
   getOrCreateEarningsFilingComparison,
 } from '@/lib/services/earningsCallService';
 import { FilingNotFoundError } from '@/lib/services/secFilingService';
-import {
-  AI_RATE_LIMIT,
-  checkRateLimit,
-  getClientIp,
-  rateLimitResponse,
-} from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,17 +57,15 @@ export async function GET(
  * Generates (or regenerates) the cross-source comparison. Reuses Milestone
  * 7's filing processing pipeline (getFilingWithSections) to make sure the
  * filing has sections before comparing.
- * Rate-limited by IP — this route is intentionally public. */
+ * Requires sign-in; rate-limited per user across all server instances. */
 export async function POST(
   request: NextRequest,
   { params }: { params: { earningsCallId: string } },
 ) {
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many comparison requests from this client. Please try again shortly.',
-    );
+  const guard = await guardAiRoute(
+    'Too many comparison requests from this client. Please try again shortly.',
+  );
+  if (!guard.ok) return guard.response;
 
   const regenerate = request.nextUrl.searchParams.get('regenerate') === 'true';
   const secFilingId = await resolveSecFilingId(

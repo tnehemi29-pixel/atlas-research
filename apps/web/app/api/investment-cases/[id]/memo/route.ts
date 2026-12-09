@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
 import { generateInvestmentMemo, listMemos } from '@/lib/services/investmentMemoService';
 import { InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseService';
-import { AI_RATE_LIMIT, checkRateLimit, rateLimitResponse } from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,20 +39,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
  * account is a more precise and fairer identity than IP (avoids punishing
  * shared-IP users) for bounding real Anthropic spend. */
 export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  let user;
-  try {
-    user = await requireUser();
-  } catch (error) {
-    if (error instanceof UnauthorizedError) return unauthorizedResponse();
-    throw error;
-  }
-
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', user.id, AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many memo generations. Please try again shortly.',
-    );
+  const guard = await guardAiRoute('Too many memo generations. Please try again shortly.');
+  if (!guard.ok) return guard.response;
+  const user = guard.user;
 
   try {
     const memo = await generateInvestmentMemo(user.id, params.id);

@@ -616,6 +616,10 @@ async function mergeNewSourcesIntoExistingEvent(
   return 'updated';
 }
 
+export function isAutoEventExplanationEnabled(): boolean {
+  return process.env.AI_AUTO_EXPLAIN_EVENTS === 'true';
+}
+
 async function runAiExplanation(
   eventId: string,
   companyName: string,
@@ -623,6 +627,12 @@ async function runAiExplanation(
   candidate: DetectedEventCandidate,
   impacts: { area: string; note: string }[],
 ) {
+  // Detection runs on page views ("sync on view if stale"), so an AI call
+  // here would be spent by anyone loading the feed or a company page, with
+  // no user to charge it to. Off unless explicitly enabled; events are still
+  // detected and shown, just without an AI explanation (aiStatus stays null).
+  if (!isAutoEventExplanationEnabled()) return;
+
   try {
     const result = await explainResearchEvent({
       companyName,

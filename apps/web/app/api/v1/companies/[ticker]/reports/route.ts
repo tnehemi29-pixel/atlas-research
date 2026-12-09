@@ -2,12 +2,7 @@ import { NextResponse } from 'next/server';
 import { ResearchCompanyNotFoundError } from '@/lib/research/aggregateResearchContext';
 import { createReport, listReports } from '@/lib/services/researchReportService';
 import { SecRateLimitError, SecRequestError } from '@/lib/providers/secEdgar';
-import {
-  AI_RATE_LIMIT,
-  checkRateLimit,
-  getClientIp,
-  rateLimitResponse,
-} from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,12 +34,10 @@ export async function GET(_request: Request, { params }: { params: { ticker: str
  * data, not user-owned), so IP is the only identity available to bound the
  * real Anthropic spend a single caller can trigger. */
 export async function POST(request: Request, { params }: { params: { ticker: string } }) {
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many report generations from this client. Please try again shortly.',
-    );
+  const guard = await guardAiRoute(
+    'Too many report generations from this client. Please try again shortly.',
+  );
+  if (!guard.ok) return guard.response;
 
   try {
     const report = await createReport(params.ticker);

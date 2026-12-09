@@ -2756,3 +2756,15 @@ model CommitteeReviewReaction {
   @@index([investmentCaseId, reactionType])
   @@map("committee_review_reactions")
 }
+
+// Fixed-window rate-limit counters shared by every server instance (the
+// in-memory limiter in lib/security/rateLimit.ts is per instance, which on
+// serverless means almost no limit at all). Used for AI routes, where a
+// missed limit costs real money. Rows are overwritten in place when their
+// window expires, so the table stays one row per active key.
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}

@@ -195,6 +195,7 @@ describe('runResearchEventDetection', () => {
   afterAll(cleanup);
   afterEach(async () => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     await db.researchEvent.deleteMany({ where: { company: { ticker: TICKER } } });
     await db.secFiling.deleteMany({ where: { company: { ticker: TICKER } } });
     await db.earningsCall.deleteMany({ where: { company: { ticker: TICKER } } });
@@ -611,6 +612,7 @@ describe('runResearchEventDetection', () => {
     });
     const call = await createCall(company.id);
     vi.mocked(isAiConfigured).mockReturnValue(true);
+    vi.stubEnv('AI_AUTO_EXPLAIN_EVENTS', 'true');
     vi.mocked(listEarningsCalls).mockResolvedValue([
       {
         id: call.id,
@@ -662,6 +664,66 @@ describe('runResearchEventDetection', () => {
     expect(event?.aiSummary).toContain('cut');
   });
 
+  it('does not spend on an AI explanation during view-triggered detection unless explicitly enabled', async () => {
+    resetAllMocks();
+    const company = await db.company.upsert({
+      where: { ticker: TICKER },
+      create: { ticker: TICKER, name: 'Event Detect Co.' },
+      update: {},
+    });
+    const call = await createCall(company.id);
+    vi.mocked(isAiConfigured).mockReturnValue(true);
+    vi.mocked(listEarningsCalls).mockResolvedValue([
+      {
+        id: call.id,
+        fiscalYear: 2026,
+        fiscalQuarter: 3,
+        callDate: new Date('2026-08-01'),
+        periodEndDate: null,
+      } as never,
+    ]);
+    vi.mocked(getGuidanceObservations).mockResolvedValue([
+      {
+        id: 'g1',
+        earningsCallId: call.id,
+        metric: 'REVENUE',
+        metricLabel: 'Revenue',
+        period: 'FY2026',
+        low: 9,
+        high: 9.5,
+        midpoint: 9.2,
+        priorLow: 10.5,
+        priorHigh: 11.5,
+        priorMidpoint: 11.0,
+        change: 'DECREASED',
+        sourceExcerpt: 'We are lowering...',
+        sourceAnchor: null,
+        createdAt: new Date(),
+      } as never,
+    ]);
+    vi.mocked(requestStructuredCompletion).mockResolvedValue({
+      data: {
+        summary: 'Revenue guidance was cut.',
+        why_it_matters: 'Below the growth assumption in the research report.',
+        affected_research_areas: ['DCF', 'FINANCIALS'],
+        questions_to_investigate: ['What drove the cut?'],
+        confidence: 'high',
+      },
+      model: 'claude-sonnet-4-5',
+      inputTokens: 200,
+      outputTokens: 80,
+    });
+
+    await runResearchEventDetection(TICKER);
+
+    const event = await db.researchEvent.findFirst({
+      where: { company: { ticker: TICKER }, type: 'GUIDANCE_CHANGE' },
+    });
+    expect(event?.materiality).toBe('HIGH');
+    expect(event?.aiStatus).toBeNull();
+    expect(requestStructuredCompletion).not.toHaveBeenCalled();
+  });
+
   it('keeps a source-backed event fully available when the AI call fails', async () => {
     resetAllMocks();
     const company = await db.company.upsert({
@@ -671,6 +733,7 @@ describe('runResearchEventDetection', () => {
     });
     const call = await createCall(company.id);
     vi.mocked(isAiConfigured).mockReturnValue(true);
+    vi.stubEnv('AI_AUTO_EXPLAIN_EVENTS', 'true');
     vi.mocked(listEarningsCalls).mockResolvedValue([
       {
         id: call.id,
@@ -721,6 +784,7 @@ describe('runResearchEventDetection', () => {
       update: {},
     });
     vi.mocked(isAiConfigured).mockReturnValue(true);
+    vi.stubEnv('AI_AUTO_EXPLAIN_EVENTS', 'true');
     vi.mocked(getFinancials).mockResolvedValue({
       ticker: TICKER,
       periodType: 'annual',

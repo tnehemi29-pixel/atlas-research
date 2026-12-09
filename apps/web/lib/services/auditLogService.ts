@@ -48,7 +48,11 @@ export async function listAuditLog(
   filters: ListAuditLogFilters = {},
 ): Promise<AuditLogEntry[]> {
   return db.auditLogEntry.findMany({
-    where: { companyId, entityType: filters.entityType, action: filters.action },
+    // workspaceId: null — this company-wide trail is served publicly by
+    // /api/integrity/[ticker]/audit-log, so entries that belong to a private
+    // workspace (coverage assignments and the like) must never appear here.
+    // They are read only through listWorkspaceAuditLog, behind membership.
+    where: { companyId, workspaceId: null, entityType: filters.entityType, action: filters.action },
     orderBy: { createdAt: 'desc' },
     take: filters.limit ?? 200,
   });

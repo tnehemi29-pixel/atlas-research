@@ -105,4 +105,38 @@ describe('auditLogService', () => {
     expect(log.every((entry) => entry.companyId === null)).toBe(true);
     expect(log[0]!.action).toBe('TASK_CREATED');
   });
+
+  it('never returns workspace-scoped entries in the public company-wide trail', async () => {
+    const passwordHash = await hashPassword('irrelevant');
+    const user = await db.user.create({ data: { email: `leak-${WORKSPACE_EMAIL}`, passwordHash } });
+    const workspace = await db.workspace.create({
+      data: { name: 'Audit Leak Test', slug: 'zz-audit-leak-test', createdByUserId: user.id },
+    });
+    const company = await db.company.create({
+      data: { ticker: TICKER, name: 'Audit Log Test Co.' },
+    });
+
+    await writeAuditLogEntry({
+      companyId: company.id,
+      entityType: 'ResearchClaim',
+      action: 'CLAIM_CREATED',
+    });
+    await writeAuditLogEntry({
+      companyId: company.id,
+      workspaceId: workspace.id,
+      entityType: 'CompanyCoverage',
+      action: 'COVERAGE_ASSIGNED',
+      actorUserId: user.id,
+      detail: { analystUserId: user.id },
+    });
+
+    const publicLog = await listAuditLog(company.id);
+    expect(publicLog).toHaveLength(1);
+    expect(publicLog[0]!.workspaceId).toBeNull();
+    expect(await listWorkspaceAuditLog(workspace.id)).toHaveLength(1);
+
+    await db.auditLogEntry.deleteMany({ where: { workspaceId: workspace.id } });
+    await db.workspace.delete({ where: { id: workspace.id } });
+    await db.user.delete({ where: { id: user.id } });
+  });
 });

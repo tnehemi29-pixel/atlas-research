@@ -2,12 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { FilingNotFoundError, getOrCreateFilingAnalysis } from '@/lib/services/secFilingService';
 import { SecRateLimitError, SecRequestError } from '@/lib/providers/secEdgar';
-import {
-  AI_RATE_LIMIT,
-  checkRateLimit,
-  getClientIp,
-  rateLimitResponse,
-} from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,14 +35,12 @@ export async function GET(_request: Request, { params }: { params: { filingId: s
  * the original filing/sections remain fully accessible either way. Only a
  * genuinely exceptional condition (bad filingId, SEC itself unreachable
  * while re-processing an unprocessed filing) is a non-200 response.
- * Rate-limited by IP — this route is intentionally public. */
+ * Requires sign-in; rate-limited per user across all server instances. */
 export async function POST(request: NextRequest, { params }: { params: { filingId: string } }) {
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many analysis requests from this client. Please try again shortly.',
-    );
+  const guard = await guardAiRoute(
+    'Too many analysis requests from this client. Please try again shortly.',
+  );
+  if (!guard.ok) return guard.response;
 
   const regenerate = request.nextUrl.searchParams.get('regenerate') === 'true';
 

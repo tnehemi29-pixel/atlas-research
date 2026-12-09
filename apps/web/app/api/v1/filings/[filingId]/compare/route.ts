@@ -6,12 +6,7 @@ import {
   getOrCreateFilingComparison,
 } from '@/lib/services/secFilingService';
 import { SecRateLimitError, SecRequestError } from '@/lib/providers/secEdgar';
-import {
-  AI_RATE_LIMIT,
-  checkRateLimit,
-  getClientIp,
-  rateLimitResponse,
-} from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,14 +55,12 @@ export async function GET(request: NextRequest, { params }: { params: { filingId
  * always 200s with the stored row — a failed AI comparison is still a
  * successfully recorded outcome; the deterministic financial-changes block
  * is present either way.
- * Rate-limited by IP — this route is intentionally public. */
+ * Requires sign-in; rate-limited per user across all server instances. */
 export async function POST(request: NextRequest, { params }: { params: { filingId: string } }) {
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', getClientIp(request), AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many comparison requests from this client. Please try again shortly.',
-    );
+  const guard = await guardAiRoute(
+    'Too many comparison requests from this client. Please try again shortly.',
+  );
+  if (!guard.ok) return guard.response;
 
   const regenerate = request.nextUrl.searchParams.get('regenerate') === 'true';
   const previousFilingId = await resolvePreviousFilingId(

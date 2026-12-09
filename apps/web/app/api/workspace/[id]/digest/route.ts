@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { DigestPeriod } from '@/lib/services/researchDigestService';
-import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
 import { getResearchDigest } from '@/lib/services/researchDigestService';
 import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
-import { AI_RATE_LIMIT, checkRateLimit, rateLimitResponse } from '@/lib/security/rateLimit';
+import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,20 +16,9 @@ const VALID_PERIODS: DigestPeriod[] = ['DAILY', 'WEEKLY'];
  * Rate-limited by user id — this route requires auth, and (unusually for a
  * GET) triggers a real AI narrative call on every request. */
 export async function GET(request: Request, { params }: { params: { id: string } }) {
-  let user;
-  try {
-    user = await requireUser();
-  } catch (error) {
-    if (error instanceof UnauthorizedError) return unauthorizedResponse();
-    throw error;
-  }
-
-  const { allowed, retryAfterSeconds } = checkRateLimit('ai', user.id, AI_RATE_LIMIT);
-  if (!allowed)
-    return rateLimitResponse(
-      retryAfterSeconds,
-      'Too many digest requests. Please try again shortly.',
-    );
+  const guard = await guardAiRoute('Too many digest requests. Please try again shortly.');
+  if (!guard.ok) return guard.response;
+  const user = guard.user;
 
   const period = new URL(request.url).searchParams.get('period') ?? 'WEEKLY';
   if (!VALID_PERIODS.includes(period as DigestPeriod))
