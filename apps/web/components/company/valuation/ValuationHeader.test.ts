@@ -41,6 +41,7 @@ function makeResult(overrides: Partial<DcfResult> = {}): DcfResult {
     },
     pvOfForecastFcf: 400_000_000,
     enterpriseValue: 1_700_000_000,
+    equityBridge: { enterpriseValue: 1_700_000_000, lines: [], equityValue: null },
     equityValue: 1_600_000_000,
     impliedSharePrice: 160,
     currentSharePrice: 150,

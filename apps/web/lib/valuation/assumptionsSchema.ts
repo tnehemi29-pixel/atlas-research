@@ -63,6 +63,7 @@ export const dcfAssumptionsSchema = z
         exitMultiple: finite.min(0).max(200),
       })
       .strict(),
+    equityBridge: z.object({ subtractOperatingLeases: z.boolean() }).strict().optional(),
   })
   .strict();
 

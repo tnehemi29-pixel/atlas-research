@@ -47,6 +47,11 @@ export function toBalanceSheetInput(period: NormalizedPeriod): BalanceSheetData 
     totalCurrentLiabilities: readField(s, 'totalCurrentLiabilities'),
     totalLiabilities: readField(s, 'totalLiabilities'),
     stockholdersEquity: readField(s, 'stockholdersEquity'),
+    equityMethodInvestments: readField(s, 'equityMethodInvestments'),
+    operatingLeaseLiabilities: readField(s, 'operatingLeaseLiabilities'),
+    financeLeaseLiabilities: readField(s, 'financeLeaseLiabilities'),
+    preferredStock: readField(s, 'preferredStock'),
+    noncontrollingInterest: readField(s, 'noncontrollingInterest'),
   };
 }
 
@@ -100,6 +105,11 @@ export const EMPTY_BALANCE_SHEET: BalanceSheetData = {
   totalCurrentLiabilities: null,
   totalLiabilities: null,
   stockholdersEquity: null,
+  equityMethodInvestments: null,
+  operatingLeaseLiabilities: null,
+  financeLeaseLiabilities: null,
+  preferredStock: null,
+  noncontrollingInterest: null,
 };
 
 export const EMPTY_CASH_FLOW: CashFlowData = {
@@ -148,6 +158,11 @@ export function fromBalanceSheetRow(row: BalanceSheet): BalanceSheetData {
     totalCurrentLiabilities: row.totalCurrentLiabilities,
     totalLiabilities: row.totalLiabilities,
     stockholdersEquity: row.stockholdersEquity,
+    equityMethodInvestments: row.equityMethodInvestments,
+    operatingLeaseLiabilities: row.operatingLeaseLiabilities,
+    financeLeaseLiabilities: row.financeLeaseLiabilities,
+    preferredStock: row.preferredStock,
+    noncontrollingInterest: row.noncontrollingInterest,
   };
 }
 

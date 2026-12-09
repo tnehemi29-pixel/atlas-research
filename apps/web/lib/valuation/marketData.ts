@@ -42,5 +42,11 @@ export function buildMarketData(
     dilutedSharesOutstanding: latest?.incomeStatement.dilutedSharesOutstanding ?? null,
     beta: overview.beta,
     interestExpense: latest?.incomeStatement.interestExpense ?? null,
+    shortTermInvestments: latest?.balanceSheet.shortTermInvestments ?? null,
+    equityMethodInvestments: latest?.balanceSheet.equityMethodInvestments ?? null,
+    financeLeaseLiabilities: latest?.balanceSheet.financeLeaseLiabilities ?? null,
+    operatingLeaseLiabilities: latest?.balanceSheet.operatingLeaseLiabilities ?? null,
+    preferredStock: latest?.balanceSheet.preferredStock ?? null,
+    noncontrollingInterest: latest?.balanceSheet.noncontrollingInterest ?? null,
   };
 }

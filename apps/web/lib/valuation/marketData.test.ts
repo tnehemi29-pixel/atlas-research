@@ -144,6 +144,12 @@ describe('buildMarketData', () => {
       dilutedSharesOutstanding: null,
       beta: null,
       interestExpense: null,
+      shortTermInvestments: null,
+      equityMethodInvestments: null,
+      financeLeaseLiabilities: null,
+      operatingLeaseLiabilities: null,
+      preferredStock: null,
+      noncontrollingInterest: null,
     });
   });
 });

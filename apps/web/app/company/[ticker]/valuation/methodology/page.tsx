@@ -124,12 +124,27 @@ WACC = (Equity Weight × Cost of Equity) + (Debt Weight × After-Tax Cost of Deb
       <Section title="Enterprise value → equity value → implied share price">
         <pre className="border-ink/10 bg-paper overflow-x-auto rounded-lg border p-3 text-xs">
           {`Enterprise Value = PV(Forecast FCF) + PV(Terminal Value)
-Equity Value = Enterprise Value + Cash − Total Debt
+Equity Value = Enterprise Value
+             + Cash + Short-Term Investments + Equity-Method Investments
+             − Total Debt − Finance Lease Liabilities
+             − Preferred Stock − Noncontrolling Interest
+             (− Operating Lease Liabilities, only if you turn it on)
 Implied Share Price = Equity Value ÷ Diluted Shares Outstanding`}
         </pre>
         <p>
-          Cash, total debt, and diluted shares outstanding all come from the company&apos;s latest
-          actual balance sheet / income statement — never estimated.
+          Every item comes from the company&apos;s latest balance sheet as filed with the SEC, never
+          estimated. Cash and total debt are required: without them there is no equity value. The
+          other items are often absent (most companies have no preferred stock), so a missing value
+          counts as zero, and the bridge marks it &ldquo;Not reported&rdquo; so you can see nothing
+          was found.
+        </p>
+        <p>
+          Operating lease liabilities are left out by default. Forecast free cash flow is after rent
+          (operating lease cost sits inside operating income under US GAAP), so subtracting the
+          liability as well would count the same obligation twice. Finance leases are subtracted
+          because their payments fall in financing cash flow, outside free cash flow. Preferred
+          stock and noncontrolling interest are taken at book value, which can differ from what
+          those claims are worth.
         </p>
       </Section>
 
@@ -161,8 +176,14 @@ Implied Share Price = Equity Value ÷ Diluted Shares Outstanding`}
             market-data feed for them yet.
           </li>
           <li>
-            Equity value nets out cash and total debt only; minority interest, preferred stock, and
-            other equity claims aren&apos;t stored yet, so they aren&apos;t netted.
+            Preferred stock and noncontrolling interest use book value from the balance sheet, not
+            market value. Some filers include finance leases inside reported debt; Atlas can&apos;t
+            always tell from the tags, so check the bridge against the filing for large lessees.
+            Long-term investment portfolios are not added to equity value.
+          </li>
+          <li>
+            Companies whose financials were last synced before these balance sheet items were added
+            show them as &ldquo;Not reported&rdquo; until the next sync.
           </li>
           <li>
             Beta and market capitalization depend on the Financial Modeling Prep integration; when

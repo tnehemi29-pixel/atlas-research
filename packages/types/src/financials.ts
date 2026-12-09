@@ -33,6 +33,18 @@ export interface BalanceSheetData {
   totalCurrentLiabilities: number | null;
   totalLiabilities: number | null;
   stockholdersEquity: number | null;
+  // Equity-bridge items. Optional so older cached payloads still type-check;
+  // undefined and null both mean "not reported", never zero.
+  /** Investments in affiliates accounted for by the equity method. */
+  equityMethodInvestments?: number | null;
+  /** Total operating lease liabilities (current + noncurrent), ASC 842. */
+  operatingLeaseLiabilities?: number | null;
+  /** Total finance lease liabilities (current + noncurrent), ASC 842. */
+  financeLeaseLiabilities?: number | null;
+  /** Carrying value of preferred stock (as reported, often par value). */
+  preferredStock?: number | null;
+  /** Noncontrolling (minority) interest, book value. */
+  noncontrollingInterest?: number | null;
 }
 
 export interface CashFlowData {

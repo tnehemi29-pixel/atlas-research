@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/format';
 import { NumberField, PercentField, SelectField } from './fields';
 import { ProvenanceBadge } from './ProvenanceBadge';
+import type { EquityBridgeLine } from '@/lib/valuation/equityBridge';
 
 const TV_METHODS: ReadonlyArray<{ value: TerminalValueMethod; label: string }> = [
   { value: 'perpetuityGrowth', label: 'Perpetuity Growth' },
@@ -248,23 +249,43 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
               emphasis
             />
           </div>
-          <div className="mt-2 flex items-center justify-between py-1">
-            <span className="text-ink/60 text-xs">+ Cash</span>
-            <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">
-                {formatCompactCurrency(marketData.cash)}
+          <div className="mt-2">
+            {result.equityBridge.lines.map((line) => (
+              <div key={line.key} className="flex items-center justify-between py-1">
+                <span
+                  className={`text-xs ${line.status === 'reported' ? 'text-ink/60' : 'text-ink/40'}`}
+                >
+                  {line.sign === 1 ? '+' : '−'} {line.label}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`font-mono text-sm tabular-nums ${line.status === 'reported' ? 'text-ink' : 'text-ink/40'}`}
+                  >
+                    {line.reportedAmount === null
+                      ? '—'
+                      : formatCompactCurrency(line.reportedAmount)}
+                  </span>
+                  <BridgeLineBadge status={line.status} />
+                </div>
+              </div>
+            ))}
+            <label className="text-ink/60 mt-1 flex items-start gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={assumptions.equityBridge?.subtractOperatingLeases ?? false}
+                onChange={(e) =>
+                  onChange({
+                    ...assumptions,
+                    equityBridge: { subtractOperatingLeases: e.target.checked },
+                  })
+                }
+              />
+              <span>
+                Subtract operating lease liabilities. Off by default: forecast cash flow is already
+                after rent, so subtracting the liability too would count it twice.
               </span>
-              <ProvenanceBadge source="actual" note="Latest balance sheet" />
-            </div>
-          </div>
-          <div className="flex items-center justify-between py-1">
-            <span className="text-ink/60 text-xs">− Total Debt</span>
-            <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">
-                {formatCompactCurrency(marketData.totalDebt)}
-              </span>
-              <ProvenanceBadge source="actual" note="Latest balance sheet" />
-            </div>
+            </label>
           </div>
           <div className="divide-ink/5 mt-1 divide-y">
             <BridgeRow
@@ -292,4 +313,23 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
       </div>
     </section>
   );
+}
+
+function BridgeLineBadge({ status }: { status: EquityBridgeLine['status'] }) {
+  switch (status) {
+    case 'reported':
+      return <ProvenanceBadge source="actual" note="Latest balance sheet" />;
+    case 'notReported':
+      return (
+        <ProvenanceBadge
+          source="actual"
+          label="Not reported"
+          note="No value in the latest filing; counted as zero"
+        />
+      );
+    case 'excluded':
+      return <ProvenanceBadge source="user" label="Excluded" note="Not subtracted (see below)" />;
+    case 'missingRequired':
+      return <ProvenanceBadge source="actual" unavailable note="Required; blocks equity value" />;
+  }
 }

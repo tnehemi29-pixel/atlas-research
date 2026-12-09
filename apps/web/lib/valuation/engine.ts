@@ -17,12 +17,8 @@ import {
   perpetuityGrowthTerminalValue,
 } from './terminalValue';
 import { buildWaccResult } from './wacc';
-import {
-  computeEnterpriseValue,
-  computeEquityValue,
-  computeImpliedSharePrice,
-  computeUpsideDownside,
-} from './bridge';
+import { computeEnterpriseValue, computeImpliedSharePrice, computeUpsideDownside } from './bridge';
+import { buildEquityBridge, equityBridgeInputsFrom } from './equityBridge';
 import { validateDcfInputs, validateForecast } from './validate';
 import { shiftSeries, type ScenarioDeltas } from './scenarios';
 import type {
@@ -196,7 +192,12 @@ export function runDcf(params: RunDcfParams): DcfResult {
 
   // --- Enterprise value -> Equity value -> Implied share price ---------------
   const enterpriseValue = computeEnterpriseValue(pvOfForecastFcf, terminalValue.presentValue);
-  const equityValue = computeEquityValue(enterpriseValue, marketData.cash, marketData.totalDebt);
+  const equityBridge = buildEquityBridge(
+    enterpriseValue,
+    equityBridgeInputsFrom(marketData),
+    assumptions.equityBridge,
+  );
+  const equityValue = equityBridge.equityValue;
   const impliedSharePrice = computeImpliedSharePrice(
     equityValue,
     marketData.dilutedSharesOutstanding,
@@ -216,6 +217,7 @@ export function runDcf(params: RunDcfParams): DcfResult {
     terminalValue,
     pvOfForecastFcf,
     enterpriseValue,
+    equityBridge,
     equityValue,
     impliedSharePrice,
     currentSharePrice: marketData.currentSharePrice,

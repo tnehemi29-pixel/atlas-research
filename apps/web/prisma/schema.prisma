@@ -217,6 +217,12 @@ model BalanceSheet {
   totalCurrentLiabilities Float?
   totalLiabilities        Float?
   stockholdersEquity      Float?
+  // Equity-bridge items; null = not reported (see lib/valuation/equityBridge.ts).
+  equityMethodInvestments   Float?
+  operatingLeaseLiabilities Float?
+  financeLeaseLiabilities   Float?
+  preferredStock            Float?
+  noncontrollingInterest    Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -13,9 +13,11 @@ export function computeEnterpriseValue(
   return pvOfForecastFcf + pvOfTerminalValue;
 }
 
-/** Equity Value = Enterprise Value + Cash - Total Debt. (Minority interest /
- * preferred stock are not netted out here — Atlas Research doesn't store
- * those fields yet; see the methodology page's known limitations.) */
+/** Equity Value = Enterprise Value + Cash - Total Debt. Used by comps only;
+ * the DCF uses the full bridge in equityBridge.ts. (Minority interest /
+ * preferred stock are not netted out here, because the peer EV figures the
+ * comps multiples are built from don't net them either; see the comps
+ * methodology page's known limitations.) */
 export function computeEquityValue(
   enterpriseValue: number | null,
   cash: number | null,

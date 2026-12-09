@@ -154,5 +154,21 @@ export function normalizeCompanyFacts(secFacts: SecCompanyFacts): NormalizedPeri
     );
   }
 
+  // Lease totals: when the filer tags only current and noncurrent parts, the
+  // total is their sum. Both parts are required; one part alone stays null
+  // rather than understating the liability.
+  for (const period of periods.values()) {
+    deriveLeaseTotal(period, 'operatingLeaseLiabilities', 'operatingLeaseLiability');
+    deriveLeaseTotal(period, 'financeLeaseLiabilities', 'financeLeaseLiability');
+  }
+
   return [...periods.values()].sort((a, b) => b.periodEnd.getTime() - a.periodEnd.getTime());
+}
+
+function deriveLeaseTotal(period: NormalizedPeriod, totalField: string, componentPrefix: string) {
+  if (readField(period.balanceSheet, totalField) !== null) return;
+  const current = readField(period.balanceSheet, `${componentPrefix}Current`);
+  const noncurrent = readField(period.balanceSheet, `${componentPrefix}Noncurrent`);
+  if (current === null || noncurrent === null) return;
+  period.balanceSheet[totalField] = current + noncurrent;
 }

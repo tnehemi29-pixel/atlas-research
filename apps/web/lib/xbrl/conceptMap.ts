@@ -182,6 +182,70 @@ export const BALANCE_SHEET_FIELDS: ConceptFieldDef[] = [
       'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest',
     ],
   },
+  // Equity-bridge items (see lib/valuation/equityBridge.ts). A missing tag
+  // means "not reported" and is shown as such, never silently as zero.
+  {
+    field: 'equityMethodInvestments',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['EquityMethodInvestments'],
+  },
+  {
+    field: 'operatingLeaseLiabilities',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['OperatingLeaseLiability'],
+  },
+  {
+    field: 'financeLeaseLiabilities',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['FinanceLeaseLiability'],
+  },
+  {
+    field: 'preferredStock',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['PreferredStockValue', 'PreferredStockValueOutstanding'],
+  },
+  {
+    field: 'noncontrollingInterest',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['MinorityInterest'],
+  },
+];
+
+/**
+ * Components that are only used to derive a total when the filer doesn't tag
+ * the total itself (many filers tag only the current and noncurrent lease
+ * liability). Kept for source lineage; not persisted as their own columns.
+ */
+export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
+  {
+    field: 'operatingLeaseLiabilityCurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['OperatingLeaseLiabilityCurrent'],
+  },
+  {
+    field: 'operatingLeaseLiabilityNoncurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['OperatingLeaseLiabilityNoncurrent'],
+  },
+  {
+    field: 'financeLeaseLiabilityCurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['FinanceLeaseLiabilityCurrent'],
+  },
+  {
+    field: 'financeLeaseLiabilityNoncurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['FinanceLeaseLiabilityNoncurrent'],
+  },
 ];
 
 export const CASH_FLOW_FIELDS: ConceptFieldDef[] = [
@@ -251,4 +315,5 @@ export const ALL_CONCEPT_FIELDS: ConceptFieldDef[] = [
   ...INCOME_STATEMENT_FIELDS,
   ...BALANCE_SHEET_FIELDS,
   ...CASH_FLOW_FIELDS,
+  ...DERIVATION_COMPONENT_FIELDS,
 ];

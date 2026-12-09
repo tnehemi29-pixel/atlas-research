@@ -21,6 +21,7 @@ import type {
   ValidationSeverity,
 } from '@/lib/shared/tagged';
 export type { AssumptionSource, Tagged, ValidationIssue, ValidationSeverity };
+import type { EquityBridgeResult } from './equityBridge';
 export { tag } from '@/lib/shared/tagged';
 
 // ---------------------------------------------------------------------------
@@ -136,6 +137,13 @@ export interface DcfAssumptions {
   nwc: DriverAssumptions;
   wacc: WaccAssumptions;
   terminalValue: TerminalValueAssumptions;
+  /** Optional so models saved before this existed still load. Missing means
+   * the default: operating leases are not subtracted (see equityBridge.ts). */
+  equityBridge?: EquityBridgeAssumptions;
+}
+
+export interface EquityBridgeAssumptions {
+  subtractOperatingLeases: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -152,6 +160,14 @@ export interface DcfMarketData {
   beta: number | null;
   /** Latest historical interest expense — used to calculate a default pre-tax cost of debt. */
   interestExpense: number | null;
+  // Equity-bridge items from the latest balance sheet. Optional for callers
+  // built before they existed; undefined/null = not reported.
+  shortTermInvestments?: number | null;
+  equityMethodInvestments?: number | null;
+  financeLeaseLiabilities?: number | null;
+  operatingLeaseLiabilities?: number | null;
+  preferredStock?: number | null;
+  noncontrollingInterest?: number | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -208,6 +224,8 @@ export interface DcfResult {
   terminalValue: TerminalValueResult;
   pvOfForecastFcf: number | null;
   enterpriseValue: number | null;
+  /** Every line between enterprise value and equity value. */
+  equityBridge: EquityBridgeResult;
   equityValue: number | null;
   impliedSharePrice: number | null;
   currentSharePrice: number | null;

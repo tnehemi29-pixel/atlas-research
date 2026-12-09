@@ -1,8 +1,5 @@
-import {
-  computeEnterpriseValue,
-  computeEquityValue,
-  computeImpliedSharePrice,
-} from '@/lib/valuation/bridge';
+import { computeEnterpriseValue, computeImpliedSharePrice } from '@/lib/valuation/bridge';
+import { buildEquityBridge, equityBridgeInputsFrom } from '@/lib/valuation/equityBridge';
 import type { DcfAssumptions, DcfMarketData, DcfResult } from '@/lib/valuation/types';
 import type { IntegrityFinding, IntegrityFindingSeverity } from './types';
 
@@ -162,11 +159,11 @@ export function auditDcf(
     result.pvOfForecastFcf,
     result.terminalValue.presentValue,
   );
-  const expectedEquityValue = computeEquityValue(
+  const expectedEquityValue = buildEquityBridge(
     result.enterpriseValue,
-    marketData.cash,
-    marketData.totalDebt,
-  );
+    equityBridgeInputsFrom(marketData),
+    assumptions.equityBridge,
+  ).equityValue;
   const expectedImpliedSharePrice = computeImpliedSharePrice(
     result.equityValue,
     marketData.dilutedSharesOutstanding,
@@ -180,7 +177,7 @@ export function auditDcf(
       expectedEnterpriseValue,
     ),
     relationshipCheck(
-      'Equity value (Enterprise Value + Cash - Debt)',
+      'Equity value (Enterprise Value + cash and investments - debt, leases, preferred and minority interest)',
       result.equityValue,
       expectedEquityValue,
     ),
