@@ -20,6 +20,13 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function walk(a: unknown, b: unknown, path: string, out: AssumptionChange[]): void {
+  // A section that exists on only one side (e.g. a setting added after an
+  // older version was saved) is compared field by field against nothing, so
+  // the change reads "equityBridge.subtractOperatingLeases: — -> true".
+  if ((isObject(a) && b == null) || (a == null && isObject(b))) {
+    walk(isObject(a) ? a : {}, isObject(b) ? b : {}, path, out);
+    return;
+  }
   if (isObject(a) && isObject(b)) {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
     for (const key of [...keys].sort((x, y) => x.localeCompare(y, 'en', { numeric: true }))) {

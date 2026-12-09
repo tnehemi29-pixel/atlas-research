@@ -233,3 +233,16 @@ describe('balance equation with noncontrolling interest', () => {
     expect(validatePeriod(period).filter((i) => i.field === 'totalAssets')).toHaveLength(1);
   });
 });
+
+describe('plan acceptance: existing Apple- and JPMorgan-shaped fixtures', () => {
+  it('flags the bank-shaped filer from statement shape alone and leaves the Apple-shaped one alone', async () => {
+    const { appleShapedFacts } = await import('./__fixtures__/appleShaped');
+    const { jpMorganShapedFacts } = await import('./__fixtures__/jpMorganShaped');
+    const apple = normalizeCompanyFacts(appleShapedFacts).map(toApi);
+    const bank = normalizeCompanyFacts(jpMorganShapedFacts).map(toApi);
+    expect(assessDcfFit(noProfile, apple).filter((i) => i.category !== 'shortHistory')).toEqual([]);
+    expect(assessDcfFit(noProfile, bank).map((i) => i.category)).toContain(
+      'financialByStatementShape',
+    );
+  });
+});
