@@ -1,6 +1,7 @@
 'use client';
 
 import { CompanySearch } from '@/components/company-search/CompanySearch';
+import { displayCompanyName } from '@/lib/retail/displayName';
 import { retailCompanyHref } from './RetailNav';
 
 export function HeroSearch({ autoFocus = false }: { autoFocus?: boolean }) {
@@ -10,6 +11,7 @@ export function HeroSearch({ autoFocus = false }: { autoFocus?: boolean }) {
         placeholder="Search by company name or ticker, e.g. Costco or COST"
         autoFocus={autoFocus}
         hrefFor={retailCompanyHref}
+        formatName={displayCompanyName}
       />
     </div>
   );

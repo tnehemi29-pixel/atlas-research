@@ -17,10 +17,59 @@ Item codes refer to the audit and roadmap in `docs/retail-enterprise-plan.md`, s
 | A5 XBRL fixtures                       | Partly done                  | Insurer, REIT, retailer and 52/53-week years, IPO, minority interest, lease parts. Cash-flow-to-cash reconciliation not added.                                                 |
 | A6 Shared cache and FMP budget         | Not started                  | Next reliability item.                                                                                                                                                         |
 | A7 Sector-fit warnings                 | Done                         | Banks, insurers, REITs, financial-shaped statements, short history.                                                                                                            |
-| Retail (R1–R5)                         | Not started                  | Phase Two.                                                                                                                                                                     |
+| Retail (R1–R5)                         | R1–R4 done, R5 not started   | See Phase Two below. Live AI answers and peer tables are built but untested (no API keys).                                                                                     |
 | Enterprise (E1–E6)                     | Not started                  | Phase Three. Saved models (A3) are its foundation.                                                                                                                             |
 | AI (AI1–AI4)                           | Not started beyond A2        | Phase Four. Any feature that adds API spend waits for approval.                                                                                                                |
-| Beta feedback system                   | Not started                  | No beta testing has happened.                                                                                                                                                  |
+| Beta feedback system                   | Built and browser-tested     | Usage events, quick feedback, survey, admin summary. No beta testing has happened; the only rows are automated test entries in a local database.                               |
+
+## Phase Two: Atlas Retail
+
+Retail lives under `/retail` and reuses the shared engines: `runDcf`, the sensitivity grid, the comps engine and data service, the ratio library and the saved-model service. It has no financial logic of its own beyond two thin layers: `lib/retail/retailAssumptions.ts` (maps four sliders onto ordinary DCF assumptions) and `lib/valuation/reverseDcf.ts` (solves for the value of one assumption that reproduces a price).
+
+### What was built
+
+- **R1 Shell and research pages.** Home with search, Explore, company pages (Overview, Financials, Valuation, What you have to believe, Peers, Risks, Ask AI), Learn, My models. Plans and entitlements in `lib/entitlements`, with nothing priced: plan names and limits are configuration, not a pricing decision.
+- **R2 Valuation.** Four sliders (revenue growth, operating margin, discount rate, long-run growth), bear/base/bull range against price, WACC explainer, value breakdown, sensitivity grid, save and reload. Without a market-data key the user types today's price; it is never guessed.
+- **R2 What you have to believe.** For each driver, the value that makes the model equal today's price, holding the others at their defaults. Every result shows a check line ("the model at X gives $P") computed by re-running the engine, so the number can be reproduced on the page.
+- **R3 Research assistant.** Interface, API route and grounding. Answers may only use a source list built from the company's filings and the model's own outputs; citations to sources that weren't supplied are removed.
+- **R4 Beta measurement.** Page and feature events, a floating quick-feedback widget (confusing / okay / clear), a seven-question optional survey, and an admin summary at `/retail/admin/beta` visible only to `BETA_ADMIN_EMAILS`.
+
+### Design decisions
+
+- **Discount-rate slider.** The engine builds WACC from its parts, so the slider solves for the equity risk premium that gives the chosen WACC: ERP = ((target − Wd·kd·(1−t)) / We − rf) / β. Saved models stay ordinary DCF assumptions, and bear/bull deltas still apply. Hand check in `retailAssumptions.test.ts`: We 0.8, Wd 0.2, rf 4%, β 1.2, kd after tax 4%, target 9% gives ERP 5.208%.
+- **Reverse DCF precision.** Bisection stops at 1e-7 on the assumption. At 1e-4 the implied price could be off by cents, which the check line would expose.
+- **Form priority in XBRL.** COST's annual figures were being attributed to a DEF 14A because proxy statements repeat financial facts. Periodic reports (10-K, 10-Q, 20-F, 40-F and amendments) now win over other forms. Covered by `normalize.formPriority.test.ts`. Companies synced before this keep the old attribution until re-synced.
+- **AI cost controls.** Nothing calls the model unless the user presses Ask. Order of checks: question validity, key configured (503 without spending quota), sign-in and the shared hourly limit, plan entitlement, per-user daily quota (Beta 20, Plus 50, Free 0), then the call, capped at 1,500 output tokens.
+- **Privacy in beta data.** Events store event name, ticker, user id if signed in, and time. No IP address, user agent or free text. Feedback comments are optional and the widget asks people not to include personal details. Signed-out feedback has no user id.
+- **Peers without market data.** Peer discovery only sees companies already in the local database unless FMP is configured, so an empty list now reports "needs live share prices" instead of "no comparable companies".
+
+### Verification
+
+Hand-checked examples:
+
+- SMOKE (seeded): base value $27.26 against $50, so −45.5%. Discount rate set to 8% gives WACC 8.00% and $34.17.
+- COST with a typed $950 price: base value $303.10. Bridge 120.98 + 20.21 + 1.09 − 6.16 − 1.41 = $134.71B; ÷ 444.43M diluted shares = $303.10. WACC 9.39%.
+- COST reported figures match the FY2024 10-K: revenue $254.45B, net income $7.37B, operating cash flow $11.34B, capex $4.71B.
+- What you have to believe, COST at $950: every check line re-runs the engine and gives $950.00.
+
+Automated checks at the end of R4: typecheck, lint, format and production build pass; 1,534 tests in 188 files pass.
+
+Browser workflow against the production build (Playwright, 20 steps, all passed): search "costco" to the company page; financials table; valuation with a typed price; signed-out save prompt; What you have to believe checks; peers message; Ask AI disabled without a key and the API returning 503; quick feedback; register and save a model, reload it to the same value, see it in My models; survey; a second user sees no models, gets 404 from the model API, and opening the first user's link shows defaults with a notice; admin page 404 for signed-out and non-admin users and a summary for the admin; mobile valuation page with no horizontal overflow; no unexpected console errors.
+
+### Not tested
+
+- **Live AI answers.** No `ANTHROPIC_API_KEY` here, and calls cost money. The answer view, citation display and quota have unit tests with a mocked model only. The first live call should be watched.
+- **Peer comparison table.** Needs `FMP_API_KEY`. Only the empty state has been seen.
+- **Live share prices.** Without FMP, prices are typed by the user.
+- **Beta testing.** None has occurred. The admin page shows only automated test entries from a local database.
+
+### Needed before inviting beta users
+
+1. Push access to GitHub, then deploy.
+2. `FMP_API_KEY` for prices and peers (paid service; needs approval).
+3. `ANTHROPIC_API_KEY` if the assistant is to be on (cost per question is small but needs approval and a spend limit).
+4. `BETA_ADMIN_EMAILS` set to the address that should see results.
+5. Accounts for the participants on the Beta plan.
 
 ## Phase One: critical foundation
 
@@ -82,7 +131,7 @@ Checks at the end of Phase One: typecheck, lint, format and Turborepo build pass
 - Nothing is pushed. The branch exists only in the build environment until push access is granted.
 - No live Anthropic call has been made since the model change. First live call should be watched in staging.
 - Research Integrity, the model audit and the integrity snapshot use Atlas defaults plus the legacy shared cost of debt, not any one user's. That keeps company-wide integrity results the same for everyone, but they can differ from what a user sees on their own valuation page.
-- Retail quick valuation and the AI research context use default assumptions, not saved models.
+- The Retail assistant answers from default assumptions, not from a user's saved model.
 - Companies synced before the new balance-sheet columns existed show the new bridge items as "Not reported" until their financials are synced again. Likewise, a 52/53-week filer synced before the fiscal-year fix keeps its old year labels until re-synced; old period rows may need clean-up.
 - Preferred stock and minority interest are book values. Some filers include finance leases inside reported debt; the tags don't always say, so large lessees should be checked against the filing.
 - The bridge has not yet been checked against five real companies' filings, which the roadmap asks for. This needs network access to SEC data.

@@ -22,7 +22,11 @@ export type RetailPeersResult =
 export async function loadRetailPeers(ticker: string): Promise<RetailPeersResult> {
   try {
     const candidates = await getPeerCandidates(ticker);
-    if (candidates.length === 0) return { status: 'noPeers' };
+    // Without a market-data provider, peer discovery only sees companies
+    // already in the local database, so an empty list says nothing about
+    // whether comparable companies exist.
+    if (candidates.length === 0)
+      return { status: process.env.FMP_API_KEY ? 'noPeers' : 'needsMarketData' };
     const { target, peers } = await fetchTargetAndPeers(
       ticker,
       candidates.slice(0, PEER_COUNT).map((c) => c.metrics.ticker),

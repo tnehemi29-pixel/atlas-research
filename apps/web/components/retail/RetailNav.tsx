@@ -3,16 +3,21 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { CompanySearch } from '@/components/company-search/CompanySearch';
+import { displayCompanyName } from '@/lib/retail/displayName';
 import { logoutUser } from '@/lib/api/auth';
+import { track } from '@/lib/retail/track';
 
 const LINKS = [
   { href: '/retail', label: 'Home', exact: true },
   { href: '/retail/explore', label: 'Explore' },
   { href: '/retail/models', label: 'My models' },
   { href: '/retail/learn', label: 'Learn' },
+  { href: '/retail/feedback', label: 'Beta survey' },
 ];
 
+/** Called by the search box only when a result is chosen. */
 export function retailCompanyHref(ticker: string): string {
+  track('search_select', ticker);
   return `/retail/company/${encodeURIComponent(ticker)}`;
 }
 
@@ -66,7 +71,11 @@ export function RetailNav({ userName }: { userName: string | null }) {
 
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 sm:max-w-sm">
           <div className="hidden min-w-0 flex-1 md:block [&_input]:rounded-full [&_input]:py-2 [&_input]:text-sm">
-            <CompanySearch placeholder="Search a company…" hrefFor={retailCompanyHref} />
+            <CompanySearch
+              placeholder="Search a company…"
+              hrefFor={retailCompanyHref}
+              formatName={displayCompanyName}
+            />
           </div>
           <Link
             href="/retail/explore"

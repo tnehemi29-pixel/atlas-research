@@ -18,6 +18,8 @@ interface CompanySearchProps {
   onSelect?: (result: CompanySearchResult) => void;
   /** Where a selected result navigates to (default: the Enterprise company page). */
   hrefFor?: (ticker: string) => string;
+  /** Display-only rewrite of company names (Retail tidies raw SEC names). */
+  formatName?: (name: string) => string;
 }
 
 export function CompanySearch({
@@ -25,6 +27,7 @@ export function CompanySearch({
   autoFocus = false,
   onSelect,
   hrefFor,
+  formatName,
 }: CompanySearchProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -74,7 +77,7 @@ export function CompanySearch({
   function selectCompany(result: CompanySearchResult) {
     setIsOpen(false);
     setHighlightedIndex(-1);
-    setInputValue(result.name);
+    setInputValue(formatName ? formatName(result.name) : result.name);
     if (onSelect) {
       onSelect(result);
       setInputValue('');
@@ -181,6 +184,7 @@ export function CompanySearch({
                 isHighlighted={index === highlightedIndex}
                 onSelect={selectCompany}
                 onHover={() => setHighlightedIndex(index)}
+                formatName={formatName}
               />
             ))}
         </ul>

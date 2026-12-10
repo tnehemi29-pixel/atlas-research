@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { track } from '@/lib/retail/track';
 import type { DcfAssumptions, DcfMarketData, HistoricalYear } from '@/lib/valuation/types';
 import {
   runReverseDcf,
@@ -68,6 +69,7 @@ export function WhatYouHaveToBelieve({
 }: WhatYouHaveToBelieveProps) {
   const quoteMissing = marketData.currentSharePrice === null;
   const [priceText, setPriceText] = useState('');
+  const priceTracked = useRef(false);
   const typedPrice = Number(priceText);
   const sharePrice =
     priceText.trim() && Number.isFinite(typedPrice) && typedPrice > 0 ? typedPrice : null;
@@ -103,7 +105,13 @@ export function WhatYouHaveToBelieve({
             <input
               inputMode="decimal"
               value={priceText}
-              onChange={(e) => setPriceText(e.target.value)}
+              onChange={(e) => {
+                setPriceText(e.target.value);
+                if (!priceTracked.current && Number(e.target.value) > 0) {
+                  priceTracked.current = true;
+                  track('believe_price_entered', ticker);
+                }
+              }}
               placeholder="from your broker"
               aria-label="Today's share price"
               className="w-36 rounded-lg border border-slate-300 px-3 py-2 tabular-nums outline-none focus:border-emerald-600"

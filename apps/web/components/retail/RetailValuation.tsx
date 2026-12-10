@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { track } from '@/lib/retail/track';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type {
@@ -133,17 +134,24 @@ export function RetailValuation(props: RetailValuationProps) {
     ['revenueGrowth', 'operatingMargin', 'discountRate', 'terminalGrowth'] as Driver[]
   ).some((k) => inputs[k] != null);
 
+  const tracked = useRef({ slider: false, price: false });
   function setDriver(key: Driver, value: number | null) {
+    if (value !== null && !tracked.current.slider) {
+      tracked.current.slider = true;
+      track('valuation_slider', ticker);
+    }
     setInputs((prev) => ({ ...prev, [key]: value }));
   }
 
   function commitPrice(text: string) {
     setPriceText(text);
     const n = Number(text);
-    setInputs((prev) => ({
-      ...prev,
-      sharePrice: text.trim() && Number.isFinite(n) && n > 0 ? n : null,
-    }));
+    const valid = Boolean(text.trim()) && Number.isFinite(n) && n > 0;
+    if (valid && !tracked.current.price) {
+      tracked.current.price = true;
+      track('valuation_price_entered', ticker);
+    }
+    setInputs((prev) => ({ ...prev, sharePrice: valid ? n : null }));
   }
 
   const price = applied.marketData.currentSharePrice;
@@ -606,12 +614,14 @@ function SaveModel({
       if (asNewVersion && loadedModel) {
         const r = await saveModelVersion(loadedModel.id, { assumptions });
         setState({ status: 'saved', message: `Saved as version ${r.version.version}.` });
+        track('model_saved', ticker);
       } else {
         const r = await createSavedModel(ticker, {
           name: name.trim() || `${ticker} model`,
           assumptions,
         });
         setState({ status: 'saved', message: 'Saved to My models.' });
+        track('model_saved', ticker);
         onSaved(r.model.id);
       }
     } catch (error) {

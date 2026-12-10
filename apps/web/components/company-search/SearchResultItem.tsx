@@ -5,6 +5,7 @@ interface SearchResultItemProps {
   isHighlighted: boolean;
   onSelect: (result: CompanySearchResult) => void;
   onHover: () => void;
+  formatName?: (name: string) => string;
 }
 
 export function SearchResultItem({
@@ -12,6 +13,7 @@ export function SearchResultItem({
   isHighlighted,
   onSelect,
   onHover,
+  formatName,
 }: SearchResultItemProps) {
   return (
     <li
@@ -30,7 +32,9 @@ export function SearchResultItem({
     >
       <div className="min-w-0">
         <div className="flex items-baseline gap-2">
-          <span className="text-ink truncate font-medium">{result.name}</span>
+          <span className="text-ink truncate font-medium">
+            {formatName ? formatName(result.name) : result.name}
+          </span>
           <span className="text-ink/50 shrink-0 font-mono text-xs">{result.ticker}</span>
         </div>
         {result.industry && <div className="text-ink/50 truncate text-xs">{result.industry}</div>}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Card, CardTitle } from './ui';
+import { track } from '@/lib/retail/track';
 
 interface Source {
   id: string;
@@ -57,6 +58,7 @@ export function AskAssistant({
     const q = question.trim();
     if (!q || disabledReason) return;
     setState({ status: 'asking' });
+    track('ai_question', ticker);
     try {
       const res = await fetch(`/api/v1/retail/companies/${encodeURIComponent(ticker)}/ask`, {
         method: 'POST',
