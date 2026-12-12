@@ -2,7 +2,8 @@ import { getCurrentUser } from '@/lib/auth/session';
 import { loadRetailCompany } from '@/lib/retail/companyData';
 import { buildFinancialSeries } from '@/lib/retail/financialSeries';
 import { RetailFinancialCharts } from '@/components/retail/RetailFinancialCharts';
-import { Card, CardTitle, EmptyState, formatPct, SourceNote } from '@/components/retail/ui';
+import { Card, CardTitle, EmptyState, formatPct, SourceNote, Termed } from '@/components/retail/ui';
+import type { GlossaryKey } from '@/lib/retail/glossary';
 import { formatCompactCurrency } from '@/lib/utils/format';
 
 export const dynamic = 'force-dynamic';
@@ -11,17 +12,18 @@ const ROWS: Array<{
   key: keyof Omit<import('@/lib/retail/financialSeries').FinancialSeriesRow, 'year' | 'filing'>;
   label: string;
   pct?: boolean;
+  learn: GlossaryKey;
 }> = [
-  { key: 'revenue', label: 'Revenue' },
-  { key: 'netIncome', label: 'Net income' },
-  { key: 'grossMargin', label: 'Gross margin', pct: true },
-  { key: 'operatingMargin', label: 'Operating margin', pct: true },
-  { key: 'netMargin', label: 'Net margin', pct: true },
-  { key: 'operatingCashFlow', label: 'Operating cash flow' },
-  { key: 'capex', label: 'Capital spending' },
-  { key: 'freeCashFlow', label: 'Free cash flow' },
-  { key: 'totalDebt', label: 'Total debt' },
-  { key: 'cash', label: 'Cash' },
+  { key: 'revenue', label: 'Revenue', learn: 'revenue' },
+  { key: 'netIncome', label: 'Net income', learn: 'netIncome' },
+  { key: 'grossMargin', label: 'Gross margin', pct: true, learn: 'grossMargin' },
+  { key: 'operatingMargin', label: 'Operating margin', pct: true, learn: 'operatingMargin' },
+  { key: 'netMargin', label: 'Net margin', pct: true, learn: 'netMargin' },
+  { key: 'operatingCashFlow', label: 'Operating cash flow', learn: 'operatingCashFlow' },
+  { key: 'capex', label: 'Capital spending', learn: 'capex' },
+  { key: 'freeCashFlow', label: 'Free cash flow', learn: 'freeCashFlow' },
+  { key: 'totalDebt', label: 'Total debt', learn: 'totalDebt' },
+  { key: 'cash', label: 'Cash', learn: 'cash' },
 ];
 
 export default async function RetailFinancialsPage({ params }: { params: { ticker: string } }) {
@@ -59,7 +61,7 @@ export default async function RetailFinancialsPage({ params }: { params: { ticke
               {ROWS.map((row) => (
                 <tr key={row.key} className="border-b border-slate-100 last:border-0">
                   <th scope="row" className="py-2 pr-4 text-left font-normal text-slate-600">
-                    {row.label}
+                    <Termed term={row.learn}>{row.label}</Termed>
                   </th>
                   {recent.map((r) => (
                     <td key={r.year} className="py-2 pl-4 text-right">

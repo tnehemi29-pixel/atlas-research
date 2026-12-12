@@ -11,6 +11,7 @@ import {
 import { applyRetailInputs } from '@/lib/retail/retailAssumptions';
 import { formatPrice } from '@/lib/utils/format';
 import { Card, CardTitle, formatPct, InfoTip, SourceNote } from './ui';
+import type { GlossaryKey } from '@/lib/retail/glossary';
 
 export interface WhatYouHaveToBelieveProps {
   ticker: string;
@@ -18,6 +19,13 @@ export interface WhatYouHaveToBelieveProps {
   marketData: DcfMarketData;
   assumptions: DcfAssumptions;
 }
+
+const DRIVER_LESSON: Record<SolvedDriver, GlossaryKey> = {
+  revenueGrowth: 'revenueGrowth',
+  operatingMargin: 'operatingMargin',
+  wacc: 'wacc',
+  terminalGrowth: 'terminalGrowth',
+};
 
 const LABEL: Record<SolvedDriver, string> = {
   revenueGrowth: 'Revenue growth per year',
@@ -151,8 +159,7 @@ export function WhatYouHaveToBelieve({
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-600">
                   {LABEL[i.driver]}
-                  {i.driver === 'wacc' && <InfoTip term="wacc" />}
-                  {i.driver === 'terminalGrowth' && <InfoTip term="terminalGrowth" />}
+                  <InfoTip term={DRIVER_LESSON[i.driver]} />
                 </p>
                 {i.impliedValue !== null ? (
                   <>

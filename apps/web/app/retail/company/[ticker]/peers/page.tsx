@@ -6,6 +6,7 @@ import {
   EmptyState,
   formatPct,
   SourceNote,
+  Termed,
   UpsidePill,
 } from '@/components/retail/ui';
 import { formatMarketCap, formatMultipleOrNM, formatPrice } from '@/lib/utils/format';
@@ -70,17 +71,27 @@ export default async function RetailPeersPage({ params }: { params: { ticker: st
         )}
       </Card>
       <Card>
-        <CardTitle tip="evToEbitda">Peer table</CardTitle>
+        <CardTitle tip="comps">Peer table</CardTitle>
         <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
           <table className="w-full min-w-[640px] text-sm tabular-nums">
             <thead>
               <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <th className="py-2 pr-3 font-medium">Company</th>
-                <th className="py-2 pl-3 text-right font-medium">Market cap</th>
-                <th className="py-2 pl-3 text-right font-medium">Sales growth</th>
-                <th className="py-2 pl-3 text-right font-medium">EV/EBITDA</th>
-                <th className="py-2 pl-3 text-right font-medium">P/E</th>
-                <th className="py-2 pl-3 text-right font-medium">EV/Sales</th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <Termed term="marketCap">Market cap</Termed>
+                </th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <Termed term="revenueGrowth">Sales growth</Termed>
+                </th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <Termed term="evToEbitda">EV/EBITDA</Termed>
+                </th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <Termed term="peRatio">P/E</Termed>
+                </th>
+                <th className="py-2 pl-3 text-right font-medium">
+                  <Termed term="evToSales">EV/Sales</Termed>
+                </th>
               </tr>
             </thead>
             <tbody>

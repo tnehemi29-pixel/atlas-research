@@ -1,4 +1,5 @@
 import type { FinancialPeriodData } from '@erp/types';
+import type { GlossaryKey } from './glossary';
 import {
   growthRate,
   netDebt,
@@ -29,6 +30,8 @@ export interface RetailMetric {
   /** e.g. "FY2024 10-K" */
   basis: string | null;
   sourceId: string;
+  /** The Learn lesson that explains this metric. */
+  learn: GlossaryKey;
 }
 
 export type RiskSeverity = 'high' | 'medium' | 'info';
@@ -92,6 +95,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
       explanation: 'Total sales in the year: the top line everything else comes out of.',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:revenue`,
+      learn: 'revenue',
     },
     {
       key: 'revenueGrowth',
@@ -101,6 +105,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
       explanation: 'How much sales changed versus the year before.',
       basis: prior ? `FY${prior.fiscalYear} → FY${y}` : null,
       sourceId: `fin:FY${y}:revenueGrowth`,
+      learn: 'revenueGrowth',
     },
     {
       key: 'revenueCagr',
@@ -111,6 +116,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
         'The steady yearly rate that would take revenue from the start to the end of the period. Smooths out one-off years.',
       basis: first && cagrYears > 0 ? `FY${first.fiscalYear} → FY${y}` : null,
       sourceId: `fin:FY${y}:revenueCagr`,
+      learn: 'revenueCagr',
     },
     {
       key: 'operatingMargin',
@@ -121,6 +127,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
         'Of each dollar of sales, how much is left after running the business (before interest and tax).',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:operatingMargin`,
+      learn: 'operatingMargin',
     },
     {
       key: 'netIncome',
@@ -131,6 +138,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
         'Profit after every expense, interest and tax: what the accounts say was earned.',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:netIncome`,
+      learn: 'netIncome',
     },
     {
       key: 'freeCashFlow',
@@ -141,6 +149,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
         'Cash from operations minus spending on equipment and buildings: the cash a business can actually hand back or reinvest.',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:freeCashFlow`,
+      learn: 'freeCashFlow',
     },
     {
       key: 'netDebt',
@@ -150,6 +159,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
       explanation: 'Borrowings minus cash. Negative means the company holds more cash than debt.',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:netDebt`,
+      learn: 'netDebt',
     },
     {
       key: 'debtToEbitda',
@@ -160,6 +170,7 @@ export function buildRetailMetrics(periods: FinancialPeriodData[]): RetailMetric
         'Years of operating earnings (before depreciation) it would take to repay all debt. Lenders often get cautious above about 3×.',
       basis: basisOf(latest),
       sourceId: `fin:FY${y}:debtToEbitda`,
+      learn: 'debtToEbitda',
     },
   ];
 }

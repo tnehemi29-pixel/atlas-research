@@ -22,7 +22,8 @@ import {
 import { createSavedModel, saveModelVersion } from '@/lib/api/valuationModels';
 import { ApiError } from '@/lib/api/companies';
 import { formatCompactCurrency, formatPrice, formatShares } from '@/lib/utils/format';
-import { Card, CardTitle, formatPct, InfoTip, SourceNote, UpsidePill } from './ui';
+import { Card, CardTitle, formatPct, InfoTip, SourceNote, Termed, UpsidePill } from './ui';
+import type { GlossaryKey } from '@/lib/retail/glossary';
 import { ValuationRangeBar } from './ValuationRangeBar';
 import { ModelIssues } from './ModelIssues';
 
@@ -46,12 +47,13 @@ const DRIVERS: Array<{
   min: number;
   max: number;
   step: number;
-  tip?: 'wacc' | 'terminalGrowth' | 'operatingMargin';
+  tip?: GlossaryKey;
 }> = [
   {
     key: 'revenueGrowth',
     label: 'Revenue growth per year',
     hint: 'How fast sales grow each year of the forecast.',
+    tip: 'revenueGrowth',
     min: -0.1,
     max: 0.3,
     step: 0.005,
@@ -340,7 +342,7 @@ function ScenarioTable({ scenarios }: { scenarios: ReturnType<typeof runRetailSc
     r.forecast.length ? r.forecast.reduce((s, y) => s + f(y), 0) / r.forecast.length : null;
   return (
     <Card>
-      <CardTitle>Three cases</CardTitle>
+      <CardTitle tip="scenarios">Three cases</CardTitle>
       <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
         <table className="w-full min-w-[480px] text-sm tabular-nums">
           <thead>
@@ -394,24 +396,35 @@ function WaccExplainer({
       ? ' (market estimate)'
       : ''
     : ' (default: no market data)';
-  const rows: Array<[string, string]> = [
-    ['Risk-free rate', formatPct(w.riskFreeRate.value, { digits: 2 })],
-    [`Beta${betaNote}`, w.beta.value.toFixed(2)],
-    ['Equity risk premium', formatPct(w.equityRiskPremium.value, { digits: 2 })],
-    ['Cost of equity = risk-free + beta × premium', formatPct(w.costOfEquity.value, { digits: 2 })],
-    ['Cost of debt after tax', formatPct(w.afterTaxCostOfDebt.value, { digits: 2 })],
+  const rows: Array<[string, string, GlossaryKey]> = [
+    ['Risk-free rate', formatPct(w.riskFreeRate.value, { digits: 2 }), 'riskFreeRate'],
+    [`Beta${betaNote}`, w.beta.value.toFixed(2), 'beta'],
+    [
+      'Equity risk premium',
+      formatPct(w.equityRiskPremium.value, { digits: 2 }),
+      'equityRiskPremium',
+    ],
+    [
+      'Cost of equity = risk-free + beta × premium',
+      formatPct(w.costOfEquity.value, { digits: 2 }),
+      'costOfEquity',
+    ],
+    ['Cost of debt after tax', formatPct(w.afterTaxCostOfDebt.value, { digits: 2 }), 'costOfDebt'],
     [
       'Weight of equity / debt',
       `${formatPct(w.equityWeight.value, { digits: 0 })} / ${formatPct(w.debtWeight.value, { digits: 0 })}`,
+      'wacc',
     ],
   ];
   return (
     <Card>
       <CardTitle tip="wacc">How the discount rate is built</CardTitle>
       <dl className="divide-y divide-slate-100 text-sm">
-        {rows.map(([k, v]) => (
+        {rows.map(([k, v, term]) => (
           <div key={k} className="flex justify-between gap-4 py-2">
-            <dt className="text-slate-600">{k}</dt>
+            <dt className="text-slate-600">
+              <Termed term={term}>{k}</Termed>
+            </dt>
             <dd className="font-medium tabular-nums">{v}</dd>
           </div>
         ))}
@@ -441,14 +454,17 @@ function ValueBreakdown({ result }: { result: DcfResult }) {
       <dl className="divide-y divide-slate-100 text-sm tabular-nums">
         <Row
           k="Forecast cash flows, in today's dollars"
+          term="dcf"
           v={formatCompactCurrency(result.pvOfForecastFcf)}
         />
         <Row
           k="Value after the forecast, in today's dollars"
+          term="terminalValue"
           v={formatCompactCurrency(result.terminalValue.presentValue)}
         />
         <Row
           k="Business value (enterprise value)"
+          term="equityBridge"
           v={formatCompactCurrency(result.enterpriseValue)}
           strong
         />
@@ -460,7 +476,7 @@ function ValueBreakdown({ result }: { result: DcfResult }) {
           />
         ))}
         <Row k="Value to shareholders" v={formatCompactCurrency(result.equityValue)} strong />
-        <Row k="Per share" v={formatPrice(result.impliedSharePrice)} strong />
+        <Row k="Per share" term="intrinsicValue" v={formatPrice(result.impliedSharePrice)} strong />
       </dl>
       {tvShare !== null && (
         <SourceNote>
@@ -472,10 +488,22 @@ function ValueBreakdown({ result }: { result: DcfResult }) {
   );
 }
 
-function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+function Row({
+  k,
+  v,
+  strong,
+  term,
+}: {
+  k: string;
+  v: string;
+  strong?: boolean;
+  term?: GlossaryKey;
+}) {
   return (
     <div className={`flex justify-between gap-4 py-2 ${strong ? 'font-semibold' : ''}`}>
-      <dt className={strong ? '' : 'text-slate-600'}>{k}</dt>
+      <dt className={strong ? '' : 'text-slate-600'}>
+        <Termed term={term}>{k}</Termed>
+      </dt>
       <dd>{v}</dd>
     </div>
   );
