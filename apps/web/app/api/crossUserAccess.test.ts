@@ -64,6 +64,7 @@ describe('cross-user access is blocked at the API route layer', () => {
   beforeAll(cleanup);
   afterAll(cleanup);
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.mocked(getCurrentUser).mockReset();
   });
 
@@ -518,6 +519,9 @@ describe('cross-user access is blocked at the API route layer', () => {
       const { GET: getChallenges } = await import('./investment-cases/[id]/challenges/route');
 
       loginAs(userB);
+      // Put User B on the Enterprise AI allowlist so the ownership check,
+      // not the allowlist, is what refuses the memo and assistant calls.
+      vi.stubEnv('ENTERPRISE_AI_EMAILS', userB.email);
 
       const reviewRes = await postReview(
         jsonRequest(`/api/investment-cases/${investmentCase.id}/reviews`, 'POST', {

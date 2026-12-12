@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,12 @@ export default function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await registerUser({ email, password, name: name.trim() || undefined });
+      await registerUser({
+        email,
+        password,
+        name: name.trim() || undefined,
+        inviteCode: inviteCode.trim() || undefined,
+      });
       router.push(nextFromLocation('/dashboard'));
       router.refresh();
     } catch (err) {
@@ -80,6 +86,19 @@ export default function RegisterPage() {
           <p className="text-ink/40 mt-1 text-xs">At least 8 characters.</p>
         </div>
 
+        <div>
+          <label htmlFor="inviteCode" className="text-ink/70 text-sm font-medium">
+            Invite code <span className="text-ink/40 font-normal">(if you were given one)</span>
+          </label>
+          <input
+            id="inviteCode"
+            type="text"
+            autoComplete="off"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
+          />
+        </div>
         {error && <p className="text-sm text-red-700">{error}</p>}
 
         <button

@@ -41,7 +41,11 @@ export async function POST(request: Request, { params }: { params: { ticker: str
     );
   }
 
-  const guard = await guardAiRoute('Too many questions in the last hour. Please try again later.');
+  const guard = await guardAiRoute(
+    'Too many questions in the last hour. Please try again later.',
+    undefined,
+    'retail',
+  );
   if (!guard.ok) return guard.response;
   const user = guard.user;
 

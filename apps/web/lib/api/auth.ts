@@ -21,6 +21,7 @@ export async function registerUser(input: {
   email: string;
   password: string;
   name?: string;
+  inviteCode?: string;
 }): Promise<SafeUser> {
   const response = await postJson('/api/auth/register', input);
   return parseOrThrow<SafeUser>(response, 'Failed to register.');

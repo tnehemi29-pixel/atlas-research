@@ -11,11 +11,7 @@ import {
 } from '@/lib/analytics/ratios';
 import { discountFactor, presentValue } from '@/lib/valuation/discounting';
 import { perpetuityGrowthTerminalValue } from '@/lib/valuation/terminalValue';
-import {
-  computeAfterTaxCostOfDebt,
-  computeCostOfEquity,
-  computeWacc,
-} from '@/lib/valuation/wacc';
+import { computeAfterTaxCostOfDebt, computeCostOfEquity, computeWacc } from '@/lib/valuation/wacc';
 import { computeEquityValue, computeImpliedSharePrice } from '@/lib/valuation/bridge';
 import { buildDefaultAssumptions } from '@/lib/valuation/engine';
 import { DEFAULT_BEAR_DELTAS, DEFAULT_BULL_DELTAS } from '@/lib/valuation/scenarios';

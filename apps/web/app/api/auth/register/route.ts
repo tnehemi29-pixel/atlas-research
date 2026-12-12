@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth/password';
 import { createSessionCookie } from '@/lib/auth/session';
 import { registerSchema, toSafeUser } from '@/lib/auth/schemas';
+import { checkRegistration } from '@/lib/auth/accessPolicy';
 import {
   AUTH_RATE_LIMIT,
   checkRateLimit,
@@ -34,7 +35,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, password, name } = parsed.data;
+  const { email, password, name, inviteCode } = parsed.data;
+
+  const registration = checkRegistration(inviteCode);
+  if (!registration.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          registration.reason === 'closed'
+            ? 'Registration is closed right now.'
+            : 'That invite code is not valid.',
+      },
+      { status: 403 },
+    );
+  }
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {

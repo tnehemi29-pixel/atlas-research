@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { User } from '@prisma/client';
 import { db } from '@/lib/db';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
+import { canUseEnterpriseAi } from '@/lib/auth/accessPolicy';
 import {
   AI_RATE_LIMIT,
   rateLimitResponse,
@@ -61,6 +62,9 @@ export type AiRouteGuardResult = { ok: true; user: User } | { ok: false; respons
 export async function guardAiRoute(
   message = 'Too many AI requests. Please try again shortly.',
   config: RateLimitConfig = AI_RATE_LIMIT,
+  /** 'enterprise' routes are limited to ENTERPRISE_AI_EMAILS; the Retail
+   * assistant passes 'retail' and relies on its plan quota instead. */
+  scope: 'enterprise' | 'retail' = 'enterprise',
 ): Promise<AiRouteGuardResult> {
   let user: User;
   try {
@@ -68,6 +72,19 @@ export async function guardAiRoute(
   } catch (error) {
     if (error instanceof UnauthorizedError) return { ok: false, response: unauthorizedResponse() };
     throw error;
+  }
+
+  if (scope === 'enterprise' && !canUseEnterpriseAi(user.email)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: 'AI analysis is not enabled for your account during the beta.',
+          code: 'AI_NOT_ENABLED',
+        },
+        { status: 403 },
+      ),
+    };
   }
 
   const { allowed, retryAfterSeconds } = await consumeSharedRateLimit('ai', user.id, config);

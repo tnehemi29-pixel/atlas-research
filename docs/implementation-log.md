@@ -17,7 +17,7 @@ Item codes refer to the audit and roadmap in `docs/retail-enterprise-plan.md`, s
 | A5 XBRL fixtures                       | Partly done                  | Insurer, REIT, retailer and 52/53-week years, IPO, minority interest, lease parts. Cash-flow-to-cash reconciliation not added.                                                 |
 | A6 Shared cache and FMP budget         | Not started                  | Next reliability item.                                                                                                                                                         |
 | A7 Sector-fit warnings                 | Done                         | Banks, insurers, REITs, financial-shaped statements, short history.                                                                                                            |
-| Retail (R1–R5)                         | R1–R4 done, R5 not started   | See Phase Two below. Live AI answers and peer tables are built but untested (no API keys).                                                                                     |
+| Retail (R1–R5)                         | R1–R5 done                   | Live AI answers and peer tables are built but untested (no API keys). Launch plan in `docs/beta-launch.md`.                                                                    |
 | Enterprise (E1–E6)                     | Not started                  | Phase Three. Saved models (A3) are its foundation.                                                                                                                             |
 | AI (AI1–AI4)                           | Not started beyond A2        | Phase Four. Any feature that adds API spend waits for approval.                                                                                                                |
 | Beta feedback system                   | Built and browser-tested     | Usage events, quick feedback, survey, admin summary. No beta testing has happened; the only rows are automated test entries in a local database.                               |
@@ -63,12 +63,18 @@ Browser workflow against the production build (Playwright, 20 steps, all passed)
 - **Live share prices.** Without FMP, prices are typed by the user.
 - **Beta testing.** None has occurred. The admin page shows only automated test entries from a local database.
 
+### R5 and beta hardening
+
+- **R5 Learn in context.** 34 lessons grouped on the Learn page, each with a worked example or a "watch out" where useful. Every metric label, table header, WACC input and value-breakdown line links to its lesson. `glossary.test.ts` recomputes each worked example and each stated default (5-year forecast, 4.5% risk-free rate, 5% premium, 2.5% long-run growth, beta 1.0, bear/bull deltas) with the shared engine functions. Browser link check: 29 lessons linked from pages, no missing anchors, 43 internal links with none broken. The other 5 lessons belong to the peer table, which needs FMP.
+- **Invite-only registration** (`REGISTRATION_INVITE_CODE`, closed in production if unset) and an **Enterprise AI allowlist** (`ENTERPRISE_AI_EMAILS`, nobody if unset). Unit tests plus browser checks: sign-up without or with the wrong code returns 403, and a beta tester calling an Enterprise AI route gets 403.
+- Checks: 1,557 tests in 191 files, typecheck, lint, production build, and a 23-step browser workflow all pass.
+
 ### Needed before inviting beta users
 
 1. Push access to GitHub, then deploy.
 2. `FMP_API_KEY` for prices and peers (paid service; needs approval).
 3. `ANTHROPIC_API_KEY` if the assistant is to be on (cost per question is small but needs approval and a spend limit).
-4. `BETA_ADMIN_EMAILS` set to the address that should see results.
+4. `BETA_ADMIN_EMAILS` set to the address that should see results, and `REGISTRATION_INVITE_CODE` set. Full checklist in `docs/beta-launch.md`.
 5. Accounts for the participants on the Beta plan.
 
 ## Phase One: critical foundation
