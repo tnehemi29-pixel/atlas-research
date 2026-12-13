@@ -45,7 +45,7 @@ interface EarningsCallDetailWorkspaceProps {
   initialComparison: EarningsComparisonResponse | null;
   matchingFiling: MatchingFilingRef | null;
   initialFilingComparison: EarningsFilingComparisonResponse | null;
-  /** Server-checked once (lib/ai/anthropicClient.ts's isAiConfigured) — when
+  /** Server-checked once (lib/ai/providerConfig.ts's isAiConfigured) — when
    * false, every AI "Generate" action is hidden rather than shown and then
    * failing, so a visitor never sees an API-key error. */
   aiConfigured: boolean;

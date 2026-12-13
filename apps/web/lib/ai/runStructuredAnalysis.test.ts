@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { runStructuredAnalysis } from './runStructuredAnalysis';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 
 const testSchema = z.object({ value: z.string() });
 const baseRequest = {
@@ -19,7 +19,7 @@ describe('runStructuredAnalysis', () => {
   });
 
   it('returns the validated payload when the first response is valid — no retry needed', async () => {
-    const spy = vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue({
+    const spy = vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue({
       data: { value: 'hello' },
       model: 'claude-sonnet-4-5',
       inputTokens: 100,
@@ -34,7 +34,7 @@ describe('runStructuredAnalysis', () => {
 
   it('retries once with a corrective message when the first response fails validation, then succeeds', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValueOnce({
         data: { wrong_field: 123 },
         model: 'claude-sonnet-4-5',
@@ -61,7 +61,7 @@ describe('runStructuredAnalysis', () => {
   });
 
   it('throws AiRequestError when the response fails validation twice — never fabricates a passing result', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue({
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue({
       data: { wrong_field: 123 },
       model: 'claude-sonnet-4-5',
       inputTokens: 100,
@@ -69,16 +69,16 @@ describe('runStructuredAnalysis', () => {
     });
 
     await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(
-      anthropicClient.AiRequestError,
+      aiClient.AiRequestError,
     );
   });
 
   it('propagates a request-level failure (e.g. network error) without attempting to retry-validate', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiRequestError('network failure'),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiRequestError('network failure'),
     );
     await expect(runStructuredAnalysis(baseRequest)).rejects.toBeInstanceOf(
-      anthropicClient.AiRequestError,
+      aiClient.AiRequestError,
     );
   });
 });

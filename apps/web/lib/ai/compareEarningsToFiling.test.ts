@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { compareEarningsToFiling } from './compareEarningsToFiling';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 
 function validResponse() {
   return {
@@ -24,7 +24,7 @@ describe('compareEarningsToFiling', () => {
 
   it('includes both the call transcript and the filing sections in the prompt', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
 
     await compareEarningsToFiling({
@@ -59,7 +59,7 @@ describe('compareEarningsToFiling', () => {
 
   it('excludes filing sections not relevant to comparison (e.g. Business)', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
 
     await compareEarningsToFiling({
@@ -93,7 +93,7 @@ describe('compareEarningsToFiling', () => {
   });
 
   it('returns the validated comparison payload', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(validResponse());
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(validResponse());
 
     const result = await compareEarningsToFiling({
       companyName: 'Acme Corp',

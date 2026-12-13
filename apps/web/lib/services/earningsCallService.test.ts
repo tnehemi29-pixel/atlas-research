@@ -285,8 +285,8 @@ vi.mock('@/lib/providers/fmp', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/ai/anthropicClient')>();
+vi.mock('@/lib/ai/aiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ai/aiClient')>();
   return {
     ...actual,
     requestStructuredCompletion: vi.fn().mockImplementation(async (params: { user: string }) => {
@@ -422,7 +422,7 @@ describe('earningsCallService — real database integration', () => {
     const { listEarningsCalls, getOrCreateEarningsAnalysis } = await import(
       './earningsCallService'
     );
-    const { requestStructuredCompletion } = await import('@/lib/ai/anthropicClient');
+    const { requestStructuredCompletion } = await import('@/lib/ai/aiClient');
 
     const calls = await listEarningsCalls(TEST_TICKER);
     const q2 = calls.find((c) => c.fiscalQuarter === 2);

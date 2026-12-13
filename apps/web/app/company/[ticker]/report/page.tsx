@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { listReports } from '@/lib/services/researchReportService';
-import { isAiConfigured } from '@/lib/ai/anthropicClient';
+import { isAiConfigured } from '@/lib/ai/aiClient';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getSavedReportIds } from '@/lib/services/savedReportService';
 import { ReportWorkspace } from '@/components/company/report/ReportWorkspace';

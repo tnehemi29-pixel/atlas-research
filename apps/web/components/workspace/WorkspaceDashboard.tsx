@@ -172,8 +172,8 @@ export function WorkspaceDashboard({
               <p className="text-ink mt-2 text-sm">{digest.narrative}</p>
             ) : (
               <p className="text-ink/40 mt-2 text-xs">
-                AI narrative unavailable (ANTHROPIC_API_KEY not configured) — the counts above are
-                still exact.
+                AI narrative unavailable (no AI provider configured) — the counts above are still
+                exact.
               </p>
             )}
             {digest.highlights.length > 0 && (

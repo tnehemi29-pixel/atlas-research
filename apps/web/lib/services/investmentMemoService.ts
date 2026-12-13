@@ -5,7 +5,7 @@ import { createVersion } from '@/lib/services/investmentCaseVersionService';
 import { runDcfForecastValidation } from '@/lib/services/backtestService';
 import { buildInvestmentCaseContext, collectValidCitationIds } from '@/lib/investmentCase/context';
 import { generateInvestmentMemoNarrative } from '@/lib/ai/generateInvestmentMemoNarrative';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 import type { CaseSnapshot } from '@/lib/investmentCase/types';
 import type { InvestmentMemoContent } from '@/lib/investmentCase/memoTypes';
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { explainResearchEvent } from './explainResearchEvent';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 import type { ResearchEventPromptInput } from './researchEventPrompts';
 
 function validResponse() {
@@ -48,7 +48,7 @@ describe('explainResearchEvent', () => {
 
   it('sends the event context and returns the validated payload', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
 
     const result = await explainResearchEvent(makeInput());
@@ -61,11 +61,11 @@ describe('explainResearchEvent', () => {
   });
 
   it('propagates AiNotConfiguredError untouched', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
     await expect(explainResearchEvent(makeInput())).rejects.toBeInstanceOf(
-      anthropicClient.AiNotConfiguredError,
+      aiClient.AiNotConfiguredError,
     );
   });
 });

@@ -891,6 +891,7 @@ model User {
   retailPlan     RetailPlan      @default(BETA)
   betaFeedback   BetaFeedback[]
   productEvents  ProductEvent[]
+  aiUsage        AiUsage[]
   createdAt              DateTime                  @default(now())
   updatedAt              DateTime                  @updatedAt
 
@@ -2906,4 +2907,26 @@ model ProductEvent {
 
   @@index([event, createdAt])
   @@map("product_events")
+}
+
+/// One row per AI provider call: who, which feature, which provider and
+/// model, tokens and outcome. No prompt or answer text is stored. Also the
+/// source for the daily free-tier budget check.
+model AiUsage {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  provider     String
+  model        String
+  feature      String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  latencyMs    Int      @default(0)
+  /// ok | error | quota | timeout | budget
+  outcome      String
+  createdAt    DateTime @default(now())
+
+  @@index([provider, createdAt])
+  @@index([createdAt])
+  @@map("ai_usage")
 }

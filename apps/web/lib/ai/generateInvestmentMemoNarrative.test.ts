@@ -3,7 +3,7 @@ import {
   generateInvestmentMemoNarrative,
   sanitizeMemoNarrativePayload,
 } from './generateInvestmentMemoNarrative';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 import type { InvestmentMemoPromptInput } from './investmentMemoPrompts';
 import type { InvestmentCaseContext } from '@/lib/investmentCase/context';
 
@@ -110,7 +110,7 @@ describe('generateInvestmentMemoNarrative', () => {
 
   it('sends the full case context and returns the validated two-section payload', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
     const validIds = new Set(['ev-real-1', 'event-real-1']);
 
@@ -124,7 +124,7 @@ describe('generateInvestmentMemoNarrative', () => {
   });
 
   it('strips a fabricated citation from either section — the AI cannot cite a source that does not exist', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(
       validResponse(['ev-real-1', 'ev-fake'], ['event-real-1', 'event-fake']),
     );
     const validIds = new Set(['ev-real-1', 'event-real-1']);
@@ -136,11 +136,11 @@ describe('generateInvestmentMemoNarrative', () => {
   });
 
   it('propagates AiNotConfiguredError untouched (the service layer decides how to degrade)', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
     await expect(generateInvestmentMemoNarrative(makeInput(), new Set())).rejects.toBeInstanceOf(
-      anthropicClient.AiNotConfiguredError,
+      aiClient.AiNotConfiguredError,
     );
   });
 });

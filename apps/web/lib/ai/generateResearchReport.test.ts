@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ResearchContext } from '@/lib/research/types';
 import { generateResearchReport } from './generateResearchReport';
 import type { ResearchReportAiPayload } from './reportSchema';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 
 function makeContext(sourceCount: number): ResearchContext {
   const sources = Array.from({ length: sourceCount }, (_, i) => ({
@@ -104,9 +104,7 @@ describe('generateResearchReport', () => {
   });
 
   it('returns the validated payload and token usage when every cited source is real', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
-      validAiResponse([1, 2]),
-    );
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(validAiResponse([1, 2]));
 
     const result = await generateResearchReport(makeContext(3));
 
@@ -116,9 +114,7 @@ describe('generateResearchReport', () => {
   });
 
   it('strips a source_id the model invented that does not exist in the registry', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
-      validAiResponse([1, 99]),
-    );
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(validAiResponse([1, 99]));
 
     const result = await generateResearchReport(makeContext(3));
 
@@ -147,7 +143,7 @@ describe('generateResearchReport', () => {
     response.data.growth_analysis.drivers = [
       { category: 'pricing', description: 'Pricing power supported growth.', source_ids: [2, 7] },
     ];
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(response);
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(response);
 
     const result = await generateResearchReport(makeContext(3));
 
@@ -157,12 +153,12 @@ describe('generateResearchReport', () => {
   });
 
   it('propagates AiNotConfiguredError untouched when no API key is set', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
 
     await expect(generateResearchReport(makeContext(3))).rejects.toBeInstanceOf(
-      anthropicClient.AiNotConfiguredError,
+      aiClient.AiNotConfiguredError,
     );
   });
 });

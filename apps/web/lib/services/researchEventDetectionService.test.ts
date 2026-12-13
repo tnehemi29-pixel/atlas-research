@@ -33,8 +33,8 @@ vi.mock('@/lib/services/researchReportService', async (importOriginal) => {
   return { ...actual, listReports: vi.fn() };
 });
 vi.mock('@/lib/valuation/quickValuation', () => ({ getQuickDcf: vi.fn(), getQuickComps: vi.fn() }));
-vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/ai/anthropicClient')>();
+vi.mock('@/lib/ai/aiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ai/aiClient')>();
   return { ...actual, requestStructuredCompletion: vi.fn(), isAiConfigured: vi.fn() };
 });
 
@@ -51,7 +51,7 @@ import {
   isAiConfigured,
   requestStructuredCompletion,
   AiNotConfiguredError,
-} from '@/lib/ai/anthropicClient';
+} from '@/lib/ai/aiClient';
 import {
   persistCandidate,
   runResearchEventDetection,

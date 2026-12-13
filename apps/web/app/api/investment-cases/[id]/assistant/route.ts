@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { askInvestmentThesisAssistant } from '@/lib/ai/investmentThesisAssistant';
 import { buildInvestmentCaseContext, collectValidCitationIds } from '@/lib/investmentCase/context';
 import { InvestmentCaseNotFoundError } from '@/lib/services/investmentCaseService';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 
 export const dynamic = 'force-dynamic';

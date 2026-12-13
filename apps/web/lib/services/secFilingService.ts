@@ -29,7 +29,7 @@ import { computeFinancialChanges, type FinancialSnapshot } from '@/lib/sec/finan
 import { growthRate, operatingMargin, totalDebt as sumTotalDebt } from '@/lib/analytics/ratios';
 import { analyzeFiling as runAiAnalysis } from '@/lib/ai/analyzeFiling';
 import { compareFilings as runAiComparison } from '@/lib/ai/compareFilings';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 
 /**
  * The orchestrator for SEC Filing Intelligence — mirrors

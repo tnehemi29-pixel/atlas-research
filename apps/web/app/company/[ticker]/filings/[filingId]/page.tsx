@@ -7,7 +7,7 @@ import {
   getExistingComparison,
   getFilingWithSections,
 } from '@/lib/services/secFilingService';
-import { isAiConfigured } from '@/lib/ai/anthropicClient';
+import { isAiConfigured } from '@/lib/ai/aiClient';
 import { FilingDetailWorkspace } from '@/components/company/filings/FilingDetailWorkspace';
 import type {
   FilingAnalysisResponse,

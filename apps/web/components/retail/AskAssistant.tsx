@@ -30,12 +30,14 @@ export function AskAssistant({
   signedIn,
   allowed,
   dailyLimit,
+  dataNotice = null,
 }: {
   ticker: string;
   aiConfigured: boolean;
   signedIn: boolean;
   allowed: boolean;
   dailyLimit: number;
+  dataNotice?: string | null;
 }) {
   const [question, setQuestion] = useState('');
   const [state, setState] = useState<
@@ -118,6 +120,11 @@ export function AskAssistant({
               placeholder="e.g. Why is free cash flow lower than net income?"
               className="w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-50"
             />
+            {dataNotice && (
+              <p data-testid="ai-data-notice" className="text-xs text-slate-500">
+                {dataNotice}
+              </p>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
                 {question.length}/500 · Sent only when you press Ask

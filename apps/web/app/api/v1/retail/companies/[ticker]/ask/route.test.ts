@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextResponse } from 'next/server';
 
-vi.mock('@/lib/ai/anthropicClient', async (orig) => ({
-  ...(await orig<typeof import('@/lib/ai/anthropicClient')>()),
+vi.mock('@/lib/ai/aiClient', async (orig) => ({
+  ...(await orig<typeof import('@/lib/ai/aiClient')>()),
   isAiConfigured: vi.fn(),
 }));
 vi.mock('@/lib/security/sharedRateLimit', () => ({
@@ -19,7 +19,7 @@ vi.mock('@/lib/ai/retailAssistant', async (orig) => ({
   askRetailAssistant: vi.fn(),
 }));
 
-import { AiRequestError, isAiConfigured } from '@/lib/ai/anthropicClient';
+import { AiQuotaError, AiRequestError, isAiConfigured } from '@/lib/ai/aiClient';
 import { consumeSharedRateLimit, guardAiRoute } from '@/lib/security/sharedRateLimit';
 import { loadRetailCompany } from '@/lib/retail/companyData';
 import { askRetailAssistant } from '@/lib/ai/retailAssistant';
@@ -116,6 +116,48 @@ describe('POST /api/v1/retail/companies/[ticker]/ask', () => {
   it('maps a provider failure to 502', async () => {
     vi.mocked(askRetailAssistant).mockRejectedValue(new AiRequestError('boom'));
     expect((await ask({ question: 'q' })).status).toBe(502);
+  });
+
+  it('passes the user id for usage attribution', async () => {
+    vi.mocked(askRetailAssistant).mockResolvedValue({
+      payload: { answer: 'a', facts: [], interpretation: [], uncertainty: [], removedFacts: 0 },
+      model: 'm',
+      inputTokens: 1,
+      outputTokens: 1,
+    });
+    await ask({ question: 'q' });
+    expect(vi.mocked(askRetailAssistant).mock.calls[0]![3]).toBe('u1');
+  });
+
+  it('maps the app-wide daily budget to 429 with a plain message', async () => {
+    vi.mocked(askRetailAssistant).mockRejectedValue(
+      new AiQuotaError('Daily AI request budget used up', 'daily'),
+    );
+    const res = await ask({ question: 'q' });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('3600');
+    const json = await res.json();
+    expect(json.error).toMatch(/allowance for the beta has been used up/);
+    expect(JSON.stringify(json)).not.toMatch(/budget used up/);
+  });
+
+  it('maps a provider rate limit to 429 using its retry-after', async () => {
+    vi.mocked(askRetailAssistant).mockRejectedValue(
+      new AiQuotaError('Groq rate limit reached', 'provider', 12),
+    );
+    const res = await ask({ question: 'q' });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('12');
+    expect(JSON.stringify(await res.json())).not.toMatch(/Groq/);
+  });
+
+  it('never leaks provider error text on 502', async () => {
+    vi.mocked(askRetailAssistant).mockRejectedValue(
+      new AiRequestError('Groq request failed (status 500) req_abc'),
+    );
+    const res = await ask({ question: 'q' });
+    expect(res.status).toBe(502);
+    expect(JSON.stringify(await res.json())).not.toMatch(/Groq|req_abc/);
   });
 
   it('404s an unknown company', async () => {

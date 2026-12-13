@@ -35,7 +35,7 @@ import {
 } from '@/lib/researchEvents/changeDetection';
 import { getImpactedResearchAreas } from '@/lib/researchEvents/impactMapping';
 import { explainResearchEvent } from '@/lib/ai/explainResearchEvent';
-import { AiNotConfiguredError, AiRequestError, isAiConfigured } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError, isAiConfigured } from '@/lib/ai/aiClient';
 
 /**
  * The core Milestone 11 pipeline: Company -> New Data Detected -> Data

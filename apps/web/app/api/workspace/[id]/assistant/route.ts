@@ -4,7 +4,7 @@ import {
   buildWorkspaceAssistantContext,
   collectValidWorkspaceContextIds,
 } from '@/lib/workspace/assistantContext';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 import { mapWorkspaceServiceError } from '@/lib/workspace/errorMapping';
 import { guardAiRoute } from '@/lib/security/sharedRateLimit';
 

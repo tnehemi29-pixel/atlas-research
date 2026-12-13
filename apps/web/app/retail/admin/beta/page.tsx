@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { isBetaAdmin, loadBetaSummary } from '@/lib/retail/beta';
+import { loadAiUsageSummary } from '@/lib/ai/usage';
+import { aiProviderInfo } from '@/lib/ai/aiClient';
 import { Card, CardTitle } from '@/components/retail/ui';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +14,9 @@ export default async function BetaAdminPage({ searchParams }: { searchParams: { 
   if (!user || !isBetaAdmin(user.email)) notFound();
 
   const days = Math.min(365, Math.max(1, Number(searchParams.days) || 30));
-  const s = await loadBetaSummary(new Date(Date.now() - days * 86_400_000));
+  const since = new Date(Date.now() - days * 86_400_000);
+  const [s, ai] = await Promise.all([loadBetaSummary(since), loadAiUsageSummary(since)]);
+  const provider = aiProviderInfo();
   const fmt = (x: number | null) => (x === null ? '—' : x.toFixed(1));
 
   return (
@@ -88,6 +92,49 @@ export default async function BetaAdminPage({ searchParams }: { searchParams: { 
           </p>
         </Card>
       </div>
+      <Card>
+        <CardTitle>AI usage</CardTitle>
+        <p className="mb-2 text-xs text-slate-500">
+          Active provider: {provider ? `${provider.label} (${provider.model})` : 'none (AI is off)'}
+          . Failed calls include quota, timeout and budget refusals.
+        </p>
+        <table className="w-full text-sm tabular-nums">
+          <thead>
+            <tr className="text-left text-xs text-slate-500">
+              <th className="py-1 font-medium">Provider · model</th>
+              <th className="py-1 font-medium">Feature</th>
+              <th className="py-1 text-right font-medium">Calls</th>
+              <th className="py-1 text-right font-medium">Failed</th>
+              <th className="py-1 text-right font-medium">Tokens in / out</th>
+              <th className="py-1 text-right font-medium">Users</th>
+              <th className="py-1 text-right font-medium">Avg. ms</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ai.map((r) => (
+              <tr
+                key={`${r.provider}|${r.model}|${r.feature}`}
+                className="border-t border-slate-100"
+              >
+                <td className="py-1.5">
+                  {r.provider} · {r.model}
+                </td>
+                <td className="py-1.5">{r.feature}</td>
+                <td className="py-1.5 text-right">{r.calls}</td>
+                <td className="py-1.5 text-right">{r.failed}</td>
+                <td className="py-1.5 text-right">
+                  {r.inputTokens.toLocaleString()} / {r.outputTokens.toLocaleString()}
+                </td>
+                <td className="py-1.5 text-right">{r.users}</td>
+                <td className="py-1.5 text-right">{r.avgLatencyMs ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {ai.length === 0 && (
+          <p className="mt-2 text-sm text-slate-500">No AI calls in this window.</p>
+        )}
+      </Card>
       <Card>
         <CardTitle>Recent comments</CardTitle>
         {s.recentComments.length === 0 ? (

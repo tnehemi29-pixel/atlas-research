@@ -3,7 +3,7 @@ import {
   answerWorkspaceQuestion,
   sanitizeWorkspaceAssistantPayload,
 } from './answerWorkspaceQuestion';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 import type { WorkspaceAssistantPromptInput } from './workspaceAssistantPrompts';
 import type { WorkspaceAssistantContext } from '@/lib/workspace/assistantContext';
 
@@ -75,7 +75,7 @@ describe('answerWorkspaceQuestion', () => {
 
   it('sends the full workspace context and returns the validated payload', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
     const input = makeInput();
     const validIds = new Set(['company:1', 'task:1', 'review:1', 'issue:1', 'event:1']);
@@ -91,7 +91,7 @@ describe('answerWorkspaceQuestion', () => {
   });
 
   it('strips a cited id the model invents - the AI cannot fabricate a citation to a nonexistent workspace record', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(
       validResponse(['issue:1', 'issue:made-up']),
     );
     const validIds = new Set(['issue:1']);
@@ -101,11 +101,11 @@ describe('answerWorkspaceQuestion', () => {
   });
 
   it('propagates AiNotConfiguredError untouched', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
     await expect(answerWorkspaceQuestion(makeInput(), new Set())).rejects.toBeInstanceOf(
-      anthropicClient.AiNotConfiguredError,
+      aiClient.AiNotConfiguredError,
     );
   });
 });

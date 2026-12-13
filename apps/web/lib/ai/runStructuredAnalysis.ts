@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type Anthropic from '@anthropic-ai/sdk';
-import { AiRequestError, requestStructuredCompletion } from './anthropicClient';
+import { AiRequestError, requestStructuredCompletion } from './aiClient';
 
 /**
  * The shared "call the model, validate, retry once, give up honestly"
@@ -20,11 +20,14 @@ export interface StructuredAnalysisRequest<T> {
   toolSchema: Anthropic.Tool.InputSchema;
   zodSchema: z.ZodType<T>;
   maxTokens?: number;
+  /** Recorded in ai_usage: which feature and which user. */
+  usage?: { feature?: string; userId?: string | null };
 }
 
 export interface StructuredAnalysisResult<T> {
   payload: T;
   model: string;
+  provider?: string;
   inputTokens: number;
   outputTokens: number;
 }
@@ -39,6 +42,7 @@ export async function runStructuredAnalysis<T>(
     toolDescription: request.toolDescription,
     toolSchema: request.toolSchema,
     maxTokens: request.maxTokens,
+    usage: request.usage,
   });
 
   const firstParsed = request.zodSchema.safeParse(first.data);
@@ -46,6 +50,7 @@ export async function runStructuredAnalysis<T>(
     return {
       payload: firstParsed.data,
       model: first.model,
+      provider: first.provider,
       inputTokens: first.inputTokens,
       outputTokens: first.outputTokens,
     };
@@ -63,6 +68,7 @@ export async function runStructuredAnalysis<T>(
     toolDescription: request.toolDescription,
     toolSchema: request.toolSchema,
     maxTokens: request.maxTokens,
+    usage: request.usage,
   });
 
   const secondParsed = request.zodSchema.safeParse(second.data);
@@ -75,6 +81,7 @@ export async function runStructuredAnalysis<T>(
   return {
     payload: secondParsed.data,
     model: second.model,
+    provider: second.provider,
     inputTokens: first.inputTokens + second.inputTokens,
     outputTokens: first.outputTokens + second.outputTokens,
   };

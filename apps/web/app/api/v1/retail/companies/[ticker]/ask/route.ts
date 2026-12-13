@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
-import { AiNotConfiguredError, AiRequestError, isAiConfigured } from '@/lib/ai/anthropicClient';
+import {
+  AiNotConfiguredError,
+  AiQuotaError,
+  AiRequestError,
+  isAiConfigured,
+} from '@/lib/ai/aiClient';
+import { userFacingAiError } from '@/lib/ai/aiErrors';
 import { askRetailAssistant, MAX_QUESTION_LENGTH } from '@/lib/ai/retailAssistant';
 import { buildRetailAssistantContext, validSourceIds } from '@/lib/retail/assistantContext';
 import { loadRetailCompany } from '@/lib/retail/companyData';
@@ -76,12 +82,13 @@ export async function POST(request: Request, { params }: { params: { ticker: str
 
   const context = buildRetailAssistantContext(company.data);
   try {
-    const result = await askRetailAssistant(context, question, validSourceIds(context));
+    const result = await askRetailAssistant(context, question, validSourceIds(context), user.id);
     const cited = new Set(result.payload.facts.flatMap((f) => f.source_ids));
     return NextResponse.json({
       answer: result.payload,
       sources: context.sources.filter((s) => cited.has(s.id)),
       model: result.model,
+      provider: result.provider ?? null,
     });
   } catch (error) {
     if (error instanceof AiNotConfiguredError) {
@@ -93,11 +100,14 @@ export async function POST(request: Request, { params }: { params: { ticker: str
         { status: 503 },
       );
     }
-    if (error instanceof AiRequestError) {
-      return NextResponse.json(
-        { error: 'The assistant could not answer just now. Please try again.' },
-        { status: 502 },
+    if (error instanceof AiQuotaError) {
+      return rateLimitResponse(
+        error.retryAfterSeconds ?? (error.kind === 'daily' ? 3600 : 60),
+        userFacingAiError(error),
       );
+    }
+    if (error instanceof AiRequestError) {
+      return NextResponse.json({ error: userFacingAiError(error) }, { status: 502 });
     }
     throw error;
   }

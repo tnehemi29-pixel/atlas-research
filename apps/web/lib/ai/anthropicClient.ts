@@ -1,30 +1,23 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 /**
- * The only file that knows Anthropic's API shape — every other AI module
- * calls `requestStructuredCompletion`, never the Anthropic SDK directly.
+ * The Anthropic adapter: the only file that knows Anthropic's API shape.
+ * AI features call `requestStructuredCompletion` in ./aiClient, which picks
+ * the provider; this file is used only when AI_PROVIDER=anthropic and paid
+ * use is approved (see ./providerConfig).
  * Mirrors lib/providers/fmp.ts's adapter pattern: a dedicated
  * not-configured error so callers can degrade gracefully (filing retrieval/
  * processing/search all work without an API key; only AI analysis is
  * unavailable), and a request error for anything that fails after that.
  */
 
-export class AiNotConfiguredError extends Error {
-  constructor(message = 'ANTHROPIC_API_KEY is not configured') {
-    super(message);
-    this.name = 'AiNotConfiguredError';
-  }
-}
-
-export class AiRequestError extends Error {
-  constructor(
-    message: string,
-    public readonly sourceError?: unknown,
-  ) {
-    super(message);
-    this.name = 'AiRequestError';
-  }
-}
+export { AiNotConfiguredError, AiRequestError } from './aiErrors';
+import { AiQuotaError, AiRequestError } from './aiErrors';
+import type {
+  AdapterConfig,
+  StructuredCompletionParams,
+  StructuredCompletionResult,
+} from './providers/types';
 
 /** claude-sonnet-4-5 (the previous default) was retired on Anthropic's API on
  * November 30, 2026. Claude Sonnet 5.5 is its replacement. */
@@ -38,53 +31,29 @@ export function getModel(): string {
   return process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
 }
 
-/** Server-side-only check for whether AI generation is available at all —
- * lets Server Components decide whether to render a "Generate" action
- * before a user ever clicks it and hits AiNotConfiguredError, rather than
- * showing (and then hiding) a button that was always going to fail. */
-export function isAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+let cachedClient: { key: string; timeout: number; client: Anthropic } | null = null;
+
+function clientFor(config: AdapterConfig): Anthropic {
+  if (
+    !cachedClient ||
+    cachedClient.key !== config.apiKey ||
+    cachedClient.timeout !== config.timeoutMs
+  ) {
+    cachedClient = {
+      key: config.apiKey,
+      timeout: config.timeoutMs,
+      client: new Anthropic({ apiKey: config.apiKey, timeout: config.timeoutMs, maxRetries: 1 }),
+    };
+  }
+  return cachedClient.client;
 }
 
-let cachedClient: Anthropic | null = null;
-
-function getClient(): Anthropic {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new AiNotConfiguredError();
-  if (!cachedClient) cachedClient = new Anthropic({ apiKey });
-  return cachedClient;
-}
-
-export interface StructuredCompletionParams {
-  system: string;
-  user: string;
-  /** Names the JSON object the model must return. Output is constrained to
-   * `toolSchema` by structured outputs — the mechanism behind "do not allow
-   * the LLM to return arbitrary free-form data." */
-  toolName: string;
-  toolDescription: string;
-  toolSchema: Anthropic.Tool.InputSchema;
-  maxTokens?: number;
-}
-
-export interface StructuredCompletionResult {
-  /** The parsed JSON object — always zod-validated by the caller before
-   * being trusted (see lib/ai/schema.ts); `strict: true` below asks
-   * Anthropic to guarantee schema conformance, but a second, independent
-   * validation layer is kept regardless — "if validation fails, retry or
-   * gracefully report the failure" applies even to a provider that claims
-   * to guarantee its own output. */
-  data: unknown;
-  model: string;
-  inputTokens: number;
-  outputTokens: number;
-}
-
-export async function requestStructuredCompletion(
+export async function completeWithAnthropic(
   params: StructuredCompletionParams,
+  config: AdapterConfig,
 ): Promise<StructuredCompletionResult> {
-  const anthropic = getClient();
-  const model = getModel();
+  const anthropic = clientFor(config);
+  const model = config.model;
 
   let response: Anthropic.Message;
   try {
@@ -103,10 +72,7 @@ export async function requestStructuredCompletion(
       },
     });
   } catch (sourceError) {
-    throw new AiRequestError(
-      sourceError instanceof Error ? sourceError.message : 'Anthropic API request failed',
-      sourceError,
-    );
+    throw mapAnthropicError(sourceError);
   }
 
   return parseStructuredResponse(response);
@@ -195,4 +161,20 @@ export function parseStructuredResponse(response: Anthropic.Message): Structured
     inputTokens: response.usage.input_tokens,
     outputTokens: response.usage.output_tokens,
   };
+}
+
+function mapAnthropicError(error: unknown): AiRequestError {
+  if (error instanceof Anthropic.RateLimitError) {
+    const retry = Number(error.headers?.get?.('retry-after'));
+    return new AiQuotaError(
+      'Anthropic rate limit reached',
+      'provider',
+      Number.isFinite(retry) ? retry : null,
+      error,
+    );
+  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return new AiRequestError('Anthropic request timed out', error);
+  }
+  return new AiRequestError('Anthropic request failed', error);
 }

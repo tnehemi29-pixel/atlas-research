@@ -58,8 +58,8 @@ vi.mock('@/lib/providers/secEdgar', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/ai/anthropicClient')>();
+vi.mock('@/lib/ai/aiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ai/aiClient')>();
   return {
     ...actual,
     requestStructuredCompletion: vi.fn().mockResolvedValue({
@@ -149,7 +149,7 @@ describe('secFilingService — real database integration', () => {
 
   it('caches AI analysis and only regenerates when explicitly requested', async () => {
     const { listFilings, getOrCreateFilingAnalysis } = await import('./secFilingService');
-    const { requestStructuredCompletion } = await import('@/lib/ai/anthropicClient');
+    const { requestStructuredCompletion } = await import('@/lib/ai/aiClient');
 
     const filings = await listFilings(TEST_TICKER);
     const tenK = filings.find((f) => f.filingType === 'TEN_K');

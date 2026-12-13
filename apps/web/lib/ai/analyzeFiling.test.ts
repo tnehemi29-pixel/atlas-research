@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { analyzeFiling } from './analyzeFiling';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 
 function validAnalysisResponse() {
   return {
@@ -25,7 +25,7 @@ describe('analyzeFiling', () => {
 
   it('sends only analysis-relevant sections to the model, excluding FINANCIAL_STATEMENTS', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validAnalysisResponse());
 
     await analyzeFiling({
@@ -49,7 +49,7 @@ describe('analyzeFiling', () => {
 
   it('includes the computed financial context block when provided', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validAnalysisResponse());
 
     await analyzeFiling({
@@ -67,9 +67,7 @@ describe('analyzeFiling', () => {
   });
 
   it('returns the validated payload and token usage', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
-      validAnalysisResponse(),
-    );
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
 
     const result = await analyzeFiling({
       companyName: 'Acme Corp',
@@ -85,8 +83,8 @@ describe('analyzeFiling', () => {
   });
 
   it('propagates AiNotConfiguredError untouched when no API key is set', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
 
     await expect(
@@ -98,6 +96,6 @@ describe('analyzeFiling', () => {
           { sectionType: 'BUSINESS', title: 'Item 1. Business', content: 'We make things.' },
         ],
       }),
-    ).rejects.toBeInstanceOf(anthropicClient.AiNotConfiguredError);
+    ).rejects.toBeInstanceOf(aiClient.AiNotConfiguredError);
   });
 });

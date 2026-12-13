@@ -3,7 +3,7 @@ import {
   askInvestmentThesisAssistant,
   sanitizeThesisAssistantPayload,
 } from './investmentThesisAssistant';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 import type { InvestmentThesisPromptInput } from './investmentThesisPrompts';
 import type { InvestmentCaseContext } from '@/lib/investmentCase/context';
 
@@ -113,7 +113,7 @@ describe('askInvestmentThesisAssistant', () => {
 
   it('sends the full case context and returns the validated payload', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validResponse());
     const input = makeInput();
     const validIds = new Set(['ev-real-1', 'event-real-1']);
@@ -129,7 +129,7 @@ describe('askInvestmentThesisAssistant', () => {
   });
 
   it('strips a cited id the model invents that is not in the real context — the AI cannot fabricate a citation', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(
       validResponse(['ev-real-1', 'ev-made-up'], ['event-real-1', 'event-made-up']),
     );
     const validIds = new Set(['ev-real-1', 'event-real-1']);
@@ -141,11 +141,11 @@ describe('askInvestmentThesisAssistant', () => {
   });
 
   it('propagates AiNotConfiguredError untouched', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
     await expect(askInvestmentThesisAssistant(makeInput(), new Set())).rejects.toBeInstanceOf(
-      anthropicClient.AiNotConfiguredError,
+      aiClient.AiNotConfiguredError,
     );
   });
 });

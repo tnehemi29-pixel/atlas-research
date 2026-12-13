@@ -34,7 +34,7 @@ import {
 import { analyzeEarningsCall as runAiAnalysis } from '@/lib/ai/analyzeEarningsCall';
 import { compareEarningsCalls as runAiComparison } from '@/lib/ai/compareEarningsCalls';
 import { compareEarningsToFiling as runAiFilingComparison } from '@/lib/ai/compareEarningsToFiling';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 import {
   EMPTY_BALANCE_SHEET,
   EMPTY_CASH_FLOW,

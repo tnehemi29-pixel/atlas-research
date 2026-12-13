@@ -12,7 +12,7 @@ import {
   getGuidanceObservations,
 } from '@/lib/services/earningsCallService';
 import { separateQaExchanges } from '@/lib/earnings/qaSeparation';
-import { isAiConfigured } from '@/lib/ai/anthropicClient';
+import { isAiConfigured } from '@/lib/ai/aiClient';
 import { EarningsCallDetailWorkspace } from '@/components/company/earnings/EarningsCallDetailWorkspace';
 import type {
   EarningsAnalysisResponse,

@@ -5,7 +5,7 @@ import {
   collectValidWorkspaceContextIds,
 } from '@/lib/workspace/assistantContext';
 import { answerWorkspaceQuestion } from '@/lib/ai/answerWorkspaceQuestion';
-import { AiNotConfiguredError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError } from '@/lib/ai/aiClient';
 
 /**
  * Milestone 15 spec section 23 — the Daily/Weekly Research Digest. Every
@@ -19,7 +19,7 @@ import { AiNotConfiguredError } from '@/lib/ai/anthropicClient';
  * paragraph is optional and reuses the workspace AI assistant's own
  * context/citation machinery directly (lib/ai/answerWorkspaceQuestion.ts)
  * rather than a second AI pipeline; if the AI call fails or
- * ANTHROPIC_API_KEY isn't configured, the digest still returns with
+ * no AI provider is configured, the digest still returns with
  * `narrative: null` — the deterministic counts never depend on the AI call
  * succeeding.
  */

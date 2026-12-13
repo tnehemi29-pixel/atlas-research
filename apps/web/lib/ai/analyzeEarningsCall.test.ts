@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { analyzeEarningsCall } from './analyzeEarningsCall';
-import * as anthropicClient from './anthropicClient';
+import * as aiClient from './aiClient';
 
 function validAnalysisResponse() {
   return {
@@ -27,7 +27,7 @@ describe('analyzeEarningsCall', () => {
 
   it('sends only prepared-remarks and Q&A segments, excluding opening remarks', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
@@ -62,7 +62,7 @@ describe('analyzeEarningsCall', () => {
 
   it('formats the speaker label with role for citation', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
@@ -88,7 +88,7 @@ describe('analyzeEarningsCall', () => {
 
   it('includes the computed financial context block when provided', async () => {
     const spy = vi
-      .spyOn(anthropicClient, 'requestStructuredCompletion')
+      .spyOn(aiClient, 'requestStructuredCompletion')
       .mockResolvedValue(validAnalysisResponse());
 
     await analyzeEarningsCall({
@@ -114,9 +114,7 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('returns the validated payload and token usage', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockResolvedValue(
-      validAnalysisResponse(),
-    );
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockResolvedValue(validAnalysisResponse());
 
     const result = await analyzeEarningsCall({
       companyName: 'Acme Corp',
@@ -140,8 +138,8 @@ describe('analyzeEarningsCall', () => {
   });
 
   it('propagates AiNotConfiguredError untouched when no API key is set', async () => {
-    vi.spyOn(anthropicClient, 'requestStructuredCompletion').mockRejectedValue(
-      new anthropicClient.AiNotConfiguredError(),
+    vi.spyOn(aiClient, 'requestStructuredCompletion').mockRejectedValue(
+      new aiClient.AiNotConfiguredError(),
     );
 
     await expect(
@@ -161,6 +159,6 @@ describe('analyzeEarningsCall', () => {
           },
         ],
       }),
-    ).rejects.toBeInstanceOf(anthropicClient.AiNotConfiguredError);
+    ).rejects.toBeInstanceOf(aiClient.AiNotConfiguredError);
   });
 });

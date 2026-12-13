@@ -24,7 +24,7 @@ import {
   getQuickDcfScenarios,
   getQuickFundamentals,
 } from '@/lib/valuation/quickValuation';
-import { AiNotConfiguredError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError } from '@/lib/ai/aiClient';
 import { createInvestmentCase, InvestmentCaseNotFoundError } from './investmentCaseService';
 import {
   generateInvestmentMemo,

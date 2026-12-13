@@ -133,6 +133,7 @@ export async function askRetailAssistant(
   context: RetailAssistantContext,
   question: string,
   validIds: Set<string>,
+  userId: string | null = null,
 ) {
   const result = await runStructuredAnalysis<RetailAssistantPayload>({
     system: RETAIL_ASSISTANT_SYSTEM_PROMPT,
@@ -142,6 +143,7 @@ export async function askRetailAssistant(
     toolSchema: RETAIL_ASSISTANT_TOOL_SCHEMA,
     zodSchema: retailAssistantSchema,
     maxTokens: MAX_OUTPUT_TOKENS,
+    usage: { feature: 'retail_ask', userId },
   });
   return { ...result, payload: sanitizeRetailAnswer(result.payload, validIds) };
 }

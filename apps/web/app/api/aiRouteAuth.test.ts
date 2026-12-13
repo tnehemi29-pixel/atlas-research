@@ -11,8 +11,8 @@ vi.mock('@/lib/auth/session', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/auth/session')>();
   return { ...actual, getCurrentUser: vi.fn().mockResolvedValue(null) };
 });
-vi.mock('@/lib/ai/anthropicClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/ai/anthropicClient')>();
+vi.mock('@/lib/ai/aiClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ai/aiClient')>();
   return {
     ...actual,
     requestStructuredCompletion: vi.fn(() => {

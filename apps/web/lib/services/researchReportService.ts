@@ -9,7 +9,7 @@ import { aggregateResearchContext } from '@/lib/research/aggregateResearchContex
 import type { ResearchContext } from '@/lib/research/types';
 import { generateResearchReport } from '@/lib/ai/generateResearchReport';
 import type { ResearchReportAiPayload } from '@/lib/ai/reportSchema';
-import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError, AiRequestError } from '@/lib/ai/aiClient';
 
 /**
  * The versioning orchestrator for Milestone 9's research reports — the only

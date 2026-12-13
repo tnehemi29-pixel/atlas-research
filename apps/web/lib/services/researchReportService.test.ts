@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
-import { AiNotConfiguredError } from '@/lib/ai/anthropicClient';
+import { AiNotConfiguredError } from '@/lib/ai/aiClient';
 import type { ResearchContext } from '@/lib/research/types';
 import type { ResearchReportAiPayload } from '@/lib/ai/reportSchema';
 
@@ -159,7 +159,7 @@ describe('researchReportService', () => {
 
     expect(report.version).toBe(3);
     expect(report.status).toBe('FAILED');
-    expect(report.error).toBe('ANTHROPIC_API_KEY is not configured');
+    expect(report.error).toBe('No AI provider is configured');
     expect(report.model).toBe('none');
 
     const content = report.content as unknown as {
