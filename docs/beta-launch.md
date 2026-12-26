@@ -103,19 +103,21 @@ Checked in the code and the production build:
 
 ### Environment variables (production)
 
-| Variable                   | Required                  | Value                                                               |
-| -------------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `DATABASE_URL`             | Yes                       | Pooled connection string                                            |
-| `DIRECT_URL`               | Yes                       | Direct (non-pooled) string, used by migrations                      |
-| `SEC_USER_AGENT`           | Yes                       | `Atlas Research <a real contact email>`. SEC blocks generic agents. |
-| `REGISTRATION_INVITE_CODE` | Yes                       | A long random code, shared only with testers                        |
-| `BETA_ADMIN_EMAILS`        | Yes                       | Your email                                                          |
-| `ENTERPRISE_AI_EMAILS`     | No                        | Leave empty unless you want Enterprise AI for yourself              |
-| `ANTHROPIC_API_KEY`        | Only for AI               | Beta workspace key, after approval                                  |
-| `ANTHROPIC_MODEL`          | No                        | `claude-sonnet-5-5` (default)                                       |
-| `ANTHROPIC_EFFORT`         | No                        | `low` (default)                                                     |
-| `AI_AUTO_EXPLAIN_EVENTS`   | No                        | `false`. Keep off: it makes AI calls nobody asked for.              |
-| `FMP_API_KEY`              | Only for prices and peers | After FMP confirms licensing                                        |
+| Variable                    | Required                  | Value                                                               |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL`              | Yes                       | Pooled connection string                                            |
+| `DIRECT_URL`                | Yes                       | Direct (non-pooled) string, used by migrations                      |
+| `SEC_USER_AGENT`            | Yes                       | `Atlas Research <a real contact email>`. SEC blocks generic agents. |
+| `REGISTRATION_OPEN`         | No                        | `true` lets anyone sign up with no code (public release)            |
+| `REGISTRATION_INVITE_CODE`  | Unless registration open  | A long random code, shared only with testers                        |
+| `BETA_ADMIN_EMAILS`         | Yes                       | Your email                                                          |
+| `ENTERPRISE_AI_EMAILS`      | No                        | Your email; add `*` to open Enterprise AI to everyone, capped daily |
+| `ENTERPRISE_AI_DAILY_LIMIT` | No                        | Daily Enterprise AI requests for `*` users (default 3)              |
+| `ANTHROPIC_API_KEY`         | Only for AI               | Beta workspace key, after approval                                  |
+| `ANTHROPIC_MODEL`           | No                        | `claude-sonnet-5-5` (default)                                       |
+| `ANTHROPIC_EFFORT`          | No                        | `low` (default)                                                     |
+| `AI_AUTO_EXPLAIN_EVENTS`    | No                        | `false`. Keep off: it makes AI calls nobody asked for.              |
+| `FMP_API_KEY`               | Only for prices and peers | After FMP confirms licensing                                        |
 
 ### Migrations
 

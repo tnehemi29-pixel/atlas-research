@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { User } from '@prisma/client';
 import { db } from '@/lib/db';
 import { requireUser, unauthorizedResponse, UnauthorizedError } from '@/lib/auth/requireUser';
-import { canUseEnterpriseAi } from '@/lib/auth/accessPolicy';
+import { enterpriseAiAccess, enterpriseAiDailyLimit } from '@/lib/auth/accessPolicy';
 import {
   AI_RATE_LIMIT,
   rateLimitResponse,
@@ -52,6 +52,8 @@ export async function consumeSharedRateLimit(
   }
 }
 
+const ENTERPRISE_DAY_MS = 24 * 60 * 60 * 1000;
+
 export type AiRouteGuardResult = { ok: true; user: User } | { ok: false; response: NextResponse };
 
 /**
@@ -62,8 +64,9 @@ export type AiRouteGuardResult = { ok: true; user: User } | { ok: false; respons
 export async function guardAiRoute(
   message = 'Too many AI requests. Please try again shortly.',
   config: RateLimitConfig = AI_RATE_LIMIT,
-  /** 'enterprise' routes are limited to ENTERPRISE_AI_EMAILS; the Retail
-   * assistant passes 'retail' and relies on its plan quota instead. */
+  /** 'enterprise' routes follow ENTERPRISE_AI_EMAILS (listed users, or
+   * everyone with a daily cap when it holds `*`); the Retail assistant
+   * passes 'retail' and relies on its plan quota instead. */
   scope: 'enterprise' | 'retail' = 'enterprise',
 ): Promise<AiRouteGuardResult> {
   let user: User;
@@ -74,7 +77,8 @@ export async function guardAiRoute(
     throw error;
   }
 
-  if (scope === 'enterprise' && !canUseEnterpriseAi(user.email)) {
+  const access = scope === 'enterprise' ? enterpriseAiAccess(user.email) : 'unlimited';
+  if (access === 'none') {
     return {
       ok: false,
       response: NextResponse.json(
@@ -89,5 +93,22 @@ export async function guardAiRoute(
 
   const { allowed, retryAfterSeconds } = await consumeSharedRateLimit('ai', user.id, config);
   if (!allowed) return { ok: false, response: rateLimitResponse(retryAfterSeconds, message) };
+
+  if (access === 'capped') {
+    const limit = enterpriseAiDailyLimit();
+    const daily = await consumeSharedRateLimit('ai-enterprise-day', user.id, {
+      limit,
+      windowMs: ENTERPRISE_DAY_MS,
+    });
+    if (!daily.allowed) {
+      return {
+        ok: false,
+        response: rateLimitResponse(
+          daily.retryAfterSeconds,
+          `You've used your ${limit} AI analyses for today. Please try again tomorrow.`,
+        ),
+      };
+    }
+  }
   return { ok: true, user };
 }
