@@ -4,22 +4,21 @@ import { listOwnedValuationModels } from '@/lib/services/valuationModelService';
 import { STARTER_TICKERS } from '@/lib/retail/explore';
 import { HeroSearch } from '@/components/retail/HeroSearch';
 import { Card, CardTitle } from '@/components/retail/ui';
+import { RetailDemo } from '@/components/home/RetailDemo';
+import { SamplePriceProvider } from '@/components/home/SamplePrice';
 
 export const dynamic = 'force-dynamic';
 
 const STEPS = [
   {
-    n: 1,
     title: 'Understand the business',
     body: 'Revenue, margins, cash flow and debt from the company’s own filings, each with a short explanation.',
   },
   {
-    n: 2,
     title: 'Estimate what it is worth',
     body: 'A discounted cash flow model with bear, base and bull cases. Change the assumptions and watch the value move.',
   },
   {
-    n: 3,
     title: 'See what the price assumes',
     body: '“What You Have to Believe” works backwards from today’s share price to the growth and margins it implies.',
   },
@@ -31,19 +30,23 @@ export default async function RetailHome() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 px-6 py-10 text-white sm:px-10 sm:py-14">
-        <p className="text-sm font-medium text-emerald-200">
-          {user ? `Welcome back${user.name ? `, ${user.name}` : ''}` : 'Atlas Retail beta'}
-        </p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Research a company, value it, and see what its price assumes.
-        </h1>
-        <p className="mt-3 max-w-xl text-emerald-100/90">
-          Built on SEC filings and a transparent valuation model. Every number shows where it came
-          from.
-        </p>
-        <div className="mt-6 max-w-2xl text-slate-900">
-          <HeroSearch />
+      <section className="grid items-center gap-10 rounded-3xl bg-emerald-900 px-6 py-10 text-white sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <div>
+          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            Research a company, value it, and see what its price assumes.
+          </h1>
+          <p className="mt-3 max-w-xl text-emerald-100">
+            {user?.name ? `Welcome back, ${user.name}. ` : ''}Built on SEC filings and a transparent
+            valuation model. Every number shows where it came from.
+          </p>
+          <div className="mt-6 max-w-2xl text-slate-900">
+            <HeroSearch />
+          </div>
+        </div>
+        <div className="hidden lg:block">
+          <SamplePriceProvider>
+            <RetailDemo overhang={false} />
+          </SamplePriceProvider>
         </div>
       </section>
 
@@ -82,15 +85,12 @@ export default async function RetailHome() {
 
       <section aria-labelledby="how-it-works">
         <h2 id="how-it-works" className="text-lg font-semibold tracking-tight">
-          How it works
+          How Atlas Retail works
         </h2>
-        <ol className="mt-3 grid gap-4 sm:grid-cols-3">
+        <ol className="mt-3 grid gap-x-8 border-t border-slate-200 sm:grid-cols-3">
           {STEPS.map((s) => (
-            <li key={s.n} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-sm font-semibold text-emerald-800">
-                {s.n}
-              </span>
-              <p className="mt-3 font-semibold">{s.title}</p>
+            <li key={s.title} className="border-b border-slate-200 py-4 sm:border-b-0">
+              <p className="font-semibold text-slate-900">{s.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.body}</p>
             </li>
           ))}
@@ -127,31 +127,6 @@ export default async function RetailHome() {
           These open from SEC filings the first time, which can take a few seconds.
         </p>
       </section>
-
-      {!user && (
-        <Card className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold">Save your models and ask the research assistant</p>
-            <p className="text-sm text-slate-600">
-              Research and valuation work without an account. Sign in to keep your work.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link
-              href="/register?next=/retail"
-              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-            >
-              Create account
-            </Link>
-            <Link
-              href="/login?next=/retail"
-              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
-            >
-              Sign in
-            </Link>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

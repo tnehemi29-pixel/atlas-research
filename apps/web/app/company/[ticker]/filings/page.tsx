@@ -25,7 +25,7 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
   } catch (error) {
     if (error instanceof CompanyFilingsNotFoundError) {
       return (
-        <main className="mx-auto max-w-5xl px-6 py-12">
+        <main className="mx-auto max-w-6xl px-6 py-12">
           <CompanyNav ticker={ticker} active="filings" />
           <h1 className="text-ink font-serif text-2xl">No SEC filer found</h1>
           <p className="text-ink/60 mt-2 max-w-lg text-sm">

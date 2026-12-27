@@ -42,18 +42,18 @@ export default async function RetailCompanyLayout({ params, children }: Props) {
       <header className="space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
-              {ticker}
-              {overview.exchange ? (
-                <span className="font-normal text-slate-500"> · {overview.exchange}</span>
-              ) : null}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {displayCompanyName(overview.name)}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {[overview.sector, overview.industry].filter(Boolean).join(' · ') ||
-                'Sector not reported'}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                {displayCompanyName(overview.name)}
+              </h1>
+              <span className="rounded bg-emerald-50 px-2 py-0.5 text-sm font-semibold tabular-nums text-emerald-800">
+                {ticker}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-600">
+              {[overview.exchange, overview.sector, overview.industry]
+                .filter(Boolean)
+                .join(' · ') || 'Sector not reported'}
             </p>
           </div>
           <div className="sm:text-right">

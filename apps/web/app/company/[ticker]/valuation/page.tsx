@@ -51,7 +51,7 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
 
   if (!financials || financials.periods.filter((p) => p.periodType === 'annual').length === 0) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-12">
+      <main className="mx-auto max-w-6xl px-6 py-12">
         <CompanyNav ticker={ticker} active="valuation" />
         <h1 className="text-ink font-serif text-2xl">No historical financial data available</h1>
         <p className="text-ink/60 mt-2 max-w-lg text-sm">

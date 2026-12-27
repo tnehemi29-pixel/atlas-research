@@ -35,13 +35,10 @@ export function RetailNav({ userName }: { userName: string | null }) {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/retail" className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white">
-            A
+          <span className="text-lg font-semibold tracking-tight text-slate-900">
+            Atlas <span className="text-emerald-700">Retail</span>
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-slate-900">
-            Atlas <span className="font-normal text-slate-500">Retail</span>
-          </span>
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
             Beta
           </span>
         </Link>
@@ -57,10 +54,10 @@ export function RetailNav({ userName }: { userName: string | null }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${
+                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700 ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-emerald-900 text-white'
+                    : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900'
                 }`}
               >
                 {link.label}
@@ -84,12 +81,17 @@ export function RetailNav({ userName }: { userName: string | null }) {
             Search
           </Link>
           {userName ? (
-            <div className="flex shrink-0 items-center gap-3 text-sm">
-              <span className="hidden text-slate-500 lg:inline">{userName}</span>
+            <div className="flex shrink-0 items-center gap-4 text-sm">
+              <Link
+                href="/dashboard"
+                className="text-accent hidden font-serif font-semibold hover:underline lg:inline"
+              >
+                Atlas Enterprise
+              </Link>
               <button
                 type="button"
                 onClick={logout}
-                className="text-slate-500 hover:text-slate-900"
+                className="text-slate-600 hover:text-slate-900"
               >
                 Log out
               </button>
@@ -97,7 +99,7 @@ export function RetailNav({ userName }: { userName: string | null }) {
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname || '/retail')}`}
-              className="shrink-0 rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+              className="shrink-0 rounded-full bg-emerald-800 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-900"
             >
               Sign in
             </Link>

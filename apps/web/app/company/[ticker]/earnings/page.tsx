@@ -26,7 +26,7 @@ export default async function EarningsPage({ params }: EarningsPageProps) {
   } catch (error) {
     if (error instanceof CompanyEarningsNotFoundError) {
       return (
-        <main className="mx-auto max-w-5xl px-6 py-12">
+        <main className="mx-auto max-w-6xl px-6 py-12">
           <CompanyNav ticker={ticker} active="earnings" />
           <h1 className="text-ink font-serif text-2xl">No earnings calls found</h1>
           <p className="text-ink/60 mt-2 max-w-lg text-sm">

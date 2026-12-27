@@ -18,7 +18,7 @@ export function RecentChangesPanel({
   return (
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-ink font-serif text-lg font-medium">Recent Changes</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Recent changes</h2>
         <Link
           href={`/company/${ticker}/timeline`}
           className="text-accent text-xs font-medium hover:underline"

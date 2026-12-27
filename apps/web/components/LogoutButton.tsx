@@ -13,7 +13,7 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" onClick={handleLogout} className="text-ink/50 hover:text-ink/80 text-sm">
+    <button type="button" onClick={handleLogout} className="text-ink/70 hover:text-ink text-sm">
       Log out
     </button>
   );

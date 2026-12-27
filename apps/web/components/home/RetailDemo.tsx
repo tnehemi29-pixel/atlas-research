@@ -13,7 +13,7 @@ const width = (g: number) => `${Math.max(0, Math.min(1, g / BAR_MAX)) * 100}%`;
 
 /** A small, working piece of Atlas Retail's "What You Have to Believe" page,
  * for a fictional company. Drag the price and the implied growth follows. */
-export function RetailDemo() {
+export function RetailDemo({ overhang = true }: { overhang?: boolean } = {}) {
   const { price, setPrice, growth: g } = useSamplePrice();
   const sliderId = useId();
   const past = SAMPLE_MODEL.pastGrowth;
@@ -26,7 +26,13 @@ export function RetailDemo() {
         : 'Slower growth than it has delivered. The price asks less than the company has already done.';
 
   return (
-    <figure className="relative z-10 overflow-hidden rounded-2xl bg-white text-slate-900 shadow-[0_30px_70px_-24px_rgba(2,24,18,0.75)] md:-mr-14 lg:-mr-20">
+    <figure
+      className={`relative z-10 overflow-hidden rounded-2xl bg-white text-slate-900 ${
+        overhang
+          ? 'shadow-[0_30px_70px_-24px_rgba(2,24,18,0.75)] md:-mr-14 lg:-mr-20'
+          : 'border border-slate-200 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.45)]'
+      }`}
+    >
       <figcaption className="flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-600">
         <span>
           <span className="font-semibold text-slate-900">Harbor Goods Co.</span> · HRBR

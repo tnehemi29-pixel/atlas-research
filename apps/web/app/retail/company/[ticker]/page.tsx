@@ -117,13 +117,13 @@ export default async function RetailOverviewPage({ params }: { params: { ticker:
         )}
         <Link
           href={`/retail/company/${ticker}/believe`}
-          className="mt-5 block rounded-xl bg-slate-900 p-4 text-white hover:bg-slate-800"
+          className="mt-5 block rounded-xl bg-emerald-900 p-4 text-white hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
         >
-          <span className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
-            Try this
-          </span>
-          <span className="mt-1 block font-medium">
-            What do you have to believe at today&apos;s price?
+          <span className="block font-medium">
+            What do you have to believe at today&apos;s price?{' '}
+            <span aria-hidden className="text-emerald-300">
+              →
+            </span>
           </span>
         </Link>
       </Card>

@@ -5,7 +5,6 @@ import { getCompanyOverview } from '@/lib/services/companyService';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { getCompanyRecentChanges } from '@/lib/services/researchEventFeedService';
 import { CompanyNav } from '@/components/company/CompanyNav';
-import { CompanyHeader } from '@/components/company/CompanyHeader';
 import { PriceSnapshot } from '@/components/company/PriceSnapshot';
 import { KeyStats } from '@/components/company/KeyStats';
 import { RecentChangesPanel } from '@/components/company/RecentChangesPanel';
@@ -60,9 +59,22 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
   const recentChanges = await getCompanyRecentChanges(params.ticker);
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <CompanyNav ticker={params.ticker.toUpperCase()} active="overview" />
-      <CompanyHeader overview={overview} />
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <CompanyNav
+        ticker={params.ticker.toUpperCase()}
+        name={overview.name}
+        active="overview"
+        meta={
+          <span className="flex flex-wrap items-center gap-2">
+            {overview.exchange && <span>{overview.exchange}</span>}
+            {overview.stale && overview.price !== null && (
+              <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800">
+                Cached data
+              </span>
+            )}
+          </span>
+        }
+      />
       <PriceSnapshot overview={overview} />
       <KeyStats overview={overview} />
       <RecentChangesPanel ticker={params.ticker.toUpperCase()} changes={recentChanges} />
