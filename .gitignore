@@ -42,3 +42,6 @@ coverage/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Impeccable review screenshots (regenerated on each review)
+apps/web/.impeccable/review/
