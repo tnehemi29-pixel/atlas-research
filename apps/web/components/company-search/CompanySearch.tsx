@@ -22,6 +22,9 @@ interface CompanySearchProps {
   formatName?: (name: string) => string;
   /** Lets a visible <label htmlFor> name the input. */
   inputId?: string;
+  /** Fills the box from outside (e.g. example-ticker buttons); a new `key`
+   * re-applies the same text. */
+  prefill?: { text: string; key: number };
 }
 
 export function CompanySearch({
@@ -31,6 +34,7 @@ export function CompanySearch({
   hrefFor,
   formatName,
   inputId,
+  prefill,
 }: CompanySearchProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,6 +64,13 @@ export function CompanySearch({
     if (!isError) return null;
     return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
   }, [isError, error]);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setInputValue(prefill.text);
+    setIsOpen(true);
+    containerRef.current?.querySelector('input')?.focus();
+  }, [prefill]);
 
   // Reset keyboard highlight whenever the result set changes underneath it.
   useEffect(() => {

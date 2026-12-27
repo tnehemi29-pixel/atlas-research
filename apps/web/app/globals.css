@@ -14,3 +14,22 @@ html {
     display: block !important;
   }
 }
+
+/* Homepage: the filing sentence gets highlighted, as if being read. */
+.home-mark {
+  background-image: linear-gradient(#e3efe9, #e3efe9);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-mark {
+    animation: home-mark 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+  }
+  @keyframes home-mark {
+    from {
+      background-size: 0% 100%;
+    }
+  }
+}

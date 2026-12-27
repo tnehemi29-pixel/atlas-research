@@ -20,7 +20,7 @@ OWN-WORLD: Two fields meeting at a seam. Left is a solid emerald-900 field with 
 
 STORY: The visitor reads the line, sees search works now, sees the same company explained two ways, recognises which reading is theirs, and creates a free account on that side (or opens the product if signed in).
 
-FIRST VIEWPORT: Serif headline and full-width search at the top on bg; the seam band starts within the first viewport on desktop, both product names and the top of both demo panels visible. Primary action is the search input; each half ends in its own account button.
+FIRST VIEWPORT: Serif headline, search with example tickers, and (lg+) a sample filing page whose highlighted sentence carries both products' readings; this header sheet is the first-screen demonstration (user asked for a less plain top half, round 3), so the split and its demo windows may start at or below the fold. Primary action is the search input; each half ends in its own account button.
 
 FORM: One company, two views; position 5 of 7 in the grounded list (dealt lead); seed:6bcba3cfcfbcddc1.
 

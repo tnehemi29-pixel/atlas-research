@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
 import { HomeSearch } from '@/components/home/HomeSearch';
+import { FilingSheet } from '@/components/home/FilingSheet';
 import { RetailDemo } from '@/components/home/RetailDemo';
 import { EnterpriseTable, SamplePriceProvider } from '@/components/home/SamplePrice';
 
@@ -71,33 +72,38 @@ export default async function HomePage() {
 
   return (
     <main className="selection:bg-accent-soft selection:text-ink">
-      <header className="mx-auto max-w-6xl px-6 pb-12 pt-14 sm:pt-20">
-        <h1 className="text-ink max-w-3xl text-balance font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.01em] sm:text-[3.25rem]">
-          Company research, straight from the filings.
-        </h1>
-        <p className="text-ink/70 mt-4 max-w-2xl text-lg leading-relaxed">
-          Search any U.S. listed company. Read it the way you need: in plain English with Atlas
-          Retail, or line by line with Atlas Enterprise. Both use the same SEC filings.
-        </p>
+      <header className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-14 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
+        <div>
+          <h1 className="text-ink max-w-3xl text-balance font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.01em] sm:text-[3.25rem] lg:text-[3.75rem]">
+            Company research, straight from <span className="text-accent italic">the filings.</span>
+          </h1>
+          <p className="text-ink/70 mt-4 max-w-2xl text-lg leading-relaxed">
+            Search any U.S. listed company. Read it the way you need: in plain English with Atlas
+            Retail, or line by line with Atlas Enterprise. Both use the same SEC filings.
+          </p>
 
-        <div className="mt-8">
-          <label htmlFor="home-search" className="text-ink mb-2 block text-sm font-semibold">
-            Look up a company
-          </label>
-          <HomeSearch />
-          {!signedIn && (
-            <p className="text-ink/60 mt-2 text-sm">
-              Search is open to everyone. Opening a company needs a free account.
-            </p>
-          )}
-          <nav aria-label="Products" className="mt-6 flex gap-6 text-sm font-semibold md:hidden">
-            <a href="#retail-heading" className="text-emerald-800 underline underline-offset-4">
-              Atlas Retail
-            </a>
-            <a href="#enterprise-heading" className="text-accent underline underline-offset-4">
-              Atlas Enterprise
-            </a>
-          </nav>
+          <div className="mt-8">
+            <label htmlFor="home-search" className="text-ink mb-2 block text-sm font-semibold">
+              Look up a company
+            </label>
+            <HomeSearch />
+            {!signedIn && (
+              <p className="text-ink/60 mt-2 text-sm">
+                Search is open to everyone. Opening a company needs a free account.
+              </p>
+            )}
+            <nav aria-label="Products" className="mt-6 flex gap-6 text-sm font-semibold md:hidden">
+              <a href="#retail-heading" className="text-emerald-800 underline underline-offset-4">
+                Atlas Retail
+              </a>
+              <a href="#enterprise-heading" className="text-accent underline underline-offset-4">
+                Atlas Enterprise
+              </a>
+            </nav>
+          </div>
+        </div>
+        <div className="hidden lg:block">
+          <FilingSheet />
         </div>
       </header>
 
