@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { GuestLinks, GuestLinksView } from './GuestLinks';
 import { getCurrentUser } from '@/lib/auth/session';
 import { LogoutButton } from './LogoutButton';
 
@@ -61,17 +63,9 @@ export async function AppNav() {
               <LogoutButton />
             </>
           ) : (
-            <>
-              <Link href="/login" className="text-ink/60 hover:text-ink text-sm font-medium">
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                className="bg-accent rounded-lg px-3 py-1.5 text-sm font-medium text-white"
-              >
-                Sign up
-              </Link>
-            </>
+            <Suspense fallback={<GuestLinksView />}>
+              <GuestLinks />
+            </Suspense>
           )}
         </div>
       </div>

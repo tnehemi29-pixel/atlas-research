@@ -1,6 +1,6 @@
 /** Header illustration: one passage from a (fictional) 10-K and how each
  * product reads it. Every word is real copy, so it stays a readable figure. */
-export function FilingSheet() {
+export function FilingSheet({ onDark = false }: { onDark?: boolean } = {}) {
   return (
     <figure className="relative mx-auto w-full max-w-md">
       <figcaption className="sr-only">
@@ -38,7 +38,11 @@ export function FilingSheet() {
       </div>
 
       <div className="relative -mt-10 grid grid-cols-2 items-start gap-3 px-2">
-        <div className="rounded-xl bg-emerald-900 p-4 font-sans text-white shadow-[0_20px_40px_-20px_rgba(2,24,18,0.8)]">
+        <div
+          className={`rounded-xl p-4 font-sans text-white shadow-[0_20px_40px_-20px_rgba(2,24,18,0.8)] ${
+            onDark ? 'bg-emerald-950 ring-1 ring-emerald-500/60' : 'bg-emerald-900'
+          }`}
+        >
           <p className="text-sm font-semibold">Atlas Retail</p>
           <p className="mt-1.5 text-sm leading-snug text-emerald-50">
             Out of every $100 in sales, about $7.90 was left as profit from running the business. A
