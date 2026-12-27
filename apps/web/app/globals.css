@@ -14,3 +14,19 @@ html {
     display: block !important;
   }
 }
+
+/* Homepage: the "what the price assumes" bar grows once on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-grow {
+    animation: home-grow 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+    transform-origin: left;
+  }
+  @keyframes home-grow {
+    from {
+      transform: scaleX(0.72);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}

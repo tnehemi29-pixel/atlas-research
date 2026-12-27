@@ -20,6 +20,8 @@ interface CompanySearchProps {
   hrefFor?: (ticker: string) => string;
   /** Display-only rewrite of company names (Retail tidies raw SEC names). */
   formatName?: (name: string) => string;
+  /** Lets a visible <label htmlFor> name the input. */
+  inputId?: string;
 }
 
 export function CompanySearch({
@@ -28,6 +30,7 @@ export function CompanySearch({
   onSelect,
   hrefFor,
   formatName,
+  inputId,
 }: CompanySearchProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -124,6 +127,7 @@ export function CompanySearch({
     <div ref={containerRef} className="relative w-full">
       <div className="relative">
         <input
+          id={inputId}
           type="text"
           role="combobox"
           aria-expanded={showDropdown}
