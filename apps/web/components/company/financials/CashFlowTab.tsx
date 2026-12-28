@@ -74,7 +74,7 @@ export function CashFlowTab({ periods, allPeriods, dataAsOf, stale }: CashFlowTa
   return (
     <div>
       <StatementTable periods={periods} allPeriods={allPeriods} rows={ROWS} />
-      <p className="text-ink/40 mt-3 text-xs">
+      <p className="text-ink/60 mt-3 text-xs">
         <strong className="text-ink/60 font-medium">Free cash flow formula:</strong> Operating Cash
         Flow − Capital Expenditures. Computed the same way everywhere it appears in Atlas Research
         (see the Key Metrics tab and the company overview).

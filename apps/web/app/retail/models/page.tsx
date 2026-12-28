@@ -3,7 +3,7 @@ import { displayCompanyName } from '@/lib/retail/displayName';
 import { getCurrentUser } from '@/lib/auth/session';
 import { listOwnedValuationModels } from '@/lib/services/valuationModelService';
 import { getRetailEntitlements } from '@/lib/entitlements';
-import { EmptyState } from '@/components/retail/ui';
+import { EmptyState, RetailBand } from '@/components/retail/ui';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'My models · Atlas Retail' };
@@ -25,17 +25,18 @@ export default async function MyModelsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">My models</h1>
-          <p className="mt-1 text-slate-600">Valuations you saved. Only you can see them.</p>
-        </div>
-        {limit !== null && (
-          <p className="text-sm text-slate-500">
-            {models.length} of {limit} saved during the beta
-          </p>
-        )}
-      </header>
+      <RetailBand
+        title="My models"
+        aside={
+          limit !== null && (
+            <p className="text-sm tabular-nums text-emerald-100">
+              {models.length} of {limit} saved during the beta
+            </p>
+          )
+        }
+      >
+        Valuations you saved. Only you can see them.
+      </RetailBand>
       {models.length === 0 ? (
         <EmptyState
           title="No saved models yet"
@@ -51,13 +52,13 @@ export default async function MyModelsPage() {
                 href={`/retail/company/${m.ticker}/valuation?model=${m.id}`}
                 className="block h-full rounded-2xl border border-slate-200 bg-white p-4 hover:border-emerald-600"
               >
-                <p className="text-xs font-semibold text-emerald-700">
-                  {m.ticker}{' '}
-                  <span className="font-normal text-slate-500">
-                    · {displayCompanyName(m.companyName)}
+                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">
+                  {m.name}
+                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-800">
+                    {m.ticker}
                   </span>
                 </p>
-                <p className="mt-1 font-medium">{m.name}</p>
+                <p className="mt-1 text-sm text-slate-600">{displayCompanyName(m.companyName)}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   Version {m.latestVersion} · updated {m.updatedAt.toLocaleDateString('en-US')}
                 </p>

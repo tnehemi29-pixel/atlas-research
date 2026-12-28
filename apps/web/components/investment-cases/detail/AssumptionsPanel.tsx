@@ -91,7 +91,7 @@ export function AssumptionsPanel({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-ink font-serif text-lg">Key Assumptions</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Key assumptions</h2>
         <button
           type="button"
           onClick={() => setShowForm((s) => !s)}
@@ -100,10 +100,10 @@ export function AssumptionsPanel({
           {showForm ? 'Cancel' : '+ Add Assumption'}
         </button>
       </div>
-      <p className="text-ink/50 mt-1 text-sm">
+      <p className="text-ink/60 mt-1 text-sm">
         Tracked per Bull/Base/Bear scenario. BASE-scenario assumptions are compared against live
         data below — every gap is flagged as a{' '}
-        <span className="font-medium">Potential Challenge</span>, never an automatic conclusion.
+        <span className="font-medium">Potential challenge</span>, never an automatic conclusion.
       </p>
 
       {showForm && (
@@ -160,19 +160,19 @@ export function AssumptionsPanel({
             disabled={saving}
             className="bg-accent col-span-full rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
           >
-            {saving ? 'Saving…' : 'Save Assumption'}
+            {saving ? 'Saving…' : 'Save assumption'}
           </button>
         </form>
       )}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {assumptions.length === 0 ? (
-        <p className="text-ink/40 mt-4 text-sm">No assumptions tracked yet.</p>
+        <p className="text-ink/60 mt-4 text-sm">No assumptions tracked yet.</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[700px] border-collapse text-sm">
             <thead>
-              <tr className="border-ink/10 text-ink/50 border-b text-left text-xs font-medium uppercase tracking-wide">
+              <tr className="border-ink/10 text-ink/60 border-b text-left text-xs font-medium">
                 <th className="py-2 pr-4">Metric</th>
                 <th className="py-2 pr-4">Scenario</th>
                 <th className="py-2 pr-4">Value</th>
@@ -198,7 +198,7 @@ export function AssumptionsPanel({
                       <button
                         type="button"
                         onClick={() => handleDelete(a.id)}
-                        className="text-ink/30 text-xs hover:text-red-700"
+                        className="text-ink/60 text-xs hover:text-red-700"
                       >
                         Remove
                       </button>

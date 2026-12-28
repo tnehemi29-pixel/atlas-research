@@ -13,7 +13,7 @@ import { TasksWorkspace } from '@/components/workspace/TasksWorkspace';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Tasks · Atlas Research' };
+export const metadata: Metadata = { title: 'Research tasks · Atlas Research' };
 
 /** Spec section 5 — Research Tasks. */
 export default async function TasksPage({ params }: { params: { id: string } }) {
@@ -41,11 +41,15 @@ export default async function TasksPage({ params }: { params: { id: string } }) 
   }));
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="tasks" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Research Tasks</h1>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Research tasks
+          </h1>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="tasks" />
+      </div>
       <TasksWorkspace
         workspaceId={params.id}
         initialTasks={serialized}

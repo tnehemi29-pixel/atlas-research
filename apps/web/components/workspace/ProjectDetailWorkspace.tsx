@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -175,7 +176,7 @@ export function ProjectDetailWorkspace({
         <div>
           <h1 className="text-ink font-serif text-2xl font-semibold">{project.name}</h1>
           {project.description && <p className="text-ink/60 mt-1 text-sm">{project.description}</p>}
-          <p className="text-ink/40 mt-1 text-xs">
+          <p className="text-ink/60 mt-1 text-xs">
             Owner: {project.owner.name ?? project.owner.email}
           </p>
         </div>
@@ -193,7 +194,7 @@ export function ProjectDetailWorkspace({
           </select>
         ) : (
           <span
-            className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${PROJECT_STATUS_STYLE[project.status]}`}
+            className={`rounded border px-2 py-0.5 text-xs font-semibold ${PROJECT_STATUS_STYLE[project.status]}`}
           >
             {PROJECT_STATUS_LABELS[project.status]}
           </span>
@@ -204,7 +205,7 @@ export function ProjectDetailWorkspace({
 
       <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <section>
-          <h2 className="text-ink font-serif text-lg">Companies</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Companies</h2>
           {canManage && (
             <form onSubmit={handleAddCompany} className="mt-2 flex gap-2">
               <input
@@ -232,7 +233,7 @@ export function ProjectDetailWorkspace({
                   <button
                     type="button"
                     onClick={() => handleRemoveCompany(c.companyId)}
-                    className="text-ink/30 hover:text-ink/60 text-xs"
+                    className="text-ink/60 hover:text-ink/60 text-xs"
                   >
                     Remove
                   </button>
@@ -240,13 +241,13 @@ export function ProjectDetailWorkspace({
               </li>
             ))}
             {project.companies.length === 0 && (
-              <p className="text-ink/40 text-sm">No companies linked yet.</p>
+              <p className="text-ink/60 text-sm">No companies linked yet.</p>
             )}
           </ul>
         </section>
 
         <section>
-          <h2 className="text-ink font-serif text-lg">Members</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Members</h2>
           {canManage && nonMembers.length > 0 && (
             <div className="mt-2 flex gap-2">
               <select
@@ -277,7 +278,7 @@ export function ProjectDetailWorkspace({
                   <button
                     type="button"
                     onClick={() => handleRemoveMember(m.userId)}
-                    className="text-ink/30 hover:text-ink/60 text-xs"
+                    className="text-ink/60 hover:text-ink/60 text-xs"
                   >
                     Remove
                   </button>
@@ -285,23 +286,23 @@ export function ProjectDetailWorkspace({
               </li>
             ))}
             {project.members.length === 0 && (
-              <p className="text-ink/40 text-sm">No project-specific members yet.</p>
+              <p className="text-ink/60 text-sm">No project-specific members yet.</p>
             )}
           </ul>
         </section>
       </div>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Reports</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Reports</h2>
         {project.reports.length === 0 ? (
-          <p className="text-ink/40 mt-1 text-sm">No reports linked to this project.</p>
+          <p className="text-ink/60 mt-1 text-sm">No reports linked to this project.</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {project.reports.map((r) => (
               <li key={r.id} className="flex items-center gap-2 text-sm">
                 <span className="text-ink/70">v{r.version}</span>
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${REVIEW_STATUS_STYLE[r.reviewStatus]}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${REVIEW_STATUS_STYLE[r.reviewStatus]}`}
                 >
                   {REVIEW_STATUS_LABELS[r.reviewStatus]}
                 </span>
@@ -312,22 +313,22 @@ export function ProjectDetailWorkspace({
       </section>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Tasks</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Tasks</h2>
         {project.tasks.length === 0 ? (
-          <p className="text-ink/40 mt-1 text-sm">No tasks linked to this project.</p>
+          <p className="text-ink/60 mt-1 text-sm">No tasks linked to this project.</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {project.tasks.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TASK_PRIORITY_STYLE[t.priority]}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${TASK_PRIORITY_STYLE[t.priority]}`}
                 >
-                  {t.priority}
+                  {enumLabel(t.priority)}
                 </span>
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TASK_STATUS_STYLE[t.status]}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${TASK_STATUS_STYLE[t.status]}`}
                 >
-                  {t.status}
+                  {enumLabel(t.status)}
                 </span>
                 <span className="text-ink/70">{t.title}</span>
               </li>
@@ -337,8 +338,8 @@ export function ProjectDetailWorkspace({
       </section>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Investment Cases</h2>
-        <p className="text-ink/40 mt-1 text-sm">
+        <h2 className="text-ink font-serif text-xl font-semibold">Investment cases</h2>
+        <p className="text-ink/60 mt-1 text-sm">
           {project.investmentCases.length} case(s) linked — private to each case&apos;s own owner
           unless submitted for committee review.
         </p>

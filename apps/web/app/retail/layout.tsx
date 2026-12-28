@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 export default async function RetailLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-50 font-sans text-slate-900 antialiased">
       <RetailNav userName={user ? (user.name ?? user.email) : null} />
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+        {children}
+      </main>
       <BetaInstrumentation />
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs leading-relaxed text-slate-500 sm:flex-row sm:justify-between sm:px-6">

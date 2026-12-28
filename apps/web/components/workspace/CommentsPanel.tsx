@@ -64,11 +64,11 @@ export function CommentsPanel({
 
   return (
     <section className="border-ink/10 mt-6 border-t pt-4">
-      <h2 className="text-ink font-serif text-lg">Comments</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Comments</h2>
       {comments === null ? (
-        <p className="text-ink/40 mt-2 text-sm">Loading…</p>
+        <p className="text-ink/60 mt-2 text-sm">Loading…</p>
       ) : comments.length === 0 ? (
-        <p className="text-ink/40 mt-2 text-sm">No comments yet.</p>
+        <p className="text-ink/60 mt-2 text-sm">No comments yet.</p>
       ) : (
         <ul className="mt-3 space-y-3">
           {comments.map((comment) => (
@@ -77,7 +77,7 @@ export function CommentsPanel({
                 <span className="text-ink text-sm font-medium">
                   {comment.author.name ?? comment.author.email}
                 </span>
-                <span className="text-ink/30 text-xs">{formatUpdatedAt(comment.createdAt)}</span>
+                <span className="text-ink/60 text-xs">{formatUpdatedAt(comment.createdAt)}</span>
               </div>
               <p className="text-ink/70 mt-1 text-sm">{comment.content}</p>
             </li>

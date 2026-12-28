@@ -21,11 +21,11 @@ export function FinancialPerformanceSection({
   return (
     <NarrativeSection
       id="financial-performance"
-      title="Financial Performance"
+      title="Financial performance"
       data={narrative}
       extra={
         !hasData ? (
-          <p className="text-ink/50 mb-3 text-sm italic">
+          <p className="text-ink/60 mb-3 text-sm italic">
             No annual financial statement history is available for this company.
           </p>
         ) : (
@@ -33,20 +33,13 @@ export function FinancialPerformanceSection({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-ink/10 border-b text-left">
-                  <th className="text-ink/40 py-1.5 pr-3 text-[10px] font-medium uppercase tracking-wide">
-                    Metric
-                  </th>
+                  <th className="text-ink/60 py-1.5 pr-3 text-xs font-medium">Metric</th>
                   {years.map((y) => (
-                    <th
-                      key={y}
-                      className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide"
-                    >
+                    <th key={y} className="text-ink/60 px-2 py-1.5 text-right text-xs font-medium">
                       FY{y}
                     </th>
                   ))}
-                  <th className="text-ink/40 py-1.5 pl-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                    YoY
-                  </th>
+                  <th className="text-ink/60 py-1.5 pl-2 text-right text-xs font-medium">YoY</th>
                 </tr>
               </thead>
               <tbody>
@@ -67,7 +60,7 @@ export function FinancialPerformanceSection({
                 ))}
               </tbody>
             </table>
-            <p className="text-ink/40 mt-1 text-[10px]">
+            <p className="text-ink/60 mt-1 text-xs">
               Source:{' '}
               {performance.dataAsOf
                 ? `data as of ${performance.dataAsOf.slice(0, 10)}`

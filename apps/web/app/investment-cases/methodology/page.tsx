@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: 'Investment Case Framework Methodology · Atlas Research',
+  title: 'Investment case framework methodology · Atlas Research',
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -19,18 +19,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function InvestmentCaseMethodologyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/investment-cases" className="text-accent text-sm hover:underline">
-        ← Back to Investment Cases
-      </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How the Investment Case Framework Works
-      </h1>
-      <p className="text-ink/60 mt-2 text-sm">
-        This is a research-organization and decision-support tool, not an automated stock picker.
-        Atlas never assigns a final decision status, never auto-invalidates a thesis, and never
-        gives personalized investment advice — every consequential decision in this framework
-        requires your own explicit confirmation.
-      </p>
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        <Link href="/investment-cases" className="text-accent text-sm hover:underline">
+          ← Back to Investment Cases
+        </Link>
+        <h1 className="text-ink mt-3 text-balance font-serif text-3xl font-semibold sm:text-4xl">
+          How the investment case framework works
+        </h1>
+        <p className="text-ink/75 mt-2 text-[15px] leading-relaxed">
+          This is a research-organization and decision-support tool, not an automated stock picker.
+          Atlas never assigns a final decision status, never auto-invalidates a thesis, and never
+          gives personalized investment advice — every consequential decision in this framework
+          requires your own explicit confirmation.
+        </p>
+      </div>
 
       <Section title="Decision status is always yours">
         <p>
@@ -41,7 +43,7 @@ export default function InvestmentCaseMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Bull / Base / Bear valuation is always live">
+      <Section title="Bull / base / bear valuation is always live">
         <p>
           The three valuation scenarios shown on a case are never stored — they&apos;re recomputed
           on every page load from Atlas&apos;s own DCF engine (the same engine behind the Valuation
@@ -76,7 +78,7 @@ export default function InvestmentCaseMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Thesis Health is a documented framework, not a hidden score">
+      <Section title="Thesis health is a documented framework, not a hidden score">
         <p>
           A case&apos;s Thesis Health (Stable, Watch, Challenged, Review Required) is always
           accompanied by the exact, plain-language reasons it was assigned — open Potential
@@ -98,7 +100,7 @@ export default function InvestmentCaseMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="The AI Thesis Assistant — a research aid, never a decision-maker">
+      <Section title="The AI thesis assistant — a research aid, never a decision-maker">
         <p>
           The assistant only ever synthesizes, compares, explains, identifies conflicts, and
           surfaces questions from this case&apos;s own real data. It never predicts returns,
@@ -110,7 +112,7 @@ export default function InvestmentCaseMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Review workflow and the Investment Memo">
+      <Section title="Review workflow and the investment memo">
         <p>
           Starting a review assembles a read-only summary — new research events since the last
           review, live thesis challenges, current valuation, historical forecast-validation results,

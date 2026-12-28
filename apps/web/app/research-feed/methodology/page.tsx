@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const dynamic = 'force-static';
 
-export const metadata: Metadata = { title: 'Research Feed Methodology · Atlas Research' };
+export const metadata: Metadata = { title: 'Research feed methodology · Atlas Research' };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -17,17 +17,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function ResearchFeedMethodologyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/research-feed" className="text-accent text-sm hover:underline">
-        ← Back to Research Feed
-      </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How the Research Feed Works
-      </h1>
-      <p className="text-ink/60 mt-2 text-sm">
-        Atlas detects changes across the companies you follow, explains what changed and why it
-        might matter, and traces every item back to a real source. It never predicts, recommends, or
-        trades — the goal is DETECT → EXPLAIN → TRACE → CONNECT, not PREDICT → TRADE → RECOMMEND.
-      </p>
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        <Link href="/research-feed" className="text-accent text-sm hover:underline">
+          ← Back to Research Feed
+        </Link>
+        <h1 className="text-ink mt-3 text-balance font-serif text-3xl font-semibold sm:text-4xl">
+          How the research feed works
+        </h1>
+        <p className="text-ink/75 mt-2 text-[15px] leading-relaxed">
+          Atlas detects changes across the companies you follow, explains what changed and why it
+          might matter, and traces every item back to a real source. It never predicts, recommends,
+          or trades — the goal is DETECT → EXPLAIN → TRACE → CONNECT, not PREDICT → TRADE →
+          RECOMMEND.
+        </p>
+      </div>
 
       <Section title="Every detector reuses Atlas's own existing data — never a second pipeline">
         <p>
@@ -83,7 +86,7 @@ Peer-median EV/EBITDA                        MEDIUM ≥5%    HIGH ≥15%   CRITI
         </p>
       </Section>
 
-      <Section title="Research Thesis Monitor">
+      <Section title="Research thesis monitor">
         <p>
           On a saved research report, Atlas compares the report&apos;s own originally-assumed
           Revenue CAGR, Operating Margin, FCF Margin, WACC, Terminal Growth Rate, and Revenue

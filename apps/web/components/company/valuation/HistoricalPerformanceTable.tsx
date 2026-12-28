@@ -25,7 +25,7 @@ const ROWS: HistoricalRow[] = [
   },
   {
     key: 'ebit',
-    label: 'EBIT (Operating Income)',
+    label: 'EBIT (operating income)',
     get: (y) => y.ebit,
     format: formatCompactCurrency,
   },
@@ -67,17 +67,19 @@ const ROWS: HistoricalRow[] = [
 export function HistoricalPerformanceTable({ historicals }: { historicals: HistoricalYear[] }) {
   if (historicals.length === 0) {
     return (
-      <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+      <div className="border-ink/10 bg-paper text-ink/60 rounded-xl border p-6 text-center text-sm">
         No historical annual financial data is available — the DCF baseline can&apos;t be built
         until financials are synced for this company.
       </div>
     );
   }
 
+  const newestFirst = [...historicals].reverse();
+
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Historical Performance</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Historical performance</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Pulled directly from this company&apos;s normalized SEC filings — nothing here is entered by
         hand. This is the baseline every forecast assumption below is built from.
       </p>
@@ -85,13 +87,13 @@ export function HistoricalPerformanceTable({ historicals }: { historicals: Histo
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-ink/10 bg-paper border-b">
-              <th className="bg-paper text-ink/40 sticky left-0 min-w-[200px] px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+              <th className="bg-paper text-ink/60 sticky left-0 min-w-[200px] px-4 py-2.5 text-left text-xs font-medium">
                 Line item
               </th>
-              {historicals.map((year) => (
+              {newestFirst.map((year) => (
                 <th
                   key={year.fiscalYear}
-                  className="text-ink/60 min-w-[92px] px-4 py-2.5 text-right font-mono text-xs font-medium"
+                  className="text-ink/60 min-w-[92px] px-4 py-2.5 text-right text-xs font-medium"
                 >
                   FY{year.fiscalYear}
                 </th>
@@ -106,13 +108,13 @@ export function HistoricalPerformanceTable({ historicals }: { historicals: Histo
                 >
                   {row.label}
                 </td>
-                {historicals.map((year) => {
+                {newestFirst.map((year) => {
                   const value = row.get(year);
                   const isNegative = value !== null && value < 0;
                   return (
                     <td
                       key={year.fiscalYear}
-                      className={`px-4 py-2.5 text-right font-mono tabular-nums ${
+                      className={`px-4 py-2.5 text-right tabular-nums ${
                         row.emphasis ? 'text-ink font-semibold' : 'text-ink'
                       } ${isNegative ? 'text-red-700' : ''}`}
                     >

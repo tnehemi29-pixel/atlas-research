@@ -32,6 +32,9 @@ export interface RetailInputs {
   terminalGrowth?: number | null;
   /** A share price the user typed because none was retrieved. */
   sharePrice?: number | null;
+  /** Pre-tax interest rate on debt, typed by the user when the filing does not
+   * report interest expense. Same engine field Enterprise analysts fill in. */
+  costOfDebt?: number | null;
 }
 
 export function erpForTargetWacc(wacc: WaccResult, target: number): number | null {
@@ -73,6 +76,12 @@ export function applyRetailInputs(
     if (marketData.marketCapitalization === null && shares !== null) {
       a = { ...a, wacc: { ...a.wacc, marketCapOverride: inputs.sharePrice * shares } };
     }
+  }
+  if (inputs.costOfDebt != null) {
+    a = {
+      ...a,
+      wacc: { ...a.wacc, costOfDebtMethod: 'user', costOfDebtUser: inputs.costOfDebt },
+    };
   }
   if (inputs.revenueGrowth != null) {
     a = {

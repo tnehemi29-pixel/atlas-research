@@ -16,11 +16,11 @@ export function DcfAnalysisSection({
   return (
     <NarrativeSection
       id="dcf-analysis"
-      title="DCF Analysis"
+      title="DCF analysis"
       data={narrative}
       extra={
         !dcf ? (
-          <p className="text-ink/50 mb-3 text-sm italic">
+          <p className="text-ink/60 mb-3 text-sm italic">
             Insufficient historical financial data to run the DCF model for this company.
           </p>
         ) : (
@@ -28,13 +28,13 @@ export function DcfAnalysisSection({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-ink/10 border-b text-left">
-                  <th className="text-ink/40 py-1.5 pr-3 text-[10px] font-medium uppercase tracking-wide">
-                    Assumption / Output
+                  <th className="text-ink/60 py-1.5 pr-3 text-xs font-medium">
+                    Assumption / output
                   </th>
                   {dcf.scenarios.map((s) => (
                     <th
                       key={s.label}
-                      className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide"
+                      className="text-ink/60 px-2 py-1.5 text-right text-xs font-medium"
                     >
                       {s.label}
                     </th>
@@ -43,17 +43,17 @@ export function DcfAnalysisSection({
               </thead>
               <tbody>
                 <Row
-                  label={`Final-Year Revenue (${dcf.forecastYears}y forecast)`}
+                  label={`Final-year Revenue (${dcf.forecastYears}y forecast)`}
                   scenarios={dcf.scenarios}
                   pick={(s) => formatCompactCurrency(s.finalYearRevenue)}
                 />
                 <Row
-                  label="Final-Year Operating Margin"
+                  label="Final-year operating margin"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatRatioAsPercent(s.finalYearOperatingMargin)}
                 />
                 <Row
-                  label="Final-Year Unlevered FCF"
+                  label="Final-year unlevered FCF"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatCompactCurrency(s.finalYearUnleveredFcf)}
                 />
@@ -63,27 +63,27 @@ export function DcfAnalysisSection({
                   pick={(s) => formatRatioAsPercent(s.wacc)}
                 />
                 <Row
-                  label="Terminal Growth Rate"
+                  label="Terminal growth rate"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatRatioAsPercent(s.terminalGrowthRate)}
                 />
                 <Row
-                  label="Terminal Value Share of EV"
+                  label="Terminal value share of EV"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatRatioAsPercent(s.terminalValueSharePct)}
                 />
                 <Row
-                  label="Enterprise Value"
+                  label="Enterprise value"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatCompactCurrency(s.enterpriseValue)}
                 />
                 <Row
-                  label="Equity Value"
+                  label="Equity value"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatCompactCurrency(s.equityValue)}
                 />
                 <Row
-                  label="Implied Share Price"
+                  label="Implied share price"
                   scenarios={dcf.scenarios}
                   pick={(s) => formatPrice(s.impliedSharePrice)}
                   bold
@@ -97,7 +97,7 @@ export function DcfAnalysisSection({
               </tbody>
             </table>
             {dcf.scenarios.some((s) => s.issues.length > 0) && (
-              <p className="text-ink/40 mt-2 text-[10px]">
+              <p className="text-ink/60 mt-2 text-xs">
                 {dcf.scenarios
                   .filter((s) => s.issues.length > 0)
                   .map((s) => `${s.label}: ${s.issues.join('; ')}`)

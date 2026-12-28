@@ -97,7 +97,7 @@ export function FinancialCharts({ periods, periodType }: FinancialChartsProps) {
         Trends ({periodType === 'annual' ? 'annual' : 'quarterly'})
       </h3>
       <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ChartCard title="Revenue & Net Income">
+        <ChartCard title="Revenue & net income">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
@@ -144,7 +144,7 @@ export function FinancialCharts({ periods, periodType }: FinancialChartsProps) {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Revenue Growth (YoY)">
+        <ChartCard title="Revenue growth (YoY)">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
@@ -183,7 +183,7 @@ export function FinancialCharts({ periods, periodType }: FinancialChartsProps) {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Operating Margin">
+        <ChartCard title="Operating margin">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
@@ -221,7 +221,7 @@ export function FinancialCharts({ periods, periodType }: FinancialChartsProps) {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Free Cash Flow">
+        <ChartCard title="Free cash flow">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />

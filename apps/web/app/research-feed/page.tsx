@@ -6,7 +6,7 @@ import { ResearchFeedWorkspace } from '@/components/research-feed/ResearchFeedWo
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Feed · Atlas Research' };
+export const metadata: Metadata = { title: 'Research feed · Atlas Research' };
 
 export default async function ResearchFeedPage() {
   const user = await getCurrentUser();

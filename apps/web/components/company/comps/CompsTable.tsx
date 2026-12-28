@@ -36,7 +36,7 @@ function ebitdaMargin(metrics: CompanyValuationMetrics): number | null {
 function DataCell({ children, muted }: { children: React.ReactNode; muted?: boolean }) {
   return (
     <td
-      className={`px-3 py-2.5 text-right font-mono text-sm tabular-nums ${muted ? 'text-ink/40' : 'text-ink'}`}
+      className={`px-3 py-2.5 text-right text-sm tabular-nums ${muted ? 'text-ink/60' : 'text-ink'}`}
     >
       {children}
     </td>
@@ -66,18 +66,10 @@ function CompanyRow({
       <td className="sticky left-0 z-10 min-w-[180px] bg-inherit px-3 py-2.5">
         <div className={`${isTarget ? 'text-ink font-semibold' : 'text-ink font-medium'}`}>
           {metrics.name}
-          {isTarget && (
-            <span className="text-accent ml-1.5 text-[10px] font-semibold uppercase tracking-wide">
-              Target
-            </span>
-          )}
-          {excluded && (
-            <span className="text-ink/50 ml-1.5 text-[10px] font-semibold uppercase tracking-wide">
-              Excluded
-            </span>
-          )}
+          {isTarget && <span className="text-accent ml-1.5 text-xs font-semibold">Target</span>}
+          {excluded && <span className="text-ink/60 ml-1.5 text-xs font-semibold">Excluded</span>}
         </div>
-        <div className="text-ink/40 flex items-center gap-1.5 font-mono text-xs">
+        <div className="text-ink/60 flex items-center gap-1.5 text-xs">
           {metrics.ticker}
           {!isTarget && source && <ProvenanceBadge source={source} />}
         </div>
@@ -95,14 +87,14 @@ function CompanyRow({
       {!isTarget && (
         <td className="px-3 py-2.5 text-right">
           <div className="flex items-center justify-end gap-2">
-            <label className="text-ink/50 flex items-center gap-1 text-xs">
+            <label className="text-ink/60 flex items-center gap-1 text-xs">
               <input type="checkbox" checked={!excluded} onChange={onToggleExclude} />
               Include
             </label>
             <button
               type="button"
               onClick={onRemove}
-              className="text-ink/40 text-xs hover:text-red-700"
+              className="text-ink/60 text-xs hover:text-red-700"
             >
               Remove
             </button>
@@ -116,12 +108,12 @@ function CompanyRow({
 
 const COLUMN_HEADERS = [
   'Company',
-  'Market Cap',
-  'Enterprise Value',
+  'Market cap',
+  'Enterprise value',
   'Revenue',
-  'Rev. Growth',
+  'Rev. growth',
   'EBITDA',
-  'EBITDA Margin',
+  'EBITDA margin',
   'EV/Revenue',
   'EV/EBITDA',
   'EV/EBIT',
@@ -149,8 +141,8 @@ export function CompsTable({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Selected Comps</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Selected comps</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Min/Max/Mean/Median below reflect only the peers currently included (unchecked peers are
         counted as excluded, not deleted). The target company is shown separately and is never part
         of the peer statistics.
@@ -163,7 +155,7 @@ export function CompsTable({
               {COLUMN_HEADERS.map((header, i) => (
                 <th
                   key={i}
-                  className={`text-ink/40 px-3 py-2.5 text-xs font-medium uppercase tracking-wide ${
+                  className={`text-ink/60 px-3 py-2.5 text-xs font-medium ${
                     i === 0
                       ? 'bg-paper sticky left-0 z-20 min-w-[180px] text-left'
                       : i === COLUMN_HEADERS.length - 1
@@ -183,7 +175,7 @@ export function CompsTable({
               <tr>
                 <td
                   colSpan={COLUMN_HEADERS.length}
-                  className="text-ink/50 px-3 py-6 text-center text-sm"
+                  className="text-ink/60 px-3 py-6 text-center text-sm"
                 >
                   No comparable companies selected yet — accept a suggestion or search for one
                   above.

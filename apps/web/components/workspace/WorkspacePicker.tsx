@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader, primaryButton } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -46,32 +47,27 @@ export function WorkspacePicker({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-ink font-serif text-2xl font-semibold">Research Workspaces</h1>
-          <p className="text-ink/50 mt-2 max-w-xl text-sm">
-            A workspace organizes your team&apos;s companies, research reports, investment cases,
-            tasks, notes, and reviews into a coherent research workflow.{' '}
-            <Link href="/workspace/methodology" className="text-accent hover:underline">
-              How this works
-            </Link>
-            .
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((s) => !s)}
-          className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white"
-        >
-          {showForm ? 'Cancel' : 'New Workspace'}
-        </button>
-      </div>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader
+        title="Research workspaces"
+        aside={
+          <button type="button" onClick={() => setShowForm((s) => !s)} className={primaryButton}>
+            {showForm ? 'Cancel' : 'New workspace'}
+          </button>
+        }
+      >
+        A workspace organizes your team&apos;s companies, research reports, investment cases, tasks,
+        notes, and reviews into a coherent research workflow.{' '}
+        <Link href="/workspace/methodology" className="text-accent hover:underline">
+          How this works
+        </Link>
+        .
+      </PageHeader>
 
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="border-ink/10 bg-paper mt-6 space-y-3 rounded-xl border p-4"
+          className="border-ink/10 bg-paper max-w-2xl space-y-3 rounded-xl border p-4"
         >
           <div>
             <label className="text-ink/60 text-xs font-medium">Workspace name</label>
@@ -88,14 +84,14 @@ export function WorkspacePicker({
             disabled={creating || !name.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {creating ? 'Creating…' : 'Create Workspace'}
+            {creating ? 'Creating…' : 'Create workspace'}
           </button>
         </form>
       )}
 
       {workspaces.length === 0 ? (
         !showForm && (
-          <p className="text-ink/40 mt-8 text-sm">You&apos;re not a member of any workspace yet.</p>
+          <p className="text-ink/60 mt-8 text-sm">You&apos;re not a member of any workspace yet.</p>
         )
       ) : (
         <ul className="border-ink/10 mt-6 divide-y divide-black/5 rounded-xl border">
@@ -107,7 +103,7 @@ export function WorkspacePicker({
               >
                 <span className="text-ink text-sm font-medium">{w.name}</span>
                 <span
-                  className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${ROLE_STYLE[w.role]}`}
+                  className={`rounded border px-2 py-0.5 text-xs font-semibold ${ROLE_STYLE[w.role]}`}
                 >
                   {ROLE_LABELS[w.role]}
                 </span>

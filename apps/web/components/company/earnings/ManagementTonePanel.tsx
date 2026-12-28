@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import type { ManagementLanguageItem } from '@/lib/ai/earningsSchema';
 import type { TranscriptSegmentResponse } from '@/lib/api/earnings';
 import { EarningsCitationBadge } from './EarningsCitationBadge';
@@ -38,7 +39,7 @@ export function ManagementTonePanel({ items, segments }: ManagementTonePanelProp
       </div>
 
       {items.length === 0 ? (
-        <p className="text-ink/40 mt-3 text-xs">
+        <p className="text-ink/60 mt-3 text-xs">
           No notable language patterns were flagged on this call.
         </p>
       ) : (
@@ -50,9 +51,9 @@ export function ManagementTonePanel({ items, segments }: ManagementTonePanelProp
                   {DIMENSION_LABELS[item.dimension] ?? item.dimension}
                 </span>
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${LEVEL_STYLE[item.level] ?? ''}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${LEVEL_STYLE[item.level] ?? ''}`}
                 >
-                  {item.level}
+                  {enumLabel(item.level)}
                 </span>
               </div>
               <p className="text-ink/70 mt-1.5 text-sm">{item.observation}</p>

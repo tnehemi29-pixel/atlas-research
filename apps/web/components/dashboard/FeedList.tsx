@@ -20,7 +20,7 @@ export function FeedList({
   emptyMessage: string;
 }) {
   if (items.length === 0) {
-    return <p className="text-ink/50 text-sm">{emptyMessage}</p>;
+    return <p className="text-ink/60 text-sm">{emptyMessage}</p>;
   }
 
   return (
@@ -29,10 +29,10 @@ export function FeedList({
         <li key={item.id} className="py-3">
           <Link href={item.href} className="group block">
             <div className="flex items-center gap-2">
-              <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+              <span className="text-ink/60 rounded bg-black/5 px-1.5 py-0.5 text-xs font-medium">
                 {TYPE_LABELS[item.type]}
               </span>
-              <span className="text-ink/40 text-xs">{formatUpdatedAt(item.occurredAt)}</span>
+              <span className="text-ink/60 text-xs">{formatUpdatedAt(item.occurredAt)}</span>
             </div>
             <p className="text-ink group-hover:text-accent mt-1 text-sm font-medium">
               {item.title}

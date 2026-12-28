@@ -6,7 +6,7 @@ import { InvestmentCasesWorkspace } from '@/components/investment-cases/Investme
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Investment Cases · Atlas Research' };
+export const metadata: Metadata = { title: 'Investment cases · Atlas Research' };
 
 export default async function InvestmentCasesPage() {
   const user = await getCurrentUser();

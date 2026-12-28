@@ -9,7 +9,7 @@ import { formatUpdatedAt } from '@/lib/utils/format';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Investment Committee · Atlas Research' };
+export const metadata: Metadata = { title: 'Investment committee · Atlas Research' };
 
 /** Spec section 20 — Investment Committee Review, the workspace-wide queue. */
 export default async function CommitteePage({ params }: { params: { id: string } }) {
@@ -26,18 +26,22 @@ export default async function CommitteePage({ params }: { params: { id: string }
   const submissions = await listCommitteeSubmissions(user.id, params.id);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="committee" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Investment Committee</h1>
-        <p className="text-ink/50 mt-2 text-sm">
-          Cases submitted for committee review — reactions are internal review signals, never an
-          automatic recommendation.
-        </p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Investment committee
+          </h1>
+          <p className="text-ink/60 mt-2 text-sm">
+            Cases submitted for committee review — reactions are internal review signals, never an
+            automatic recommendation.
+          </p>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="committee" />
+      </div>
 
       {submissions.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">
+        <p className="text-ink/60 mt-8 text-sm">
           No investment cases are currently submitted for committee review in this workspace.
         </p>
       ) : (
@@ -51,12 +55,12 @@ export default async function CommitteePage({ params }: { params: { id: string }
                 <div>
                   <span className="text-accent text-sm font-medium">{c.company.ticker}</span>
                   <span className="text-ink/70 ml-2 text-sm">{c.company.name}</span>
-                  <p className="text-ink/40 mt-0.5 text-xs">
+                  <p className="text-ink/60 mt-0.5 text-xs">
                     Owner: {c.user.name ?? c.user.email} · {c.horizon} ·{' '}
                     {c._count.committeeReactions} reaction(s)
                   </p>
                 </div>
-                <span className="text-ink/30 text-xs">
+                <span className="text-ink/60 text-xs">
                   {c.committeeSubmittedAt
                     ? formatUpdatedAt(c.committeeSubmittedAt.toISOString())
                     : ''}

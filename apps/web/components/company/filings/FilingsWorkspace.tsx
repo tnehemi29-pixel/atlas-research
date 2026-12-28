@@ -1,9 +1,9 @@
 'use client';
 
+import { SectionHeader } from '@/components/enterprise/ui';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { FilingListItem } from '@/lib/api/filings';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { FilingFilters, type PeriodFilter } from './FilingFilters';
 import { FilingCard } from './FilingCard';
 import { ResearchTimeline } from './ResearchTimeline';
@@ -48,25 +48,21 @@ export function FilingsWorkspace({ ticker, initialFilings }: FilingsWorkspacePro
   }, [initialFilings, selectedTypes, periodFilter, from, to, materialOnly]);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12">
-      <div className="mb-2 flex items-center justify-between">
-        <CompanyNav ticker={ticker} active="filings" />
-        <Link
-          href={`/company/${ticker}/filings/methodology`}
-          className="text-accent text-sm hover:underline"
-        >
-          Methodology →
-        </Link>
-      </div>
-
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">SEC Filing Intelligence</h1>
-        <p className="text-ink/50 mt-2 max-w-2xl text-sm">
-          A chronological feed of {ticker}&apos;s SEC filings, retrieved directly from SEC EDGAR.
-          Select a filing to extract its key sections and generate a structured, source-cited
-          analysis.
-        </p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+      <SectionHeader
+        title="SEC filings"
+        aside={
+          <Link
+            href={`/company/${ticker}/filings/methodology`}
+            className="text-accent font-semibold hover:underline"
+          >
+            Methodology →
+          </Link>
+        }
+      >
+        {ticker}&apos;s filings, straight from SEC EDGAR, newest first. Open one to pull out its key
+        sections and a cited analysis.
+      </SectionHeader>
 
       <section className="mt-6">
         <FilingFilters
@@ -82,9 +78,9 @@ export function FilingsWorkspace({ ticker, initialFilings }: FilingsWorkspacePro
           onMaterialOnlyChange={setMaterialOnly}
         />
 
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="border-ink/10 bg-paper divide-ink/10 mt-4 divide-y rounded-xl border">
           {filtered.length === 0 ? (
-            <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+            <div className="text-ink/60 p-6 text-center text-sm">
               No filings match the current filters.
             </div>
           ) : (
@@ -93,7 +89,12 @@ export function FilingsWorkspace({ ticker, initialFilings }: FilingsWorkspacePro
         </div>
       </section>
 
-      <ResearchTimeline ticker={ticker} filings={filtered} />
+      <details className="mt-8">
+        <summary className="text-accent cursor-pointer text-sm font-semibold">
+          Show these filings as a table
+        </summary>
+        <ResearchTimeline ticker={ticker} filings={filtered} />
+      </details>
     </main>
   );
 }

@@ -102,7 +102,7 @@ export function InvalidationCriteriaPanel({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-ink font-serif text-lg">Invalidation Criteria</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Invalidation criteria</h2>
         <button
           type="button"
           onClick={() => setShowForm((s) => !s)}
@@ -111,7 +111,7 @@ export function InvalidationCriteriaPanel({
           {showForm ? 'Cancel' : '+ Add Criterion'}
         </button>
       </div>
-      <p className="text-ink/50 mt-1 text-sm">
+      <p className="text-ink/60 mt-1 text-sm">
         Written down in advance. A live &quot;Potentially Met&quot; flag is only ever advisory — it
         never auto-invalidates the thesis; you decide how to resolve it.
       </p>
@@ -175,14 +175,14 @@ export function InvalidationCriteriaPanel({
             disabled={saving}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Add Criterion'}
+            {saving ? 'Saving…' : 'Add criterion'}
           </button>
         </form>
       )}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {criteria.length === 0 ? (
-        <p className="text-ink/40 mt-4 text-sm">No invalidation criteria defined yet.</p>
+        <p className="text-ink/60 mt-4 text-sm">No invalidation criteria defined yet.</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {criteria.map((c) => {
@@ -198,13 +198,13 @@ export function InvalidationCriteriaPanel({
                   <button
                     type="button"
                     onClick={() => handleDelete(c.id)}
-                    className="text-ink/30 shrink-0 text-xs hover:text-red-700"
+                    className="text-ink/60 shrink-0 text-xs hover:text-red-700"
                   >
                     Remove
                   </button>
                 </div>
                 {evaluation && (
-                  <p className={`mt-1 text-xs ${potentiallyMet ? 'text-red-800' : 'text-ink/40'}`}>
+                  <p className={`mt-1 text-xs ${potentiallyMet ? 'text-red-800' : 'text-ink/60'}`}>
                     {potentiallyMet && <span className="font-medium">Potentially Met — </span>}
                     {evaluation.reason}
                   </p>
@@ -215,11 +215,11 @@ export function InvalidationCriteriaPanel({
                     onClick={() => handleResolve(c.id)}
                     className="text-accent mt-2 text-xs font-medium"
                   >
-                    Mark Reviewed / Resolved
+                    Mark reviewed / resolved
                   </button>
                 )}
                 {c.status === 'RESOLVED' && (
-                  <span className="text-ink/30 mt-2 block text-xs">Resolved.</span>
+                  <span className="text-ink/60 mt-2 block text-xs">Resolved.</span>
                 )}
               </li>
             );

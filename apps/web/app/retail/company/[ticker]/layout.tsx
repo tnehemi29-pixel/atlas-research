@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { loadRetailCompany } from '@/lib/retail/companyData';
 import { CompanyTabs } from '@/components/retail/CompanyTabs';
-import { EmptyState } from '@/components/retail/ui';
+import { MissingPriceStatus } from '@/components/retail/MissingPriceStatus';
+import { EmptyState, RetailBand } from '@/components/retail/ui';
 import { formatMarketCap, formatPercent, formatPrice, formatUpdatedAt } from '@/lib/utils/format';
 
 export const dynamic = 'force-dynamic';
@@ -39,58 +40,40 @@ export default async function RetailCompanyLayout({ params, children }: Props) {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {displayCompanyName(overview.name)}
-              </h1>
-              <span className="rounded bg-emerald-50 px-2 py-0.5 text-sm font-semibold tabular-nums text-emerald-800">
-                {ticker}
-              </span>
+      <RetailBand
+        title={displayCompanyName(overview.name)}
+        chip={
+          <span className="rounded bg-emerald-800 px-2 py-0.5 text-sm font-semibold text-emerald-50">
+            {ticker}
+          </span>
+        }
+        aside={
+          quoteMissing ? (
+            <MissingPriceStatus />
+          ) : (
+            <div className="sm:text-right">
+              <p className="text-3xl font-semibold tabular-nums">{formatPrice(overview.price)}</p>
+              <p className="mt-1 text-sm tabular-nums text-emerald-100">
+                {change !== null && `${formatPercent(change)} today · `}
+                Market cap {formatMarketCap(overview.marketCap)}
+              </p>
+              <p className="text-xs text-emerald-200">
+                {overview.stale ? 'Last saved quote' : 'Quote'}{' '}
+                {formatUpdatedAt(overview.quoteUpdatedAt)}
+              </p>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {[overview.exchange, overview.sector, overview.industry]
-                .filter(Boolean)
-                .join(' · ') || 'Sector not reported'}
-            </p>
-          </div>
-          <div className="sm:text-right">
-            {quoteMissing ? (
-              <div>
-                <p className="text-sm font-medium text-slate-700">Share price unavailable</p>
-                <p className="max-w-xs text-xs text-slate-500">
-                  No market-data source is connected, so price-based figures are hidden rather than
-                  guessed.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <p className="text-3xl font-semibold tabular-nums">{formatPrice(overview.price)}</p>
-                <p className="text-sm text-slate-500">
-                  {change !== null && (
-                    <span className={change >= 0 ? 'text-emerald-700' : 'text-rose-700'}>
-                      {formatPercent(change)} ·{' '}
-                    </span>
-                  )}
-                  Market cap {formatMarketCap(overview.marketCap)}
-                </p>
-                <p className="text-xs text-slate-400">
-                  {overview.stale ? 'Last saved quote' : 'Quote'}{' '}
-                  {formatUpdatedAt(overview.quoteUpdatedAt)}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-        {financials?.stale && (
-          <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Showing saved filings data. The latest refresh from SEC EDGAR did not complete.
-          </p>
-        )}
-        <CompanyTabs ticker={ticker} />
-      </header>
+          )
+        }
+        footer={<CompanyTabs ticker={ticker} />}
+      >
+        {[overview.exchange, overview.sector, overview.industry].filter(Boolean).join(' · ') ||
+          'Sector not reported'}
+      </RetailBand>
+      {financials?.stale && (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Showing saved filings data. The latest refresh from SEC EDGAR did not complete.
+        </p>
+      )}
       {children}
     </div>
   );

@@ -106,29 +106,29 @@ export function CoverageWorkspace({
             disabled={assigning || !ticker.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {assigning ? 'Assigning…' : 'Assign Coverage'}
+            {assigning ? 'Assigning…' : 'Assign coverage'}
           </button>
           {error && <p className="w-full text-sm text-red-700">{error}</p>}
         </form>
       )}
 
       <section>
-        <h2 className="text-ink font-serif text-lg">Companies</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Companies</h2>
         {coverage.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             No companies are assigned coverage in this workspace yet.
           </p>
         ) : (
           <div className="border-ink/10 mt-2 overflow-x-auto rounded-xl border">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-ink/40 border-ink/10 border-b text-left text-xs uppercase tracking-wide">
+                <tr className="text-ink/60 border-ink/10 border-b text-left text-xs">
                   <th className="px-4 py-2 font-medium">Company</th>
                   <th className="px-4 py-2 font-medium">Sector</th>
                   <th className="px-4 py-2 font-medium">Analyst</th>
-                  <th className="px-4 py-2 font-medium">Last Updated</th>
-                  <th className="px-4 py-2 font-medium">Open Issues</th>
-                  <th className="px-4 py-2 font-medium">Open Tasks</th>
+                  <th className="px-4 py-2 font-medium">Last updated</th>
+                  <th className="px-4 py-2 font-medium">Open issues</th>
+                  <th className="px-4 py-2 font-medium">Open tasks</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
@@ -141,13 +141,13 @@ export function CoverageWorkspace({
                       >
                         {row.ticker}
                       </Link>
-                      <span className="text-ink/40 ml-1">{row.companyName}</span>
+                      <span className="text-ink/60 ml-1">{row.companyName}</span>
                     </td>
                     <td className="text-ink/60 px-4 py-2.5">{row.sector ?? '—'}</td>
                     <td className="text-ink/70 px-4 py-2.5">
                       {row.analyst?.name ?? row.analyst?.email ?? '—'}
                     </td>
-                    <td className="text-ink/40 px-4 py-2.5 text-xs">
+                    <td className="text-ink/60 px-4 py-2.5 text-xs">
                       {row.lastResearchUpdate ? formatUpdatedAt(row.lastResearchUpdate) : '—'}
                     </td>
                     <td className="px-4 py-2.5">
@@ -167,18 +167,18 @@ export function CoverageWorkspace({
       </section>
 
       <section>
-        <h2 className="text-ink font-serif text-lg">Analyst Coverage</h2>
-        <p className="text-ink/40 mt-1 text-xs">
+        <h2 className="text-ink font-serif text-xl font-semibold">Analyst coverage</h2>
+        <p className="text-ink/60 mt-1 text-xs">
           Workflow visibility only — not a performance ranking.
         </p>
         <div className="border-ink/10 mt-2 overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-ink/40 border-ink/10 border-b text-left text-xs uppercase tracking-wide">
+              <tr className="text-ink/60 border-ink/10 border-b text-left text-xs">
                 <th className="px-4 py-2 font-medium">Analyst</th>
                 <th className="px-4 py-2 font-medium">Companies</th>
                 <th className="px-4 py-2 font-medium">Reports</th>
-                <th className="px-4 py-2 font-medium">Open Tasks</th>
+                <th className="px-4 py-2 font-medium">Open tasks</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">

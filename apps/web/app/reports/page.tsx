@@ -7,7 +7,7 @@ import type { SavedReportResponse } from '@/lib/api/savedReports';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Saved Reports · Atlas Research' };
+export const metadata: Metadata = { title: 'Saved reports · Atlas Research' };
 
 export default async function SavedReportsPage() {
   const user = await getCurrentUser();

@@ -11,7 +11,6 @@ import type {
   QaResponse,
 } from '@/lib/api/earnings';
 import { generateEarningsAnalysis } from '@/lib/api/earnings';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { formatDate } from '@/lib/utils/format';
 import { FinancialResultsPanel } from './FinancialResultsPanel';
 import { GuidancePanel } from './GuidancePanel';
@@ -89,22 +88,21 @@ export function EarningsCallDetailWorkspace({
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <div className="mb-2 flex items-center justify-between">
-        <CompanyNav ticker={ticker} active="earnings" />
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+      <div className="mb-4">
         <Link href={`/company/${ticker}/earnings`} className="text-accent text-sm hover:underline">
-          ← All Earnings Calls
+          ← All earnings calls
         </Link>
       </div>
 
       <header className="border-ink/10 border-b pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="border-accent/30 bg-accent-soft text-accent rounded px-2 py-0.5 text-sm font-semibold uppercase tracking-wide">
+          <span className="border-accent/30 bg-accent-soft text-accent rounded px-2 py-0.5 text-sm font-semibold">
             Q{call.fiscalQuarter} {call.fiscalYear}
           </span>
           <h1 className="text-ink font-serif text-2xl font-semibold">{ticker} Earnings Call</h1>
         </div>
-        <div className="text-ink/50 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <div className="text-ink/60 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {call.periodEndDate && <span>Period ended {formatDate(call.periodEndDate)}</span>}
           {call.callDate && <span>Call date {formatDate(call.callDate)}</span>}
         </div>
@@ -119,7 +117,7 @@ export function EarningsCallDetailWorkspace({
       </header>
 
       <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Financial Results</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Financial results</h2>
         <div className="mt-3">
           <FinancialResultsPanel results={financialResults} />
         </div>
@@ -127,7 +125,7 @@ export function EarningsCallDetailWorkspace({
 
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-ink font-serif text-lg font-semibold">Call Analysis</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Call analysis</h2>
           <div className="flex items-center gap-2">
             {aiConfigured && displayAnalysis && (
               <button
@@ -146,27 +144,27 @@ export function EarningsCallDetailWorkspace({
                 disabled={isGenerating || call.processingStatus !== 'COMPLETE'}
                 className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
-                {isGenerating ? 'Analyzing…' : 'Generate Analysis'}
+                {isGenerating ? 'Analyzing…' : 'Generate analysis'}
               </button>
             )}
           </div>
         </div>
         {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
         {!aiConfigured && !displayAnalysis && (
-          <p className="text-ink/50 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             AI-generated analysis isn&apos;t enabled in this environment. Financial results above
             are unaffected.
           </p>
         )}
         {aiConfigured && !displayAnalysis && call.processingStatus !== 'COMPLETE' && (
-          <p className="text-ink/50 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             {call.processingStatus === 'UNAVAILABLE'
               ? 'No transcript is available for this call, so no AI analysis can be generated. Financial results above are unaffected.'
               : "This call hasn't been processed into a transcript yet — analysis isn't available until it has."}
           </p>
         )}
         {aiConfigured && !displayAnalysis && call.processingStatus === 'COMPLETE' && (
-          <p className="text-ink/50 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             No analysis has been generated yet. Generating one calls Atlas&apos;s AI provider once
             and caches the result — it won&apos;t be regenerated automatically on future visits.
           </p>
@@ -177,8 +175,8 @@ export function EarningsCallDetailWorkspace({
       </section>
 
       <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Guidance</h2>
-        <p className="text-ink/50 mt-1 text-xs">
+        <h2 className="text-ink font-serif text-xl font-semibold">Guidance</h2>
+        <p className="text-ink/60 mt-1 text-xs">
           Low/high figures are what management stated; midpoint and the change label are always
           computed deterministically against the prior call&apos;s guidance for the same metric and
           period — never by the AI itself.
@@ -189,7 +187,7 @@ export function EarningsCallDetailWorkspace({
       </section>
 
       <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Management Language</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Management language</h2>
         <div className="mt-3">
           <ManagementTonePanel
             items={analysis?.status === 'SUCCESS' ? analysis.managementLanguage : []}
@@ -199,15 +197,15 @@ export function EarningsCallDetailWorkspace({
       </section>
 
       <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Analyst Q&amp;A</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Analyst Q&amp;A</h2>
         <div className="mt-3">
           <AnalystQaPanel qa={qa} segments={segments} aiConfigured={aiConfigured} />
         </div>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Source Transcript</h2>
-        <p className="text-ink/50 mt-1 text-xs">
+        <h2 className="text-ink font-serif text-xl font-semibold">Source transcript</h2>
+        <p className="text-ink/60 mt-1 text-xs">
           The parsed transcript this analysis was drawn from — click &ldquo;View Source&rdquo; on
           any analysis item to jump directly to the speaker turn it came from.
         </p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyPanel, PageHeader, primaryButton } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { createWatchlist, deleteWatchlist, type WatchlistListItem } from '@/lib/api/watchlists';
@@ -41,47 +42,52 @@ export function WatchlistsWorkspace({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-ink font-serif text-2xl">Watchlists</h1>
-      <p className="text-ink/50 mt-1 text-sm">
-        Track companies you&apos;re researching — split by theme (Long-Term Ideas, M&amp;A
-        Candidates, Technology, Research Queue, or anything else useful to you).
-      </p>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader title="Watchlists">
+        Group the companies you&apos;re researching however suits you: by sector, by idea, or by
+        what to read next.
+      </PageHeader>
 
-      <form onSubmit={handleCreate} className="mt-6 flex gap-2">
+      <form onSubmit={handleCreate} className="flex max-w-2xl gap-2">
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="New watchlist name…"
-          className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
+          aria-label="New watchlist name"
+          placeholder="Name a new list, e.g. Long-term ideas"
+          className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
         />
         <button
           type="submit"
           disabled={creating || !name.trim()}
-          className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className={`${primaryButton} shrink-0`}
         >
-          {creating ? 'Creating…' : 'Create'}
+          {creating ? 'Creating…' : 'Create watchlist'}
         </button>
       </form>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {watchlists.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">No watchlists yet — create your first one above.</p>
+        <div className="mt-8">
+          <EmptyPanel title="Your first list goes here">
+            Name a list above, then add companies to it. Their new filings, earnings and valuation
+            changes will show up in your research feed.
+          </EmptyPanel>
+        </div>
       ) : (
-        <ul className="mt-8 divide-y divide-black/5">
+        <ul className="border-ink/10 bg-paper divide-ink/10 mt-8 divide-y rounded-xl border px-5">
           {watchlists.map((w) => (
-            <li key={w.id} className="flex items-center justify-between py-3">
+            <li key={w.id} className="flex items-center justify-between py-4">
               <Link href={`/watchlists/${w.id}`} className="text-ink hover:text-accent font-medium">
                 {w.name}
-                <span className="text-ink/40 ml-2 text-sm font-normal">
+                <span className="text-ink/60 ml-2 text-sm font-normal">
                   {w._count.companies} {w._count.companies === 1 ? 'company' : 'companies'}
                 </span>
               </Link>
               <button
                 type="button"
                 onClick={() => handleDelete(w.id)}
-                className="text-ink/40 text-sm hover:text-red-700"
+                className="text-ink/60 text-sm hover:text-red-700"
               >
                 Delete
               </button>

@@ -26,19 +26,19 @@ export default function FilingsMethodologyPage({ params }: MethodologyPageProps)
   const ticker = params.ticker.toUpperCase();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-8">
       <Link href={`/company/${ticker}/filings`} className="text-accent text-sm hover:underline">
         ← Back to {ticker} SEC filings
       </Link>
       <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        SEC Filing Intelligence Methodology
+        SEC filing intelligence methodology
       </h1>
       <p className="text-ink/60 mt-2 text-sm">
         A concise reference for how Atlas Research retrieves, processes, and analyzes SEC filings.
         Every number and claim on the filing analysis page traces back to something explained here.
       </p>
 
-      <Section title="What is SEC Filing Intelligence?">
+      <Section title="What is SEC filing intelligence?">
         <p>
           It automatically retrieves a company&apos;s SEC filings (10-K, 10-Q, 8-K, and where
           available DEF 14A and 20-F), extracts the sections that matter for research (Business,

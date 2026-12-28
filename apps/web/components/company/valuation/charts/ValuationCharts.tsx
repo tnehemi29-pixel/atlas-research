@@ -111,7 +111,7 @@ export function ValuationCharts({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Charts</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Charts</h2>
       <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
         <ChartCard title="Revenue: Historical vs. Forecast">
           <ResponsiveContainer width="100%" height="100%">
@@ -269,13 +269,13 @@ export function ValuationCharts({
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-ink/40 flex h-full items-center justify-center text-center text-xs">
+            <div className="text-ink/60 flex h-full items-center justify-center text-center text-xs">
               Not enough resolved data to plot — see the issues above.
             </div>
           )}
         </ChartCard>
 
-        <ChartCard title="Scenario Comparison">
+        <ChartCard title="Scenario comparison">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={scenarioData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />

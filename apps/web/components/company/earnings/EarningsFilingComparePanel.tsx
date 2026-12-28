@@ -26,14 +26,12 @@ function CrossSourceList({
   items: CrossSourceItem[];
   emptyMessage: string;
 }) {
-  if (items.length === 0) return <p className="text-ink/40 mt-2 text-xs">{emptyMessage}</p>;
+  if (items.length === 0) return <p className="text-ink/60 mt-2 text-xs">{emptyMessage}</p>;
   return (
     <ul className="mt-2 space-y-3 text-sm">
       {items.map((item, i) => (
         <li key={i}>
-          <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-            {item.topic}
-          </span>
+          <span className="text-ink/60 text-xs font-medium">{item.topic}</span>
           <p className="text-ink mt-0.5">{item.description}</p>
           <div className="mt-1 flex flex-wrap gap-2 text-xs">
             {item.call_source && (
@@ -93,16 +91,16 @@ export function EarningsFilingComparePanel({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Compare with SEC Filing</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Compare with SEC filing</h2>
 
       {!matchingFiling ? (
-        <p className="text-ink/50 mt-2 text-sm">
+        <p className="text-ink/60 mt-2 text-sm">
           No matching 10-Q/10-K was found for this call&apos;s period yet — this comparison becomes
           available once the corresponding SEC filing has been ingested.
         </p>
       ) : (
         <>
-          <p className="text-ink/50 mt-1 text-sm">
+          <p className="text-ink/60 mt-1 text-sm">
             Earnings call vs.{' '}
             <Link
               href={`/company/${matchingFiling.ticker}/filings/${matchingFiling.id}`}
@@ -119,11 +117,11 @@ export function EarningsFilingComparePanel({
               disabled={isGenerating}
               className="bg-accent mt-3 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
-              {isGenerating ? 'Comparing…' : 'Generate Comparison'}
+              {isGenerating ? 'Comparing…' : 'Generate comparison'}
             </button>
           )}
           {!aiConfigured && !displayComparison && (
-            <p className="text-ink/50 mt-2 text-sm">
+            <p className="text-ink/60 mt-2 text-sm">
               AI-generated comparison isn&apos;t enabled in this environment.
             </p>
           )}
@@ -142,35 +140,35 @@ export function EarningsFilingComparePanel({
               {displayComparison.status === 'SUCCESS' && (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Aligned Topics</h3>
+                    <h3 className="text-ink text-sm font-semibold">Aligned topics</h3>
                     <CrossSourceList
                       items={displayComparison.alignments}
                       emptyMessage="None identified."
                     />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">New in the Call</h3>
+                    <h3 className="text-ink text-sm font-semibold">New in the call</h3>
                     <CrossSourceList
                       items={displayComparison.newInCall}
                       emptyMessage="None identified."
                     />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Only in the Filing</h3>
+                    <h3 className="text-ink text-sm font-semibold">Only in the filing</h3>
                     <CrossSourceList
                       items={displayComparison.onlyInFiling}
                       emptyMessage="None identified."
                     />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Risk Emphasis Differences</h3>
+                    <h3 className="text-ink text-sm font-semibold">Risk emphasis differences</h3>
                     <CrossSourceList
                       items={displayComparison.riskEmphasisDifferences}
                       emptyMessage="None identified."
                     />
                   </div>
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
-                    <h3 className="text-ink text-sm font-semibold">Guidance Differences</h3>
+                    <h3 className="text-ink text-sm font-semibold">Guidance differences</h3>
                     <CrossSourceList
                       items={displayComparison.guidanceDifferences}
                       emptyMessage="None identified."
@@ -186,7 +184,7 @@ export function EarningsFilingComparePanel({
                   disabled={isGenerating}
                   className="border-ink/15 text-ink/70 hover:bg-accent-soft rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                 >
-                  {isGenerating ? 'Regenerating…' : 'Regenerate Comparison'}
+                  {isGenerating ? 'Regenerating…' : 'Regenerate comparison'}
                 </button>
               )}
             </div>

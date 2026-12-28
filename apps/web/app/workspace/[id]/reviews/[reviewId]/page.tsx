@@ -9,7 +9,7 @@ import { ReviewDetailWorkspace } from '@/components/workspace/ReviewDetailWorksp
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Review Detail · Atlas Research' };
+export const metadata: Metadata = { title: 'Review detail · Atlas Research' };
 
 export default async function ReviewDetailPage({
   params,
@@ -57,8 +57,10 @@ export default async function ReviewDetailPage({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="reviews" />
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-4">
+        <WorkspaceNav workspaceId={params.id} active="reviews" />
+      </div>
       <ReviewDetailWorkspace
         workspaceId={params.id}
         initialReview={serialized}

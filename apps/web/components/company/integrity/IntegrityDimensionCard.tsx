@@ -1,5 +1,6 @@
 'use client';
 
+import { Chevron } from '@/components/Chevron';
 import { useState } from 'react';
 import {
   fetchIntegrityIssues,
@@ -70,14 +71,14 @@ export function IntegrityDimensionCard({
           </span>
           <span className="text-ink text-sm font-medium">{label}</span>
         </div>
-        <span className="text-ink/30 text-xs">{expanded ? '▲' : '▼'}</span>
+        <Chevron open={expanded} />
       </button>
 
       {expanded && (
         <div className="border-ink/10 border-t px-3 py-2.5">
           <p className="text-ink/60 text-sm">{summary.detail}</p>
 
-          {loading && <p className="text-ink/40 mt-2 text-xs">Loading issues…</p>}
+          {loading && <p className="text-ink/60 mt-2 text-xs">Loading issues…</p>}
           {!loading && issues && issues.length > 0 && (
             <ul className="mt-3 space-y-2">
               {issues.map((issue) => (
@@ -86,7 +87,7 @@ export function IntegrityDimensionCard({
             </ul>
           )}
           {!loading && issues && issues.length === 0 && summary.status !== 'OK' && (
-            <p className="text-ink/40 mt-2 text-xs">
+            <p className="text-ink/60 mt-2 text-xs">
               No open issues recorded for this dimension yet — the summary above reflects the most
               recent check.
             </p>

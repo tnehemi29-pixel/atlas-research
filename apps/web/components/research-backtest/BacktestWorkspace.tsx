@@ -20,11 +20,11 @@ type TabKey =
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'valuation', label: 'Valuation' },
-  { key: 'valuationSpread', label: 'Valuation Spread' },
-  { key: 'dcfForecast', label: 'DCF Forecasts' },
-  { key: 'financialSignals', label: 'Financial Signals' },
+  { key: 'valuationSpread', label: 'Valuation spread' },
+  { key: 'dcfForecast', label: 'DCF forecasts' },
+  { key: 'financialSignals', label: 'Financial signals' },
   { key: 'events', label: 'Events' },
-  { key: 'researchEvents', label: 'Research Events' },
+  { key: 'researchEvents', label: 'Research events' },
 ];
 
 const GLOBAL_LIMITATIONS = [
@@ -52,8 +52,8 @@ export function BacktestWorkspace() {
         {ticker ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-ink/50 text-xs font-medium uppercase tracking-wide">Company</div>
-              <div className="text-ink font-serif text-lg font-semibold">{ticker}</div>
+              <div className="text-ink/60 text-xs font-medium">Company</div>
+              <div className="text-ink font-serif text-xl font-semibold">{ticker}</div>
             </div>
             <button
               type="button"
@@ -65,9 +65,7 @@ export function BacktestWorkspace() {
           </div>
         ) : (
           <div>
-            <div className="text-ink/50 mb-2 text-xs font-medium uppercase tracking-wide">
-              Select a company to backtest
-            </div>
+            <div className="text-ink/60 mb-2 text-xs font-medium">Select a company to backtest</div>
             <CompanySearch
               placeholder="Search by company name or ticker…"
               onSelect={(result) => setTicker(result.ticker)}
@@ -95,7 +93,7 @@ export function BacktestWorkspace() {
                 className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                   activeTab === tab.key
                     ? 'border-accent text-ink'
-                    : 'text-ink/50 hover:text-ink/70 border-transparent'
+                    : 'text-ink/60 hover:text-ink/70 border-transparent'
                 }`}
               >
                 {tab.label}

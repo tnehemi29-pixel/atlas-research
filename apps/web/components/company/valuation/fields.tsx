@@ -16,7 +16,7 @@ interface FieldShellProps {
 function FieldShell({ label, disabled, children }: FieldShellProps) {
   return (
     <label className="flex flex-col gap-1 text-xs">
-      <span className="text-ink/50 uppercase tracking-wide">{label}</span>
+      <span className="text-ink/60">{label}</span>
       <div
         className={`border-ink/15 focus-within:border-accent flex items-center rounded-lg border bg-white px-2 py-1.5 ${disabled ? 'opacity-50' : ''}`}
       >
@@ -28,7 +28,9 @@ function FieldShell({ label, disabled, children }: FieldShellProps) {
 
 interface PercentFieldProps {
   label: string;
+  /** NaN shows an empty field. */
   value: number;
+  placeholder?: string;
   onChange: (value: number) => void;
   step?: number;
   disabled?: boolean;
@@ -37,7 +39,14 @@ interface PercentFieldProps {
 /** Stores/passes the value as a ratio (0.05) but displays/edits it as a
  * percent (5.00) — the same convention as formatRatioAsPercent everywhere
  * else in the app. */
-export function PercentField({ label, value, onChange, step = 0.1, disabled }: PercentFieldProps) {
+export function PercentField({
+  label,
+  value,
+  onChange,
+  step = 0.1,
+  disabled,
+  placeholder,
+}: PercentFieldProps) {
   return (
     <FieldShell label={label} disabled={disabled}>
       <input
@@ -45,21 +54,24 @@ export function PercentField({ label, value, onChange, step = 0.1, disabled }: P
         inputMode="decimal"
         step={step}
         disabled={disabled}
+        placeholder={placeholder}
         value={Number.isFinite(value) ? Number((value * 100).toFixed(4)) : ''}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           const parsed = parseFloat(event.target.value);
           onChange(Number.isNaN(parsed) ? 0 : parsed / 100);
         }}
-        className="text-ink w-full min-w-0 bg-transparent text-right font-mono text-sm tabular-nums outline-none disabled:cursor-not-allowed"
+        className="text-ink placeholder:text-ink/60 w-full min-w-0 bg-transparent text-right text-sm tabular-nums outline-none disabled:cursor-not-allowed"
       />
-      <span className="text-ink/40 ml-1 text-xs">%</span>
+      <span className="text-ink/60 ml-1 text-xs">%</span>
     </FieldShell>
   );
 }
 
 interface NumberFieldProps {
   label: string;
+  /** NaN shows an empty field. */
   value: number;
+  placeholder?: string;
   onChange: (value: number) => void;
   step?: number;
   prefix?: string;
@@ -75,23 +87,25 @@ export function NumberField({
   prefix,
   suffix,
   disabled,
+  placeholder,
 }: NumberFieldProps) {
   return (
     <FieldShell label={label} disabled={disabled}>
-      {prefix && <span className="text-ink/40 mr-1 text-xs">{prefix}</span>}
+      {prefix && <span className="text-ink/60 mr-1 text-xs">{prefix}</span>}
       <input
         type="number"
         inputMode="decimal"
         step={step}
         disabled={disabled}
+        placeholder={placeholder}
         value={Number.isFinite(value) ? value : ''}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           const parsed = parseFloat(event.target.value);
           onChange(Number.isNaN(parsed) ? 0 : parsed);
         }}
-        className="text-ink w-full min-w-0 bg-transparent text-right font-mono text-sm tabular-nums outline-none disabled:cursor-not-allowed"
+        className="text-ink placeholder:text-ink/60 w-full min-w-0 bg-transparent text-right text-sm tabular-nums outline-none disabled:cursor-not-allowed"
       />
-      {suffix && <span className="text-ink/40 ml-1 text-xs">{suffix}</span>}
+      {suffix && <span className="text-ink/60 ml-1 text-xs">{suffix}</span>}
     </FieldShell>
   );
 }
@@ -111,7 +125,7 @@ export function SelectField<T extends string>({
 }: SelectFieldProps<T>) {
   return (
     <label className="flex flex-col gap-1 text-xs">
-      <span className="text-ink/50 uppercase tracking-wide">{label}</span>
+      <span className="text-ink/60">{label}</span>
       <select
         value={value}
         onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.target.value as T)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyPanel, PageHeader } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { unsaveReport, type SavedReportResponse } from '@/lib/api/savedReports';
@@ -14,20 +15,21 @@ export function SavedReportsWorkspace({ initial }: { initial: SavedReportRespons
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-ink font-serif text-2xl">Saved Research Reports</h1>
-      <p className="text-ink/50 mt-1 text-sm">
-        Bookmarks onto Atlas&apos;s shared research reports (Milestone 9) — the report itself stays
-        the same for every user; only your bookmark is private.
-      </p>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader title="Saved research reports">
+        Reports you bookmarked. Everyone on Atlas sees the same report; only your bookmark is
+        private.
+      </PageHeader>
 
       {saved.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">
-          No saved reports yet. Open a company&apos;s Research Report tab and save a version to see
-          it here.
-        </p>
+        <EmptyPanel
+          title="No saved reports yet"
+          action={{ href: '/watchlists', label: 'Open a watchlist' }}
+        >
+          Open a company, go to its Report tab and save a version. It will be listed here.
+        </EmptyPanel>
       ) : (
-        <ul className="mt-6 divide-y divide-black/5">
+        <ul className="border-ink/10 bg-paper divide-ink/10 divide-y rounded-xl border px-5">
           {saved.map((item) => (
             <li key={item.id} className="flex items-center justify-between py-3">
               <div>
@@ -38,14 +40,14 @@ export function SavedReportsWorkspace({ initial }: { initial: SavedReportRespons
                   {item.researchReport.company.ticker}
                 </Link>
                 <span className="text-ink/60 ml-2 text-sm">v{item.researchReport.version}</span>
-                <span className="text-ink/40 ml-2 text-xs">
+                <span className="text-ink/60 ml-2 text-xs">
                   saved {formatUpdatedAt(item.savedAt)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleUnsave(item.researchReport.id)}
-                className="text-ink/40 text-sm hover:text-red-700"
+                className="text-ink/60 text-sm hover:text-red-700"
               >
                 Unsave
               </button>

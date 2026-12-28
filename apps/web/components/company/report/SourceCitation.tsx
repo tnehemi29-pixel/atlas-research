@@ -33,7 +33,7 @@ export function SourceCitation({ sourceIds }: { sourceIds: number[] }) {
             type="button"
             onClick={() => jumpToSource(id)}
             title={source?.label ?? `Source ${id}`}
-            className="text-accent bg-accent-soft rounded px-1 text-[10px] font-medium leading-4 hover:underline"
+            className="text-accent bg-accent-soft rounded px-1 text-xs font-medium leading-4 hover:underline"
           >
             [{id}]
           </button>

@@ -59,7 +59,7 @@ function ListEditor({
         placeholder={placeholder}
         className="border-ink/15 bg-paper text-ink focus:border-accent focus:ring-accent/20 mt-1 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
       />
-      <p className="text-ink/30 mt-1 text-xs">One item per line.</p>
+      <p className="text-ink/60 mt-1 text-xs">One item per line.</p>
     </div>
   );
 }
@@ -146,22 +146,22 @@ export function ThesisEditor({
 
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg">Investment Thesis</h2>
-      <p className="text-ink/50 mt-1 text-sm">
+      <h2 className="text-ink font-serif text-xl font-semibold">Investment thesis</h2>
+      <p className="text-ink/60 mt-1 text-sm">
         A structured thesis, not a single blob — each component edits and saves independently.
       </p>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       <div className="mt-4 space-y-5">
         <TextEditor
-          label="Core Thesis"
+          label="Core thesis"
           value={caseData.coreThesis}
           onSave={(coreThesis) => save({ coreThesis })}
           placeholder="The core investment thesis…"
           rows={4}
         />
         <ListEditor
-          label="Key Drivers"
+          label="Key drivers"
           items={caseData.keyDrivers}
           onSave={(keyDrivers) => save({ keyDrivers })}
           placeholder="e.g. Services mix shift expanding gross margin"
@@ -169,19 +169,19 @@ export function ThesisEditor({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <TextEditor
-            label="Bull Case Summary"
+            label="Bull case summary"
             value={caseData.bullSummary ?? ''}
             onSave={(bullSummary) => save({ bullSummary: bullSummary || null })}
             placeholder="What has to go right…"
           />
           <TextEditor
-            label="Base Case Summary"
+            label="Base case summary"
             value={caseData.baseSummary ?? ''}
             onSave={(baseSummary) => save({ baseSummary: baseSummary || null })}
             placeholder="The expected path…"
           />
           <TextEditor
-            label="Bear Case Summary"
+            label="Bear case summary"
             value={caseData.bearSummary ?? ''}
             onSave={(bearSummary) => save({ bearSummary: bearSummary || null })}
             placeholder="What could go wrong…"
@@ -189,25 +189,25 @@ export function ThesisEditor({
         </div>
 
         <div>
-          <h3 className="text-ink font-serif text-base">What Would Change My Mind?</h3>
-          <p className="text-ink/50 mt-1 text-sm">
+          <h3 className="text-ink font-serif text-base">What would change my mind?</h3>
+          <p className="text-ink/60 mt-1 text-sm">
             Written down in advance — never inferred after the fact.
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
             <ListEditor
-              label="Would Strengthen the Thesis"
+              label="Would strengthen the thesis"
               items={caseData.strengthenIndicators}
               onSave={(strengthenIndicators) => save({ strengthenIndicators })}
               placeholder="e.g. Services growth reaccelerates above 15%"
             />
             <ListEditor
-              label="Would Weaken the Thesis"
+              label="Would weaken the thesis"
               items={caseData.weakenIndicators}
               onSave={(weakenIndicators) => save({ weakenIndicators })}
               placeholder="e.g. Gross margin contracts 200bps"
             />
             <ListEditor
-              label="Would Invalidate the Thesis"
+              label="Would invalidate the thesis"
               items={caseData.invalidateIndicators}
               onSave={(invalidateIndicators) => save({ invalidateIndicators })}
               placeholder="e.g. Loses a top-3 customer"

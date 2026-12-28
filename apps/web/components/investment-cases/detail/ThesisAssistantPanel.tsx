@@ -55,8 +55,8 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
 
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg">AI Thesis Assistant</h2>
-      <p className="text-ink/50 mt-1 text-sm">
+      <h2 className="text-ink font-serif text-xl font-semibold">AI thesis assistant</h2>
+      <p className="text-ink/60 mt-1 text-sm">
         Synthesizes, compares, and surfaces questions from this case&apos;s own real data — it never
         predicts returns, invents facts, or makes the investment decision for you.
       </p>
@@ -83,12 +83,10 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
         <ul className="mt-4 space-y-4">
           {exchanges.map((ex, i) => (
             <li key={i} className="border-ink/10 rounded-lg border p-4">
-              <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
-                Q: {ex.question}
-              </p>
+              <p className="text-ink/60 text-xs font-medium">Q: {ex.question}</p>
               <p className="text-ink mt-2 text-sm">{ex.answer}</p>
               {(ex.citedEvidenceIds.length > 0 || ex.citedResearchEventIds.length > 0) && (
-                <p className="text-ink/40 mt-2 text-xs">
+                <p className="text-ink/60 mt-2 text-xs">
                   Cited: {ex.citedEvidenceIds.length} evidence item(s),{' '}
                   {ex.citedResearchEventIds.length} research event(s).
                 </p>
@@ -96,7 +94,7 @@ export function ThesisAssistantPanel({ caseId }: { caseId: string }) {
               {ex.caveats.length > 0 && (
                 <ul className="mt-2 space-y-0.5">
                   {ex.caveats.map((c, j) => (
-                    <li key={j} className="text-ink/40 text-xs">
+                    <li key={j} className="text-ink/60 text-xs">
                       · {c}
                     </li>
                   ))}

@@ -154,7 +154,7 @@ function BalanceCheckStrip({ periods }: { periods: FinancialPeriodData[] }) {
       {failing.map(({ period, result }) => (
         <span
           key={`${period.fiscalYear}-${period.fiscalPeriod}`}
-          className="rounded-md border border-amber-300 bg-amber-50 px-2 py-1 font-mono text-xs text-amber-700"
+          className="rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-700"
         >
           {columnLabel(period)}: off by {((result.diffRatio ?? 0) * 100).toFixed(1)}%
         </span>

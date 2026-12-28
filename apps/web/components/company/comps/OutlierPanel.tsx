@@ -23,8 +23,8 @@ export function OutlierPanel({ statistics, peers, onToggleExclude }: OutlierPane
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Outlier Handling</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Outlier handling</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Potential outliers are identified using Tukey&apos;s IQR method (values more than 1.5x the
         interquartile range beyond Q1/Q3) — a standard statistical convention, computed per
         multiple. Nothing is excluded automatically; flagged companies stay in the comp set and the
@@ -35,17 +35,13 @@ export function OutlierPanel({ statistics, peers, onToggleExclude }: OutlierPane
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-ink/10 bg-paper border-b">
-              <th className="text-ink/40 px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Multiple
+              <th className="text-ink/60 px-3 py-2.5 text-left text-xs font-medium">Multiple</th>
+              <th className="text-ink/60 px-3 py-2.5 text-right text-xs font-medium">Raw median</th>
+              <th className="text-ink/60 px-3 py-2.5 text-right text-xs font-medium">
+                Adjusted median
               </th>
-              <th className="text-ink/40 px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
-                Raw Median
-              </th>
-              <th className="text-ink/40 px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
-                Adjusted Median
-              </th>
-              <th className="text-ink/40 px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Flagged Potential Outliers
+              <th className="text-ink/60 px-3 py-2.5 text-left text-xs font-medium">
+                Flagged potential outliers
               </th>
             </tr>
           </thead>
@@ -55,15 +51,15 @@ export function OutlierPanel({ statistics, peers, onToggleExclude }: OutlierPane
               return (
                 <tr key={key} className="border-ink/5 border-b last:border-0">
                   <td className="text-ink px-3 py-2.5 font-medium">{LABELS[key]}</td>
-                  <td className="text-ink px-3 py-2.5 text-right font-mono tabular-nums">
+                  <td className="text-ink px-3 py-2.5 text-right tabular-nums">
                     {formatMultiple(stat.raw.median)}
                   </td>
-                  <td className="text-ink px-3 py-2.5 text-right font-mono tabular-nums">
+                  <td className="text-ink px-3 py-2.5 text-right tabular-nums">
                     {formatMultiple(stat.adjusted.median)}
                   </td>
                   <td className="px-3 py-2.5">
                     {stat.outliers.outlierTickers.length === 0 ? (
-                      <span className="text-ink/40 text-xs">None flagged</span>
+                      <span className="text-ink/60 text-xs">None flagged</span>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
                         {stat.outliers.outlierTickers.map((ticker) => {
@@ -75,7 +71,7 @@ export function OutlierPanel({ statistics, peers, onToggleExclude }: OutlierPane
                               onClick={() => onToggleExclude(ticker)}
                               className={`rounded border px-1.5 py-0.5 text-xs font-medium ${
                                 isExcluded
-                                  ? 'border-ink/15 bg-ink/5 text-ink/50'
+                                  ? 'border-ink/15 bg-ink/5 text-ink/60'
                                   : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
                               }`}
                             >

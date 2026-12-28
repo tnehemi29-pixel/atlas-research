@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -164,7 +165,7 @@ export function TasksWorkspace({
             onClick={() => setShowForm((s) => !s)}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white"
           >
-            {showForm ? 'Cancel' : 'New Task'}
+            {showForm ? 'Cancel' : 'New task'}
           </button>
         )}
       </div>
@@ -236,13 +237,13 @@ export function TasksWorkspace({
             disabled={creating || !title.trim()}
             className="bg-accent w-fit rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:col-span-2"
           >
-            {creating ? 'Creating…' : 'Create Task'}
+            {creating ? 'Creating…' : 'Create task'}
           </button>
         </form>
       )}
 
       {filtered.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">No tasks match this filter.</p>
+        <p className="text-ink/60 mt-8 text-sm">No tasks match this filter.</p>
       ) : (
         <ul className="border-ink/10 divide-y divide-black/5 rounded-xl border">
           {filtered.map((task) => {
@@ -255,9 +256,9 @@ export function TasksWorkspace({
                 <div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TASK_PRIORITY_STYLE[task.priority]}`}
+                      className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${TASK_PRIORITY_STYLE[task.priority]}`}
                     >
-                      {task.priority}
+                      {enumLabel(task.priority)}
                     </span>
                     {task.company && (
                       <Link
@@ -269,7 +270,7 @@ export function TasksWorkspace({
                     )}
                     <span className="text-ink text-sm font-medium">{task.title}</span>
                   </div>
-                  <p className="text-ink/40 mt-0.5 text-xs">
+                  <p className="text-ink/60 mt-0.5 text-xs">
                     {task.assignedUser
                       ? (task.assignedUser.name ?? task.assignedUser.email)
                       : 'Unassigned'}
@@ -290,7 +291,7 @@ export function TasksWorkspace({
                   </select>
                 ) : (
                   <span
-                    className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${TASK_STATUS_STYLE[task.status]}`}
+                    className={`rounded border px-2 py-0.5 text-xs font-semibold ${TASK_STATUS_STYLE[task.status]}`}
                   >
                     {TASK_STATUS_LABELS[task.status]}
                   </span>

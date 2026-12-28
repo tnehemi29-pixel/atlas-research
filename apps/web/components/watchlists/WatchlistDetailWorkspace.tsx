@@ -92,79 +92,61 @@ export function WatchlistDetailWorkspace({ initial }: { initial: WatchlistDetail
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
-      <Link href="/watchlists" className="text-accent text-sm hover:underline">
-        ← All watchlists
-      </Link>
-
-      <div className="mt-2 flex items-center gap-2">
-        {editingName ? (
-          <input
-            autoFocus
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={handleRename}
-            onKeyDown={(e) => e.key === 'Enter' && handleRename()}
-            className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-1 font-serif text-2xl"
-          />
-        ) : (
-          <h1
-            onClick={() => setEditingName(true)}
-            className="text-ink cursor-pointer font-serif text-2xl"
-            title="Click to rename"
-          >
-            {detail.watchlist.name}
-          </h1>
-        )}
-      </div>
-
-      <div className="mt-4 max-w-sm">
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        {' '}
+        <Link href="/watchlists" className="text-accent text-sm hover:underline">
+          ← All watchlists
+        </Link>
+        <div className="mt-2 flex items-center gap-2">
+          {editingName ? (
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={handleRename}
+              onKeyDown={(e) => e.key === 'Enter' && handleRename()}
+              className="border-ink/15 bg-paper text-ink rounded-lg border px-2 py-1 font-serif text-2xl"
+            />
+          ) : (
+            <h1
+              onClick={() => setEditingName(true)}
+              className="text-ink cursor-pointer font-serif text-3xl font-semibold sm:text-4xl"
+              title="Click to rename"
+            >
+              {detail.watchlist.name}
+            </h1>
+          )}
+        </div>
+      </div>{' '}
+      <div className="max-w-sm">
         <CompanySearch
           placeholder="Add a company…"
           onSelect={(result) => handleAdd(result.ticker)}
         />
       </div>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-
       {detail.rows.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">No companies on this watchlist yet.</p>
+        <p className="text-ink/60 mt-8 text-sm">No companies on this watchlist yet.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <div className="border-ink/10 bg-paper mt-6 overflow-x-auto rounded-xl border px-4">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-ink/10 border-b text-left">
                 <th className="py-2 pr-2"></th>
-                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
-                  Ticker
+                <th className="text-ink/60 py-2 pr-3 text-xs font-medium">Ticker</th>
+                <th className="text-ink/60 py-2 pr-3 text-xs font-medium">Company</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">Price</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">Market cap</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">
+                  Rev. growth
                 </th>
-                <th className="text-ink/40 py-2 pr-3 text-[10px] font-medium uppercase tracking-wide">
-                  Company
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  Price
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  Market Cap
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  Rev. Growth
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  Op. Margin
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  FCF
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  EV/EBITDA
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  P/E
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  DCF Price
-                </th>
-                <th className="text-ink/40 px-2 py-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                  DCF Up/Down
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">Op. margin</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">FCF</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">EV/EBITDA</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">P/E</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">DCF price</th>
+                <th className="text-ink/60 px-2 py-2 text-right text-xs font-medium">
+                  DCF up/down
                 </th>
                 <th className="py-2 pl-2"></th>
               </tr>
@@ -172,7 +154,7 @@ export function WatchlistDetailWorkspace({ initial }: { initial: WatchlistDetail
             <tbody>
               {detail.rows.map((row, index) => (
                 <tr key={row.companyId} className="border-ink/5 border-b last:border-0">
-                  <td className="text-ink/30 py-2 pr-1">
+                  <td className="text-ink/60 py-2 pr-1">
                     <button
                       type="button"
                       disabled={busy || index === 0}
@@ -228,7 +210,7 @@ export function WatchlistDetailWorkspace({ initial }: { initial: WatchlistDetail
                       type="button"
                       disabled={busy}
                       onClick={() => handleRemove(row.ticker)}
-                      className="text-ink/30 text-xs hover:text-red-700"
+                      className="text-ink/60 text-xs hover:text-red-700"
                     >
                       Remove
                     </button>

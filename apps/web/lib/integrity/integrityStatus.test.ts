@@ -57,7 +57,7 @@ describe('computeIntegrityStatus', () => {
       lowFindingCount: 0,
       staleDatasetCount: 0,
     });
-    expect(result.reasons).toContain('2 critical finding(s) require immediate review.');
-    expect(result.reasons).toContain('1 high-severity finding(s) detected.');
+    expect(result.reasons).toContain('2 critical findings need immediate review.');
+    expect(result.reasons).toContain('1 high-severity finding detected.');
   });
 });

@@ -1,11 +1,11 @@
 'use client';
 
+import { EmptyPanel } from '@/components/enterprise/ui';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { runComps } from '@/lib/comps/engine';
 import type { CompanyValuationMetrics, PeerCandidate, PeerSelection } from '@/lib/comps/types';
 import { fetchCompsData } from '@/lib/api/comps';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { TargetCompanyHeader } from './TargetCompanyHeader';
 import { PeerCandidatesPanel } from './PeerCandidatesPanel';
 import { CompsTable } from './CompsTable';
@@ -98,17 +98,7 @@ export function CompsWorkspace({ ticker, target, initialCandidates }: CompsWorks
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12">
-      <div className="mb-2 flex items-center justify-between">
-        <CompanyNav ticker={ticker} active="comps" />
-        <Link
-          href={`/company/${ticker}/comps/methodology`}
-          className="text-accent text-sm hover:underline"
-        >
-          Methodology →
-        </Link>
-      </div>
-
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
       <TargetCompanyHeader target={target} targetMultiples={result.targetMultiples} />
 
       <PeerCandidatesPanel
@@ -135,28 +125,39 @@ export function CompsWorkspace({ ticker, target, initialCandidates }: CompsWorks
         onRemove={removePeer}
       />
 
-      <OutlierPanel
-        statistics={result.statistics}
-        peers={result.peers}
-        onToggleExclude={toggleExcludePeer}
-      />
+      {result.peers.length === 0 ? (
+        <div className="mt-8">
+          <EmptyPanel title="Add a peer to compare against">
+            Search for a company above. Once one is in the set, Atlas shows peer medians, outliers
+            and the share price those multiples would imply.
+          </EmptyPanel>
+        </div>
+      ) : (
+        <>
+          <OutlierPanel
+            statistics={result.statistics}
+            peers={result.peers}
+            onToggleExclude={toggleExcludePeer}
+          />
 
-      <ValuationSummaryTable
-        impliedValuation={result.impliedValuation}
-        medianImpliedSharePrice={result.medianImpliedSharePrice}
-        currentSharePrice={result.target.price}
-      />
+          <ValuationSummaryTable
+            impliedValuation={result.impliedValuation}
+            medianImpliedSharePrice={result.medianImpliedSharePrice}
+            currentSharePrice={result.target.price}
+          />
 
-      <PeerQualityPanel peerQuality={result.peerQuality} target={result.target} />
+          <PeerQualityPanel peerQuality={result.peerQuality} target={result.target} />
 
-      <CompsCharts
-        targetMultiples={result.targetMultiples}
-        statistics={result.statistics}
-        impliedValuation={result.impliedValuation}
-        currentSharePrice={result.target.price}
-      />
+          <CompsCharts
+            targetMultiples={result.targetMultiples}
+            statistics={result.statistics}
+            impliedValuation={result.impliedValuation}
+            currentSharePrice={result.target.price}
+          />
 
-      <HistoricalMultiplesPanel />
+          <HistoricalMultiplesPanel />
+        </>
+      )}
     </main>
   );
 }

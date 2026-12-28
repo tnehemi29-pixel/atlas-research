@@ -5,5 +5,5 @@ export function ExecutiveSummarySection({
 }: {
   data: { text: string; source_ids: number[] };
 }) {
-  return <NarrativeSection id="executive-summary" title="Executive Summary" data={data} />;
+  return <NarrativeSection id="executive-summary" title="Executive summary" data={data} />;
 }

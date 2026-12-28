@@ -32,7 +32,7 @@ function ScenarioRow({ label, values }: { label: string; values: [string, string
     <tr className="border-ink/5 border-b last:border-0">
       <td className="text-ink/70 px-4 py-2.5 text-xs">{label}</td>
       {values.map((value, i) => (
-        <td key={i} className="text-ink px-4 py-2.5 text-right font-mono text-sm tabular-nums">
+        <td key={i} className="text-ink px-4 py-2.5 text-right text-sm tabular-nums">
           {value}
         </td>
       ))}
@@ -57,8 +57,8 @@ export function ScenarioPanel({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Scenarios</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Scenarios</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Bear and Bull apply an editable delta on top of the Base case&apos;s own assumptions —
         shifting resolved revenue growth, EBIT margin, and the equity risk premium (which flows into
         WACC). They are not independently re-forecast from scratch, so a change to any Base
@@ -67,7 +67,7 @@ export function ScenarioPanel({
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-sm font-semibold text-red-700">Bear Case Deltas</h3>
+          <h3 className="text-sm font-semibold text-red-700">Bear case deltas</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
             <PercentField
               label="Growth"
@@ -87,7 +87,7 @@ export function ScenarioPanel({
           </div>
         </div>
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-sm font-semibold text-emerald-700">Bull Case Deltas</h3>
+          <h3 className="text-sm font-semibold text-emerald-700">Bull case deltas</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
             <PercentField
               label="Growth"
@@ -112,13 +112,11 @@ export function ScenarioPanel({
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-ink/10 bg-paper border-b">
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Output
-              </th>
+              <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">Output</th>
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide ${column.accent}`}
+                  className={`px-4 py-2.5 text-right text-xs font-semibold ${column.accent}`}
                 >
                   {column.label}
                 </th>
@@ -137,7 +135,7 @@ export function ScenarioPanel({
               }
             />
             <ScenarioRow
-              label="Enterprise Value"
+              label="Enterprise value"
               values={
                 columns.map((c) => formatCompactCurrency(c.result.enterpriseValue)) as [
                   string,
@@ -147,7 +145,7 @@ export function ScenarioPanel({
               }
             />
             <ScenarioRow
-              label="Equity Value"
+              label="Equity value"
               values={
                 columns.map((c) => formatCompactCurrency(c.result.equityValue)) as [
                   string,
@@ -157,7 +155,7 @@ export function ScenarioPanel({
               }
             />
             <ScenarioRow
-              label="Implied Share Price"
+              label="Implied share price"
               values={
                 columns.map((c) => formatPrice(c.result.impliedSharePrice)) as [
                   string,
@@ -167,7 +165,7 @@ export function ScenarioPanel({
               }
             />
             <ScenarioRow
-              label="Upside / Downside"
+              label="Upside / downside"
               values={
                 columns.map((c) =>
                   formatPercent(

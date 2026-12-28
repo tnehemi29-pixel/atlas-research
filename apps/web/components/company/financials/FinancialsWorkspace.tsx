@@ -16,10 +16,10 @@ import { KeyMetricsTab } from './KeyMetricsTab';
 type TabKey = 'income' | 'balance' | 'cashflow' | 'metrics';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
-  { key: 'income', label: 'Income Statement' },
-  { key: 'balance', label: 'Balance Sheet' },
-  { key: 'cashflow', label: 'Cash Flow' },
-  { key: 'metrics', label: 'Key Metrics' },
+  { key: 'income', label: 'Income statement' },
+  { key: 'balance', label: 'Balance sheet' },
+  { key: 'cashflow', label: 'Cash flow' },
+  { key: 'metrics', label: 'Key metrics' },
 ];
 
 interface FinancialsWorkspaceProps {
@@ -60,7 +60,7 @@ export function FinancialsWorkspace({ ticker, initialAnnualData }: FinancialsWor
   return (
     <section className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-ink font-serif text-lg font-semibold">Financials</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Financials</h2>
         <PeriodControls
           periodType={periodType}
           onPeriodTypeChange={setPeriodType}
@@ -86,7 +86,7 @@ export function FinancialsWorkspace({ ticker, initialAnnualData }: FinancialsWor
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
               activeTab === tab.key
                 ? 'border-accent text-ink'
-                : 'text-ink/50 hover:text-ink/70 border-transparent'
+                : 'text-ink/60 hover:text-ink/70 border-transparent'
             }`}
           >
             {tab.label}
@@ -112,7 +112,7 @@ export function FinancialsWorkspace({ ticker, initialAnnualData }: FinancialsWor
         )}
 
         {showEmpty && (
-          <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+          <div className="border-ink/10 bg-paper text-ink/60 rounded-xl border p-6 text-center text-sm">
             No {periodType} financial data is available for {ticker}.
           </div>
         )}

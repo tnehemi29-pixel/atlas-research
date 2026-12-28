@@ -6,7 +6,7 @@ import { WorkspacePicker } from '@/components/workspace/WorkspacePicker';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Workspaces · Atlas Research' };
+export const metadata: Metadata = { title: 'Research workspaces · Atlas Research' };
 
 export default async function WorkspacesPage() {
   const user = await getCurrentUser();

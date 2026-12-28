@@ -22,7 +22,7 @@ export function ReportSection({
       open={defaultOpen}
       className="border-ink/10 bg-paper break-inside-avoid rounded-xl border p-5 print:border-0 print:p-0"
     >
-      <summary className="text-ink cursor-pointer select-none font-serif text-lg font-medium print:cursor-default [&::-webkit-details-marker]:hidden">
+      <summary className="text-ink cursor-pointer select-none font-serif text-xl font-semibold print:cursor-default [&::-webkit-details-marker]:hidden">
         {title}
       </summary>
       <div className="mt-3 space-y-3">{children}</div>

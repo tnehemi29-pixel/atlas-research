@@ -27,7 +27,7 @@ function ScaleInput({
           onClick={() => onChange(n)}
           className={`h-10 w-10 rounded-full border text-sm font-medium ${
             value === n
-              ? 'border-slate-900 bg-slate-900 text-white'
+              ? 'border-emerald-800 bg-emerald-800 text-white'
               : 'border-slate-300 hover:border-slate-500'
           }`}
         >
@@ -111,7 +111,9 @@ export function BetaSurvey() {
               aria-pressed={independence === v}
               onClick={() => setIndependence(v)}
               className={`rounded-full border px-4 py-1.5 text-sm capitalize ${
-                independence === v ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'
+                independence === v
+                  ? 'border-emerald-800 bg-emerald-800 text-white'
+                  : 'border-slate-300'
               }`}
             >
               {v}
@@ -201,7 +203,7 @@ export function BetaSurvey() {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="rounded-full bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+        className="rounded-full bg-emerald-800 px-6 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
       >
         {status === 'sending' ? 'Sending…' : 'Send answers'}
       </button>

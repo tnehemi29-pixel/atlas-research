@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import {
   addCommitteeReaction,
@@ -50,24 +51,24 @@ export function CommitteeReactionForm({
 
   return (
     <section className="border-ink/10 mt-8 border-t pt-6">
-      <h2 className="text-ink font-serif text-lg">Committee Reactions</h2>
-      <p className="text-ink/40 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Committee reactions</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Internal review signals only — never translated into an automatic investment decision.
       </p>
 
       {reactions.length === 0 ? (
-        <p className="text-ink/40 mt-3 text-sm">No reactions yet.</p>
+        <p className="text-ink/60 mt-3 text-sm">No reactions yet.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {reactions.map((reaction) => (
             <li key={reaction.id} className="border-ink/10 rounded-lg border p-3 text-sm">
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${REACTION_STYLE[reaction.reactionType]}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${REACTION_STYLE[reaction.reactionType]}`}
                 >
-                  {reaction.reactionType}
+                  {enumLabel(reaction.reactionType)}
                 </span>
-                <span className="text-ink/40 text-xs">
+                <span className="text-ink/60 text-xs">
                   {reaction.user.name ?? reaction.user.email} ·{' '}
                   {formatUpdatedAt(reaction.createdAt)}
                 </span>
@@ -85,7 +86,7 @@ export function CommitteeReactionForm({
               key={r}
               type="button"
               onClick={() => setReactionType(r)}
-              className={`rounded-lg border px-3 py-1 text-xs font-medium ${reactionType === r ? REACTION_STYLE[r] : 'border-ink/15 text-ink/50'}`}
+              className={`rounded-lg border px-3 py-1 text-xs font-medium ${reactionType === r ? REACTION_STYLE[r] : 'border-ink/15 text-ink/60'}`}
             >
               {r}
             </button>
@@ -104,7 +105,7 @@ export function CommitteeReactionForm({
           disabled={posting}
           className="bg-accent rounded-lg px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
         >
-          {posting ? 'Posting…' : 'Add Reaction'}
+          {posting ? 'Posting…' : 'Add reaction'}
         </button>
       </form>
     </section>

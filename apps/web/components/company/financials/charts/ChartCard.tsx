@@ -6,7 +6,7 @@ interface ChartCardProps {
 export function ChartCard({ title, children }: ChartCardProps) {
   return (
     <div className="border-ink/10 bg-paper rounded-xl border p-4">
-      <h4 className="text-ink/50 text-xs font-medium uppercase tracking-wide">{title}</h4>
+      <h4 className="text-ink/60 text-xs font-medium">{title}</h4>
       <div className="mt-3 h-56">{children}</div>
     </div>
   );
@@ -53,7 +53,7 @@ export function ChartTooltip({ active, payload, label, formatters, labels }: Cha
               )}
               {labels[key] ?? key}
             </span>
-            <span className="text-ink font-mono tabular-nums">
+            <span className="text-ink tabular-nums">
               {format ? format(raw) : String(entry.value)}
             </span>
           </div>

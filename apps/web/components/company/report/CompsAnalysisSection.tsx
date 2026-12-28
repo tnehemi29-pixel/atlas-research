@@ -16,11 +16,11 @@ export function CompsAnalysisSection({
   return (
     <NarrativeSection
       id="comps-analysis"
-      title="Comparable Company Analysis"
+      title="Comparable company analysis"
       data={narrative}
       extra={
         !comps ? (
-          <p className="text-ink/50 mb-3 text-sm italic">
+          <p className="text-ink/60 mb-3 text-sm italic">
             No comparable-company peer set could be identified for this company.
           </p>
         ) : (
@@ -29,19 +29,17 @@ export function CompsAnalysisSection({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-ink/10 border-b text-left">
-                    <th className="text-ink/40 py-1.5 pr-3 text-[10px] font-medium uppercase tracking-wide"></th>
-                    <th className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide">
+                    <th className="text-ink/60 py-1.5 pr-3 text-xs font-medium"></th>
+                    <th className="text-ink/60 px-2 py-1.5 text-right text-xs font-medium">
                       EV/Revenue
                     </th>
-                    <th className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide">
+                    <th className="text-ink/60 px-2 py-1.5 text-right text-xs font-medium">
                       EV/EBITDA
                     </th>
-                    <th className="text-ink/40 px-2 py-1.5 text-right text-[10px] font-medium uppercase tracking-wide">
+                    <th className="text-ink/60 px-2 py-1.5 text-right text-xs font-medium">
                       EV/EBIT
                     </th>
-                    <th className="text-ink/40 py-1.5 pl-2 text-right text-[10px] font-medium uppercase tracking-wide">
-                      P/E
-                    </th>
+                    <th className="text-ink/60 py-1.5 pl-2 text-right text-xs font-medium">P/E</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -61,7 +59,7 @@ export function CompsAnalysisSection({
                     </td>
                   </tr>
                   <tr>
-                    <td className="text-ink py-1.5 pr-3 font-medium">Peer Median</td>
+                    <td className="text-ink py-1.5 pr-3 font-medium">Peer median</td>
                     <td className="text-ink/80 px-2 py-1.5 text-right">
                       {formatMultiple(comps.peerMedianMultiples.evToRevenue)}
                     </td>
@@ -84,7 +82,7 @@ export function CompsAnalysisSection({
               {formatRatioAsPercent(comps.upsideDownside)} vs. current price)
             </p>
             <div>
-              <p className="text-ink/40 mb-1 text-[10px] font-medium uppercase tracking-wide">
+              <p className="text-ink/60 mb-1 text-xs font-medium">
                 Peer Set ({comps.peers.length})
               </p>
               <p className="text-ink/70 text-sm">

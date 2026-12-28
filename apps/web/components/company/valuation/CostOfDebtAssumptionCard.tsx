@@ -113,10 +113,7 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
       <form onSubmit={handleSubmit} noValidate className="mt-4">
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[11rem_1fr]">
           <div className="flex flex-col gap-1 text-xs">
-            <label
-              htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-rate`}
-              className="text-ink/60 uppercase tracking-wide"
-            >
+            <label htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-rate`} className="text-ink/60">
               Pre-tax cost of debt <span className="text-red-700">*</span>
             </label>
             <div className={fieldClass(Boolean(percentError))}>
@@ -134,9 +131,9 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
                 value={percentText}
                 onChange={(event) => setPercentText(event.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, percent: true }))}
-                className={`${inputClass} text-right font-mono tabular-nums`}
+                className={`${inputClass} text-right tabular-nums`}
               />
-              <span className="text-ink/40 ml-1 text-xs">%</span>
+              <span className="text-ink/60 ml-1 text-xs">%</span>
             </div>
             {percentError && (
               <p
@@ -150,10 +147,7 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
           </div>
 
           <div className="flex flex-col gap-1 text-xs">
-            <label
-              htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-source`}
-              className="text-ink/60 uppercase tracking-wide"
-            >
+            <label htmlFor={`${COST_OF_DEBT_INPUT_ANCHOR}-source`} className="text-ink/60">
               Source <span className="text-red-700">*</span>
             </label>
             <div className={fieldClass(Boolean(sourceError))}>
@@ -182,7 +176,7 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
                 {sourceError}
               </p>
             ) : null}
-            <p id={`${COST_OF_DEBT_INPUT_ANCHOR}-source-help`} className="text-ink/50 text-xs">
+            <p id={`${COST_OF_DEBT_INPUT_ANCHOR}-source-help`} className="text-ink/60 text-xs">
               Where this rate comes from, so anyone reviewing the model can trace it.
             </p>
           </div>
@@ -196,7 +190,7 @@ export function CostOfDebtAssumptionCard({ onSubmit }: CostOfDebtAssumptionCardP
           >
             {saving ? 'Saving…' : 'Apply and save assumption'}
           </button>
-          <span className="text-ink/50 text-xs">
+          <span className="text-ink/60 text-xs">
             Saved for this company and shown as an analyst assumption.
           </span>
         </div>

@@ -1,7 +1,8 @@
 'use client';
 
+import { SectionHeader } from '@/components/enterprise/ui';
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useMemo, useState } from 'react';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import type { CompanyTimelineEventResponse } from '@/lib/api/researchEvents';
 import { formatDate } from '@/lib/utils/format';
 import {
@@ -39,19 +40,15 @@ export function CompanyTimelineWorkspace({
   );
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <CompanyNav ticker={ticker} active="timeline" />
-
-      <h1 className="text-ink font-serif text-2xl">{ticker} Research Timeline</h1>
-      <p className="text-ink/50 mt-1 max-w-2xl text-sm">
-        Every detected change for {ticker} — SEC filings, earnings, financial results, valuation
-        moves, and corporate events — in one place. Shared across every Atlas user; personalized
-        read state lives on your{' '}
-        <a href="/research-feed" className="text-accent hover:underline">
-          Research Feed
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+      <SectionHeader title="Research timeline">
+        Every change Atlas has detected at {ticker}: filings, earnings, results, valuation moves and
+        corporate events. What you have read is tracked in your{' '}
+        <a href="/research-feed" className="text-accent font-medium hover:underline">
+          research feed
         </a>
         .
-      </p>
+      </SectionHeader>
 
       <div className="mt-5 flex flex-wrap gap-1.5">
         {CHIPS.map((chip) => (
@@ -71,25 +68,25 @@ export function CompanyTimelineWorkspace({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">
+        <p className="text-ink/60 mt-8 text-sm">
           {initial.length === 0
             ? 'No research events detected for this company yet.'
             : 'No events match this filter.'}
         </p>
       ) : (
-        <ul className="mt-6 space-y-2">
+        <ul className="border-ink/10 bg-paper divide-ink/10 mt-6 divide-y rounded-xl border">
           {filtered.map((event) => (
-            <li key={event.id} className="border-ink/10 bg-paper rounded-xl border p-4">
+            <li key={event.id} className="px-5 py-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${MATERIALITY_STYLE[event.materiality] ?? MATERIALITY_STYLE.LOW}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${MATERIALITY_STYLE[event.materiality] ?? MATERIALITY_STYLE.LOW}`}
                 >
-                  {event.materiality}
+                  {enumLabel(event.materiality)}
                 </span>
-                <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+                <span className="text-ink/60 rounded bg-black/5 px-1.5 py-0.5 text-xs font-medium">
                   {RESEARCH_EVENT_CATEGORY_LABELS[event.category] ?? event.category}
                 </span>
-                <span className="text-ink/40 text-xs">{formatDate(event.eventDate)}</span>
+                <span className="text-ink/60 text-xs">{formatDate(event.eventDate)}</span>
               </div>
               <p className="text-ink mt-1.5 text-sm font-medium">{event.title}</p>
               <p className="text-ink/60 mt-0.5 text-sm">{event.description}</p>

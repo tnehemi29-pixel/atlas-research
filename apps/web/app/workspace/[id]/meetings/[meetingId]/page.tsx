@@ -16,7 +16,7 @@ import { MeetingDetailWorkspace } from '@/components/workspace/MeetingDetailWork
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Meeting · Atlas Research' };
+export const metadata: Metadata = { title: 'Research meeting · Atlas Research' };
 
 export default async function MeetingDetailPage({
   params,
@@ -54,7 +54,9 @@ export default async function MeetingDetailPage({
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="meetings" />
+      <div className="page-band -mt-12 mb-8 pt-4">
+        <WorkspaceNav workspaceId={params.id} active="meetings" />
+      </div>
       <MeetingDetailWorkspace
         workspaceId={params.id}
         initialMeeting={serialized}

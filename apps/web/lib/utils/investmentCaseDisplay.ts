@@ -9,10 +9,10 @@
 export const INVESTMENT_CASE_STATUS_LABELS: Record<string, string> = {
   RESEARCHING: 'Researching',
   WATCHLIST: 'Watchlist',
-  ACTIVE_THESIS: 'Active Thesis',
-  UNDER_REVIEW: 'Under Review',
-  THESIS_CHALLENGED: 'Thesis Challenged',
-  THESIS_INVALIDATED: 'Thesis Invalidated',
+  ACTIVE_THESIS: 'Active thesis',
+  UNDER_REVIEW: 'Under review',
+  THESIS_CHALLENGED: 'Thesis challenged',
+  THESIS_INVALIDATED: 'Thesis invalidated',
   ARCHIVED: 'Archived',
 };
 
@@ -23,7 +23,7 @@ export const INVESTMENT_CASE_STATUS_STYLE: Record<string, string> = {
   UNDER_REVIEW: 'border-amber-300 bg-amber-50 text-amber-800',
   THESIS_CHALLENGED: 'border-orange-300 bg-orange-50 text-orange-800',
   THESIS_INVALIDATED: 'border-red-300 bg-red-50 text-red-700',
-  ARCHIVED: 'border-ink/10 bg-ink/5 text-ink/40',
+  ARCHIVED: 'border-ink/10 bg-ink/5 text-ink/60',
 };
 
 /** Never a bare buy/sell color — always paired with the `reasons` array
@@ -33,7 +33,7 @@ export const THESIS_HEALTH_LABELS: Record<string, string> = {
   STABLE: 'Stable',
   WATCH: 'Watch',
   CHALLENGED: 'Challenged',
-  REVIEW_REQUIRED: 'Review Required',
+  REVIEW_REQUIRED: 'Review required',
 };
 
 export const THESIS_HEALTH_STYLE: Record<string, string> = {
@@ -64,17 +64,17 @@ export const RISK_STATUS_LABELS: Record<string, string> = {
 
 export const CATALYST_STATUS_LABELS: Record<string, string> = {
   UPCOMING: 'Upcoming',
-  IN_PROGRESS: 'In Progress',
+  IN_PROGRESS: 'In progress',
   OCCURRED: 'Occurred',
   FAILED: 'Failed',
   UNCERTAIN: 'Uncertain',
 };
 
 export const REVIEW_OUTCOME_LABELS: Record<string, string> = {
-  THESIS_VALID: 'Thesis Valid',
-  NEEDS_MODIFICATION: 'Needs Modification',
+  THESIS_VALID: 'Thesis valid',
+  NEEDS_MODIFICATION: 'Needs modification',
   INVALIDATED: 'Invalidated',
-  CONTINUE_MONITORING: 'Continue Monitoring',
+  CONTINUE_MONITORING: 'Continue monitoring',
 };
 
 export const ASSUMPTION_SCENARIO_LABELS: Record<string, string> = {
@@ -87,12 +87,12 @@ export const EVIDENCE_SOURCE_TYPE_LABELS: Record<string, string> = {
   TEN_K: '10-K',
   TEN_Q: '10-Q',
   EIGHT_K: '8-K',
-  EARNINGS_CALL: 'Earnings Call',
-  FINANCIAL_STATEMENT: 'Financial Statement',
-  DCF: 'DCF Model',
-  COMPS: 'Comps Model',
-  HISTORICAL_VALIDATION: 'Historical Validation',
-  RESEARCH_EVENT: 'Research Event',
+  EARNINGS_CALL: 'Earnings call',
+  FINANCIAL_STATEMENT: 'Financial statement',
+  DCF: 'DCF model',
+  COMPS: 'Comps model',
+  HISTORICAL_VALIDATION: 'Historical validation',
+  RESEARCH_EVENT: 'Research event',
 };
 
 export function formatConfidence(value: string | null): string {

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import {
   fetchPortfolio,
@@ -38,32 +39,36 @@ export function PortfolioWorkspace({
     }
   }
 
+  const empty = detail.holdings.length === 0;
+
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-ink font-serif text-2xl">{detail.portfolio.name}</h1>
-          <p className="text-ink/50 mt-1 max-w-xl text-sm">
-            Manual position tracking — not connected to a brokerage. Every calculation is documented
-            in{' '}
-            <a href="/portfolio/methodology" className="text-accent hover:underline">
-              how portfolio calculations work
-            </a>
-            .
-          </p>
-        </div>
-        {refreshing && <span className="text-ink/40 text-xs">Refreshing…</span>}
-      </div>
+      <PageHeader
+        title={
+          detail.portfolio.name === 'Personal Portfolio' ? 'Your portfolio' : detail.portfolio.name
+        }
+        aside={refreshing && <span className="text-ink/70 text-sm">Refreshing…</span>}
+      >
+        Positions you enter by hand; Atlas is not connected to a brokerage. See{' '}
+        <a href="/portfolio/methodology" className="text-accent font-medium hover:underline">
+          how portfolio calculations work
+        </a>
+        .
+      </PageHeader>
 
       <div className="space-y-10">
-        <PortfolioSummary summary={detail.summary} />
+        {!empty && <PortfolioSummary summary={detail.summary} />}
         <HoldingsTable holdings={detail.holdings} onChanged={handleChanged} />
-        <AllocationSection
-          sectorAllocation={analytics.sectorAllocation}
-          industryAllocation={analytics.industryAllocation}
-        />
-        <FundamentalsSection fundamentals={analytics.weightedFundamentals} />
-        <ValuationMonitorSection rows={analytics.valuationMonitor} />
+        {!empty && (
+          <>
+            <AllocationSection
+              sectorAllocation={analytics.sectorAllocation}
+              industryAllocation={analytics.industryAllocation}
+            />
+            <FundamentalsSection fundamentals={analytics.weightedFundamentals} />
+            <ValuationMonitorSection rows={analytics.valuationMonitor} />
+          </>
+        )}
       </div>
     </main>
   );

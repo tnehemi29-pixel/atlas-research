@@ -19,7 +19,7 @@ import {
 
 const METRICS: { value: DcfForecastMetricValue; label: string }[] = [
   { value: 'revenue', label: 'Revenue' },
-  { value: 'operatingMargin', label: 'Operating Margin' },
+  { value: 'operatingMargin', label: 'Operating margin' },
   { value: 'unleveredFcf', label: 'Unlevered FCF' },
 ];
 
@@ -79,10 +79,10 @@ export function DcfForecastTab({ ticker }: { ticker: string }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-                      <th className="py-2 pr-4">Forecast Made As Of</th>
-                      <th className="py-2 pr-4">Fiscal Year</th>
-                      <th className="py-2 pr-4">Years Out</th>
+                    <tr className="border-ink/10 text-ink/60 border-b text-xs">
+                      <th className="py-2 pr-4">Forecast made as of</th>
+                      <th className="py-2 pr-4">Fiscal year</th>
+                      <th className="py-2 pr-4">Years out</th>
                       <th className="py-2 pr-4">Forecast</th>
                       <th className="py-2 pr-4">Actual</th>
                       <th className="py-2 pr-4">Error</th>

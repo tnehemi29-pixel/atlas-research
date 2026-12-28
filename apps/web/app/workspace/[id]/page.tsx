@@ -14,7 +14,7 @@ interface WorkspacePageProps {
 }
 
 export async function generateMetadata({ params: _params }: WorkspacePageProps): Promise<Metadata> {
-  return { title: 'Research Workspace · Atlas Research' };
+  return { title: 'Research workspace · Atlas Research' };
 }
 
 /** Spec section 14 — the workspace dashboard, the default landing page for
@@ -34,12 +34,16 @@ export default async function WorkspaceDashboardPage({ params }: WorkspacePagePr
   const dashboard = await getWorkspaceDashboard(user.id, params.id);
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="dashboard" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">{workspace.name}</h1>
-        <p className="text-ink/40 mt-1 text-sm">Your role: {workspace.myRole}</p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            {workspace.name}
+          </h1>
+          <p className="text-ink/60 mt-1 text-sm">Your role: {workspace.myRole}</p>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="dashboard" />
+      </div>
       <WorkspaceDashboard workspaceId={params.id} initialDashboard={dashboard} />
     </main>
   );

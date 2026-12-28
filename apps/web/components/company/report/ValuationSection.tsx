@@ -10,7 +10,7 @@ import { SourceCitation } from './SourceCitation';
 
 function Tag({ label }: { label: string }) {
   return (
-    <span className="text-ink/40 ml-1 rounded bg-black/5 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide">
+    <span className="text-ink/60 ml-1 rounded bg-black/5 px-1 py-0.5 text-xs font-medium">
       {label}
     </span>
   );
@@ -111,12 +111,12 @@ export function ValuationSection({
             </tbody>
           </table>
           {!base && !comps && (
-            <p className="text-ink/50 text-sm italic">
+            <p className="text-ink/60 text-sm italic">
               Insufficient data to determine a modeled valuation — see DCF Analysis and Comparable
               Company Analysis.
             </p>
           )}
-          <p className="text-ink/40 mt-1 text-[10px]">
+          <p className="text-ink/60 mt-1 text-xs">
             Market cap: {formatCompactCurrency(context.companyOverview.marketCap)} · Enterprise
             value: {formatCompactCurrency(context.companyOverview.enterpriseValue)}
           </p>

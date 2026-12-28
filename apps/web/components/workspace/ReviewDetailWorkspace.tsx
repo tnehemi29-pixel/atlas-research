@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -142,14 +143,14 @@ export function ReviewDetailWorkspace({
             {review.researchReport.company.ticker} report v{review.researchReport.version} →
           </Link>
           <h1 className="text-ink font-serif text-2xl font-semibold">Review</h1>
-          <p className="text-ink/40 mt-1 text-xs">
+          <p className="text-ink/60 mt-1 text-xs">
             Requested by {review.requestedBy.name ?? review.requestedBy.email} ·{' '}
             {formatUpdatedAt(review.submittedAt)}
             {review.reviewer && ` · Reviewer: ${review.reviewer.name ?? review.reviewer.email}`}
           </p>
         </div>
         <span
-          className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${REVIEW_STATUS_STYLE[review.researchReport.reviewStatus]}`}
+          className={`rounded border px-2 py-0.5 text-xs font-semibold ${REVIEW_STATUS_STYLE[review.researchReport.reviewStatus]}`}
         >
           {REVIEW_STATUS_LABELS[review.researchReport.reviewStatus]}
         </span>
@@ -158,8 +159,8 @@ export function ReviewDetailWorkspace({
       {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Review Checklist</h2>
-        <p className="text-ink/40 mt-1 text-xs">
+        <h2 className="text-ink font-serif text-xl font-semibold">Review checklist</h2>
+        <p className="text-ink/60 mt-1 text-xs">
           Every item must be checked, and every comment resolved, before this report can be
           approved.
         </p>
@@ -173,7 +174,7 @@ export function ReviewDetailWorkspace({
                 onChange={(e) => handleToggle(item.id, e.target.checked)}
                 className="h-4 w-4"
               />
-              <span className={item.checked ? 'text-ink/50 line-through' : 'text-ink'}>
+              <span className={item.checked ? 'text-ink/60 line-through' : 'text-ink'}>
                 {item.label}
               </span>
               {item.label === 'Research integrity status reviewed' && (
@@ -190,22 +191,22 @@ export function ReviewDetailWorkspace({
       </section>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Section Comments</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Section comments</h2>
         {review.sectionComments.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">No section comments yet.</p>
+          <p className="text-ink/60 mt-2 text-sm">No section comments yet.</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {review.sectionComments.map((comment) => (
               <li key={comment.id} className="border-ink/10 rounded-lg border p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+                    <span className="text-ink/60 rounded bg-black/5 px-1.5 py-0.5 text-xs font-medium">
                       {comment.section}
                     </span>
                     <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${comment.status === 'OPEN' ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
+                      className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${comment.status === 'OPEN' ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
                     >
-                      {comment.status}
+                      {enumLabel(comment.status)}
                     </span>
                   </div>
                   {comment.status === 'OPEN' && canReview && !review.approvedAt && (
@@ -219,7 +220,7 @@ export function ReviewDetailWorkspace({
                   )}
                 </div>
                 <p className="text-ink mt-1.5 text-sm">{comment.content}</p>
-                <p className="text-ink/30 mt-1 text-xs">
+                <p className="text-ink/60 mt-1 text-xs">
                   {comment.author.name ?? comment.author.email} ·{' '}
                   {formatUpdatedAt(comment.createdAt)}
                 </p>
@@ -253,7 +254,7 @@ export function ReviewDetailWorkspace({
               disabled={posting || !section.trim() || !content.trim()}
               className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             >
-              {posting ? 'Posting…' : 'Add Comment'}
+              {posting ? 'Posting…' : 'Add comment'}
             </button>
           </form>
         )}
@@ -267,10 +268,10 @@ export function ReviewDetailWorkspace({
             disabled={!canApproveNow || approving}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {approving ? 'Approving…' : 'Approve Report'}
+            {approving ? 'Approving…' : 'Approve report'}
           </button>
           {!canApproveNow && (
-            <p className="text-ink/40 mt-2 text-xs">
+            <p className="text-ink/60 mt-2 text-xs">
               Every checklist item must be checked and every comment resolved before approving.
             </p>
           )}

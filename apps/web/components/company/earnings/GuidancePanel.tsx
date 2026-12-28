@@ -39,7 +39,7 @@ interface GuidancePanelProps {
 export function GuidancePanel({ observations }: GuidancePanelProps) {
   if (observations.length === 0) {
     return (
-      <p className="text-ink/40 text-xs">
+      <p className="text-ink/60 text-xs">
         No forward-looking guidance was identified on this call.
       </p>
     );
@@ -52,26 +52,25 @@ export function GuidancePanel({ observations }: GuidancePanelProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-ink text-sm font-semibold">{g.metricLabel}</span>
-              <span className="text-ink/40 ml-2 text-xs">{g.period}</span>
+              <span className="text-ink/60 ml-2 text-xs">{g.period}</span>
             </div>
             <span
-              className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${CHANGE_STYLE[g.change] ?? ''}`}
+              className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${CHANGE_STYLE[g.change] ?? ''}`}
             >
               {CHANGE_LABEL[g.change] ?? g.change}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
             <span className="text-ink/60">
-              Current: <span className="text-ink font-mono">{formatRange(g.low, g.high)}</span>
+              Current: <span className="text-ink">{formatRange(g.low, g.high)}</span>
               {g.midpoint !== null && (
-                <span className="text-ink/40"> (mid {formatValue(g.midpoint)})</span>
+                <span className="text-ink/60"> (mid {formatValue(g.midpoint)})</span>
               )}
             </span>
             {g.priorMidpoint !== null && (
               <span className="text-ink/60">
-                Prior:{' '}
-                <span className="text-ink font-mono">{formatRange(g.priorLow, g.priorHigh)}</span>
-                <span className="text-ink/40"> (mid {formatValue(g.priorMidpoint)})</span>
+                Prior: <span className="text-ink">{formatRange(g.priorLow, g.priorHigh)}</span>
+                <span className="text-ink/60"> (mid {formatValue(g.priorMidpoint)})</span>
               </span>
             )}
           </div>

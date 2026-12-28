@@ -37,7 +37,7 @@ import type {
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  return { title: 'Investment Case · Atlas Research' };
+  return { title: 'Investment case · Atlas Research' };
 }
 
 export default async function InvestmentCaseDetailPage({ params }: { params: { id: string } }) {

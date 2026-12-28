@@ -35,12 +35,12 @@ export function SearchResultItem({
           <span className="text-ink truncate font-medium">
             {formatName ? formatName(result.name) : result.name}
           </span>
-          <span className="text-ink/50 shrink-0 font-mono text-xs">{result.ticker}</span>
+          <span className="text-ink/60 shrink-0 text-xs">{result.ticker}</span>
         </div>
-        {result.industry && <div className="text-ink/50 truncate text-xs">{result.industry}</div>}
+        {result.industry && <div className="text-ink/60 truncate text-xs">{result.industry}</div>}
       </div>
       {result.exchange && (
-        <span className="border-ink/10 text-ink/50 shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+        <span className="border-ink/10 text-ink/60 shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium">
           {result.exchange}
         </span>
       )}

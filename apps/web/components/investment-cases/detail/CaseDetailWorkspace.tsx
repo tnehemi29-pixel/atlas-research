@@ -171,41 +171,45 @@ export function CaseDetailWorkspace({
   const { caseData } = bundle;
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <Link href="/investment-cases" className="text-ink/40 hover:text-accent text-sm">
-        ← Investment Cases
-      </Link>
-
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-ink font-serif text-3xl">{caseData.company.ticker}</h1>
-          <p className="text-ink/50 text-sm">
-            {caseData.company.name} · {caseData.horizon} · Created {formatDate(caseData.createdAt)}
-          </p>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        {' '}
+        <Link href="/investment-cases" className="text-ink/60 hover:text-accent text-sm">
+          ← Investment cases
+        </Link>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-ink font-serif text-3xl font-semibold sm:text-4xl">
+              {caseData.company.ticker}
+            </h1>
+            <p className="text-ink/60 text-sm">
+              {caseData.company.name} · {caseData.horizon} · Created{' '}
+              {formatDate(caseData.createdAt)}
+            </p>
+          </div>
+          <div className="text-right">
+            <label className="text-ink/60 block text-xs font-medium">Decision status</label>
+            <select
+              value={caseData.status}
+              onChange={(e) => handleStatusChange(e.target.value as InvestmentCaseStatusValue)}
+              disabled={statusSaving}
+              className="border-ink/15 bg-paper text-ink mt-1 rounded-lg border px-3 py-2 text-sm font-medium"
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {INVESTMENT_CASE_STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+            <p className="text-ink/60 mt-1 text-xs">
+              Always your own explicit decision — never set automatically.
+            </p>
+          </div>
         </div>
-        <div className="text-right">
-          <label className="text-ink/40 block text-xs font-medium">Decision Status</label>
-          <select
-            value={caseData.status}
-            onChange={(e) => handleStatusChange(e.target.value as InvestmentCaseStatusValue)}
-            disabled={statusSaving}
-            className="border-ink/15 bg-paper text-ink mt-1 rounded-lg border px-3 py-2 text-sm font-medium"
-          >
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {INVESTMENT_CASE_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
-          <p className="text-ink/30 mt-1 text-xs">
-            Always your own explicit decision — never set automatically.
-          </p>
-        </div>
-      </div>
+      </div>{' '}
       {statusError && <p className="mt-2 text-sm text-red-700">{statusError}</p>}
-      {refreshing && <p className="text-ink/30 mt-2 text-xs">Refreshing…</p>}
-
-      <div className="mt-10 space-y-12">
+      {refreshing && <p className="text-ink/60 mt-2 text-xs">Refreshing…</p>}
+      <div className="space-y-12">
         <ThesisEditor caseData={caseData} onUpdated={refresh} />
         <ValuationPanel valuation={valuation} />
         <AssumptionsPanel

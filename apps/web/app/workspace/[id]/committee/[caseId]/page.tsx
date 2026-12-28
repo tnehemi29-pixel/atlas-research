@@ -11,7 +11,7 @@ import { formatUpdatedAt } from '@/lib/utils/format';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Committee Case Review · Atlas Research' };
+export const metadata: Metadata = { title: 'Committee case review · Atlas Research' };
 
 /** Spec section 20's worked example: Company, Thesis, Valuation, Bull/Base/
  * Bear, Evidence, Risks, Catalysts, Historical Validation, Research
@@ -39,44 +39,48 @@ export default async function CommitteeCaseDetailPage({
   }));
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="committee" />
-      <header className="border-ink/10 border-b pb-6">
-        <Link
-          href={`/company/${detail.company.ticker}`}
-          className="text-accent text-sm font-medium hover:underline"
-        >
-          {detail.company.ticker} · {detail.company.name}
-        </Link>
-        <h1 className="text-ink font-serif text-2xl font-semibold">Committee Review</h1>
-        <p className="text-ink/40 mt-1 text-xs">Horizon: {detail.horizon}</p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <Link
+            href={`/company/${detail.company.ticker}`}
+            className="text-accent text-sm font-medium hover:underline"
+          >
+            {detail.company.ticker} · {detail.company.name}
+          </Link>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Committee review
+          </h1>
+          <p className="text-ink/60 mt-1 text-xs">Horizon: {detail.horizon}</p>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="committee" />
+      </div>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Core Thesis</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Core thesis</h2>
         <p className="text-ink mt-2 whitespace-pre-wrap text-sm">{detail.coreThesis}</p>
       </section>
 
       <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
-          <p className="text-ink/40 text-xs">Assumptions</p>
+          <p className="text-ink/60 text-xs">Assumptions</p>
           <p className="text-ink font-serif text-xl">{detail.assumptions.length}</p>
         </div>
         <div>
-          <p className="text-ink/40 text-xs">Evidence</p>
+          <p className="text-ink/60 text-xs">Evidence</p>
           <p className="text-ink font-serif text-xl">{detail.evidence.length}</p>
         </div>
         <div>
-          <p className="text-ink/40 text-xs">Risks</p>
+          <p className="text-ink/60 text-xs">Risks</p>
           <p className="text-ink font-serif text-xl">{detail.risks.length}</p>
         </div>
         <div>
-          <p className="text-ink/40 text-xs">Catalysts</p>
+          <p className="text-ink/60 text-xs">Catalysts</p>
           <p className="text-ink font-serif text-xl">{detail.catalysts.length}</p>
         </div>
       </section>
 
-      <p className="text-ink/40 mt-4 text-xs">
+      <p className="text-ink/60 mt-4 text-xs">
         For the full thesis (valuation, evidence matrix, historical validation, research integrity),
         view this case&apos;s owner-side detail page if you have access, or ask them directly —
         committee review here intentionally shows a read-only summary, not the full editing

@@ -51,10 +51,10 @@ function ObservationsTable({ data, horizon }: { data: ValuationSpreadResponse; h
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-            <th className="py-2 pr-4">As Of</th>
-            <th className="py-2 pr-4">Company Multiple</th>
-            <th className="py-2 pr-4">Peer Median</th>
+          <tr className="border-ink/10 text-ink/60 border-b text-xs">
+            <th className="py-2 pr-4">As of</th>
+            <th className="py-2 pr-4">Company multiple</th>
+            <th className="py-2 pr-4">Peer median</th>
             <th className="py-2 pr-4">Spread</th>
             <th className="py-2 pr-4">Bucket</th>
             <th className="py-2 pr-4">{horizon}M Return</th>
@@ -103,10 +103,10 @@ function StandardResults({ data, horizon }: { data: ValuationSpreadResponse; hor
     <div className="space-y-4">
       <PeerDataDisclosure />
       <CappedNotice wasCapped={data.wasCapped} sampledDates={data.sampledDates} />
-      <Card title="By Valuation Bucket (3M horizon)">
+      <Card title="By valuation bucket (3M horizon)">
         <StatsGrid entries={bucketStatsEntries(data)} />
       </Card>
-      <Card title="Observations by Period">
+      <Card title="Observations by period">
         <ObservationsTable data={data} horizon={horizon} />
       </Card>
       <MethodologyList items={data.methodology} />
@@ -132,7 +132,7 @@ function OutOfSampleResults({
           <StatsGrid entries={bucketStatsEntries(data.outOfSample)} />
         </Card>
       </div>
-      <Card title="Out-of-Sample Observations by Period">
+      <Card title="Out-of-Sample observations by period">
         <ObservationsTable data={data.outOfSample} horizon={horizon} />
       </Card>
       <MethodologyList items={data.methodology} />
@@ -246,7 +246,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
 
           {mode === 'outOfSample' && (
             <>
-              <Field label="Train From">
+              <Field label="Train from">
                 <input
                   type="date"
                   value={trainFrom}
@@ -254,7 +254,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Train To">
+              <Field label="Train to">
                 <input
                   type="date"
                   value={trainTo}
@@ -262,7 +262,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Test From">
+              <Field label="Test from">
                 <input
                   type="date"
                   value={testFrom}
@@ -270,7 +270,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Test To">
+              <Field label="Test to">
                 <input
                   type="date"
                   value={testTo}
@@ -283,7 +283,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
 
           {mode === 'walkForward' && (
             <>
-              <Field label="Full Range From">
+              <Field label="Full range from">
                 <input
                   type="date"
                   value={wfFrom}
@@ -291,7 +291,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Full Range To">
+              <Field label="Full range to">
                 <input
                   type="date"
                   value={wfTo}
@@ -299,7 +299,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Initial Train Years">
+              <Field label="Initial train years">
                 <input
                   type="number"
                   min={1}
@@ -309,7 +309,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
                   className={`${inputClass} w-20`}
                 />
               </Field>
-              <Field label="Test Years / Step">
+              <Field label="Test years / step">
                 <input
                   type="number"
                   min={1}
@@ -323,7 +323,7 @@ export function ValuationSpreadTab({ ticker }: { ticker: string }) {
           )}
 
           {mode !== 'walkForward' && (
-            <Field label="Table Horizon">
+            <Field label="Table horizon">
               <select
                 value={horizon}
                 onChange={(e) => setHorizon(Number(e.target.value))}

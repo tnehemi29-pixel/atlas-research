@@ -99,7 +99,7 @@ export function ReviewsWorkspace({
     <div className="mt-6 space-y-8">
       {canSubmit && (
         <section className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h2 className="text-ink font-serif text-lg">Submit a Report for Review</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Submit a report for review</h2>
           <form onSubmit={handleLoadReports} className="mt-2 flex gap-2">
             <input
               value={ticker}
@@ -112,14 +112,14 @@ export function ReviewsWorkspace({
               disabled={loadingCandidates || !ticker.trim()}
               className="border-ink/15 rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
-              {loadingCandidates ? 'Loading…' : 'Load Reports'}
+              {loadingCandidates ? 'Loading…' : 'Load reports'}
             </button>
           </form>
           {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
           {candidates && (
             <ul className="mt-3 space-y-2">
               {candidates.filter((r) => r.status === 'SUCCESS').length === 0 && (
-                <p className="text-ink/40 text-sm">
+                <p className="text-ink/60 text-sm">
                   No successfully generated reports for that ticker.
                 </p>
               )}
@@ -144,9 +144,9 @@ export function ReviewsWorkspace({
       )}
 
       <section>
-        <h2 className="text-ink font-serif text-lg">Reviews</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Reviews</h2>
         {reviews.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             No reports have been submitted for review in this workspace yet.
           </p>
         ) : (
@@ -164,13 +164,13 @@ export function ReviewsWorkspace({
                     <span className="text-ink/70 ml-2 text-sm">
                       v{review.researchReport.version}
                     </span>
-                    <p className="text-ink/40 mt-0.5 text-xs">
+                    <p className="text-ink/60 mt-0.5 text-xs">
                       Requested by {review.requestedBy.name ?? (review.requestedBy.email || 'you')}{' '}
                       · {formatUpdatedAt(review.submittedAt)}
                     </p>
                   </div>
                   <span
-                    className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${REVIEW_STATUS_STYLE[review.researchReport.reviewStatus]}`}
+                    className={`rounded border px-2 py-0.5 text-xs font-semibold ${REVIEW_STATUS_STYLE[review.researchReport.reviewStatus]}`}
                   >
                     {REVIEW_STATUS_LABELS[review.researchReport.reviewStatus]}
                   </span>

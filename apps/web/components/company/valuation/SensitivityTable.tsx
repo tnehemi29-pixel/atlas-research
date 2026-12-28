@@ -37,13 +37,13 @@ export function SensitivityTable({
       <table className="w-full min-w-max border-collapse text-sm">
         <thead>
           <tr className="border-ink/10 bg-paper border-b">
-            <th className="bg-paper text-ink/40 sticky left-0 px-3 py-2 text-left text-xs font-medium uppercase tracking-wide">
+            <th className="bg-paper text-ink/60 sticky left-0 px-3 py-2 text-left text-xs font-medium">
               {grid.rowLabel} \ {grid.columnLabel}
             </th>
             {grid.columnValues.map((columnValue) => (
               <th
                 key={columnValue}
-                className="text-ink/60 px-3 py-2 text-right font-mono text-xs font-medium"
+                className="text-ink/60 px-3 py-2 text-right text-xs font-medium"
               >
                 {formatColumnValue(columnValue)}
               </th>
@@ -53,13 +53,13 @@ export function SensitivityTable({
         <tbody>
           {grid.cells.map((row, rowIndex) => (
             <tr key={rowIndex} className="border-ink/5 border-b last:border-0">
-              <td className="bg-paper text-ink/70 sticky left-0 px-3 py-2 font-mono text-xs font-medium">
+              <td className="bg-paper text-ink/70 sticky left-0 px-3 py-2 text-xs font-medium">
                 {formatRowValue(grid.rowValues[rowIndex] as number)}
               </td>
               {row.map((cell, columnIndex) => (
                 <td
                   key={columnIndex}
-                  className={`text-ink px-3 py-2 text-right font-mono text-xs tabular-nums ${cellStyle(cell.impliedSharePrice, currentPrice, cell.isBaseCase)}`}
+                  className={`text-ink px-3 py-2 text-right text-xs tabular-nums ${cellStyle(cell.impliedSharePrice, currentPrice, cell.isBaseCase)}`}
                 >
                   {formatPrice(cell.impliedSharePrice)}
                 </td>

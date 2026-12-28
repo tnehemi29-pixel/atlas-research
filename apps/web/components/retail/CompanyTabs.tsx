@@ -17,8 +17,8 @@ export function CompanyTabs({ ticker }: { ticker: string }) {
   const pathname = usePathname() ?? '';
   const base = `/retail/company/${ticker}`;
   return (
-    <nav aria-label="Company sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 border-b border-slate-200">
+    <nav aria-label="Company sections" className="-mx-3 mt-7 overflow-x-auto">
+      <ul className="flex min-w-max gap-1">
         {TABS.map((t) => {
           const href = t.slug ? `${base}/${t.slug}` : base;
           const active = t.slug ? pathname.startsWith(href) : pathname === base;
@@ -27,10 +27,10 @@ export function CompanyTabs({ ticker }: { ticker: string }) {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`-mb-px inline-block border-b-2 px-3 py-2.5 text-sm font-medium ${
+                className={`inline-block border-b-[3px] px-3 pb-3 pt-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
                   active
-                    ? 'border-emerald-700 text-slate-900'
-                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                    ? 'border-white text-white'
+                    : 'border-transparent text-emerald-100 hover:border-emerald-600 hover:text-white'
                 }`}
               >
                 {t.label}

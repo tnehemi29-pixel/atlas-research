@@ -111,7 +111,7 @@ export function MembersWorkspace({
             disabled={adding || !email.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {adding ? 'Adding…' : 'Add Member'}
+            {adding ? 'Adding…' : 'Add member'}
           </button>
           {error && <p className="w-full text-sm text-red-700">{error}</p>}
         </form>
@@ -124,10 +124,10 @@ export function MembersWorkspace({
               <p className="text-ink text-sm font-medium">
                 {member.user.name ?? member.user.email}
                 {member.userId === currentUserId && (
-                  <span className="text-ink/30 ml-1 text-xs">(you)</span>
+                  <span className="text-ink/60 ml-1 text-xs">(you)</span>
                 )}
               </p>
-              <p className="text-ink/40 text-xs">Joined {formatDate(member.joinedAt)}</p>
+              <p className="text-ink/60 text-xs">Joined {formatDate(member.joinedAt)}</p>
             </div>
             {canManage ? (
               <div className="flex items-center gap-2">
@@ -147,14 +147,14 @@ export function MembersWorkspace({
                 <button
                   type="button"
                   onClick={() => handleRemove(member.userId)}
-                  className="text-ink/30 text-xs hover:text-red-700"
+                  className="text-ink/60 text-xs hover:text-red-700"
                 >
                   Remove
                 </button>
               </div>
             ) : (
               <span
-                className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${ROLE_STYLE[member.role]}`}
+                className={`rounded border px-2 py-0.5 text-xs font-semibold ${ROLE_STYLE[member.role]}`}
               >
                 {ROLE_LABELS[member.role]}
               </span>

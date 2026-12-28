@@ -3,6 +3,44 @@ import { GLOSSARY, lessonHref, type GlossaryKey } from '@/lib/retail/glossary';
 import { formatCompactCurrency, formatMultiple, formatPrice } from '@/lib/utils/format';
 import type { MetricFormat } from '@/lib/retail/insights';
 
+/** The green field at the top of every Retail page, edge to edge. */
+export function RetailBand({
+  title,
+  chip,
+  children,
+  aside,
+  footer,
+}: {
+  title: React.ReactNode;
+  chip?: React.ReactNode;
+  children?: React.ReactNode;
+  aside?: React.ReactNode;
+  /** Sits on the band's bottom edge, e.g. section tabs. */
+  footer?: React.ReactNode;
+}) {
+  return (
+    <header
+      className={`retail-band -mt-6 pt-8 text-white sm:-mt-8 sm:pt-10 ${footer ? '' : 'pb-9'}`}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+              {title}
+            </h1>
+            {chip}
+          </div>
+          {children && (
+            <div className="mt-2 max-w-2xl leading-relaxed text-emerald-100">{children}</div>
+          )}
+        </div>
+        {aside}
+      </div>
+      {footer}
+    </header>
+  );
+}
+
 export function Card({
   children,
   className = '',
@@ -30,7 +68,7 @@ export function CardTitle({
 }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
-      <h2 className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-slate-900">
+      <h2 className="flex items-center gap-1.5 text-lg font-semibold tracking-tight text-slate-900">
         {children}
         {tip && <InfoTip term={tip} />}
       </h2>
@@ -115,7 +153,7 @@ export function UpsidePill({ value }: { value: number | null }) {
         up ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
       }`}
     >
-      {up ? '▲' : '▼'} {formatPct(Math.abs(value))} {up ? 'above' : 'below'} price
+      {formatPct(Math.abs(value))} {up ? 'above' : 'below'} price
     </span>
   );
   return (
@@ -140,13 +178,13 @@ export function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
-      <p className="font-semibold text-slate-800">{title}</p>
-      {children && <div className="mx-auto mt-1 max-w-md text-sm text-slate-500">{children}</div>}
+    <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 sm:px-10">
+      <p className="text-xl font-semibold tracking-tight text-slate-900">{title}</p>
+      {children && <div className="mt-2 max-w-xl leading-relaxed text-slate-600">{children}</div>}
       {action && (
         <Link
           href={action.href}
-          className="mt-4 inline-flex rounded-full bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-900"
+          className="mt-5 inline-flex rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900"
         >
           {action.label}
         </Link>

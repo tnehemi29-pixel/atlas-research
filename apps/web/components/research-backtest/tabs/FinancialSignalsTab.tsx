@@ -18,14 +18,14 @@ import {
 } from '../shared';
 
 const SIGNALS: { value: FinancialSignalTypeValue; label: string }[] = [
-  { value: 'REVENUE_ACCELERATION', label: 'Revenue Acceleration' },
-  { value: 'REVENUE_DECELERATION', label: 'Revenue Deceleration' },
-  { value: 'MARGIN_EXPANSION', label: 'Margin Expansion' },
-  { value: 'MARGIN_CONTRACTION', label: 'Margin Contraction' },
-  { value: 'FCF_GROWTH', label: 'FCF Growth' },
-  { value: 'DEBT_REDUCTION', label: 'Debt Reduction' },
-  { value: 'GUIDANCE_INCREASE', label: 'Guidance Increase' },
-  { value: 'GUIDANCE_DECREASE', label: 'Guidance Decrease' },
+  { value: 'REVENUE_ACCELERATION', label: 'Revenue acceleration' },
+  { value: 'REVENUE_DECELERATION', label: 'Revenue deceleration' },
+  { value: 'MARGIN_EXPANSION', label: 'Margin expansion' },
+  { value: 'MARGIN_CONTRACTION', label: 'Margin contraction' },
+  { value: 'FCF_GROWTH', label: 'FCF growth' },
+  { value: 'DEBT_REDUCTION', label: 'Debt reduction' },
+  { value: 'GUIDANCE_INCREASE', label: 'Guidance increase' },
+  { value: 'GUIDANCE_DECREASE', label: 'Guidance decrease' },
 ];
 
 export function FinancialSignalsTab({ ticker }: { ticker: string }) {
@@ -91,10 +91,10 @@ export function FinancialSignalsTab({ ticker }: { ticker: string }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-                      <th className="py-2 pr-4">Signal Date</th>
+                    <tr className="border-ink/10 text-ink/60 border-b text-xs">
+                      <th className="py-2 pr-4">Signal date</th>
                       <th className="py-2 pr-4">Period</th>
-                      <th className="py-2 pr-4">Market Cap</th>
+                      <th className="py-2 pr-4">Market cap</th>
                       {[1, 3, 6, 12].map((h) => (
                         <th key={h} className="py-2 pr-4">
                           {h}M
@@ -128,14 +128,14 @@ export function FinancialSignalsTab({ ticker }: { ticker: string }) {
 
           {segment && data.robustness && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Card title="By Calendar Year (3M horizon)">
+              <Card title="By calendar year (3M horizon)">
                 <StatsGrid
                   entries={(
                     data.robustness.byYear.find((y) => y.horizonMonths === 3)?.segments ?? []
                   ).map((s) => ({ label: s.segment, stats: s.stats }))}
                 />
               </Card>
-              <Card title="By Market-Cap Bucket (3M horizon)">
+              <Card title="By market-cap bucket (3M horizon)">
                 <StatsGrid
                   entries={(
                     data.robustness.byMarketCapBucket.find((y) => y.horizonMonths === 3)

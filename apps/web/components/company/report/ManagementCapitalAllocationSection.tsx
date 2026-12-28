@@ -8,7 +8,7 @@ export function ManagementCapitalAllocationSection({
   return (
     <NarrativeSection
       id="management-capital-allocation"
-      title="Management & Capital Allocation"
+      title="Management & capital allocation"
       data={data}
     />
   );

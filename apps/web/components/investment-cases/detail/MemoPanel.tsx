@@ -64,24 +64,24 @@ export function MemoPanel({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-ink font-serif text-lg">Investment Memo</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Investment memo</h2>
         <button
           type="button"
           onClick={handleGenerate}
           disabled={generating}
           className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
-          {generating ? 'Generating…' : 'Generate Memo'}
+          {generating ? 'Generating…' : 'Generate memo'}
         </button>
       </div>
-      <p className="text-ink/50 mt-1 text-sm">
+      <p className="text-ink/60 mt-1 text-sm">
         A 16-section memo built from this case&apos;s real, frozen state — every figure is read from
         Atlas&apos;s own engines, never invented.
       </p>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {memos.length === 0 ? (
-        <p className="text-ink/40 mt-4 text-sm">No memos generated yet.</p>
+        <p className="text-ink/60 mt-4 text-sm">No memos generated yet.</p>
       ) : (
         <ul className="mt-4 divide-y divide-black/5">
           {memos.map((m) => (
@@ -99,7 +99,7 @@ export function MemoPanel({
                   {m.status === 'SUCCESS' ? 'Complete' : 'Narrative unavailable'}
                 </span>
               </div>
-              <span className="text-ink/40 text-xs">
+              <span className="text-ink/60 text-xs">
                 v{versions.find((v) => v.id === m.versionId)?.version ?? '—'}
               </span>
             </li>
@@ -109,7 +109,7 @@ export function MemoPanel({
 
       {versions.length >= 2 && (
         <div className="border-ink/10 mt-6 rounded-lg border p-4">
-          <h3 className="text-ink text-sm font-medium">Compare Versions</h3>
+          <h3 className="text-ink text-sm font-medium">Compare versions</h3>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <select
               value={fromVersion ?? ''}
@@ -123,7 +123,7 @@ export function MemoPanel({
                 </option>
               ))}
             </select>
-            <span className="text-ink/30 text-sm">→</span>
+            <span className="text-ink/60 text-sm">→</span>
             <select
               value={toVersion ?? ''}
               onChange={(e) => setToVersion(e.target.value ? Number(e.target.value) : null)}
@@ -153,14 +153,12 @@ export function MemoPanel({
               diff.addedEvidence.length === 0 &&
               diff.removedEvidence.length === 0 &&
               diff.valuationChanges.length === 0 ? (
-                <p className="text-ink/40">No differences between these two versions.</p>
+                <p className="text-ink/60">No differences between these two versions.</p>
               ) : (
                 <>
                   {diff.thesisChanges.length > 0 && (
                     <div>
-                      <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
-                        Thesis Changes
-                      </p>
+                      <p className="text-ink/60 text-xs font-medium">Thesis changes</p>
                       <ul className="mt-1 space-y-0.5">
                         {diff.thesisChanges.map((c, i) => (
                           <li key={i} className="text-ink/70">
@@ -172,9 +170,7 @@ export function MemoPanel({
                   )}
                   {diff.assumptionChanges.length > 0 && (
                     <div>
-                      <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
-                        Assumption Changes
-                      </p>
+                      <p className="text-ink/60 text-xs font-medium">Assumption changes</p>
                       <ul className="mt-1 space-y-0.5">
                         {diff.assumptionChanges.map((c, i) => (
                           <li key={i} className="text-ink/70">
@@ -187,9 +183,7 @@ export function MemoPanel({
                   )}
                   {diff.valuationChanges.length > 0 && (
                     <div>
-                      <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
-                        Valuation Changes
-                      </p>
+                      <p className="text-ink/60 text-xs font-medium">Valuation changes</p>
                       <ul className="mt-1 space-y-0.5">
                         {diff.valuationChanges.map((c, i) => (
                           <li key={i} className="text-ink/70">
@@ -201,9 +195,7 @@ export function MemoPanel({
                   )}
                   {(diff.addedEvidence.length > 0 || diff.removedEvidence.length > 0) && (
                     <div>
-                      <p className="text-ink/50 text-xs font-medium uppercase tracking-wide">
-                        Evidence Changes
-                      </p>
+                      <p className="text-ink/60 text-xs font-medium">Evidence changes</p>
                       <p className="text-ink/70 mt-1">
                         +{diff.addedEvidence.length} added, -{diff.removedEvidence.length} removed
                       </p>

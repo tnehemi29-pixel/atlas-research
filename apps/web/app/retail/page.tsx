@@ -30,9 +30,9 @@ export default async function RetailHome() {
 
   return (
     <div className="space-y-8">
-      <section className="grid items-center gap-10 rounded-3xl bg-emerald-900 px-6 py-10 text-white sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <section className="retail-band -mt-6 grid items-center gap-10 py-10 text-white sm:-mt-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div>
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="max-w-2xl text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
             Research a company, value it, and see what its price assumes.
           </h1>
           <p className="mt-3 max-w-xl text-emerald-100">
@@ -71,8 +71,12 @@ export default async function RetailHome() {
                   href={`/retail/company/${m.ticker}/valuation?model=${m.id}`}
                   className="block rounded-xl border border-slate-200 p-4 hover:border-emerald-600"
                 >
-                  <p className="text-xs font-semibold text-emerald-700">{m.ticker}</p>
-                  <p className="font-medium text-slate-900">{m.name}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+                    {m.name}
+                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-800">
+                      {m.ticker}
+                    </span>
+                  </p>
                   <p className="mt-1 text-xs text-slate-500">
                     Version {m.latestVersion} · updated {m.updatedAt.toLocaleDateString('en-US')}
                   </p>
@@ -84,7 +88,7 @@ export default async function RetailHome() {
       )}
 
       <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works" className="text-lg font-semibold tracking-tight">
+        <h2 id="how-it-works" className="text-2xl font-semibold tracking-tight">
           How Atlas Retail works
         </h2>
         <ol className="mt-3 grid gap-x-8 border-t border-slate-200 sm:grid-cols-3">
@@ -99,7 +103,7 @@ export default async function RetailHome() {
 
       <section aria-labelledby="start-here">
         <div className="flex items-end justify-between">
-          <h2 id="start-here" className="text-lg font-semibold tracking-tight">
+          <h2 id="start-here" className="text-2xl font-semibold tracking-tight">
             Not sure where to start?
           </h2>
           <Link
@@ -116,14 +120,18 @@ export default async function RetailHome() {
                 href={`/retail/company/${c.ticker}`}
                 className="block h-full rounded-2xl border border-slate-200 bg-white p-5 hover:border-emerald-600"
               >
-                <p className="text-xs font-semibold text-emerald-700">{c.ticker}</p>
-                <p className="font-semibold">{c.name}</p>
+                <p className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                  {c.name}
+                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-800">
+                    {c.ticker}
+                  </span>
+                </p>
                 <p className="mt-1 text-sm text-slate-600">{c.why}</p>
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-sm text-slate-600">
           These open from SEC filings the first time, which can take a few seconds.
         </p>
       </section>

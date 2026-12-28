@@ -14,7 +14,7 @@ export function EarningsInsightsSection({
   return (
     <CategorizedList
       id="earnings-insights"
-      title="Earnings Call Insights"
+      title="Earnings call insights"
       items={insights}
       emptyMessage={
         earnings
@@ -24,7 +24,7 @@ export function EarningsInsightsSection({
       extra={
         earnings && (
           <div className="mb-2 text-xs">
-            <p className="text-ink/50">
+            <p className="text-ink/60">
               Latest call: Q{earnings.call.fiscalQuarter} {earnings.call.fiscalYear} —{' '}
               <a
                 href={`/company/${ticker}/earnings/${earnings.call.id}`}
@@ -34,14 +34,14 @@ export function EarningsInsightsSection({
               </a>
               {!earnings.analysis && ' (no AI analysis generated yet)'}
               {earnings.analysis && (
-                <span className="text-ink/40">
+                <span className="text-ink/60">
                   {' '}
                   — AI-based language analysis; not presented as objective fact.
                 </span>
               )}
             </p>
             {earnings.guidance.length > 0 && (
-              <p className="text-ink/50 mt-1">
+              <p className="text-ink/60 mt-1">
                 Guidance:{' '}
                 {earnings.guidance
                   .map((g) => `${g.metricLabel} (${g.period}): ${g.change.toLowerCase()}`)

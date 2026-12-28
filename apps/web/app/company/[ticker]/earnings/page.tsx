@@ -3,7 +3,6 @@ import {
   CompanyEarningsNotFoundError,
   listEarningsCalls,
 } from '@/lib/services/earningsCallService';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { EarningsWorkspace } from '@/components/company/earnings/EarningsWorkspace';
 import type { EarningsCallListItem } from '@/lib/api/earnings';
 
@@ -26,9 +25,8 @@ export default async function EarningsPage({ params }: EarningsPageProps) {
   } catch (error) {
     if (error instanceof CompanyEarningsNotFoundError) {
       return (
-        <main className="mx-auto max-w-6xl px-6 py-12">
-          <CompanyNav ticker={ticker} active="earnings" />
-          <h1 className="text-ink font-serif text-2xl">No earnings calls found</h1>
+        <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+          <h2 className="text-ink font-serif text-2xl font-semibold">No earnings calls found</h2>
           <p className="text-ink/60 mt-2 max-w-lg text-sm">
             Atlas derives {ticker}&apos;s earnings-call list from its own ingested quarterly
             financial filings — visit the Overview or Valuation tab first so quarterly data can be
@@ -40,7 +38,7 @@ export default async function EarningsPage({ params }: EarningsPageProps) {
 
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
+        <h2 className="text-ink font-serif text-2xl font-semibold">Data temporarily unavailable</h2>
         <p className="text-ink/60 mt-2">
           We couldn&apos;t load {ticker}&apos;s earnings-call history right now. Please try again
           shortly.

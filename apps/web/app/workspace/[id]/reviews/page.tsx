@@ -9,7 +9,7 @@ import { ReviewsWorkspace } from '@/components/workspace/ReviewsWorkspace';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Reviews · Atlas Research' };
+export const metadata: Metadata = { title: 'Research reviews · Atlas Research' };
 
 /** Spec sections 9-11 — the research-review workflow. */
 export default async function ReviewsPage({ params }: { params: { id: string } }) {
@@ -34,15 +34,19 @@ export default async function ReviewsPage({ params }: { params: { id: string } }
   }));
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="reviews" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Research Reviews</h1>
-        <p className="text-ink/50 mt-2 text-sm">
-          Draft -&gt; Submit for review -&gt; Reviewer examines &amp; comments -&gt; Analyst revises
-          -&gt; Reviewer approves.
-        </p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Research reviews
+          </h1>
+          <p className="text-ink/60 mt-2 text-sm">
+            Draft -&gt; Submit for review -&gt; Reviewer examines &amp; comments -&gt; Analyst
+            revises -&gt; Reviewer approves.
+          </p>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="reviews" />
+      </div>
       <ReviewsWorkspace
         workspaceId={params.id}
         initialReviews={serialized}

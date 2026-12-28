@@ -12,11 +12,11 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-  PENDING: 'border-ink/15 bg-ink/5 text-ink/50',
-  FETCHING: 'border-ink/15 bg-ink/5 text-ink/50',
-  PARSING: 'border-ink/15 bg-ink/5 text-ink/50',
+  PENDING: 'border-ink/15 bg-ink/5 text-ink/60',
+  FETCHING: 'border-ink/15 bg-ink/5 text-ink/60',
+  PARSING: 'border-ink/15 bg-ink/5 text-ink/60',
   COMPLETE: 'border-emerald-300 bg-emerald-50 text-emerald-700',
-  UNAVAILABLE: 'border-ink/15 bg-ink/5 text-ink/50',
+  UNAVAILABLE: 'border-ink/15 bg-ink/5 text-ink/60',
   FAILED: 'border-red-300 bg-red-50 text-red-700',
 };
 
@@ -30,20 +30,18 @@ export function EarningsCallCard({ ticker, call }: EarningsCallCardProps) {
   const statusStyle = STATUS_STYLE[call.processingStatus] ?? STATUS_STYLE.PENDING;
 
   return (
-    <div className="border-ink/10 bg-paper flex flex-wrap items-start justify-between gap-4 rounded-xl border p-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="border-accent/30 bg-accent-soft text-accent rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide">
+          <span className="border-accent/30 bg-accent-soft text-accent rounded px-1.5 py-0.5 text-xs font-semibold">
             Q{call.fiscalQuarter} {call.fiscalYear}
           </span>
-          <span
-            className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${statusStyle}`}
-          >
+          <span className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${statusStyle}`}>
             {status}
           </span>
         </div>
         <div className="text-ink mt-1.5 text-sm font-medium">{ticker} earnings call</div>
-        <div className="text-ink/40 mt-1 flex flex-wrap gap-x-3 text-xs">
+        <div className="text-ink/60 mt-1 flex flex-wrap gap-x-3 text-xs">
           {call.periodEndDate && <span>Period ended {formatDate(call.periodEndDate)}</span>}
           {call.callDate && <span>Call date {formatDate(call.callDate)}</span>}
         </div>

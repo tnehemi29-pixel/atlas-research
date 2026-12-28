@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -15,7 +16,7 @@ import { MATERIALITY_STYLE } from '@/lib/utils/researchEventDisplay';
 function StatTile({ label, value, href }: { label: string; value: number; href?: string }) {
   const inner = (
     <div className="border-ink/10 bg-paper rounded-xl border p-4">
-      <p className="text-ink/40 text-xs font-medium uppercase tracking-wide">{label}</p>
+      <p className="text-ink/60 text-xs font-medium">{label}</p>
       <p className="text-ink mt-1 font-serif text-2xl">{value}</p>
     </div>
   );
@@ -78,36 +79,36 @@ export function WorkspaceDashboard({
     <div className="mt-6 space-y-8">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatTile
-          label="Companies Covered"
+          label="Companies covered"
           value={dashboard.companiesCovered}
           href={`/workspace/${workspaceId}/coverage`}
         />
         <StatTile
-          label="Active Projects"
+          label="Active projects"
           value={dashboard.activeProjects}
           href={`/workspace/${workspaceId}/projects`}
         />
         <StatTile
-          label="Reports In Review"
+          label="Reports in review"
           value={dashboard.reportsInReview}
           href={`/workspace/${workspaceId}/reviews`}
         />
         <StatTile
-          label="Open Integrity Issues"
+          label="Open integrity issues"
           value={dashboard.openIntegrityIssues}
           href="/integrity"
         />
         <StatTile
-          label="Overdue Tasks"
+          label="Overdue tasks"
           value={dashboard.overdueTasks}
           href={`/workspace/${workspaceId}/tasks`}
         />
       </div>
 
       <section>
-        <h2 className="text-ink font-serif text-lg">Recent Research Changes</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Recent research changes</h2>
         {dashboard.recentResearchChanges.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">
+          <p className="text-ink/60 mt-2 text-sm">
             No recent research changes for covered companies.
           </p>
         ) : (
@@ -125,11 +126,11 @@ export function WorkspaceDashboard({
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${MATERIALITY_STYLE[change.materiality] ?? MATERIALITY_STYLE.LOW}`}
+                    className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${MATERIALITY_STYLE[change.materiality] ?? MATERIALITY_STYLE.LOW}`}
                   >
-                    {change.materiality}
+                    {enumLabel(change.materiality)}
                   </span>
-                  <span className="text-ink/30 text-xs">{formatUpdatedAt(change.eventDate)}</span>
+                  <span className="text-ink/60 text-xs">{formatUpdatedAt(change.eventDate)}</span>
                 </div>
               </li>
             ))}
@@ -139,7 +140,7 @@ export function WorkspaceDashboard({
 
       <section className="border-ink/10 bg-paper rounded-xl border p-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-ink font-serif text-lg">Research Digest</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Research digest</h2>
           <div className="flex gap-2">
             <button
               type="button"
@@ -171,7 +172,7 @@ export function WorkspaceDashboard({
             {digest.narrative ? (
               <p className="text-ink mt-2 text-sm">{digest.narrative}</p>
             ) : (
-              <p className="text-ink/40 mt-2 text-xs">
+              <p className="text-ink/60 mt-2 text-xs">
                 AI narrative unavailable (no AI provider configured) — the counts above are still
                 exact.
               </p>
@@ -190,8 +191,8 @@ export function WorkspaceDashboard({
       </section>
 
       <section className="border-ink/10 bg-paper rounded-xl border p-4 print:hidden">
-        <h2 className="text-ink font-serif text-lg">Ask the Research Assistant</h2>
-        <p className="text-ink/50 mt-1 text-sm">
+        <h2 className="text-ink font-serif text-xl font-semibold">Ask the research assistant</h2>
+        <p className="text-ink/60 mt-1 text-sm">
           e.g. &quot;Which companies have unresolved research issues?&quot; or &quot;What reports
           are currently in review?&quot; — answers are grounded only in this workspace&apos;s own
           data.

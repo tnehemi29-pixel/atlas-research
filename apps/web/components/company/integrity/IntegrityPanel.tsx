@@ -67,8 +67,8 @@ export function IntegrityPanel({ ticker }: { ticker: string }) {
   if (snapshot === undefined) {
     return (
       <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
-        <h2 className="text-ink font-serif text-lg font-medium">Research Integrity</h2>
-        <p className="text-ink/40 mt-2 text-sm">Loading…</p>
+        <h2 className="text-ink font-serif text-xl font-semibold">Research integrity</h2>
+        <p className="text-ink/60 mt-2 text-sm">Loading…</p>
       </section>
     );
   }
@@ -79,15 +79,15 @@ export function IntegrityPanel({ ticker }: { ticker: string }) {
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-ink font-serif text-lg font-medium">Research Integrity</h2>
+          <h2 className="text-ink font-serif text-xl font-semibold">Research integrity</h2>
           <span
-            className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${RESEARCH_INTEGRITY_STATUS_STYLE[snapshot.status]}`}
+            className={`rounded border px-2 py-0.5 text-xs font-semibold ${RESEARCH_INTEGRITY_STATUS_STYLE[snapshot.status]}`}
           >
             {RESEARCH_INTEGRITY_STATUS_LABELS[snapshot.status]}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-ink/30 text-xs">
+          <span className="text-ink/60 text-xs">
             Checked {formatUpdatedAt(snapshot.computedAt)}
           </span>
           <button
@@ -103,7 +103,7 @@ export function IntegrityPanel({ ticker }: { ticker: string }) {
 
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
-      <p className="text-ink/50 mt-2 text-sm">
+      <p className="text-ink/60 mt-2 text-sm">
         Atlas continuously checks whether the data, models, and research behind {ticker} are
         complete, internally consistent, current, and traceable. This never changes a model or a
         report on its own — it only flags what needs review.
@@ -132,7 +132,7 @@ export function IntegrityPanel({ ticker }: { ticker: string }) {
       </div>
 
       {(snapshot.openIssueCount > 0 || snapshot.criticalIssueCount > 0) && (
-        <p className="text-ink/40 mt-3 text-xs">
+        <p className="text-ink/60 mt-3 text-xs">
           {snapshot.openIssueCount} open issue{snapshot.openIssueCount === 1 ? '' : 's'}
           {snapshot.criticalIssueCount > 0 ? ` (${snapshot.criticalIssueCount} critical)` : ''} —
           expand a dimension above to review and act on them.

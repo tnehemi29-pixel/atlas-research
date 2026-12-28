@@ -40,18 +40,18 @@ export function CategorizedList({
     <ReportSection id={id} title={title}>
       {extra}
       {items.length === 0 ? (
-        <p className="text-ink/50 text-sm italic">{emptyMessage}</p>
+        <p className="text-ink/60 text-sm italic">{emptyMessage}</p>
       ) : (
         <ul className="space-y-2.5">
           {items.map((item, i) => (
             <li key={i} className="border-ink/10 border-l-2 pl-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {itemBadge && (
-                  <span className="text-accent bg-accent-soft rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+                  <span className="text-accent bg-accent-soft rounded px-1.5 py-0.5 text-xs font-medium">
                     {itemBadge}
                   </span>
                 )}
-                <span className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+                <span className="text-ink/60 text-xs font-medium">
                   {humanizeCategory(item.category)}
                 </span>
               </div>

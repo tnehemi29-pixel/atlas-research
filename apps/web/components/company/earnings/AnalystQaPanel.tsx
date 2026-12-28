@@ -30,7 +30,7 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
 
   if (!qa.analystTopics) {
     return (
-      <p className="text-ink/40 text-xs">
+      <p className="text-ink/60 text-xs">
         {aiConfigured
           ? 'Generate the call analysis to see analyst-question topic clustering and summaries.'
           : "AI-generated topic clustering isn't enabled in this environment."}
@@ -40,7 +40,7 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
 
   if (questions.length === 0) {
     return (
-      <p className="text-ink/40 text-xs">
+      <p className="text-ink/60 text-xs">
         No analyst questions were identified in this call&apos;s Q&amp;A section.
       </p>
     );
@@ -81,21 +81,17 @@ export function AnalystQaPanel({ qa, segments, aiConfigured }: AnalystQaPanelPro
           <li key={index} className="border-ink/10 bg-paper rounded-xl border p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-ink text-sm font-semibold">{q.analyst}</span>
-              {q.firm && <span className="text-ink/40 text-xs">{q.firm}</span>}
-              <span className="border-accent/30 bg-accent-soft text-accent ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              {q.firm && <span className="text-ink/60 text-xs">{q.firm}</span>}
+              <span className="border-accent/30 bg-accent-soft text-accent ml-auto rounded px-1.5 py-0.5 text-xs font-semibold">
                 {q.topic}
               </span>
             </div>
             <p className="text-ink/80 mt-2 text-sm">
-              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-                Question:{' '}
-              </span>
+              <span className="text-ink/60 text-xs font-medium">Question: </span>
               {q.question_summary}
             </p>
             <p className="text-ink/80 mt-1 text-sm">
-              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-                Response:{' '}
-              </span>
+              <span className="text-ink/60 text-xs font-medium">Response: </span>
               {q.response_summary}
             </p>
             <EarningsCitationBadge

@@ -92,7 +92,7 @@ export function MeetingsWorkspace({
             onClick={() => setShowForm((s) => !s)}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white"
           >
-            {showForm ? 'Cancel' : 'New Meeting'}
+            {showForm ? 'Cancel' : 'New meeting'}
           </button>
         </div>
       )}
@@ -137,13 +137,13 @@ export function MeetingsWorkspace({
             disabled={creating || !title.trim() || !date}
             className="bg-accent w-fit rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:col-span-2"
           >
-            {creating ? 'Creating…' : 'Create Meeting'}
+            {creating ? 'Creating…' : 'Create meeting'}
           </button>
         </form>
       )}
 
       {meetings.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">
+        <p className="text-ink/60 mt-8 text-sm">
           No research meetings recorded in this workspace yet.
         </p>
       ) : (
@@ -156,13 +156,13 @@ export function MeetingsWorkspace({
               >
                 <div>
                   <p className="text-ink text-sm font-medium">{meeting.title}</p>
-                  <p className="text-ink/40 mt-0.5 text-xs">
+                  <p className="text-ink/60 mt-0.5 text-xs">
                     {formatDate(meeting.date)}
                     {meeting.companies.length > 0 &&
                       ` · ${meeting.companies.map((c) => c.company.ticker).join(', ')}`}
                   </p>
                 </div>
-                <span className="text-ink/30 text-xs">
+                <span className="text-ink/60 text-xs">
                   {meeting._count.actionItems} action item(s)
                 </span>
               </Link>

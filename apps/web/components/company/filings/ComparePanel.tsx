@@ -61,15 +61,15 @@ export function ComparePanel({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Compare with Previous Filing</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Compare with previous filing</h2>
 
       {!previousFiling ? (
-        <p className="text-ink/50 mt-2 text-sm">
+        <p className="text-ink/60 mt-2 text-sm">
           No prior {currentFormType} was found for this company to compare against.
         </p>
       ) : (
         <>
-          <p className="text-ink/50 mt-1 text-sm">
+          <p className="text-ink/60 mt-1 text-sm">
             {currentFormType} filed {formatDate(currentFilingDate)} vs. {previousFiling.formType}{' '}
             filed {formatDate(previousFiling.filingDate)}
           </p>
@@ -81,11 +81,11 @@ export function ComparePanel({
               disabled={isGenerating}
               className="bg-accent mt-3 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
-              {isGenerating ? 'Comparing…' : 'Generate Comparison'}
+              {isGenerating ? 'Comparing…' : 'Generate comparison'}
             </button>
           )}
           {!aiConfigured && !displayComparison && (
-            <p className="text-ink/50 mt-2 text-sm">
+            <p className="text-ink/60 mt-2 text-sm">
               AI-generated comparison isn&apos;t enabled in this environment.
             </p>
           )}
@@ -105,16 +105,16 @@ export function ComparePanel({
                 <table className="w-full min-w-max border-collapse text-sm">
                   <thead>
                     <tr className="border-ink/10 border-b">
-                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">
                         Metric
                       </th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-right text-xs font-medium">
                         Current
                       </th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-right text-xs font-medium">
                         Prior
                       </th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-right text-xs font-medium">
                         Change
                       </th>
                     </tr>
@@ -123,20 +123,20 @@ export function ComparePanel({
                     {displayComparison.financialChanges.map((metric) => (
                       <tr key={metric.label} className="border-ink/5 border-b last:border-0">
                         <td className="text-ink px-4 py-2 font-medium">{metric.label}</td>
-                        <td className="text-ink px-4 py-2 text-right font-mono tabular-nums">
+                        <td className="text-ink px-4 py-2 text-right tabular-nums">
                           {metric.current !== null ? metric.current.toLocaleString() : '—'}
                         </td>
-                        <td className="text-ink px-4 py-2 text-right font-mono tabular-nums">
+                        <td className="text-ink px-4 py-2 text-right tabular-nums">
                           {metric.prior !== null ? metric.prior.toLocaleString() : '—'}
                         </td>
-                        <td className="text-ink px-4 py-2 text-right font-mono tabular-nums">
+                        <td className="text-ink px-4 py-2 text-right tabular-nums">
                           {formatChange(metric.change, metric.changeKind)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="text-ink/40 border-ink/10 border-t px-4 py-2 text-xs">
+                <p className="text-ink/60 border-ink/10 border-t px-4 py-2 text-xs">
                   Computed directly from Atlas&apos;s stored financial statements — not
                   AI-generated.
                 </p>
@@ -145,9 +145,9 @@ export function ComparePanel({
               {displayComparison.status === 'SUCCESS' && (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">New Risks</h3>
+                    <h3 className="text-ink text-sm font-semibold">New risks</h3>
                     {displayComparison.newRisks.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.newRisks.map((item, i) => (
@@ -160,9 +160,9 @@ export function ComparePanel({
                   </div>
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Removed Risks</h3>
+                    <h3 className="text-ink text-sm font-semibold">Removed risks</h3>
                     {displayComparison.removedRisks.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.removedRisks.map((item, i) => (
@@ -175,14 +175,14 @@ export function ComparePanel({
                   </div>
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
-                    <h3 className="text-ink text-sm font-semibold">Notable Language Changes</h3>
+                    <h3 className="text-ink text-sm font-semibold">Notable language changes</h3>
                     {displayComparison.changedLanguage.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-3 text-sm">
                         {displayComparison.changedLanguage.map((item, i) => (
                           <li key={i}>
-                            <span className="mb-1 inline-block rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                            <span className="mb-1 inline-block rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">
                               {item.note}
                             </span>
                             <p className="text-ink">{item.description}</p>
@@ -193,9 +193,9 @@ export function ComparePanel({
                   </div>
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                    <h3 className="text-ink text-sm font-semibold">Guidance Changes</h3>
+                    <h3 className="text-ink text-sm font-semibold">Guidance changes</h3>
                     {displayComparison.guidanceChanges.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.guidanceChanges.map((item, i) => (
@@ -209,10 +209,10 @@ export function ComparePanel({
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4">
                     <h3 className="text-ink text-sm font-semibold">
-                      Management Commentary Changes
+                      Management commentary changes
                     </h3>
                     {displayComparison.managementCommentaryChanges.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.managementCommentaryChanges.map((item, i) => (
@@ -233,7 +233,7 @@ export function ComparePanel({
                   disabled={isGenerating}
                   className="border-ink/15 text-ink/70 hover:bg-accent-soft rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                 >
-                  {isGenerating ? 'Regenerating…' : 'Regenerate Comparison'}
+                  {isGenerating ? 'Regenerating…' : 'Regenerate comparison'}
                 </button>
               )}
             </div>

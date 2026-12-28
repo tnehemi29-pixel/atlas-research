@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import {
   acknowledgeIntegrityIssue,
@@ -68,17 +69,17 @@ export function IntegrityIssueRow({
     <li className="border-ink/10 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ISSUE_SEVERITY_STYLE[issue.severity]}`}
+          className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${ISSUE_SEVERITY_STYLE[issue.severity]}`}
         >
-          {issue.severity}
+          {enumLabel(issue.severity)}
         </span>
-        <span className="text-ink/40 rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
-          {issue.status}
+        <span className="text-ink/60 rounded bg-black/5 px-1.5 py-0.5 text-xs font-medium">
+          {enumLabel(issue.status)}
         </span>
-        <span className="text-ink/40 text-xs">{formatUpdatedAt(issue.detectedAt)}</span>
+        <span className="text-ink/60 text-xs">{formatUpdatedAt(issue.detectedAt)}</span>
       </div>
       <p className="text-ink mt-1.5 text-sm">{issue.description}</p>
-      <p className="text-ink/40 mt-0.5 text-xs">Source: {issue.source}</p>
+      <p className="text-ink/60 mt-0.5 text-xs">Source: {issue.source}</p>
 
       {issue.status === 'RESOLVED' && issue.resolution && (
         <p className="text-ink/60 mt-1.5 text-xs">Resolved: {issue.resolution}</p>
@@ -113,7 +114,7 @@ export function IntegrityIssueRow({
                     ? 'Submitting…'
                     : pendingAction === 'resolve'
                       ? 'Confirm Resolve'
-                      : 'Confirm Ignore'}
+                      : 'Confirm ignore'}
                 </button>
                 <button
                   type="button"

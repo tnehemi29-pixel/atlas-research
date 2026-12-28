@@ -13,7 +13,7 @@ import { MeetingsWorkspace } from '@/components/workspace/MeetingsWorkspace';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Meetings · Atlas Research' };
+export const metadata: Metadata = { title: 'Research meetings · Atlas Research' };
 
 /** Spec section 21 — Research Meetings. */
 export default async function MeetingsPage({ params }: { params: { id: string } }) {
@@ -40,11 +40,15 @@ export default async function MeetingsPage({ params }: { params: { id: string } 
   }));
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="meetings" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Research Meetings</h1>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Research meetings
+          </h1>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="meetings" />
+      </div>
       <MeetingsWorkspace
         workspaceId={params.id}
         initialMeetings={serialized}

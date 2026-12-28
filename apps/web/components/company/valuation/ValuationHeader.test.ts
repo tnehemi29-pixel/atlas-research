@@ -88,7 +88,7 @@ describe('resolveModelStatusView', () => {
         ],
       }),
     );
-    expect(view).toEqual({ label: '1 blocking issue(s)', tone: 'blocking' });
+    expect(view).toEqual({ label: '1 blocking issue', tone: 'blocking' });
   });
 
   it('is "N blocking issue(s)" (red), not "Needs analyst input", when a genuine error and an assumption gap occur together', () => {
@@ -106,7 +106,7 @@ describe('resolveModelStatusView', () => {
         ],
       }),
     );
-    expect(view).toEqual({ label: '2 blocking issue(s)', tone: 'blocking' });
+    expect(view).toEqual({ label: '2 blocking issues', tone: 'blocking' });
   });
 
   it('counts only ERROR-severity issues, never WARNINGs, in the blocking count', () => {
@@ -123,6 +123,6 @@ describe('resolveModelStatusView', () => {
         ],
       }),
     );
-    expect(view).toEqual({ label: '1 blocking issue(s)', tone: 'blocking' });
+    expect(view).toEqual({ label: '1 blocking issue', tone: 'blocking' });
   });
 });

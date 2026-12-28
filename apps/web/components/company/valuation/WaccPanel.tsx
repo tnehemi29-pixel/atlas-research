@@ -60,7 +60,7 @@ function OutputRow({
     <div className="flex items-center justify-between gap-3 py-1.5">
       <span className="text-ink/60 text-xs">{label}</span>
       <div className="flex items-center gap-2">
-        <span className="text-ink font-mono text-sm tabular-nums">{value}</span>
+        <span className="text-ink text-sm tabular-nums">{value}</span>
         <ProvenanceBadge source={source} note={note} label={badgeLabel} unavailable={unavailable} />
       </div>
     </div>
@@ -192,10 +192,10 @@ export function WaccPanel({
 
   return (
     <section id="wacc" className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">WACC</h2>
-      <p className="text-ink/50 mt-1 text-xs">
-        Cost of Equity = Risk-Free Rate + Beta x Equity Risk Premium. WACC = (Equity Weight x Cost
-        of Equity) + (Debt Weight x After-Tax Cost of Debt). Nothing here is fabricated — market
+      <h2 className="text-ink font-serif text-xl font-semibold">WACC</h2>
+      <p className="text-ink/60 mt-1 text-xs">
+        Cost of Equity = Risk-free Rate + Beta x Equity Risk Premium. WACC = (Equity Weight x Cost
+        of Equity) + (Debt Weight x After-tax Cost of Debt). Nothing here is fabricated — market
         inputs are retrieved where available and otherwise left for you to enter.
       </p>
 
@@ -210,12 +210,12 @@ export function WaccPanel({
           <h3 className="text-ink text-sm font-semibold">Inputs</h3>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <PercentField
-              label="Risk-Free Rate"
+              label="Risk-free rate"
               value={w.riskFreeRate}
               onChange={(value) => update({ riskFreeRate: value })}
             />
             <PercentField
-              label="Equity Risk Premium"
+              label="Equity risk premium"
               value={w.equityRiskPremium}
               onChange={(value) => update({ equityRiskPremium: value })}
             />
@@ -226,7 +226,7 @@ export function WaccPanel({
               onChange={(value) => update({ beta: value, betaSource: 'user' })}
             />
             <SelectField
-              label="Cost of Debt Method"
+              label="Cost of debt method"
               value={w.costOfDebtMethod}
               options={COST_OF_DEBT_METHODS}
               onChange={(method) => update({ costOfDebtMethod: method })}
@@ -236,10 +236,13 @@ export function WaccPanel({
                 <PercentField
                   label={
                     w.costOfDebtMethod === 'historical'
-                      ? 'Pre-Tax Cost of Debt (not broken out in this company’s filings — enter it to unblock WACC)'
-                      : 'Pre-Tax Cost of Debt'
+                      ? 'Pre-tax cost of debt (not broken out in this company’s filings — enter it to unblock WACC)'
+                      : 'Pre-tax cost of debt'
                   }
-                  value={w.costOfDebtUser}
+                  placeholder="Not entered"
+                  // The stored 5% is only a starting value; the model ignores it until
+                  // someone types a rate, so it must not look entered.
+                  value={w.costOfDebtMethod === 'user' ? w.costOfDebtUser : NaN}
                   onChange={(value) => update({ costOfDebtUser: value, costOfDebtMethod: 'user' })}
                 />
               )}
@@ -267,7 +270,7 @@ export function WaccPanel({
                     type="button"
                     onClick={handleClear}
                     disabled={saveStatus === 'clearing'}
-                    className="text-ink/40 shrink-0 text-xs hover:text-red-700 disabled:opacity-50"
+                    className="text-ink/60 shrink-0 text-xs hover:text-red-700 disabled:opacity-50"
                   >
                     {saveStatus === 'clearing' ? 'Clearing…' : 'Clear saved assumption'}
                   </button>
@@ -283,7 +286,7 @@ export function WaccPanel({
                     type="button"
                     onClick={handleClear}
                     disabled={saveStatus === 'clearing'}
-                    className="text-ink/40 shrink-0 text-xs hover:text-red-700 disabled:opacity-50"
+                    className="text-ink/60 shrink-0 text-xs hover:text-red-700 disabled:opacity-50"
                   >
                     {saveStatus === 'clearing' ? 'Clearing…' : 'Clear saved assumption'}
                   </button>
@@ -301,7 +304,7 @@ export function WaccPanel({
                         type="button"
                         onClick={handleClear}
                         disabled={saveStatus === 'clearing' || saveStatus === 'saving'}
-                        className="text-ink/40 text-xs hover:text-red-700 disabled:opacity-50"
+                        className="text-ink/60 text-xs hover:text-red-700 disabled:opacity-50"
                       >
                         Clear saved
                       </button>
@@ -335,7 +338,7 @@ export function WaccPanel({
               )}
               {(statusView.mode === 'unsaved' || statusView.mode === 'saved-diverged') && (
                 <label className="mt-2 flex flex-col gap-1 text-xs">
-                  <span className="text-ink/50 uppercase tracking-wide">Source (recommended)</span>
+                  <span className="text-ink/60">Source (recommended)</span>
                   <input
                     type="text"
                     autoComplete="off"
@@ -371,7 +374,7 @@ export function WaccPanel({
             </div>
           )}
 
-          <p className="text-ink/40 mt-3 text-xs">
+          <p className="text-ink/60 mt-3 text-xs">
             Beta{' '}
             {assumptions.wacc.betaSource === 'estimate'
               ? 'was retrieved from Financial Modeling Prep'
@@ -384,13 +387,19 @@ export function WaccPanel({
               <NumberField
                 label={
                   marketData.marketCapitalization === null
-                    ? 'Market Capitalization (not available from the data provider — enter it to unblock WACC)'
-                    : 'Market Capitalization (override)'
+                    ? 'Market capitalization (not available from the data provider — enter it to unblock WACC)'
+                    : 'Market capitalization (override)'
                 }
                 prefix="$"
                 step={1_000_000}
-                value={w.marketCapOverride ?? 0}
-                onChange={(value) => update({ marketCapOverride: value })}
+                placeholder="Not entered"
+                value={w.marketCapOverride ?? NaN}
+                onChange={(value) =>
+                  update({
+                    marketCapOverride:
+                      value > 0 || marketData.marketCapitalization !== null ? value : null,
+                  })
+                }
               />
             </div>
           )}
@@ -414,13 +423,13 @@ export function WaccPanel({
           </div>
           <div className="divide-ink/5 mt-2 divide-y">
             <OutputRow
-              label="Risk-Free Rate"
+              label="Risk-free rate"
               value={formatRatioAsPercent(wacc.riskFreeRate.value)}
               source={wacc.riskFreeRate.source}
               note={wacc.riskFreeRate.note}
             />
             <OutputRow
-              label="Equity Risk Premium"
+              label="Equity risk premium"
               value={formatRatioAsPercent(wacc.equityRiskPremium.value)}
               source={wacc.equityRiskPremium.source}
               note={wacc.equityRiskPremium.note}
@@ -432,13 +441,13 @@ export function WaccPanel({
               note={wacc.beta.note}
             />
             <OutputRow
-              label="Cost of Equity"
+              label="Cost of equity"
               value={formatRatioAsPercent(wacc.costOfEquity.value)}
               source={wacc.costOfEquity.source}
               note={wacc.costOfEquity.note}
             />
             <OutputRow
-              label="Pre-Tax Cost of Debt"
+              label="Pre-tax cost of debt"
               value={formatRatioAsPercent(wacc.preTaxCostOfDebt.value)}
               source={wacc.preTaxCostOfDebt.source}
               note={wacc.preTaxCostOfDebt.note ?? provenance.sourceLine ?? undefined}
@@ -448,38 +457,38 @@ export function WaccPanel({
               unavailable={wacc.preTaxCostOfDebt.value === null}
             />
             <OutputRow
-              label="Effective Tax Rate"
+              label="Effective tax rate"
               value={formatRatioAsPercent(wacc.effectiveTaxRate.value)}
               source={wacc.effectiveTaxRate.source}
               note={wacc.effectiveTaxRate.note}
             />
             <OutputRow
-              label="After-Tax Cost of Debt"
+              label="After-tax cost of debt"
               value={formatRatioAsPercent(wacc.afterTaxCostOfDebt.value)}
               source={wacc.afterTaxCostOfDebt.source}
               note={wacc.afterTaxCostOfDebt.note}
               unavailable={wacc.afterTaxCostOfDebt.value === null}
             />
             <OutputRow
-              label="Market Capitalization"
+              label="Market capitalization"
               value={formatCompactCurrency(wacc.marketCapitalization.value)}
               source={wacc.marketCapitalization.source}
               note={wacc.marketCapitalization.note}
             />
             <OutputRow
-              label="Total Debt"
+              label="Total debt"
               value={formatCompactCurrency(wacc.totalDebt.value)}
               source={wacc.totalDebt.source}
               note={wacc.totalDebt.note}
             />
             <OutputRow
-              label="Equity Weight"
+              label="Equity weight"
               value={formatRatioAsPercent(wacc.equityWeight.value)}
               source={wacc.equityWeight.source}
               note={wacc.equityWeight.note}
             />
             <OutputRow
-              label="Debt Weight"
+              label="Debt weight"
               value={formatRatioAsPercent(wacc.debtWeight.value)}
               source={wacc.debtWeight.source}
               note={wacc.debtWeight.note}
@@ -488,7 +497,7 @@ export function WaccPanel({
           <div className="border-ink/10 mt-3 flex items-center justify-between border-t pt-3">
             <span className="text-ink text-sm font-semibold">WACC</span>
             <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-lg font-semibold tabular-nums">
+              <span className="text-ink text-lg font-semibold tabular-nums">
                 {formatRatioAsPercent(wacc.wacc.value)}
               </span>
               <ProvenanceBadge

@@ -46,11 +46,11 @@ function ObservationsTable({
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-            <th className="py-2 pr-4">As Of</th>
-            <th className="py-2 pr-4">DCF Value</th>
-            <th className="py-2 pr-4">Market Price</th>
-            <th className="py-2 pr-4">Premium / Discount</th>
+          <tr className="border-ink/10 text-ink/60 border-b text-xs">
+            <th className="py-2 pr-4">As of</th>
+            <th className="py-2 pr-4">DCF value</th>
+            <th className="py-2 pr-4">Market price</th>
+            <th className="py-2 pr-4">Premium / discount</th>
             <th className="py-2 pr-4">{horizon}M Return</th>
             <th className="py-2 pr-4">Excess vs. SPY</th>
           </tr>
@@ -96,7 +96,7 @@ function StandardResults({
       <StatsGrid
         entries={data.statsByHorizon.map((s) => ({ label: `${s.horizonMonths}M`, stats: s.stats }))}
       />
-      <Card title="Observations by Period">
+      <Card title="Observations by period">
         <ObservationsTable data={data} horizon={horizon} />
       </Card>
       <MethodologyList items={data.methodology} />
@@ -131,7 +131,7 @@ function OutOfSampleResults({
           />
         </Card>
       </div>
-      <Card title="Out-of-Sample Observations by Period">
+      <Card title="Out-of-Sample observations by period">
         <ObservationsTable data={data.outOfSample} horizon={horizon} />
       </Card>
       <MethodologyList items={data.methodology} />
@@ -256,7 +256,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
 
           {mode === 'outOfSample' && (
             <>
-              <Field label="Train From">
+              <Field label="Train from">
                 <input
                   type="date"
                   value={trainFrom}
@@ -264,7 +264,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Train To">
+              <Field label="Train to">
                 <input
                   type="date"
                   value={trainTo}
@@ -272,7 +272,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Test From">
+              <Field label="Test from">
                 <input
                   type="date"
                   value={testFrom}
@@ -280,7 +280,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Test To">
+              <Field label="Test to">
                 <input
                   type="date"
                   value={testTo}
@@ -293,7 +293,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
 
           {mode === 'walkForward' && (
             <>
-              <Field label="Full Range From">
+              <Field label="Full range from">
                 <input
                   type="date"
                   value={wfFrom}
@@ -301,7 +301,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Full Range To">
+              <Field label="Full range to">
                 <input
                   type="date"
                   value={wfTo}
@@ -309,7 +309,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Initial Train Years">
+              <Field label="Initial train years">
                 <input
                   type="number"
                   min={1}
@@ -319,7 +319,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
                   className={`${inputClass} w-20`}
                 />
               </Field>
-              <Field label="Test Years / Step">
+              <Field label="Test years / step">
                 <input
                   type="number"
                   min={1}
@@ -333,7 +333,7 @@ export function ValuationTab({ ticker }: { ticker: string }) {
           )}
 
           {mode !== 'walkForward' && (
-            <Field label="Table Horizon">
+            <Field label="Table horizon">
               <select
                 value={horizon}
                 onChange={(e) => setHorizon(Number(e.target.value))}

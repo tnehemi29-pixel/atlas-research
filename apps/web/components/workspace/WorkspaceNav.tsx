@@ -34,16 +34,16 @@ export function WorkspaceNav({ workspaceId, active }: WorkspaceNavProps) {
   ];
 
   return (
-    <nav aria-label="Workspace sections" className="mb-6 flex gap-1 overflow-x-auto">
+    <nav aria-label="Workspace sections" className="-mx-3 mt-5 flex gap-1 overflow-x-auto">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}
           aria-current={active === tab.key ? 'page' : undefined}
-          className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`shrink-0 border-b-[3px] px-3 pb-2.5 pt-1 text-sm font-medium transition-colors ${
             active === tab.key
-              ? 'bg-accent-soft text-accent'
-              : 'text-ink/50 hover:bg-accent-soft/50 hover:text-ink/70'
+              ? 'border-accent text-ink'
+              : 'text-ink/70 hover:text-ink border-transparent'
           }`}
         >
           {tab.label}

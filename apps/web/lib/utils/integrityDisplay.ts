@@ -22,9 +22,9 @@ export const RESEARCH_INTEGRITY_STATUS_STYLE: Record<ResearchIntegrityStatusValu
 
 export const RESEARCH_INTEGRITY_STATUS_LABELS: Record<ResearchIntegrityStatusValue, string> = {
   VERIFIED: 'Verified',
-  MINOR_ISSUES: 'Minor Issues',
-  REVIEW_REQUIRED: 'Review Required',
-  SIGNIFICANT_ISSUES: 'Significant Issues',
+  MINOR_ISSUES: 'Minor issues',
+  REVIEW_REQUIRED: 'Review required',
+  SIGNIFICANT_ISSUES: 'Significant issues',
   CRITICAL: 'Critical',
 };
 
@@ -32,7 +32,7 @@ export const DIMENSION_STATUS_STYLE: Record<DimensionStatusValue, string> = {
   OK: 'border-emerald-300 bg-emerald-50 text-emerald-800',
   NEEDS_REVIEW: 'border-amber-300 bg-amber-50 text-amber-800',
   ERROR: 'border-red-300 bg-red-50 text-red-700',
-  UNKNOWN: 'border-ink/15 bg-ink/5 text-ink/50',
+  UNKNOWN: 'border-ink/15 bg-ink/5 text-ink/60',
 };
 
 export const DIMENSION_STATUS_ICON: Record<DimensionStatusValue, string> = {
@@ -48,13 +48,13 @@ export const DIMENSION_STATUS_ICON: Record<DimensionStatusValue, string> = {
  * as AI_CLAIM_REJECTED / RESEARCH_REPORT_MISMATCH issues in the Research
  * Claims registry below rather than as an eighth top-level tile). */
 export const DIMENSION_LABELS = {
-  marketData: 'Market Data',
-  financialStatements: 'Financial Statements',
-  secFilings: 'SEC Filings',
+  marketData: 'Market data',
+  financialStatements: 'Financial statements',
+  secFilings: 'SEC filings',
   earnings: 'Earnings',
-  dcf: 'DCF Model',
-  comps: 'Comparable Companies',
-  investmentCase: 'Investment Cases',
+  dcf: 'DCF model',
+  comps: 'Comparable companies',
+  investmentCase: 'Investment cases',
 } as const;
 
 export const DIMENSION_DATASET_TYPE = {
@@ -68,7 +68,7 @@ export const DIMENSION_DATASET_TYPE = {
 } as const;
 
 export const ISSUE_SEVERITY_STYLE: Record<IntegrityIssueSeverityValue, string> = {
-  LOW: 'border-ink/15 bg-ink/5 text-ink/50',
+  LOW: 'border-ink/15 bg-ink/5 text-ink/60',
   MEDIUM: 'border-amber-300 bg-amber-50 text-amber-800',
   HIGH: 'border-orange-300 bg-orange-50 text-orange-800',
   CRITICAL: 'border-red-300 bg-red-50 text-red-700',
@@ -76,7 +76,7 @@ export const ISSUE_SEVERITY_STYLE: Record<IntegrityIssueSeverityValue, string> =
 
 export const CLAIM_VALIDATION_STATUS_STYLE: Record<ClaimValidationStatusValue, string> = {
   VERIFIED: 'border-emerald-300 bg-emerald-50 text-emerald-800',
-  UNVERIFIED: 'border-ink/15 bg-ink/5 text-ink/50',
+  UNVERIFIED: 'border-ink/15 bg-ink/5 text-ink/60',
   CONTRADICTED: 'border-red-300 bg-red-50 text-red-700',
   STALE: 'border-amber-300 bg-amber-50 text-amber-800',
   REJECTED: 'border-red-300 bg-red-50 text-red-700',

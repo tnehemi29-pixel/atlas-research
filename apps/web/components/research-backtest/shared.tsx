@@ -48,7 +48,7 @@ export function ErrorState({ message }: { message: string }) {
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+    <div className="border-ink/10 bg-paper text-ink/60 rounded-xl border p-6 text-center text-sm">
       {message}
     </div>
   );
@@ -56,7 +56,7 @@ export function EmptyState({ message }: { message: string }) {
 
 export function LoadingState() {
   return (
-    <div className="border-ink/10 bg-paper text-ink/40 rounded-xl border p-6 text-center text-sm">
+    <div className="border-ink/10 bg-paper text-ink/60 rounded-xl border p-6 text-center text-sm">
       Loading…
     </div>
   );
@@ -69,7 +69,7 @@ function pct(value: number | null): string {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <dt className="text-ink/50">{label}</dt>
+      <dt className="text-ink/60">{label}</dt>
       <dd className="text-ink font-medium tabular-nums">{value}</dd>
     </div>
   );
@@ -82,9 +82,9 @@ function Row({ label, value }: { label: string; value: string }) {
 export function StatBlock({ label, stats }: { label: string; stats: DistributionStatsResponse }) {
   return (
     <div className="border-ink/10 rounded-lg border p-3">
-      <div className="text-ink/50 text-xs font-medium uppercase tracking-wide">{label}</div>
+      <div className="text-ink/60 text-xs font-medium">{label}</div>
       {stats.insufficientData ? (
-        <p className="text-ink/40 mt-2 text-xs leading-relaxed">
+        <p className="text-ink/60 mt-2 text-xs leading-relaxed">
           Insufficient observations for meaningful statistical inference. (N={stats.count})
         </p>
       ) : (
@@ -92,9 +92,9 @@ export function StatBlock({ label, stats }: { label: string; stats: Distribution
           <Row label="Observations" value={String(stats.count)} />
           <Row label="Average" value={pct(stats.mean)} />
           <Row label="Median" value={pct(stats.median)} />
-          <Row label="Std Dev" value={pct(stats.stdDev)} />
+          <Row label="Std dev" value={pct(stats.stdDev)} />
           <Row
-            label="Positive Rate"
+            label="Positive rate"
             value={stats.positiveRate === null ? '—' : `${(stats.positiveRate * 100).toFixed(0)}%`}
           />
           <Row
@@ -150,7 +150,7 @@ export const selectClass = inputClass;
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-ink/50 text-xs font-medium uppercase tracking-wide">{label}</span>
+      <span className="text-ink/60 text-xs font-medium">{label}</span>
       {children}
     </label>
   );
@@ -167,7 +167,7 @@ export function CappedNotice({
 }) {
   if (!wasCapped) return null;
   return (
-    <p className="text-ink/50 text-xs">
+    <p className="text-ink/60 text-xs">
       Showing the first {sampledDates} sampled dates in this range (capped) — narrow the date range
       to see later dates.
     </p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyPanel, PageHeader, primaryButton } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { CompanySearch } from '@/components/company-search/CompanySearch';
@@ -62,25 +63,17 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="text-ink font-serif text-2xl">Research Alerts</h1>
-      <p className="text-ink/50 mt-1 max-w-2xl text-sm">
-        Research monitoring, not trading alerts — Atlas never triggers on price. Alerts are
-        re-evaluated deterministically every time you visit this page (there is no background
-        notification queue yet — see{' '}
-        <Link href="/" className="text-accent hover:underline">
-          the README
-        </Link>{' '}
-        for why).
-      </p>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader title="Research alerts">
+        Alerts watch the research, never the share price. Atlas checks them each time you open this
+        page; there are no background notifications yet.
+      </PageHeader>
 
-      <form onSubmit={handleCreate} className="border-ink/10 bg-paper mt-6 rounded-xl border p-4">
-        <p className="text-ink/40 mb-2 text-[10px] font-medium uppercase tracking-wide">
-          New Alert
-        </p>
+      <form onSubmit={handleCreate} className="border-ink/10 bg-paper rounded-xl border p-5">
+        <h2 className="text-ink mb-4 font-serif text-xl font-semibold">New alert</h2>
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-64">
-            <label className="text-ink/50 text-xs">Trigger</label>
+            <label className="text-ink/60 text-xs">Trigger</label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value as AlertType)}
@@ -94,15 +87,15 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
             </select>
           </div>
           <div className="w-56">
-            <label className="text-ink/50 text-xs">
-              Company <span className="text-ink/30">(optional — all followed if empty)</span>
+            <label className="text-ink/60 text-xs">
+              Company <span className="text-ink/60">(optional — all followed if empty)</span>
             </label>
             <CompanySearch placeholder="Search ticker…" onSelect={(r) => setTicker(r.ticker)} />
             {ticker && <p className="text-accent mt-1 text-xs font-medium">Scoped to: {ticker}</p>}
           </div>
           {type === 'DCF_VALUATION_CHANGE' && (
             <div className="w-28">
-              <label className="text-ink/50 text-xs">Threshold %</label>
+              <label className="text-ink/60 text-xs">Threshold %</label>
               <input
                 type="number"
                 min="0.1"
@@ -118,14 +111,14 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
             disabled={creating}
             className="bg-accent shrink-0 rounded-lg px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
           >
-            {creating ? 'Creating…' : 'Create Alert'}
+            {creating ? 'Creating…' : 'Create alert'}
           </button>
         </div>
         {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       </form>
 
       {alerts.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">No alerts configured yet.</p>
+        <p className="text-ink/60 mt-8 text-sm">No alerts configured yet.</p>
       ) : (
         <ul className="mt-6 divide-y divide-black/5">
           {alerts.map((alert) => (
@@ -138,7 +131,7 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
                       alert.thresholdPercent !== null &&
                       ` (±${alert.thresholdPercent}%)`}
                   </p>
-                  <p className="text-ink/50 text-xs">
+                  <p className="text-ink/60 text-xs">
                     {alert.company ? alert.company.ticker : 'All followed companies'}
                   </p>
                   {alert.lastTriggeredAt ? (
@@ -147,7 +140,7 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
                       {alert.lastTriggeredSummary}
                     </p>
                   ) : (
-                    <p className="text-ink/30 mt-1 text-xs">
+                    <p className="text-ink/60 mt-1 text-xs">
                       {alert.lastCheckedAt
                         ? `Checked ${formatUpdatedAt(alert.lastCheckedAt)} — not currently triggered`
                         : 'Not yet checked'}
@@ -155,7 +148,7 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <label className="text-ink/50 flex items-center gap-1.5 text-xs">
+                  <label className="text-ink/60 flex items-center gap-1.5 text-xs">
                     <input
                       type="checkbox"
                       checked={alert.isActive}
@@ -166,7 +159,7 @@ export function AlertsWorkspace({ initial }: { initial: AlertResponse[] }) {
                   <button
                     type="button"
                     onClick={() => handleDelete(alert.id)}
-                    className="text-ink/40 text-xs hover:text-red-700"
+                    className="text-ink/60 text-xs hover:text-red-700"
                   >
                     Delete
                   </button>

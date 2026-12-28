@@ -141,7 +141,7 @@ export function RisksCatalystsPanel({
 
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg">Risks &amp; Catalysts</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Risks &amp; catalysts</h2>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       <div className="mt-4 grid gap-8 sm:grid-cols-2">
@@ -197,12 +197,12 @@ export function RisksCatalystsPanel({
                 disabled={riskSaving}
                 className="bg-accent rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
               >
-                {riskSaving ? 'Saving…' : 'Add Risk'}
+                {riskSaving ? 'Saving…' : 'Add risk'}
               </button>
             </form>
           )}
           <ul className="mt-3 space-y-2">
-            {risks.length === 0 && <p className="text-ink/40 text-sm">No risks tracked yet.</p>}
+            {risks.length === 0 && <p className="text-ink/60 text-sm">No risks tracked yet.</p>}
             {risks.map((r) => (
               <li key={r.id} className="border-ink/10 rounded-lg border p-3 text-sm">
                 <div className="flex items-start justify-between gap-2">
@@ -210,13 +210,13 @@ export function RisksCatalystsPanel({
                   <button
                     type="button"
                     onClick={() => handleDeleteRisk(r.id)}
-                    className="text-ink/30 shrink-0 text-xs hover:text-red-700"
+                    className="text-ink/60 shrink-0 text-xs hover:text-red-700"
                   >
                     Remove
                   </button>
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-xs">
-                  <span className="text-ink/40">
+                  <span className="text-ink/60">
                     {formatConfidence(r.impact)} impact
                     {r.probability ? ` · ${formatConfidence(r.probability)} probability` : ''}
                   </span>
@@ -285,13 +285,13 @@ export function RisksCatalystsPanel({
                 disabled={catalystSaving}
                 className="bg-accent rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
               >
-                {catalystSaving ? 'Saving…' : 'Add Catalyst'}
+                {catalystSaving ? 'Saving…' : 'Add catalyst'}
               </button>
             </form>
           )}
           <ul className="mt-3 space-y-2">
             {catalysts.length === 0 && (
-              <p className="text-ink/40 text-sm">No catalysts tracked yet.</p>
+              <p className="text-ink/60 text-sm">No catalysts tracked yet.</p>
             )}
             {catalysts.map((c) => (
               <li key={c.id} className="border-ink/10 rounded-lg border p-3 text-sm">
@@ -300,13 +300,13 @@ export function RisksCatalystsPanel({
                   <button
                     type="button"
                     onClick={() => handleDeleteCatalyst(c.id)}
-                    className="text-ink/30 shrink-0 text-xs hover:text-red-700"
+                    className="text-ink/60 shrink-0 text-xs hover:text-red-700"
                   >
                     Remove
                   </button>
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-xs">
-                  <span className="text-ink/40">
+                  <span className="text-ink/60">
                     {c.timeframe} · {formatConfidence(c.potentialImpact)} impact
                   </span>
                   <select

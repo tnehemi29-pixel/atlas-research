@@ -5,7 +5,7 @@ import { NarrativeSection } from './NarrativeSection';
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">{label}</dt>
+      <dt className="text-ink/60 text-xs font-medium">{label}</dt>
       <dd className="text-ink text-sm">{value}</dd>
     </div>
   );
@@ -21,7 +21,7 @@ export function CompanyOverviewSection({
   return (
     <NarrativeSection
       id="company-overview"
-      title="Company Overview"
+      title="Company overview"
       data={narrative}
       extra={
         <dl className="mb-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
@@ -30,8 +30,8 @@ export function CompanyOverviewSection({
           <Fact label="Industry" value={overview.industry ?? 'Unavailable'} />
           <Fact label="Exchange" value={overview.exchange ?? 'Unavailable'} />
           <Fact label="Price" value={formatPrice(overview.price)} />
-          <Fact label="Market Cap" value={formatCompactCurrency(overview.marketCap)} />
-          <Fact label="Enterprise Value" value={formatCompactCurrency(overview.enterpriseValue)} />
+          <Fact label="Market cap" value={formatCompactCurrency(overview.marketCap)} />
+          <Fact label="Enterprise value" value={formatCompactCurrency(overview.enterpriseValue)} />
           <Fact
             label="52-Week Range"
             value={`${formatPrice(overview.yearLow)} – ${formatPrice(overview.yearHigh)}`}

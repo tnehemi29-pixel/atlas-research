@@ -19,7 +19,7 @@ export function RiskList({ risks, showRule = false }: { risks: RetailRisk[]; sho
                 {r.title} <span className={`ml-1 text-xs font-semibold ${s.text}`}>{s.label}</span>
               </p>
               <p className="text-sm text-slate-600">{r.detail}</p>
-              {showRule && <p className="mt-1 text-xs text-slate-400">Rule: {r.rule}</p>}
+              {showRule && <p className="mt-1 text-xs text-slate-500">Rule: {r.rule}</p>}
             </div>
           </li>
         );

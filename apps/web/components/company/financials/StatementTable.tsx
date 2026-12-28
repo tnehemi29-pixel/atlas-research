@@ -37,7 +37,7 @@ export function StatementTable({
   labelHeader = 'Line item',
 }: StatementTableProps) {
   if (periods.length === 0) {
-    return <p className="text-ink/50 px-1 py-6 text-sm">No data available for this view.</p>;
+    return <p className="text-ink/60 px-1 py-6 text-sm">No data available for this view.</p>;
   }
 
   return (
@@ -45,7 +45,7 @@ export function StatementTable({
       <table className="w-full min-w-max border-collapse text-sm">
         <thead>
           <tr className="border-ink/10 bg-paper sticky top-0 z-20 border-b">
-            <th className="bg-paper text-ink/40 sticky left-0 z-30 min-w-[200px] px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+            <th className="bg-paper text-ink/60 sticky left-0 z-30 min-w-[200px] px-4 py-2.5 text-left text-xs font-medium">
               {labelHeader}
             </th>
             {periods.map((period) => (
@@ -53,7 +53,7 @@ export function StatementTable({
                 key={`${period.fiscalYear}-${period.fiscalPeriod}`}
                 title={columnTooltip(period)}
                 tabIndex={0}
-                className="text-ink/60 min-w-[92px] cursor-help px-4 py-2.5 text-right font-mono text-xs font-medium"
+                className="text-ink/60 min-w-[92px] cursor-help px-4 py-2.5 text-right text-xs font-medium"
               >
                 {columnLabel(period)}
               </th>
@@ -66,7 +66,7 @@ export function StatementTable({
               <td
                 className={`bg-paper sticky left-0 z-10 px-4 py-2.5 ${row.indent ? 'text-ink/60 pl-8' : 'text-ink/80'} ${
                   row.emphasis ? 'text-ink font-semibold' : ''
-                } ${row.isDerived ? 'text-ink/45 text-xs' : ''}`}
+                } ${row.isDerived ? 'text-ink/60 text-xs' : ''}`}
               >
                 {row.label}
               </td>
@@ -76,7 +76,7 @@ export function StatementTable({
                 return (
                   <td
                     key={`${period.fiscalYear}-${period.fiscalPeriod}`}
-                    className={`px-4 py-2.5 text-right font-mono tabular-nums ${
+                    className={`px-4 py-2.5 text-right tabular-nums ${
                       row.emphasis ? 'text-ink font-semibold' : 'text-ink'
                     } ${row.isDerived ? 'text-xs' : ''} ${isNegative ? 'text-red-700' : ''}`}
                   >

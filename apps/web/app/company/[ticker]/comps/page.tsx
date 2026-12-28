@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCompanyValuationMetrics, getPeerCandidates } from '@/lib/services/compsDataService';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { CompsWorkspace } from '@/components/company/comps/CompsWorkspace';
 import type { PeerCandidate } from '@/lib/comps/types';
 
@@ -32,7 +31,7 @@ export default async function CompsPage({ params }: CompsPageProps) {
   if (!target) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
+        <h2 className="text-ink font-serif text-2xl font-semibold">Data temporarily unavailable</h2>
         <p className="text-ink/60 mt-2">
           We couldn&apos;t reach the data provider for {ticker}. Please try again shortly.
         </p>
@@ -51,9 +50,8 @@ export default async function CompsPage({ params }: CompsPageProps) {
 
   if (target.revenue === null && target.marketCap === null) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-12">
-        <CompanyNav ticker={ticker} active="comps" />
-        <h1 className="text-ink font-serif text-2xl">No financial data available</h1>
+      <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+        <h2 className="text-ink font-serif text-2xl font-semibold">No financial data available</h2>
         <p className="text-ink/60 mt-2 max-w-lg text-sm">
           A comparable company analysis needs at least market and financial data for {ticker}, and
           neither is available yet. Visit the{' '}

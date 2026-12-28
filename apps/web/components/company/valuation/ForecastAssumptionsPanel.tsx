@@ -24,15 +24,15 @@ const HORIZON_OPTIONS: ReadonlyArray<{ value: '3' | '5' | '7' | '10'; label: str
 ];
 
 const REVENUE_METHODS: ReadonlyArray<{ value: RevenueForecastMethod; label: string }> = [
-  { value: 'historicalGrowth', label: 'Historical Growth' },
-  { value: 'userGrowth', label: 'User Assumption (per year)' },
-  { value: 'fade', label: 'Fade to Normalized Rate' },
+  { value: 'historicalGrowth', label: 'Historical growth' },
+  { value: 'userGrowth', label: 'User assumption (per year)' },
+  { value: 'fade', label: 'Fade to normalized rate' },
 ];
 
 const MARGIN_METHODS: ReadonlyArray<{ value: MarginMethod; label: string }> = [
-  { value: 'historicalAverage', label: 'Historical Average' },
+  { value: 'historicalAverage', label: 'Historical average' },
   { value: 'user', label: 'User-Defined' },
-  { value: 'gradual', label: 'Gradual Expansion / Contraction' },
+  { value: 'gradual', label: 'Gradual expansion / contraction' },
 ];
 
 const RATE_METHODS: ReadonlyArray<{ value: RateMethod; label: string }> = [
@@ -41,9 +41,9 @@ const RATE_METHODS: ReadonlyArray<{ value: RateMethod; label: string }> = [
 ];
 
 const DRIVER_METHODS: ReadonlyArray<{ value: DriverMethod; label: string }> = [
-  { value: 'historicalAverage', label: 'Historical Average % of Revenue' },
-  { value: 'percentOfRevenue', label: 'User % of Revenue' },
-  { value: 'flatAmount', label: 'Flat $ Amount' },
+  { value: 'historicalAverage', label: 'Historical average % of revenue' },
+  { value: 'percentOfRevenue', label: 'User % of revenue' },
+  { value: 'flatAmount', label: 'Flat $ amount' },
 ];
 
 function referenceNote(label: string, value: number | null): string {
@@ -80,14 +80,14 @@ export function ForecastAssumptionsPanel({
     <section className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-ink font-serif text-lg font-semibold">Forecast Assumptions</h2>
-          <p className="text-ink/50 mt-1 text-xs">
+          <h2 className="text-ink font-serif text-xl font-semibold">Forecast assumptions</h2>
+          <p className="text-ink/60 mt-1 text-xs">
             Every figure below is editable. Nothing here is a prediction the model makes on its own
             — it&apos;s what you tell the model to assume.
           </p>
         </div>
         <SelectField
-          label="Forecast Horizon"
+          label="Forecast horizon"
           value={String(assumptions.forecastYears) as '3' | '5' | '7' | '10'}
           options={HORIZON_OPTIONS}
           onChange={(value) =>
@@ -98,8 +98,8 @@ export function ForecastAssumptionsPanel({
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-ink text-sm font-semibold">Revenue Growth</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">
+          <h3 className="text-ink text-sm font-semibold">Revenue growth</h3>
+          <p className="text-ink/60 mt-0.5 text-xs">
             {referenceNote('Historical average', averages.growth)}
           </p>
           <div className="mt-3 flex flex-col gap-3">
@@ -128,7 +128,7 @@ export function ForecastAssumptionsPanel({
             {assumptions.revenue.method === 'fade' && (
               <div className="grid grid-cols-2 gap-2">
                 <PercentField
-                  label="Starting growth (Yr 1)"
+                  label="Starting growth (yr 1)"
                   value={assumptions.revenue.fadeStartGrowth}
                   onChange={(value) => updateRevenue({ fadeStartGrowth: value })}
                 />
@@ -143,8 +143,8 @@ export function ForecastAssumptionsPanel({
         </div>
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-ink text-sm font-semibold">EBIT Margin</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">
+          <h3 className="text-ink text-sm font-semibold">EBIT margin</h3>
+          <p className="text-ink/60 mt-0.5 text-xs">
             {referenceNote('Historical average', averages.margin)}
           </p>
           <div className="mt-3 flex flex-col gap-3">
@@ -164,7 +164,7 @@ export function ForecastAssumptionsPanel({
             {assumptions.margin.method === 'gradual' && (
               <div className="grid grid-cols-2 gap-2">
                 <PercentField
-                  label="Starting margin (Yr 1)"
+                  label="Starting margin (yr 1)"
                   value={assumptions.margin.gradualStartMargin}
                   onChange={(value) => updateMargin({ gradualStartMargin: value })}
                 />
@@ -179,8 +179,8 @@ export function ForecastAssumptionsPanel({
         </div>
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-ink text-sm font-semibold">Tax Rate</h3>
-          <p className="text-ink/40 mt-0.5 text-xs">
+          <h3 className="text-ink text-sm font-semibold">Tax rate</h3>
+          <p className="text-ink/60 mt-0.5 text-xs">
             {referenceNote('Historical effective rate', averages.taxRate)}
           </p>
           <div className="mt-3 flex flex-col gap-3">
@@ -201,19 +201,19 @@ export function ForecastAssumptionsPanel({
         </div>
 
         <DriverCard
-          title="D&A (% of Revenue)"
+          title="D&A (% of revenue)"
           referenceValue={averages.daPercent}
           driver={assumptions.da}
           onChange={(patch) => updateDriver('da', patch)}
         />
         <DriverCard
-          title="CapEx (% of Revenue)"
+          title="CapEx (% of revenue)"
           referenceValue={averages.capexPercent}
           driver={assumptions.capex}
           onChange={(patch) => updateDriver('capex', patch)}
         />
         <DriverCard
-          title="Net Working Capital (% of Revenue)"
+          title="Net working capital (% of revenue)"
           referenceValue={averages.nwcPercent}
           driver={assumptions.nwc}
           onChange={(patch) => updateDriver('nwc', patch)}
@@ -234,7 +234,7 @@ function DriverCard({ title, referenceValue, driver, onChange }: DriverCardProps
   return (
     <div className="border-ink/10 bg-paper rounded-xl border p-4">
       <h3 className="text-ink text-sm font-semibold">{title}</h3>
-      <p className="text-ink/40 mt-0.5 text-xs">
+      <p className="text-ink/60 mt-0.5 text-xs">
         {referenceNote('Historical average', referenceValue)}
       </p>
       <div className="mt-3 flex flex-col gap-3">

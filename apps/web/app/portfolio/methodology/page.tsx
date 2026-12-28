@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const dynamic = 'force-static';
 
-export const metadata: Metadata = { title: 'Portfolio Methodology · Atlas Research' };
+export const metadata: Metadata = { title: 'Portfolio methodology · Atlas Research' };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -17,17 +17,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function PortfolioMethodologyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/portfolio" className="text-accent text-sm hover:underline">
-        ← Back to portfolio
-      </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How Portfolio Calculations Work
-      </h1>
-      <p className="text-ink/60 mt-2 text-sm">
-        Atlas Research is a manual portfolio tracker, not a brokerage — every figure below is
-        computed from the shares and average cost you enter, plus the same live price/fundamentals
-        data every other Atlas page uses.
-      </p>
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        <Link href="/portfolio" className="text-accent text-sm hover:underline">
+          ← Back to portfolio
+        </Link>
+        <h1 className="text-ink mt-3 text-balance font-serif text-3xl font-semibold sm:text-4xl">
+          How portfolio calculations work
+        </h1>
+        <p className="text-ink/75 mt-2 text-[15px] leading-relaxed">
+          Atlas Research is a manual portfolio tracker, not a brokerage — every figure below is
+          computed from the shares and average cost you enter, plus the same live price/fundamentals
+          data every other Atlas page uses.
+        </p>
+      </div>
 
       <Section title="Manual tracking, not a brokerage connection">
         <p>
@@ -48,9 +50,9 @@ Unrealized Return    = Unrealized Gain/Loss ÷ Cost Basis
 Portfolio Weight     = Holding Market Value ÷ Total Portfolio Market Value`}
         </pre>
         <p>
-          The current price comes from the same company data every Atlas page shares (Milestone 2) —
-          never fetched or cached separately per user, so viewing the same ticker across many
-          users&apos; portfolios never multiplies external API requests.
+          The current price comes from the same company data every Atlas page shares — never fetched
+          or cached separately per user, so viewing the same ticker across many users&apos;
+          portfolios never multiplies external API requests.
         </p>
       </Section>
 
@@ -94,7 +96,7 @@ Portfolio Weight     = Holding Market Value ÷ Total Portfolio Market Value`}
         </p>
       </Section>
 
-      <Section title="Valuation Monitor — reused engines, never recalculated">
+      <Section title="Valuation monitor — reused engines, never recalculated">
         <p>
           The DCF-implied price and comps-implied price shown for each holding are produced by
           re-running the exact same DCF and comparable-company engines (Milestones 5/6) the

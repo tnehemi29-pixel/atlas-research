@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/enterprise/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -29,14 +30,11 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
-      <h1 className="text-ink font-serif text-3xl font-semibold">
-        {user.name ? `Good to see you, ${user.name}` : 'Dashboard'}
-      </h1>
-      <p className="text-ink/70 mt-2">
+      <PageHeader title={user.name ? `Good to see you, ${user.name}` : 'Dashboard'}>
         What changed across your watchlists and portfolio since you last looked.
-      </p>
+      </PageHeader>
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <section className="border-ink/10 bg-paper rounded-xl border p-5 lg:col-span-2">
           <h2 className="text-ink font-serif text-xl font-semibold">Research feed</h2>
           <p className="text-ink/60 mt-1 text-sm">

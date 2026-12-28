@@ -5,7 +5,7 @@ import { AppNav } from '@/components/AppNav';
 import { ChromeGate } from '@/components/ChromeGate';
 
 export const metadata: Metadata = {
-  title: 'Equity Research Platform',
+  title: 'Atlas Research',
   description: 'AI-powered institutional equity research.',
 };
 

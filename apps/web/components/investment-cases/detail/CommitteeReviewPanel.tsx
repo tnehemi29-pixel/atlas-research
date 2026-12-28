@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useEffect, useState } from 'react';
 import {
   fetchCommitteeReviewDetail,
@@ -54,8 +55,8 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
   if (detail === undefined) {
     return (
       <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
-        <h2 className="text-ink font-serif text-lg font-medium">Investment Committee Review</h2>
-        <p className="text-ink/40 mt-2 text-sm">Loading…</p>
+        <h2 className="text-ink font-serif text-xl font-semibold">Investment committee review</h2>
+        <p className="text-ink/60 mt-2 text-sm">Loading…</p>
       </section>
     );
   }
@@ -64,9 +65,9 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
   return (
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-ink font-serif text-lg font-medium">Investment Committee Review</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Investment committee review</h2>
         {detail.committeeReviewStatus === 'SUBMITTED' ? (
-          <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-emerald-800">
+          <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
             Submitted
           </span>
         ) : (
@@ -80,7 +81,7 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
           </button>
         )}
       </div>
-      <p className="text-ink/50 mt-2 text-sm">
+      <p className="text-ink/60 mt-2 text-sm">
         {detail.committeeReviewStatus === 'SUBMITTED'
           ? 'Workspace peers can now view this case (read-only) and leave Support/Concern/Question reactions — these are internal review signals only, never an automatic recommendation.'
           : 'Submitting makes this one case visible (read-only) to your workspace peers, who can leave reactions. The case must be linked to a research project first.'}
@@ -93,7 +94,7 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
             <li key={reaction.id} className="border-ink/10 rounded-lg border p-2.5 text-sm">
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${
                     reaction.reactionType === 'SUPPORT'
                       ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                       : reaction.reactionType === 'CONCERN'
@@ -101,7 +102,7 @@ export function CommitteeReviewPanel({ caseId }: { caseId: string }) {
                         : 'border-accent bg-accent-soft text-accent'
                   }`}
                 >
-                  {reaction.reactionType}
+                  {enumLabel(reaction.reactionType)}
                 </span>
                 <span className="text-ink/60 text-xs">
                   {reaction.user.name ?? reaction.user.email} ·{' '}

@@ -173,7 +173,7 @@ export function CompanySearch({
           className="border-ink/10 bg-paper absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-lg border py-1 shadow-lg"
         >
           {isInitialLoad && (
-            <li className="text-ink/50 px-4 py-3 text-sm" aria-hidden>
+            <li className="text-ink/60 px-4 py-3 text-sm" aria-hidden>
               Searching…
             </li>
           )}
@@ -185,7 +185,7 @@ export function CompanySearch({
           )}
 
           {showNoResults && (
-            <li className="text-ink/50 px-4 py-3 text-sm">
+            <li className="text-ink/60 px-4 py-3 text-sm">
               No companies found for &ldquo;{debouncedQuery}&rdquo;.
             </li>
           )}

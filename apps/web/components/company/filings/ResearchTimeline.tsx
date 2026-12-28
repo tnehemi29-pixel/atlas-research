@@ -1,3 +1,4 @@
+import { enumLabel } from '@/lib/utils/enumLabel';
 import Link from 'next/link';
 import type { FilingListItem } from '@/lib/api/filings';
 import { categorizeEightKItem } from '@/lib/sec/eightKItems';
@@ -7,7 +8,7 @@ import { formatDate } from '@/lib/utils/format';
 const IMPORTANCE_STYLE: Record<string, string> = {
   High: 'text-red-700',
   Medium: 'text-amber-700',
-  Low: 'text-ink/40',
+  Low: 'text-ink/60',
 };
 
 interface ResearchTimelineProps {
@@ -22,8 +23,8 @@ export function ResearchTimeline({ ticker, filings }: ResearchTimelineProps) {
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Research Timeline</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Research timeline</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Importance is rule-based, not an AI judgment (see the methodology page): 10-K/10-Q filings
         and 8-Ks disclosing earnings, acquisitions, or bankruptcy/restructuring are High; executive
         changes, financing, and material contracts are Medium.
@@ -32,24 +33,16 @@ export function ResearchTimeline({ ticker, filings }: ResearchTimelineProps) {
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
             <tr className="border-ink/10 bg-paper border-b">
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Date
-              </th>
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Filing
-              </th>
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Event
-              </th>
-              <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
-                Importance
-              </th>
+              <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">Date</th>
+              <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">Filing</th>
+              <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">Event</th>
+              <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">Importance</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-ink/50 px-4 py-6 text-center text-sm">
+                <td colSpan={4} className="text-ink/60 px-4 py-6 text-center text-sm">
                   No filings match the current filters.
                 </td>
               </tr>
@@ -64,7 +57,7 @@ export function ResearchTimeline({ ticker, filings }: ResearchTimelineProps) {
                   : (filing.description ?? filing.formType);
               return (
                 <tr key={filing.id} className="border-ink/5 border-b last:border-0">
-                  <td className="text-ink px-4 py-2.5 font-mono text-xs tabular-nums">
+                  <td className="text-ink px-4 py-2.5 text-xs tabular-nums">
                     {formatDate(filing.filingDate)}
                   </td>
                   <td className="px-4 py-2.5">
@@ -79,7 +72,7 @@ export function ResearchTimeline({ ticker, filings }: ResearchTimelineProps) {
                   <td
                     className={`px-4 py-2.5 text-xs font-semibold ${IMPORTANCE_STYLE[filing.importance] ?? ''}`}
                   >
-                    {filing.importance}
+                    {enumLabel(filing.importance)}
                   </td>
                 </tr>
               );

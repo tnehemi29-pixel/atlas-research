@@ -84,7 +84,7 @@ export function ProjectsWorkspace({
             onClick={() => setShowForm((s) => !s)}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white"
           >
-            {showForm ? 'Cancel' : 'New Project'}
+            {showForm ? 'Cancel' : 'New project'}
           </button>
         </div>
       )}
@@ -118,13 +118,13 @@ export function ProjectsWorkspace({
             disabled={creating || !name.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {creating ? 'Creating…' : 'Create Project'}
+            {creating ? 'Creating…' : 'Create project'}
           </button>
         </form>
       )}
 
       {projects.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">No research projects in this workspace yet.</p>
+        <p className="text-ink/60 mt-8 text-sm">No research projects in this workspace yet.</p>
       ) : (
         <ul className="border-ink/10 divide-y divide-black/5 rounded-xl border">
           {projects.map((project) => (
@@ -135,13 +135,13 @@ export function ProjectsWorkspace({
               >
                 <div>
                   <p className="text-ink text-sm font-medium">{project.name}</p>
-                  <p className="text-ink/40 mt-0.5 text-xs">
+                  <p className="text-ink/60 mt-0.5 text-xs">
                     {project._count.companies} companies · {project._count.reports} reports ·{' '}
                     {project._count.investmentCases} cases · {project._count.tasks} tasks
                   </p>
                 </div>
                 <span
-                  className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${PROJECT_STATUS_STYLE[project.status]}`}
+                  className={`rounded border px-2 py-0.5 text-xs font-semibold ${PROJECT_STATUS_STYLE[project.status]}`}
                 >
                   {PROJECT_STATUS_LABELS[project.status]}
                 </span>

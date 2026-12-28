@@ -25,6 +25,10 @@ import { formatCompactCurrency, formatPrice, formatShares } from '@/lib/utils/fo
 import { Card, CardTitle, formatPct, InfoTip, SourceNote, Termed, UpsidePill } from './ui';
 import type { GlossaryKey } from '@/lib/retail/glossary';
 import { ValuationRangeBar } from './ValuationRangeBar';
+import { BorrowingRateEntry } from './BorrowingRateEntry';
+import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
+import { usePublishEnteredPrice } from '@/lib/retail/enteredPrice';
+import { PriceEntry } from './PriceEntry';
 import { ModelIssues } from './ModelIssues';
 
 export interface RetailValuationProps {
@@ -48,9 +52,12 @@ const DRIVERS: Array<{
   max: number;
   step: number;
   tip?: GlossaryKey;
+  /** Where the starting value really comes from. */
+  origin: string;
 }> = [
   {
     key: 'revenueGrowth',
+    origin: 'Starts at the average in its filings.',
     label: 'Revenue growth per year',
     hint: 'How fast sales grow each year of the forecast.',
     tip: 'revenueGrowth',
@@ -60,6 +67,7 @@ const DRIVERS: Array<{
   },
   {
     key: 'operatingMargin',
+    origin: 'Starts at the average in its filings.',
     label: 'Operating margin',
     hint: 'Profit from operations as a share of sales.',
     min: -0.1,
@@ -69,6 +77,7 @@ const DRIVERS: Array<{
   },
   {
     key: 'discountRate',
+    origin: 'Starts from Atlas defaults, not a filing. See how it is built below.',
     label: 'Discount rate (WACC)',
     hint: 'The return investors demand. Higher means future cash is worth less today.',
     min: 0.04,
@@ -78,6 +87,7 @@ const DRIVERS: Array<{
   },
   {
     key: 'terminalGrowth',
+    origin: 'Starts at an Atlas default, not a filing.',
     label: 'Long-run growth',
     hint: 'Growth forever after the forecast. Usually near inflation.',
     min: 0,
@@ -125,12 +135,13 @@ export function RetailValuation(props: RetailValuationProps) {
   const defaultsRun = useMemo(() => {
     const d = applyRetailInputs(startingAssumptions, marketData, historicals, {
       sharePrice: inputs.sharePrice,
+      costOfDebt: inputs.costOfDebt,
     });
     return currentDriverValues(
       runDcf({ historicals, marketData: d.marketData, assumptions: d.assumptions }),
       d.assumptions,
     );
-  }, [startingAssumptions, marketData, historicals, inputs.sharePrice]);
+  }, [startingAssumptions, marketData, historicals, inputs.sharePrice, inputs.costOfDebt]);
 
   const touched = (
     ['revenueGrowth', 'operatingMargin', 'discountRate', 'terminalGrowth'] as Driver[]
@@ -157,37 +168,30 @@ export function RetailValuation(props: RetailValuationProps) {
   }
 
   const price = applied.marketData.currentSharePrice;
+  usePublishEnteredPrice(quoteMissing ? price : null);
+  const waitingForPrice = quoteMissing && price === null;
+  const waitingForRate = !waitingForPrice && needsCostOfDebtAssumption(base.issues);
+  // Stays on screen once shown, so the rate can be changed after it is typed.
+  const [askedRate, setAskedRate] = useState(false);
+  if (waitingForRate && !askedRate) setAskedRate(true);
 
   return (
     <div className="space-y-6">
       {quoteMissing && (
-        <Card className="border-amber-200 bg-amber-50/60">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-xl">
-              <p className="font-semibold text-slate-900">Enter today&apos;s share price</p>
-              <p className="mt-1 text-sm text-slate-600">
-                No market-data source is connected yet. Type the current price from your broker or a
-                quote site. Atlas uses it as the price and, multiplied by the{' '}
-                {formatShares(marketData.dilutedSharesOutstanding)} diluted shares in the latest
-                filing, as the company&apos;s market value.
-              </p>
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="text-slate-500">$</span>
-              <input
-                inputMode="decimal"
-                aria-label="Today's share price"
-                value={priceText}
-                onChange={(e) => commitPrice(e.target.value)}
-                placeholder="e.g. 912.50"
-                className="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 tabular-nums outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
-              />
-            </label>
-          </div>
-        </Card>
+        <PriceEntry title="What is the share price today?" value={priceText} onChange={commitPrice}>
+          No market-data source is connected yet, so copy it from your broker or a quote site. Atlas
+          multiplies it by the {formatShares(marketData.dilutedSharesOutstanding)} diluted shares in
+          the latest filing to get the company&apos;s market value.
+        </PriceEntry>
+      )}
+      {askedRate && (
+        <BorrowingRateEntry
+          ticker={ticker}
+          onChange={(rate) => setInputs((prev) => ({ ...prev, costOfDebt: rate }))}
+        />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardTitle
             aside={
@@ -197,6 +201,7 @@ export function RetailValuation(props: RetailValuationProps) {
                   onClick={() =>
                     setInputs((p) => ({
                       sharePrice: p.sharePrice,
+                      costOfDebt: p.costOfDebt,
                     }))
                   }
                   className="text-sm font-medium text-emerald-700 hover:underline"
@@ -248,7 +253,7 @@ export function RetailValuation(props: RetailValuationProps) {
                         Back to default ({formatPct(def)})
                       </button>
                     ) : (
-                      <span className="text-slate-400">Default from filed history.</span>
+                      <span>{loadedModel ? 'From your saved model.' : d.origin}</span>
                     )}
                   </p>
                 </div>
@@ -279,38 +284,37 @@ export function RetailValuation(props: RetailValuationProps) {
           )}
         </Card>
 
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <Card>
             <CardTitle tip="intrinsicValue">Estimated value per share</CardTitle>
             {range ? (
               <>
                 <div className="flex flex-wrap items-baseline gap-3">
-                  <p className="text-4xl font-semibold tabular-nums">{formatPrice(range.base)}</p>
+                  <p className="text-6xl font-semibold tabular-nums tracking-tight text-emerald-800">
+                    {formatPrice(range.base)}
+                  </p>
                   <UpsidePill value={base.upsideDownside} />
                 </div>
                 <ValuationRangeBar range={range} price={price} />
               </>
+            ) : waitingForPrice || waitingForRate ? (
+              <p className="max-w-xl leading-relaxed text-slate-600">
+                Enter {waitingForPrice ? 'a share price' : 'the interest rate'} above and the
+                estimate appears here, with bear, base and bull cases side by side.
+              </p>
             ) : (
               <ModelIssues
-                title={
-                  quoteMissing && price === null
-                    ? 'Enter a share price above to run the model.'
-                    : 'The model can’t produce a value with these inputs.'
-                }
-                issues={
-                  quoteMissing && price === null
-                    ? []
-                    : base.issues.filter((i) => i.severity === 'ERROR')
-                }
+                title="The model can’t produce a value with these inputs."
+                issues={base.issues.filter((i) => i.severity === 'ERROR')}
               />
             )}
           </Card>
-          <ScenarioTable scenarios={scenarios} />
+          {range && <ScenarioTable scenarios={scenarios} />}
         </div>
       </div>
 
       {base.isValid && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <WaccExplainer
             result={base}
             assumptions={applied.assumptions}
@@ -344,14 +348,14 @@ function ScenarioTable({ scenarios }: { scenarios: ReturnType<typeof runRetailSc
     <Card>
       <CardTitle tip="scenarios">Three cases</CardTitle>
       <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-        <table className="w-full min-w-[480px] text-sm tabular-nums">
+        <table className="w-full text-sm tabular-nums">
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
               <th className="py-2 pr-3 font-medium">Case</th>
               <th className="py-2 pl-3 text-right font-medium">Growth</th>
               <th className="py-2 pl-3 text-right font-medium">Margin</th>
-              <th className="py-2 pl-3 text-right font-medium">Discount rate</th>
-              <th className="py-2 pl-3 text-right font-medium">Value / share</th>
+              <th className="py-2 pl-3 text-right font-medium">Discount</th>
+              <th className="py-2 pl-3 text-right font-medium">Per share</th>
             </tr>
           </thead>
           <tbody>
@@ -551,11 +555,16 @@ function SensitivityCard({
   return (
     <Card>
       <CardTitle tip="sensitivity">How sensitive is the value?</CardTitle>
-      <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-        <table className="w-full min-w-[520px] text-center text-sm tabular-nums">
+      <p className="mb-2 text-sm text-slate-600">
+        Down the side: discount rate. Across the top: long-run growth.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed text-center text-sm tabular-nums">
           <thead>
             <tr className="text-xs text-slate-500">
-              <th className="py-2 text-left font-medium">Discount rate ↓ / Long-run growth →</th>
+              <th className="w-12 py-2 sm:w-20">
+                <span className="sr-only">Discount rate</span>
+              </th>
               {grid.columnValues.map((c) => (
                 <th key={c} className="py-2 font-medium">
                   {formatPct(c)}
@@ -585,9 +594,18 @@ function SensitivityCard({
                             : 'bg-rose-50/60 text-rose-800'
                       }`}
                     >
-                      {cell.impliedSharePrice === null
-                        ? 'n/a'
-                        : formatPrice(cell.impliedSharePrice)}
+                      {cell.impliedSharePrice === null ? (
+                        'n/a'
+                      ) : (
+                        <>
+                          <span className="sm:hidden">
+                            ${Math.round(cell.impliedSharePrice).toLocaleString('en-US')}
+                          </span>
+                          <span className="hidden sm:inline">
+                            {formatPrice(cell.impliedSharePrice)}
+                          </span>
+                        </>
+                      )}
                     </td>
                   );
                 })}
@@ -667,7 +685,7 @@ function SaveModel({
           type="button"
           onClick={() => save(true)}
           disabled={state.status === 'saving'}
-          className="w-full rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+          className="w-full rounded-full bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
         >
           Save new version of &ldquo;{loadedModel.name}&rdquo;
         </button>
@@ -685,7 +703,7 @@ function SaveModel({
             type="button"
             onClick={() => save(false)}
             disabled={state.status === 'saving'}
-            className="shrink-0 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="shrink-0 rounded-full bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
           >
             Save model
           </button>

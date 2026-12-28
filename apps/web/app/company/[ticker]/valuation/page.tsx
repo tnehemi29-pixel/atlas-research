@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCompanyOverview } from '@/lib/services/companyService';
+import { loadCompanyOverview } from '@/lib/services/companyOverviewCache';
 import { getFinancials } from '@/lib/services/financialDataService';
 import { getScopedCostOfDebtAssumption } from '@/lib/services/valuationOverrideService';
 import { getCurrentUser } from '@/lib/auth/session';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { DcfWorkspace } from '@/components/company/valuation/DcfWorkspace';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +21,7 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
 
   let overview;
   try {
-    overview = await getCompanyOverview(params.ticker);
+    overview = await loadCompanyOverview(params.ticker);
   } catch {
     overview = undefined;
   }
@@ -34,7 +33,7 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
   if (!overview) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
+        <h2 className="text-ink font-serif text-2xl font-semibold">Data temporarily unavailable</h2>
         <p className="text-ink/60 mt-2">
           We couldn&apos;t reach the data provider for {ticker}. Please try again shortly.
         </p>
@@ -51,9 +50,10 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
 
   if (!financials || financials.periods.filter((p) => p.periodType === 'annual').length === 0) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-12">
-        <CompanyNav ticker={ticker} active="valuation" />
-        <h1 className="text-ink font-serif text-2xl">No historical financial data available</h1>
+      <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+        <h2 className="text-ink font-serif text-2xl font-semibold">
+          No historical financial data available
+        </h2>
         <p className="text-ink/60 mt-2 max-w-lg text-sm">
           A DCF valuation is built entirely from {ticker}&apos;s historical financial statements —
           none of it is invented. Annual financial data for this company hasn&apos;t synced
@@ -83,7 +83,7 @@ export default async function ValuationPage({ params }: ValuationPageProps) {
     // confidently wrong page.
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
+        <h2 className="text-ink font-serif text-2xl font-semibold">Data temporarily unavailable</h2>
         <p className="text-ink/60 mt-2">
           We couldn&apos;t reach the data provider for {ticker}. Please try again shortly.
         </p>

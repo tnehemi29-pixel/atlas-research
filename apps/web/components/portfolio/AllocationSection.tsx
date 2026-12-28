@@ -9,15 +9,15 @@ function AllocationList({ title, slices }: { title: string; slices: AllocationSl
   if (slices.length === 0) {
     return (
       <div>
-        <p className="text-ink/40 mb-2 text-[10px] font-medium uppercase tracking-wide">{title}</p>
-        <p className="text-ink/50 text-sm">No allocation data available yet.</p>
+        <p className="text-ink/60 mb-2 text-xs font-medium">{title}</p>
+        <p className="text-ink/60 text-sm">No allocation data available yet.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="text-ink/40 mb-2 text-[10px] font-medium uppercase tracking-wide">{title}</p>
+      <p className="text-ink/60 mb-2 text-xs font-medium">{title}</p>
       <ul className="space-y-2">
         {slices.map((slice) => (
           <li key={slice.label}>
@@ -34,7 +34,7 @@ function AllocationList({ title, slices }: { title: string; slices: AllocationSl
               />
             </div>
             {slice.isConcentrated && (
-              <p className="text-ink/50 mt-1 text-xs">
+              <p className="text-ink/60 mt-1 text-xs">
                 High concentration relative to the rest of the portfolio.
               </p>
             )}
@@ -54,10 +54,10 @@ export function AllocationSection({
 }) {
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg font-medium">Allocation</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Allocation</h2>
       <div className="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <AllocationList title="By Sector" slices={sectorAllocation} />
-        <AllocationList title="By Industry" slices={industryAllocation} />
+        <AllocationList title="By sector" slices={sectorAllocation} />
+        <AllocationList title="By industry" slices={industryAllocation} />
       </div>
     </section>
   );

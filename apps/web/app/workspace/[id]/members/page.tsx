@@ -12,7 +12,7 @@ import { MembersWorkspace } from '@/components/workspace/MembersWorkspace';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Workspace Members · Atlas Research' };
+export const metadata: Metadata = { title: 'Workspace members · Atlas Research' };
 
 /** Spec section 2 — user roles and member management. */
 export default async function MembersPage({ params }: { params: { id: string } }) {
@@ -36,11 +36,15 @@ export default async function MembersPage({ params }: { params: { id: string } }
   }));
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="members" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Members</h1>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Members
+          </h1>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="members" />
+      </div>
       <MembersWorkspace
         workspaceId={params.id}
         initialMembers={serialized}

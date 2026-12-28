@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { CompanyFilingsNotFoundError, listFilings } from '@/lib/services/secFilingService';
 import { classifyFilingImportance } from '@/lib/sec/importance';
 import { parseItemCodes, type SecFilingTypeValue } from '@/lib/sec/types';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { FilingsWorkspace } from '@/components/company/filings/FilingsWorkspace';
 import type { FilingListItem } from '@/lib/api/filings';
 
@@ -25,9 +24,8 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
   } catch (error) {
     if (error instanceof CompanyFilingsNotFoundError) {
       return (
-        <main className="mx-auto max-w-6xl px-6 py-12">
-          <CompanyNav ticker={ticker} active="filings" />
-          <h1 className="text-ink font-serif text-2xl">No SEC filer found</h1>
+        <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+          <h2 className="text-ink font-serif text-2xl font-semibold">No SEC filer found</h2>
           <p className="text-ink/60 mt-2 max-w-lg text-sm">
             SEC EDGAR has no registered filer for &ldquo;{ticker}&rdquo;. Double check the ticker,
             or this may be a non-US-listed company that doesn&apos;t file with the SEC.
@@ -38,7 +36,7 @@ export default async function FilingsPage({ params }: FilingsPageProps) {
 
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-ink font-serif text-2xl">Data temporarily unavailable</h1>
+        <h2 className="text-ink font-serif text-2xl font-semibold">Data temporarily unavailable</h2>
         <p className="text-ink/60 mt-2">
           We couldn&apos;t reach SEC EDGAR for {ticker}&apos;s filing history. Please try again
           shortly.

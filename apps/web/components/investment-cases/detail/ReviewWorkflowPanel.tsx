@@ -74,7 +74,7 @@ export function ReviewWorkflowPanel({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-ink font-serif text-lg">Review Workflow</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Review workflow</h2>
         <div className="flex gap-2">
           <button
             type="button"
@@ -82,7 +82,7 @@ export function ReviewWorkflowPanel({
             onClick={() => handleStart('QUARTERLY')}
             className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
           >
-            Start Quarterly Review
+            Start quarterly review
           </button>
           <button
             type="button"
@@ -90,21 +90,21 @@ export function ReviewWorkflowPanel({
             onClick={() => handleStart('AD_HOC')}
             className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
           >
-            Start Ad-Hoc Review
+            Start ad-hoc review
           </button>
         </div>
       </div>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {!latest ? (
-        <p className="text-ink/40 mt-4 text-sm">No reviews yet — start one above.</p>
+        <p className="text-ink/60 mt-4 text-sm">No reviews yet — start one above.</p>
       ) : (
         <div className="border-ink/10 mt-4 rounded-lg border p-4">
           <div className="flex items-center justify-between">
             <span className="text-ink text-sm font-medium">
               {latest.type === 'QUARTERLY' ? 'Quarterly' : 'Ad-Hoc'} Review
             </span>
-            <span className="text-ink/40 text-xs">{formatDate(latest.reviewedAt)}</span>
+            <span className="text-ink/60 text-xs">{formatDate(latest.reviewedAt)}</span>
           </div>
 
           <div className="text-ink/70 mt-3 space-y-1 text-sm">
@@ -118,7 +118,7 @@ export function ReviewWorkflowPanel({
               {latest.summary.evidenceMatrix.contradictsCount} contradicting ·{' '}
               {latest.summary.evidenceMatrix.neutralCount} neutral
             </p>
-            <p className="text-ink/40 text-xs">{latest.summary.historicalValidation.summary}</p>
+            <p className="text-ink/60 text-xs">{latest.summary.historicalValidation.summary}</p>
           </div>
 
           {latest.summary.newResearchEvents.length > 0 && (
@@ -160,9 +160,9 @@ export function ReviewWorkflowPanel({
                 disabled={confirming}
                 className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
-                {confirming ? 'Confirming…' : 'Confirm Review'}
+                {confirming ? 'Confirming…' : 'Confirm review'}
               </button>
-              <p className="text-ink/30 text-xs">
+              <p className="text-ink/60 text-xs">
                 Confirming does not itself change the case&apos;s decision status — update that
                 separately above if needed.
               </p>

@@ -80,9 +80,9 @@ export function CompsCharts({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Charts</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Charts</h2>
       <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ChartCard title="Target vs. Peer Median Multiples">
+        <ChartCard title="Target vs. peer median multiples">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={multipleData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />
@@ -103,7 +103,7 @@ export function CompsCharts({
                 content={
                   <ChartTooltip
                     formatters={{ target: formatMultiple, peerMedian: formatMultiple }}
-                    labels={{ target: 'Target', peerMedian: 'Peer Median' }}
+                    labels={{ target: 'Target', peerMedian: 'Peer median' }}
                   />
                 }
               />
@@ -117,7 +117,7 @@ export function CompsCharts({
               />
               <Bar
                 dataKey="peerMedian"
-                name="Peer Median"
+                name="Peer median"
                 fill={COLOR_PEER_MEDIAN}
                 radius={[2, 2, 0, 0]}
                 maxBarSize={32}
@@ -126,7 +126,7 @@ export function CompsCharts({
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Implied Share Price by Methodology">
+        <ChartCard title="Implied share price by methodology">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={impliedPriceData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid stroke={GRID_COLOR} vertical={false} />

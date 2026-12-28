@@ -11,7 +11,7 @@ import type { InvestmentMemoContentResponse } from '@/lib/api/investmentCases';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Investment Memo · Atlas Research' };
+export const metadata: Metadata = { title: 'Investment memo · Atlas Research' };
 
 export default async function InvestmentMemoPage({
   params,

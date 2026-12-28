@@ -24,12 +24,12 @@ export default function ReportMethodologyPage({ params }: MethodologyPageProps) 
   const ticker = params.ticker.toUpperCase();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-8">
       <Link href={`/company/${ticker}/report`} className="text-accent text-sm hover:underline">
         ← Back to {ticker} research report
       </Link>
       <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How Atlas Research Generates Reports
+        How Atlas Research generates reports
       </h1>
       <p className="text-ink/60 mt-2 text-sm">
         A concise reference for how the Research Report Generator assembles, cites, and validates
@@ -54,12 +54,12 @@ export default function ReportMethodologyPage({ params }: MethodologyPageProps) 
           specially for the report:
         </p>
         <pre className="border-ink/10 bg-paper overflow-x-auto rounded-lg border p-3 text-xs">
-          {`Company profile & market data      (Milestone 2)
-Historical financial statements    (Milestones 3/4)
-DCF valuation (Bear/Base/Bull)      (Milestone 5 engine, re-run fresh)
-Comparable-company valuation        (Milestone 6 engine, re-run fresh)
-Latest SEC filing analysis          (Milestone 7, read-only)
-Latest earnings-call analysis       (Milestone 8, read-only)
+          {`Company profile & market data
+Historical financial statements
+DCF valuation (Bear/Base/Bull)      (re-run fresh)
+Comparable-company valuation        (re-run fresh)
+Latest SEC filing analysis          (read-only)
+Latest earnings-call analysis       (read-only)
         ↓
 lib/research/aggregateResearchContext.ts
         ↓
@@ -74,8 +74,8 @@ or unformatted ever passed further downstream.`}
           <code className="text-ink/80 bg-accent-soft rounded px-1 py-0.5 text-xs">runComps</code>{' '}
           engine functions the Valuation and Comparable Companies pages already use, with their own
           default assumptions. SEC and earnings-call insights are read from whatever analysis
-          already exists (Milestones 7/8) — generating a research report never triggers a new AI
-          call in those milestones as a side effect.
+          already exists — generating a research report never triggers a new AI call in those
+          milestones as a side effect.
         </p>
       </Section>
 
@@ -203,8 +203,8 @@ or unformatted ever passed further downstream.`}
             filing/call — a report doesn&apos;t synthesize a longer history of either.
           </li>
           <li>
-            If no SEC filing or earnings-call analysis has been generated yet (Milestones 7/8),
-            those sections of the report note that plainly rather than fabricating content.
+            If no SEC filing or earnings-call analysis has been generated yet, those sections of the
+            report note that plainly rather than fabricating content.
           </li>
           <li>
             The Comparable Company Analysis depends on Atlas being able to auto-select a peer set

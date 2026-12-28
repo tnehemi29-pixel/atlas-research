@@ -47,7 +47,7 @@ export function SourceSectionsViewer({
 }: SourceSectionsViewerProps) {
   if (sections.length === 0) {
     return (
-      <p className="text-ink/50 text-sm">
+      <p className="text-ink/60 text-sm">
         No sections were extracted from this filing — this can happen for an unsupported filing
         type, or when the document&apos;s structure couldn&apos;t be reliably parsed. Use the
         original filing link above.
@@ -66,7 +66,7 @@ export function SourceSectionsViewer({
         >
           <summary className="text-ink cursor-pointer text-sm font-semibold">
             {section.title}
-            <span className="text-ink/40 ml-2 text-xs font-normal">
+            <span className="text-ink/60 ml-2 text-xs font-normal">
               ({section.charCount.toLocaleString()} characters)
             </span>
           </summary>

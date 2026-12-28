@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const dynamic = 'force-static';
 
-export const metadata: Metadata = { title: 'Research Workspace Methodology · Atlas Research' };
+export const metadata: Metadata = { title: 'Research workspace methodology · Atlas Research' };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -17,18 +17,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function WorkspaceMethodologyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/workspace" className="text-accent text-sm hover:underline">
-        ← Back to Workspace
-      </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How the Research Workspace Works
-      </h1>
-      <p className="text-ink/60 mt-2 text-sm">
-        The Research Workspace is a structured collaboration layer for organizing coverage,
-        projects, tasks, notes, and review across a team of analysts. It is not a social network,
-        not a general project-management tool, not a chat application, and not a brokerage — it
-        exists to make research organization, review, and accountability auditable.
-      </p>
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        <Link href="/workspace" className="text-accent text-sm hover:underline">
+          ← Back to Workspace
+        </Link>
+        <h1 className="text-ink mt-3 text-balance font-serif text-3xl font-semibold sm:text-4xl">
+          How the research workspace works
+        </h1>
+        <p className="text-ink/75 mt-2 text-[15px] leading-relaxed">
+          The Research Workspace is a structured collaboration layer for organizing coverage,
+          projects, tasks, notes, and review across a team of analysts. It is not a social network,
+          not a general project-management tool, not a chat application, and not a brokerage — it
+          exists to make research organization, review, and accountability auditable.
+        </p>
+      </div>
 
       <Section title="Workspaces are private, member-only containers">
         <p>
@@ -88,7 +90,7 @@ export default function WorkspaceMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="The review workflow: Draft → In Review → Approved">
+      <Section title="The review workflow: draft → in review → approved">
         <p>
           A research report moves through a formal review status separate from whether it generated
           successfully. Any Analyst or above can submit a report for review, which moves it to{' '}
@@ -105,7 +107,7 @@ export default function WorkspaceMethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Investment Committee Review — reactions only, never an automatic call">
+      <Section title="Investment committee review — reactions only, never an automatic call">
         <p>
           An investment case stays private to the analyst who owns it unless that analyst explicitly
           submits it for committee review. Once submitted, workspace peers can read the case and

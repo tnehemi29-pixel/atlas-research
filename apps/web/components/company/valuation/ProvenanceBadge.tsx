@@ -32,10 +32,7 @@ interface ProvenanceBadgeProps {
 export function ProvenanceBadge({ source, note, label, unavailable }: ProvenanceBadgeProps) {
   const style = unavailable ? 'border-slate-300 bg-slate-50 text-slate-600' : STYLE[source];
   return (
-    <span
-      title={note}
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${style}`}
-    >
+    <span title={note} className={`rounded border px-1.5 py-0.5 text-xs font-medium ${style}`}>
       {unavailable ? 'Unavailable' : (label ?? LABEL[source])}
     </span>
   );

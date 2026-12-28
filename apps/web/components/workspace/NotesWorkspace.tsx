@@ -10,12 +10,12 @@ const SOURCE_TYPES: { value: NoteSourceTypeValue; label: string; rowBacked: bool
   { value: 'TEN_K', label: '10-K', rowBacked: true },
   { value: 'TEN_Q', label: '10-Q', rowBacked: true },
   { value: 'EIGHT_K', label: '8-K', rowBacked: true },
-  { value: 'EARNINGS_CALL', label: 'Earnings Call', rowBacked: true },
-  { value: 'RESEARCH_EVENT', label: 'Research Event', rowBacked: true },
-  { value: 'RESEARCH_REPORT', label: 'Research Report', rowBacked: true },
-  { value: 'INVESTMENT_CASE', label: 'Investment Case', rowBacked: true },
-  { value: 'FINANCIAL_STATEMENT', label: 'Financial Statement', rowBacked: false },
-  { value: 'DCF_ASSUMPTION', label: 'DCF Assumption', rowBacked: false },
+  { value: 'EARNINGS_CALL', label: 'Earnings call', rowBacked: true },
+  { value: 'RESEARCH_EVENT', label: 'Research event', rowBacked: true },
+  { value: 'RESEARCH_REPORT', label: 'Research report', rowBacked: true },
+  { value: 'INVESTMENT_CASE', label: 'Investment case', rowBacked: true },
+  { value: 'FINANCIAL_STATEMENT', label: 'Financial statement', rowBacked: false },
+  { value: 'DCF_ASSUMPTION', label: 'DCF assumption', rowBacked: false },
   { value: 'OTHER', label: 'Other', rowBacked: false },
 ];
 
@@ -120,7 +120,7 @@ export function NotesWorkspace({
             onClick={() => setShowForm((s) => !s)}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white"
           >
-            {showForm ? 'Cancel' : 'New Note'}
+            {showForm ? 'Cancel' : 'New note'}
           </button>
         </div>
       )}
@@ -213,13 +213,13 @@ export function NotesWorkspace({
             disabled={creating || !title.trim() || !content.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {creating ? 'Creating…' : 'Create Note'}
+            {creating ? 'Creating…' : 'Create note'}
           </button>
         </form>
       )}
 
       {notes.length === 0 ? (
-        <p className="text-ink/40 mt-8 text-sm">No research notes in this workspace yet.</p>
+        <p className="text-ink/60 mt-8 text-sm">No research notes in this workspace yet.</p>
       ) : (
         <ul className="border-ink/10 divide-y divide-black/5 rounded-xl border">
           {notes.map((note) => (
@@ -234,11 +234,11 @@ export function NotesWorkspace({
                   )}
                   <span className="text-ink text-sm font-medium">{note.title}</span>
                   {note._count && note._count.sources > 0 && (
-                    <span className="text-ink/40 text-xs">· {note._count.sources} source(s)</span>
+                    <span className="text-ink/60 text-xs">· {note._count.sources} source(s)</span>
                   )}
                 </div>
-                <p className="text-ink/50 mt-1 line-clamp-1 text-sm">{note.content}</p>
-                <p className="text-ink/30 mt-1 text-xs">
+                <p className="text-ink/60 mt-1 line-clamp-1 text-sm">{note.content}</p>
+                <p className="text-ink/60 mt-1 text-xs">
                   {note.author.name ?? note.author.email} · {formatUpdatedAt(note.createdAt)}
                 </p>
               </Link>

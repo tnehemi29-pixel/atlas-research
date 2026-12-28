@@ -16,25 +16,11 @@
 export function HistoricalMultiplesPanel() {
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Historical Multiples</h2>
-      <div className="border-ink/10 bg-paper text-ink/50 mt-3 rounded-xl border p-6 text-sm">
+      <h2 className="text-ink font-serif text-xl font-semibold">Historical multiples</h2>
+      <div className="border-ink/10 bg-paper text-ink/60 mt-3 rounded-xl border p-6 text-sm">
         <p>
-          Not yet available. Atlas Research currently stores only the latest stock quote for each
-          company, not a historical price series — so a current-vs-historical multiple comparison
-          (e.g. &ldquo;is this trading above or below its 5-year median EV/EBITDA?&rdquo;)
-          can&apos;t be computed without fabricating a trend from a single data point.
-        </p>
-        <p className="mt-2">
-          The calculation itself is already in place —{' '}
-          <code className="text-ink/70 bg-accent-soft rounded px-1 py-0.5 text-xs">
-            computeCompanyMultiples
-          </code>{' '}
-          in{' '}
-          <code className="text-ink/70 bg-accent-soft rounded px-1 py-0.5 text-xs">
-            lib/comps/multiples.ts
-          </code>{' '}
-          works on any (price, financial period) pair, not just the latest one. This panel will
-          populate once a historical price time series is added to the data layer.
+          Not available yet. Comparing today&apos;s multiples with past ones needs a history of
+          share prices, and Atlas only stores the latest quote.
         </p>
       </div>
     </section>

@@ -44,14 +44,14 @@ export function EventsTab({ ticker }: { ticker: string }) {
     <div className="space-y-4">
       <Card>
         <div className="flex flex-wrap items-end gap-4">
-          <Field label="Event Source">
+          <Field label="Event source">
             <select
               value={source}
               onChange={(e) => setSource(e.target.value as EventStudySourceValue)}
               className={selectClass}
             >
-              <option value="EARNINGS_CALL">Earnings Calls</option>
-              <option value="RESEARCH_EVENT">Research Events</option>
+              <option value="EARNINGS_CALL">Earnings calls</option>
+              <option value="RESEARCH_EVENT">Research events</option>
             </select>
           </Field>
           <Field label="Benchmark">
@@ -63,7 +63,7 @@ export function EventsTab({ ticker }: { ticker: string }) {
             />
           </Field>
           {source === 'RESEARCH_EVENT' && (
-            <Field label="Event Type Filter">
+            <Field label="Event type filter">
               <select
                 value={researchEventTypeFilter}
                 onChange={(e) => setResearchEventTypeFilter(e.target.value)}
@@ -97,8 +97,8 @@ export function EventsTab({ ticker }: { ticker: string }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-                      <th className="py-2 pr-4">Event Date</th>
+                    <tr className="border-ink/10 text-ink/60 border-b text-xs">
+                      <th className="py-2 pr-4">Event date</th>
                       <th className="py-2 pr-4">Label</th>
                       {data.statsByWindow.map((s) => (
                         <th key={s.windowLabel} className="py-2 pr-4">

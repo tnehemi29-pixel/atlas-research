@@ -28,21 +28,25 @@ export interface IntegrityStatusResult {
   reasons: string[];
 }
 
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
 export function computeIntegrityStatus(input: IntegrityStatusInput): IntegrityStatusResult {
   const reasons: string[] = [];
 
   if (input.criticalFindingCount > 0)
-    reasons.push(`${input.criticalFindingCount} critical finding(s) require immediate review.`);
+    reasons.push(
+      `${count(input.criticalFindingCount, 'critical finding')} ${input.criticalFindingCount === 1 ? 'needs' : 'need'} immediate review.`,
+    );
   if (input.highFindingCount > 0)
-    reasons.push(`${input.highFindingCount} high-severity finding(s) detected.`);
+    reasons.push(`${count(input.highFindingCount, 'high-severity finding')} detected.`);
   if (input.mediumFindingCount > 0)
-    reasons.push(`${input.mediumFindingCount} medium-severity finding(s) detected.`);
+    reasons.push(`${count(input.mediumFindingCount, 'medium-severity finding')} detected.`);
   if (input.staleDatasetCount > 0)
     reasons.push(
-      `${input.staleDatasetCount} dataset(s) are stale and may not reflect current information.`,
+      `${count(input.staleDatasetCount, 'dataset')} ${input.staleDatasetCount === 1 ? 'is' : 'are'} stale and may not reflect current information.`,
     );
   if (input.lowFindingCount > 0)
-    reasons.push(`${input.lowFindingCount} low-severity finding(s) detected.`);
+    reasons.push(`${count(input.lowFindingCount, 'low-severity finding')} detected.`);
 
   let status: ResearchIntegrityStatusValue;
   if (input.criticalFindingCount > 0) {

@@ -133,7 +133,7 @@ export function AskAssistant({
               <button
                 type="submit"
                 disabled={Boolean(disabledReason) || !question.trim() || state.status === 'asking'}
-                className="rounded-full bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-40"
+                className="rounded-full bg-emerald-800 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-40"
               >
                 {state.status === 'asking' ? 'Thinking…' : 'Ask'}
               </button>
@@ -198,9 +198,7 @@ function AnswerView({
 
       {answer.facts.length > 0 && (
         <section className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-            Facts from the data
-          </h3>
+          <h3 className="text-base font-semibold text-emerald-700">Facts from the data</h3>
           <ul className="mt-2 space-y-2">
             {answer.facts.map((f, i) => (
               <li key={i} className="text-sm">
@@ -211,7 +209,7 @@ function AnswerView({
                     return (
                       <span
                         key={id}
-                        className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600"
+                        className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"
                         title={s ? `${s.label}: ${s.value}` : id}
                       >
                         {s ? `${s.label}: ${s.value}` : id}
@@ -226,9 +224,7 @@ function AnswerView({
       )}
       {answer.interpretation.length > 0 && (
         <section className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-            Interpretation, not fact
-          </h3>
+          <h3 className="text-base font-semibold text-amber-700">Interpretation, not fact</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
             {answer.interpretation.map((t, i) => (
               <li key={i}>{t}</li>
@@ -238,9 +234,7 @@ function AnswerView({
       )}
       {answer.uncertainty.length > 0 && (
         <section className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            What&apos;s uncertain
-          </h3>
+          <h3 className="text-base font-semibold text-slate-500">What&apos;s uncertain</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
             {answer.uncertainty.map((t, i) => (
               <li key={i}>{t}</li>
@@ -248,7 +242,7 @@ function AnswerView({
           </ul>
         </section>
       )}
-      <p className="mt-5 text-xs text-slate-400">
+      <p className="mt-5 text-xs text-slate-500">
         AI-generated from the data above. Not investment advice.
       </p>
     </Card>

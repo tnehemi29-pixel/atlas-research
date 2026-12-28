@@ -26,12 +26,12 @@ export default function EarningsMethodologyPage({ params }: MethodologyPageProps
   const ticker = params.ticker.toUpperCase();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-8">
       <Link href={`/company/${ticker}/earnings`} className="text-accent text-sm hover:underline">
         ← Back to {ticker} earnings calls
       </Link>
       <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        Earnings Call Intelligence Methodology
+        Earnings call intelligence methodology
       </h1>
       <p className="text-ink/60 mt-2 text-sm">
         A concise reference for how Atlas Research retrieves, processes, and analyzes earnings-call
@@ -39,7 +39,7 @@ export default function EarningsMethodologyPage({ params }: MethodologyPageProps
         explained here.
       </p>
 
-      <Section title="What is Earnings Call Intelligence?">
+      <Section title="What is earnings call intelligence?">
         <p>
           It retrieves a company&apos;s quarterly earnings-call transcript where one is available,
           parses it into speaker-tagged sections (opening remarks, prepared remarks, Q&amp;A), and —

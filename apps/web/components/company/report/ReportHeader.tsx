@@ -20,22 +20,20 @@ export function ReportHeader({ report }: { report: ResearchReportResponse }) {
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h1 className="text-ink font-serif text-3xl font-medium">
-            {overview.name} <span className="text-ink/40 text-xl">({overview.ticker})</span>
+            {overview.name} <span className="text-ink/60 text-xl">({overview.ticker})</span>
           </h1>
-          <p className="text-ink/50 mt-1 text-xs font-medium uppercase tracking-widest">
+          <p className="text-ink/60 mt-1 text-xs font-medium">
             Research Report · Version {report.version} · Generated{' '}
             {formatUpdatedAt(report.createdAt)}
           </p>
         </div>
         <dl className="flex gap-6 text-right">
           <div>
-            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">Price</dt>
+            <dt className="text-ink/60 text-xs font-medium">Price</dt>
             <dd className="text-ink text-lg font-medium">{formatPrice(overview.price)}</dd>
           </div>
           <div>
-            <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
-              Market Cap
-            </dt>
+            <dt className="text-ink/60 text-xs font-medium">Market cap</dt>
             <dd className="text-ink text-lg font-medium">
               {formatCompactCurrency(overview.marketCap)}
             </dd>
@@ -44,7 +42,7 @@ export function ReportHeader({ report }: { report: ResearchReportResponse }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-ink/50">
+        <span className="text-ink/60">
           Research data through: {formatUpdatedAt(report.dataSnapshotAt)}
         </span>
         {(isStale || hasDataWarnings) && (

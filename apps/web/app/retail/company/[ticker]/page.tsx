@@ -5,6 +5,9 @@ import { runRetailScenarios, scenarioRange } from '@/lib/retail/scenarios';
 import { Card, CardTitle, EmptyState, SourceNote, UpsidePill } from '@/components/retail/ui';
 import { ValuationRangeBar } from '@/components/retail/ValuationRangeBar';
 import { MetricsGrid } from '@/components/retail/MetricsGrid';
+import { HundredDollars } from '@/components/retail/HundredDollars';
+import { displayCompanyName } from '@/lib/retail/displayName';
+import { splitHundredDollars } from '@/lib/retail/dollarSplit';
 import { RiskList } from '@/components/retail/RiskList';
 import { ModelIssues } from '@/components/retail/ModelIssues';
 
@@ -29,11 +32,24 @@ export default async function RetailOverviewPage({ params }: { params: { ticker:
   const scenarios = runRetailScenarios(data);
   const range = scenarioRange(scenarios);
   const base = scenarios.base;
+  const split = splitHundredDollars(data.financials?.periods ?? []);
   const headline = data.metrics.slice(0, 8);
   const topRisks = data.risks.filter((r) => r.severity !== 'info').slice(0, 3);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {split && (
+        <div className="lg:col-span-3">
+          <HundredDollars
+            split={split}
+            company={displayCompanyName(data.overview.name).replace(
+              /,? (Inc|Corp|Co|Ltd|plc|LLC|LP|N\.V|S\.A)\.?$/,
+              '',
+            )}
+            ticker={ticker}
+          />
+        </div>
+      )}
       <Card className="lg:col-span-2">
         <CardTitle
           tip="intrinsicValue"
@@ -51,7 +67,9 @@ export default async function RetailOverviewPage({ params }: { params: { ticker:
         {range ? (
           <>
             <div className="flex flex-wrap items-baseline gap-3">
-              <p className="text-3xl font-semibold tabular-nums">${range.base.toFixed(2)}</p>
+              <p className="text-5xl font-semibold tabular-nums tracking-tight text-emerald-800">
+                ${range.base.toFixed(2)}
+              </p>
               <UpsidePill value={base.upsideDownside} />
             </div>
             <p className="mt-1 text-sm text-slate-600">
@@ -67,19 +85,18 @@ export default async function RetailOverviewPage({ params }: { params: { ticker:
             </SourceNote>
           </>
         ) : data.quoteMissing ? (
-          <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
-            <p className="font-medium">This valuation needs a share price.</p>
-            <p className="mt-1 text-slate-600">
-              The discount rate depends on the company&apos;s market value, and no market-data
-              source is connected yet. Enter today&apos;s share price on the{' '}
-              <Link
-                href={`/retail/company/${ticker}/valuation`}
-                className="font-medium text-emerald-700 underline"
-              >
-                Valuation tab
-              </Link>{' '}
-              to run the model.
+          <div>
+            <p className="max-w-xl leading-relaxed text-slate-700">
+              Atlas needs today&apos;s share price to work out a value, because the discount rate
+              depends on the company&apos;s market value. Look it up at your broker, type it in, and
+              the model runs.
             </p>
+            <Link
+              href={`/retail/company/${ticker}/valuation`}
+              className="mt-5 inline-flex rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            >
+              Enter a share price
+            </Link>
           </div>
         ) : (
           <ModelIssues

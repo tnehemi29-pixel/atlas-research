@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyPanel, PageHeader, primaryButton } from '@/components/enterprise/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { createInvestmentCase } from '@/lib/api/investmentCases';
@@ -81,27 +82,22 @@ export function InvestmentCasesWorkspace({
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-12">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-ink font-serif text-2xl">Investment Cases</h1>
-          <p className="text-ink/50 mt-1 max-w-2xl text-sm">
-            Organize your research into structured investment cases — a decision workflow that
-            always requires your own explicit confirmation. Atlas never decides, invalidates, or
-            scores a thesis on your behalf.{' '}
-            <Link href="/investment-cases/methodology" className="text-accent hover:underline">
-              How this works
-            </Link>
-            .
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((s) => !s)}
-          className="bg-accent shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white"
-        >
-          {showForm ? 'Cancel' : 'New Case'}
-        </button>
-      </div>
+      <PageHeader
+        title="Investment cases"
+        aside={
+          <button type="button" onClick={() => setShowForm((s) => !s)} className={primaryButton}>
+            {showForm ? 'Cancel' : 'New case'}
+          </button>
+        }
+      >
+        Organize your research into structured investment cases — a decision workflow that always
+        requires your own explicit confirmation. Atlas never decides, invalidates, or scores a
+        thesis on your behalf.{' '}
+        <Link href="/investment-cases/methodology" className="text-accent hover:underline">
+          How this works
+        </Link>
+        .
+      </PageHeader>
 
       {showForm && (
         <form
@@ -120,7 +116,7 @@ export function InvestmentCasesWorkspace({
               />
             </label>
             <label className="block">
-              <span className="text-ink/60 text-xs font-medium">Investment Horizon</span>
+              <span className="text-ink/60 text-xs font-medium">Investment horizon</span>
               <input
                 type="text"
                 value={horizon}
@@ -131,7 +127,7 @@ export function InvestmentCasesWorkspace({
             </label>
           </div>
           <label className="block">
-            <span className="text-ink/60 text-xs font-medium">Core Thesis</span>
+            <span className="text-ink/60 text-xs font-medium">Core thesis</span>
             <textarea
               value={coreThesis}
               onChange={(e) => setCoreThesis(e.target.value)}
@@ -145,28 +141,29 @@ export function InvestmentCasesWorkspace({
             disabled={creating || !ticker.trim() || !coreThesis.trim()}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {creating ? 'Creating…' : 'Create Case'}
+            {creating ? 'Creating…' : 'Create case'}
           </button>
         </form>
       )}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {rows.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">
-          No investment cases yet — create your first one above.
-        </p>
+        <EmptyPanel title="No investment cases yet">
+          A case holds your thesis, the assumptions behind it and what would prove it wrong. Press
+          New case to write your first one.
+        </EmptyPanel>
       ) : (
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[900px] border-collapse text-sm">
             <thead>
-              <tr className="border-ink/10 text-ink/50 border-b text-left text-xs font-medium uppercase tracking-wide">
+              <tr className="border-ink/10 text-ink/60 border-b text-left text-xs font-medium">
                 <th className="py-2 pr-4">Company</th>
                 <th className="py-2 pr-4">Status</th>
                 <th className="py-2 pr-4">Valuation</th>
-                <th className="py-2 pr-4">Thesis Health</th>
-                <th className="py-2 pr-4">Recent Change</th>
-                <th className="py-2 pr-4">Last Reviewed</th>
-                <th className="py-2 pr-4">Next Review</th>
+                <th className="py-2 pr-4">Thesis health</th>
+                <th className="py-2 pr-4">Recent change</th>
+                <th className="py-2 pr-4">Last reviewed</th>
+                <th className="py-2 pr-4">Next review</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">
@@ -179,7 +176,7 @@ export function InvestmentCasesWorkspace({
                     >
                       {row.ticker}
                     </Link>
-                    <div className="text-ink/40 text-xs">{row.companyName}</div>
+                    <div className="text-ink/60 text-xs">{row.companyName}</div>
                   </td>
                   <td className="py-3 pr-4">
                     <Badge
@@ -189,13 +186,13 @@ export function InvestmentCasesWorkspace({
                   </td>
                   <td className="py-3 pr-4">
                     {row.contextUnavailable ? (
-                      <span className="text-ink/30 text-xs">Unavailable</span>
+                      <span className="text-ink/60 text-xs">Unavailable</span>
                     ) : (
                       <div>
                         <div className="text-ink">
                           {formatPrice(row.valuation.currentSharePrice)}
                         </div>
-                        <div className="text-ink/40 text-xs">
+                        <div className="text-ink/60 text-xs">
                           DCF Base: {formatPrice(row.valuation.dcfBase)}
                         </div>
                       </div>
@@ -218,7 +215,7 @@ export function InvestmentCasesWorkspace({
                         {row.mostRecentResearchEvent.title}
                       </div>
                     ) : (
-                      <span className="text-ink/30 text-xs">None</span>
+                      <span className="text-ink/60 text-xs">None</span>
                     )}
                   </td>
                   <td className="text-ink/60 py-3 pr-4">{formatDate(row.lastReviewedAt)}</td>

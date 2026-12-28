@@ -45,7 +45,7 @@ export function ResearchEventsTab({ ticker }: { ticker: string }) {
     <div className="space-y-4">
       <Card>
         <div className="flex flex-wrap items-end gap-4">
-          <Field label="Event Type">
+          <Field label="Event type">
             <select
               value={eventType}
               onChange={(e) => setEventType(e.target.value)}
@@ -88,10 +88,10 @@ export function ResearchEventsTab({ ticker }: { ticker: string }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-ink/10 text-ink/50 border-b text-xs uppercase tracking-wide">
-                      <th className="py-2 pr-4">Event Date</th>
+                    <tr className="border-ink/10 text-ink/60 border-b text-xs">
+                      <th className="py-2 pr-4">Event date</th>
                       <th className="py-2 pr-4">Title</th>
-                      <th className="py-2 pr-4">Market Cap</th>
+                      <th className="py-2 pr-4">Market cap</th>
                       {HORIZONS.map((h) => (
                         <th key={h} className="py-2 pr-4">
                           {h}M
@@ -125,14 +125,14 @@ export function ResearchEventsTab({ ticker }: { ticker: string }) {
 
           {segment && data.robustness && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Card title="By Calendar Year (1M horizon)">
+              <Card title="By calendar year (1M horizon)">
                 <StatsGrid
                   entries={(
                     data.robustness.byYear.find((y) => y.horizonMonths === 1)?.segments ?? []
                   ).map((s) => ({ label: s.segment, stats: s.stats }))}
                 />
               </Card>
-              <Card title="By Market-Cap Bucket (1M horizon)">
+              <Card title="By market-cap bucket (1M horizon)">
                 <StatsGrid
                   entries={(
                     data.robustness.byMarketCapBucket.find((y) => y.horizonMonths === 1)

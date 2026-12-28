@@ -24,11 +24,11 @@ export default function MethodologyPage({ params }: MethodologyPageProps) {
   const ticker = params.ticker.toUpperCase();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-8">
       <Link href={`/company/${ticker}/valuation`} className="text-accent text-sm hover:underline">
         ← Back to {ticker} valuation
       </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">DCF Methodology</h1>
+      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">DCF methodology</h1>
       <p className="text-ink/60 mt-2 text-sm">
         A concise reference for exactly how Atlas Research&apos;s DCF engine (
         <code className="text-ink/80 bg-accent-soft rounded px-1 py-0.5 text-xs">
@@ -92,8 +92,8 @@ Unlevered FCF = NOPAT + D&A − CapEx − ΔNWC`}
 
       <Section title="WACC">
         <pre className="border-ink/10 bg-paper overflow-x-auto rounded-lg border p-3 text-xs">
-          {`Cost of Equity = Risk-Free Rate + Beta × Equity Risk Premium
-WACC = (Equity Weight × Cost of Equity) + (Debt Weight × After-Tax Cost of Debt)`}
+          {`Cost of Equity = Risk-free Rate + Beta × Equity Risk Premium
+WACC = (Equity Weight × Cost of Equity) + (Debt Weight × After-tax Cost of Debt)`}
         </pre>
         <p>
           Equity/debt weights come from market capitalization and total debt (both from actual
@@ -148,7 +148,7 @@ Implied Share Price = Equity Value ÷ Diluted Shares Outstanding`}
         </p>
       </Section>
 
-      <Section title="Scenarios (Bear / Base / Bull)">
+      <Section title="Scenarios (bear / base / bull)">
         <p>
           Bear and Bull apply an editable delta on top of the Base case&apos;s already-resolved,
           per-year revenue growth and EBIT margin, and shift the equity risk premium (which flows

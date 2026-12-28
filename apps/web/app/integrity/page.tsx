@@ -4,7 +4,7 @@ import { IntegrityDashboardWorkspace } from '@/components/integrity/IntegrityDas
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Integrity · Atlas Research' };
+export const metadata: Metadata = { title: 'Research integrity · Atlas Research' };
 
 /** Spec section 20 — the global integrity dashboard. No auth required (see
  * app/api/integrity/route.ts) since this is company-scoped research data,

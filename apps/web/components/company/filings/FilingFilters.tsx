@@ -38,7 +38,7 @@ export function FilingFilters({
   return (
     <div className="border-ink/10 bg-paper flex flex-wrap items-center gap-4 rounded-xl border p-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-ink/40 mr-1 text-xs font-medium uppercase tracking-wide">Type</span>
+        <span className="text-ink/60 mr-1 text-xs font-medium">Type</span>
         {TYPE_OPTIONS.map((option) => {
           const isActive = selectedTypes.size === 0 || selectedTypes.has(option.value);
           return (
@@ -49,7 +49,7 @@ export function FilingFilters({
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                 isActive
                   ? 'border-accent bg-accent-soft text-accent'
-                  : 'border-ink/15 text-ink/50 hover:bg-accent-soft/50'
+                  : 'border-ink/15 text-ink/60 hover:bg-accent-soft/50'
               }`}
             >
               {option.label}
@@ -59,7 +59,7 @@ export function FilingFilters({
       </div>
 
       <div className="flex items-center gap-1.5">
-        <span className="text-ink/40 mr-1 text-xs font-medium uppercase tracking-wide">Period</span>
+        <span className="text-ink/60 mr-1 text-xs font-medium">Period</span>
         {(['all', 'annual', 'quarterly'] as PeriodFilter[]).map((option) => (
           <button
             key={option}
@@ -68,7 +68,7 @@ export function FilingFilters({
             className={`rounded-lg border px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
               periodFilter === option
                 ? 'border-accent bg-accent-soft text-accent'
-                : 'border-ink/15 text-ink/50 hover:bg-accent-soft/50'
+                : 'border-ink/15 text-ink/60 hover:bg-accent-soft/50'
             }`}
           >
             {option}
@@ -77,14 +77,14 @@ export function FilingFilters({
       </div>
 
       <div className="flex items-center gap-1.5">
-        <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">From</span>
+        <span className="text-ink/60 text-xs font-medium">From</span>
         <input
           type="date"
           value={from}
           onChange={(event) => onFromChange(event.target.value)}
           className="border-ink/15 rounded-lg border px-2 py-1 text-xs"
         />
-        <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">To</span>
+        <span className="text-ink/60 text-xs font-medium">To</span>
         <input
           type="date"
           value={to}

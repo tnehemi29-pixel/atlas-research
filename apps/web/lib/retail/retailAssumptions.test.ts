@@ -3,6 +3,7 @@ import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
 import { buildMarketData } from '@/lib/valuation/marketData';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
 import { makeAnnualHistory, makeOverview } from '@/lib/testing/financialFixtures';
+import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
 import type { WaccResult } from '@/lib/valuation/types';
 import { applyRetailInputs, currentDriverValues, erpForTargetWacc } from './retailAssumptions';
 
@@ -118,6 +119,24 @@ describe('applyRetailInputs (through the real engine)', () => {
     const r = runDcf({ historicals, marketData: md, assumptions });
     expect(r.isValid).toBe(true);
     expect(r.currentSharePrice).toBe(40);
+  });
+
+  it('runs once a borrowing rate is typed for a filing without interest expense', () => {
+    const noInterest = periods.map((p) => ({
+      ...p,
+      incomeStatement: { ...p.incomeStatement, interestExpense: null },
+    }));
+    const years = deriveHistoricalYears(noInterest);
+    const md = buildMarketData(makeOverview('RET'), noInterest);
+    const run = (costOfDebt: number | null) => {
+      const x = applyRetailInputs(buildDefaultAssumptions(md), md, years, { costOfDebt });
+      return runDcf({ historicals: years, marketData: x.marketData, assumptions: x.assumptions });
+    };
+    expect(needsCostOfDebtAssumption(run(null).issues)).toBe(true);
+    const typed = run(0.045);
+    expect(needsCostOfDebtAssumption(typed.issues)).toBe(false);
+    expect(typed.wacc.preTaxCostOfDebt.value).toBe(0.045);
+    expect(typed.impliedSharePrice).not.toBeNull();
   });
 
   it('refuses a discount rate that needs a negative risk premium', () => {

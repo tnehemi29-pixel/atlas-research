@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyPanel, PageHeader } from '@/components/enterprise/ui';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type {
@@ -54,17 +55,13 @@ export function IntegrityDashboardWorkspace({
   }, [filtered]);
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Research Integrity</h1>
-        <p className="text-ink/50 mt-2 max-w-2xl text-sm">
-          Every company Atlas has checked for data completeness, internal consistency, currency, and
-          traceability — grouped by how much attention each one needs. A company only appears here
-          after its own page has computed an integrity snapshot at least once.
-        </p>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader title="Research integrity">
+        Every company Atlas has checked for complete, consistent, current and traceable data, sorted
+        by how much attention each one needs. A company appears here once its page has been opened.
+      </PageHeader>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setDimensionFilter('all')}
@@ -85,9 +82,10 @@ export function IntegrityDashboardWorkspace({
       </div>
 
       {initialRows.length === 0 ? (
-        <div className="border-ink/10 bg-paper text-ink/50 mt-6 rounded-xl border p-6 text-center text-sm">
-          No companies have a computed integrity snapshot yet. Visit a company&apos;s page to
-          compute one.
+        <div className="mt-6">
+          <EmptyPanel title="Nothing checked yet">
+            Open any company&apos;s page and Atlas runs its first integrity check.
+          </EmptyPanel>
         </div>
       ) : (
         <div className="mt-6 space-y-6">
@@ -98,11 +96,11 @@ export function IntegrityDashboardWorkspace({
               <section key={status}>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${RESEARCH_INTEGRITY_STATUS_STYLE[status]}`}
+                    className={`rounded border px-2 py-0.5 text-xs font-semibold ${RESEARCH_INTEGRITY_STATUS_STYLE[status]}`}
                   >
                     {RESEARCH_INTEGRITY_STATUS_LABELS[status]}
                   </span>
-                  <span className="text-ink/40 text-xs">
+                  <span className="text-ink/60 text-xs">
                     {rows.length} compan{rows.length === 1 ? 'y' : 'ies'}
                   </span>
                 </div>
@@ -115,18 +113,18 @@ export function IntegrityDashboardWorkspace({
                       >
                         <div>
                           <span className="text-ink text-sm font-medium">{row.name}</span>
-                          <span className="text-ink/40 ml-2 text-xs">{row.ticker}</span>
+                          <span className="text-ink/60 ml-2 text-xs">{row.ticker}</span>
                         </div>
                         <div className="flex items-center gap-3 text-xs">
                           {row.openIssueCount > 0 && (
-                            <span className="text-ink/50">
+                            <span className="text-ink/60">
                               {row.openIssueCount} open
                               {row.criticalIssueCount > 0
                                 ? ` (${row.criticalIssueCount} critical)`
                                 : ''}
                             </span>
                           )}
-                          <span className="text-ink/30">{formatUpdatedAt(row.computedAt)}</span>
+                          <span className="text-ink/60">{formatUpdatedAt(row.computedAt)}</span>
                         </div>
                       </Link>
                     </li>
@@ -136,7 +134,7 @@ export function IntegrityDashboardWorkspace({
             );
           })}
           {filtered.length === 0 && (
-            <div className="border-ink/10 bg-paper text-ink/50 rounded-xl border p-6 text-center text-sm">
+            <div className="border-ink/10 bg-paper text-ink/60 rounded-xl border p-6 text-center text-sm">
               No companies have an open issue in this category.
             </div>
           )}

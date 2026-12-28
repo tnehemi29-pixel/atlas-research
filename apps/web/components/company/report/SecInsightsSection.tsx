@@ -18,7 +18,7 @@ export function SecInsightsSection({
   return (
     <CategorizedList
       id="sec-insights"
-      title="SEC Filing Insights"
+      title="SEC filing insights"
       items={insights}
       emptyMessage={
         sec
@@ -27,7 +27,7 @@ export function SecInsightsSection({
       }
       extra={
         sec && (
-          <p className="text-ink/50 mb-2 text-xs">
+          <p className="text-ink/60 mb-2 text-xs">
             Latest filing: {sec.filing.formType}, filed {formatDate(sec.filing.filingDate)} —{' '}
             <a
               href={`/company/${ticker}/filings/${sec.filing.id}`}

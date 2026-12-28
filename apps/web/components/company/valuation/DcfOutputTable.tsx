@@ -18,8 +18,8 @@ import { ProvenanceBadge } from './ProvenanceBadge';
 import type { EquityBridgeLine } from '@/lib/valuation/equityBridge';
 
 const TV_METHODS: ReadonlyArray<{ value: TerminalValueMethod; label: string }> = [
-  { value: 'perpetuityGrowth', label: 'Perpetuity Growth' },
-  { value: 'exitMultiple', label: 'Exit Multiple (EV/EBITDA)' },
+  { value: 'perpetuityGrowth', label: 'Perpetuity growth' },
+  { value: 'exitMultiple', label: 'Exit multiple (EV/EBITDA)' },
 ];
 
 interface ForecastRow {
@@ -105,7 +105,7 @@ function BridgeRow({
         {label}
       </span>
       <span
-        className={`font-mono tabular-nums ${emphasis ? 'text-ink text-sm font-semibold' : 'text-ink text-sm'}`}
+        className={`tabular-nums ${emphasis ? 'text-ink text-sm font-semibold' : 'text-ink text-sm'}`}
       >
         {value}
       </span>
@@ -129,20 +129,20 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">DCF Output</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">DCF output</h2>
 
       {result.forecast.length > 0 ? (
         <div className="border-ink/10 mt-3 overflow-x-auto rounded-xl border">
           <table className="w-full min-w-max border-collapse text-sm">
             <thead>
               <tr className="border-ink/10 bg-paper border-b">
-                <th className="bg-paper text-ink/40 sticky left-0 min-w-[180px] px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                <th className="bg-paper text-ink/60 sticky left-0 min-w-[180px] px-4 py-2.5 text-left text-xs font-medium">
                   Line item
                 </th>
                 {result.forecast.map((year) => (
                   <th
                     key={year.fiscalYear}
-                    className="text-ink/60 min-w-[92px] px-4 py-2.5 text-right font-mono text-xs font-medium"
+                    className="text-ink/60 min-w-[92px] px-4 py-2.5 text-right text-xs font-medium"
                   >
                     FY{year.fiscalYear}E
                   </th>
@@ -162,7 +162,7 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
                     return (
                       <td
                         key={year.fiscalYear}
-                        className={`px-4 py-2.5 text-right font-mono tabular-nums ${
+                        className={`px-4 py-2.5 text-right tabular-nums ${
                           row.emphasis ? 'text-ink font-semibold' : 'text-ink'
                         } ${value < 0 ? 'text-red-700' : ''}`}
                       >
@@ -176,14 +176,14 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
           </table>
         </div>
       ) : (
-        <div className="border-ink/10 bg-paper text-ink/50 mt-3 rounded-xl border p-6 text-center text-sm">
+        <div className="border-ink/10 bg-paper text-ink/60 mt-3 rounded-xl border p-6 text-center text-sm">
           The forecast can&apos;t be computed — see the issues above.
         </div>
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-ink text-sm font-semibold">Terminal Value</h3>
+          <h3 className="text-ink text-sm font-semibold">Terminal value</h3>
           <div className="mt-3 flex flex-col gap-3">
             <SelectField
               label="Method"
@@ -193,13 +193,13 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
             />
             {tv.method === 'perpetuityGrowth' ? (
               <PercentField
-                label="Long-Term Growth Rate (g)"
+                label="Long-term growth rate (g)"
                 value={tv.perpetuityGrowthRate}
                 onChange={(value) => updateTv({ perpetuityGrowthRate: value })}
               />
             ) : (
               <NumberField
-                label="Exit EV/EBITDA Multiple"
+                label="Exit EV/EBITDA multiple"
                 step={0.5}
                 suffix="x"
                 value={tv.exitMultiple}
@@ -209,23 +209,23 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
           </div>
           <div className="divide-ink/5 mt-3 divide-y">
             <BridgeRow
-              label="Undiscounted Terminal Value"
+              label="Undiscounted terminal value"
               value={formatCompactCurrency(result.terminalValue.undiscountedValue)}
             />
             <BridgeRow
-              label="PV of Terminal Value"
+              label="PV of terminal value"
               value={formatCompactCurrency(result.terminalValue.presentValue)}
               emphasis
             />
             {result.terminalValue.impliedExitMultiple !== null && (
               <BridgeRow
-                label="Implied Exit Multiple (cross-check)"
+                label="Implied exit multiple (cross-check)"
                 value={formatMultiple(result.terminalValue.impliedExitMultiple)}
               />
             )}
             {result.terminalValue.impliedPerpetuityGrowth !== null && (
               <BridgeRow
-                label="Implied Perpetuity Growth (cross-check)"
+                label="Implied perpetuity growth (cross-check)"
                 value={formatRatioAsPercent(result.terminalValue.impliedPerpetuityGrowth)}
               />
             )}
@@ -233,10 +233,10 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
         </div>
 
         <div className="border-ink/10 bg-paper rounded-xl border p-4">
-          <h3 className="text-ink text-sm font-semibold">Enterprise Value → Implied Share Price</h3>
+          <h3 className="text-ink text-sm font-semibold">Enterprise value → implied share price</h3>
           <div className="divide-ink/5 mt-3 divide-y">
             <BridgeRow
-              label="PV of Forecast FCF"
+              label="PV of forecast FCF"
               value={formatCompactCurrency(result.pvOfForecastFcf)}
             />
             <BridgeRow
@@ -244,7 +244,7 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
               value={formatCompactCurrency(result.terminalValue.presentValue)}
             />
             <BridgeRow
-              label="= Enterprise Value"
+              label="= Enterprise value"
               value={formatCompactCurrency(result.enterpriseValue)}
               emphasis
             />
@@ -253,13 +253,13 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
             {result.equityBridge.lines.map((line) => (
               <div key={line.key} className="flex items-center justify-between py-1">
                 <span
-                  className={`text-xs ${line.status === 'reported' ? 'text-ink/60' : 'text-ink/40'}`}
+                  className={`text-xs ${line.status === 'reported' ? 'text-ink/60' : 'text-ink/60'}`}
                 >
                   {line.sign === 1 ? '+' : '−'} {line.label}
                 </span>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`font-mono text-sm tabular-nums ${line.status === 'reported' ? 'text-ink' : 'text-ink/40'}`}
+                    className={`text-sm tabular-nums ${line.status === 'reported' ? 'text-ink' : 'text-ink/60'}`}
                   >
                     {line.reportedAmount === null
                       ? '—'
@@ -297,15 +297,15 @@ export function DcfOutputTable({ assumptions, onChange, result, marketData }: Dc
           <div className="mt-2 flex items-center justify-between py-1">
             <span className="text-ink/60 text-xs">÷ Diluted Shares Outstanding</span>
             <div className="flex items-center gap-2">
-              <span className="text-ink font-mono text-sm tabular-nums">
+              <span className="text-ink text-sm tabular-nums">
                 {formatShares(marketData.dilutedSharesOutstanding)}
               </span>
               <ProvenanceBadge source="actual" note="Latest 10-K/10-Q" />
             </div>
           </div>
           <div className="border-ink/10 mt-3 flex items-center justify-between border-t pt-3">
-            <span className="text-ink text-sm font-semibold">Implied Share Price</span>
-            <span className="text-ink font-mono text-lg font-semibold tabular-nums">
+            <span className="text-ink text-sm font-semibold">Implied share price</span>
+            <span className="text-ink text-lg font-semibold tabular-nums">
               {formatPrice(result.impliedSharePrice)}
             </span>
           </div>

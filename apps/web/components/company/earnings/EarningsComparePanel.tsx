@@ -1,5 +1,6 @@
 'use client';
 
+import { enumLabel } from '@/lib/utils/enumLabel';
 import { useState } from 'react';
 import type { EarningsComparisonResponse } from '@/lib/api/earnings';
 import { generateEarningsComparison } from '@/lib/api/earnings';
@@ -68,15 +69,15 @@ export function EarningsComparePanel({
 
   return (
     <section className="mt-8">
-      <h2 className="text-ink font-serif text-lg font-semibold">Compare with Previous Quarter</h2>
+      <h2 className="text-ink font-serif text-xl font-semibold">Compare with previous quarter</h2>
 
       {!previousCall ? (
-        <p className="text-ink/50 mt-2 text-sm">
+        <p className="text-ink/60 mt-2 text-sm">
           No prior quarter&apos;s call was found for this company to compare against.
         </p>
       ) : (
         <>
-          <p className="text-ink/50 mt-1 text-sm">
+          <p className="text-ink/60 mt-1 text-sm">
             Q{currentFiscalQuarter} {currentFiscalYear} vs. Q{previousCall.fiscalQuarter}{' '}
             {previousCall.fiscalYear}
           </p>
@@ -88,11 +89,11 @@ export function EarningsComparePanel({
               disabled={isGenerating}
               className="bg-accent mt-3 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
-              {isGenerating ? 'Comparing…' : 'Generate Comparison'}
+              {isGenerating ? 'Comparing…' : 'Generate comparison'}
             </button>
           )}
           {!aiConfigured && !displayComparison && (
-            <p className="text-ink/50 mt-2 text-sm">
+            <p className="text-ink/60 mt-2 text-sm">
               AI-generated comparison isn&apos;t enabled in this environment — see the Financial
               Results section above for this quarter&apos;s QoQ figures.
             </p>
@@ -113,14 +114,14 @@ export function EarningsComparePanel({
                 <table className="w-full min-w-max border-collapse text-sm">
                   <thead>
                     <tr className="border-ink/10 border-b">
-                      <th className="text-ink/40 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-left text-xs font-medium">
                         Metric
                       </th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
+                      <th className="text-ink/60 px-4 py-2.5 text-right text-xs font-medium">
                         Actual
                       </th>
-                      <th className="text-ink/40 px-4 py-2.5 text-right text-xs font-medium uppercase tracking-wide">
-                        QoQ Change
+                      <th className="text-ink/60 px-4 py-2.5 text-right text-xs font-medium">
+                        QoQ change
                       </th>
                     </tr>
                   </thead>
@@ -128,17 +129,17 @@ export function EarningsComparePanel({
                     {displayComparison.financialChanges.map((metric) => (
                       <tr key={metric.label} className="border-ink/5 border-b last:border-0">
                         <td className="text-ink px-4 py-2 font-medium">{metric.label}</td>
-                        <td className="text-ink px-4 py-2 text-right font-mono tabular-nums">
+                        <td className="text-ink px-4 py-2 text-right tabular-nums">
                           {metric.actual !== null ? metric.actual.toLocaleString() : '—'}
                         </td>
-                        <td className="text-ink px-4 py-2 text-right font-mono tabular-nums">
+                        <td className="text-ink px-4 py-2 text-right tabular-nums">
                           {formatChange(metric.qoqChange, metric.changeKind)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="text-ink/40 border-ink/10 border-t px-4 py-2 text-xs">
+                <p className="text-ink/60 border-ink/10 border-t px-4 py-2 text-xs">
                   Computed directly from Atlas&apos;s stored financial statements — not
                   AI-generated.
                 </p>
@@ -146,14 +147,14 @@ export function EarningsComparePanel({
 
               {displayComparison.guidanceSummary.length > 0 && (
                 <div className="border-ink/10 bg-paper rounded-xl border p-4">
-                  <h3 className="text-ink text-sm font-semibold">Guidance Changes</h3>
+                  <h3 className="text-ink text-sm font-semibold">Guidance changes</h3>
                   <ul className="mt-2 space-y-1.5 text-sm">
                     {displayComparison.guidanceSummary.map((g, i) => (
                       <li key={i} className="text-ink/80 flex items-center justify-between gap-2">
                         <span>
                           {g.metricLabel} ({g.period})
                         </span>
-                        <span className="text-ink/50 text-xs">{g.change}</span>
+                        <span className="text-ink/60 text-xs">{g.change}</span>
                       </li>
                     ))}
                   </ul>
@@ -163,21 +164,19 @@ export function EarningsComparePanel({
               {displayComparison.status === 'SUCCESS' && (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
-                    <h3 className="text-ink text-sm font-semibold">Language Changes</h3>
+                    <h3 className="text-ink text-sm font-semibold">Language changes</h3>
                     {displayComparison.languageChanges.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-3 text-sm">
                         {displayComparison.languageChanges.map((item, i) => (
                           <li key={i}>
                             <div className="flex items-center gap-2">
-                              <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-                                {item.topic}
-                              </span>
+                              <span className="text-ink/60 text-xs font-medium">{item.topic}</span>
                               <span
-                                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${CHANGE_TYPE_STYLE[item.change_type] ?? ''}`}
+                                className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${CHANGE_TYPE_STYLE[item.change_type] ?? ''}`}
                               >
-                                {item.change_type}
+                                {enumLabel(item.change_type)}
                               </span>
                             </div>
                             <p className="text-ink mt-1">{item.description}</p>
@@ -188,17 +187,17 @@ export function EarningsComparePanel({
                   </div>
 
                   <div className="border-ink/10 bg-paper rounded-xl border p-4 lg:col-span-2">
-                    <h3 className="text-ink text-sm font-semibold">Tone Comparison</h3>
-                    <p className="text-ink/40 mt-1 text-xs">
+                    <h3 className="text-ink text-sm font-semibold">Tone comparison</h3>
+                    <p className="text-ink/60 mt-1 text-xs">
                       AI-based language analysis — an interpretation, not a measurement.
                     </p>
                     {displayComparison.toneComparison.length === 0 ? (
-                      <p className="text-ink/40 mt-2 text-xs">None identified.</p>
+                      <p className="text-ink/60 mt-2 text-xs">None identified.</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-sm">
                         {displayComparison.toneComparison.map((item, i) => (
                           <li key={i}>
-                            <span className="text-ink/40 text-xs font-medium uppercase tracking-wide">
+                            <span className="text-ink/60 text-xs font-medium">
                               {item.dimension}
                             </span>
                             <p className="text-ink">{item.note}</p>
@@ -217,7 +216,7 @@ export function EarningsComparePanel({
                   disabled={isGenerating}
                   className="border-ink/15 text-ink/70 hover:bg-accent-soft rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                 >
-                  {isGenerating ? 'Regenerating…' : 'Regenerate Comparison'}
+                  {isGenerating ? 'Regenerating…' : 'Regenerate comparison'}
                 </button>
               )}
             </div>

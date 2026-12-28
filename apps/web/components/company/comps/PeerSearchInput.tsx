@@ -82,7 +82,7 @@ export function PeerSearchInput({ excludeTickers, onAdd, isAdding }: PeerSearchI
       {showDropdown && (
         <ul className="border-ink/10 bg-paper absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border py-1 shadow-lg">
           {isFetching && results.length === 0 && (
-            <li className="text-ink/50 px-3 py-2 text-xs">Searching…</li>
+            <li className="text-ink/60 px-3 py-2 text-xs">Searching…</li>
           )}
           {errorMessage && (
             <li className="px-3 py-2 text-xs text-red-700" role="alert">
@@ -90,7 +90,7 @@ export function PeerSearchInput({ excludeTickers, onAdd, isAdding }: PeerSearchI
             </li>
           )}
           {!isFetching && !errorMessage && isQueryable && results.length === 0 && (
-            <li className="text-ink/50 px-3 py-2 text-xs">
+            <li className="text-ink/60 px-3 py-2 text-xs">
               No companies found for &ldquo;{debouncedQuery}&rdquo;.
             </li>
           )}
@@ -107,9 +107,9 @@ export function PeerSearchInput({ excludeTickers, onAdd, isAdding }: PeerSearchI
                   >
                     <span className="min-w-0 truncate">
                       <span className="text-ink font-medium">{result.name}</span>{' '}
-                      <span className="text-ink/40 font-mono text-xs">{result.ticker}</span>
+                      <span className="text-ink/60 text-xs">{result.ticker}</span>
                     </span>
-                    {alreadySelected && <span className="text-ink/40 shrink-0 text-xs">Added</span>}
+                    {alreadySelected && <span className="text-ink/60 shrink-0 text-xs">Added</span>}
                   </button>
                 </li>
               );

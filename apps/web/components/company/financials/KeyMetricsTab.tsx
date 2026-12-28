@@ -164,7 +164,7 @@ export function KeyMetricsTab({
       <div className="mt-3">
         <StatementTable periods={periods} allPeriods={allPeriods} rows={ROWS} />
       </div>
-      <p className="text-ink/40 mt-3 text-xs">
+      <p className="text-ink/60 mt-3 text-xs">
         ROE/ROA use the average of the current and immediately prior period&apos;s balance — falling
         back to the single ending balance for the earliest period in the data, where there is no
         prior balance to average with.

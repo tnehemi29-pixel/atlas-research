@@ -45,16 +45,16 @@ export function CitationBadge({ label = 'Source', section, excerpt, anchor }: Ci
   return (
     <div className="border-ink/10 bg-bg border-l-accent/50 mt-1.5 rounded-lg border-l-2 px-2.5 py-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
+        <span className="text-ink/60 text-xs font-medium">
           {label}: {SECTION_LABELS[section] ?? section}
         </span>
         {anchor && (
           <button
             type="button"
             onClick={jumpToSource}
-            className="text-accent shrink-0 text-[10px] font-medium hover:underline"
+            className="text-accent shrink-0 text-xs font-medium hover:underline"
           >
-            View Source →
+            View source →
           </button>
         )}
       </div>

@@ -52,7 +52,7 @@ export function SourceTranscriptViewer({
 }: SourceTranscriptViewerProps) {
   if (segments.length === 0) {
     return (
-      <p className="text-ink/50 text-sm">
+      <p className="text-ink/60 text-sm">
         Transcript unavailable. No transcript could be retrieved for this call from the data
         provider — this can happen when the provider hasn&apos;t indexed this quarter, or when
         transcript access requires a higher-tier subscription. Nothing here is fabricated.
@@ -71,7 +71,7 @@ export function SourceTranscriptViewer({
         return (
           <div key={segment.id}>
             {showSectionHeader && (
-              <h4 className="text-ink/40 mt-4 text-xs font-semibold uppercase tracking-wide first:mt-0">
+              <h4 className="text-ink/60 mt-4 text-xs font-semibold first:mt-0">
                 {SECTION_LABELS[segment.section] ?? segment.section}
               </h4>
             )}
@@ -84,11 +84,9 @@ export function SourceTranscriptViewer({
                   {segment.speakerName ?? 'Unknown speaker'}
                 </span>
                 {segment.speakerRole && (
-                  <span className="text-ink/40 text-xs">{segment.speakerRole}</span>
+                  <span className="text-ink/60 text-xs">{segment.speakerRole}</span>
                 )}
-                <span className="text-ink/30 text-[10px] uppercase tracking-wide">
-                  {segment.speakerType}
-                </span>
+                <span className="text-ink/60 text-xs">{segment.speakerType}</span>
               </div>
               <p className="text-ink/70 mt-1.5 whitespace-pre-wrap text-sm leading-relaxed">
                 {highlightText(segment.text, highlightQuery)}

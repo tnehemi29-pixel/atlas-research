@@ -127,7 +127,7 @@ export function EvidenceMatrix({
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-ink font-serif text-lg">Evidence Matrix</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Evidence matrix</h2>
         <button
           type="button"
           onClick={() => setShowForm((s) => !s)}
@@ -136,7 +136,7 @@ export function EvidenceMatrix({
           {showForm ? 'Cancel' : '+ Add Evidence'}
         </button>
       </div>
-      <p className="text-ink/50 mt-1 text-sm">
+      <p className="text-ink/60 mt-1 text-sm">
         Every item must link to a real, verifiable Atlas source — a filing, earnings call, research
         event, or a plain labeled model source. Nothing is accepted without one.
       </p>
@@ -225,14 +225,14 @@ export function EvidenceMatrix({
             disabled={saving}
             className="bg-accent rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Add Evidence'}
+            {saving ? 'Saving…' : 'Add evidence'}
           </button>
         </form>
       )}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {evidence.length === 0 ? (
-        <p className="text-ink/40 mt-4 text-sm">No evidence recorded yet.</p>
+        <p className="text-ink/60 mt-4 text-sm">No evidence recorded yet.</p>
       ) : (
         <ul className="mt-4 divide-y divide-black/5">
           {evidence.map((e) => (
@@ -245,14 +245,14 @@ export function EvidenceMatrix({
                     >
                       {EVIDENCE_DIRECTION_LABELS[e.direction]}
                     </span>
-                    <span className="text-ink/40 text-xs">{e.category}</span>
-                    <span className="text-ink/40 text-xs">
+                    <span className="text-ink/60 text-xs">{e.category}</span>
+                    <span className="text-ink/60 text-xs">
                       · {formatConfidence(e.strength)} strength
                     </span>
                   </div>
                   <p className="text-ink mt-1 text-sm font-medium">{e.claim}</p>
                   <p className="text-ink/60 mt-0.5 text-sm">{e.evidence}</p>
-                  <p className="text-ink/40 mt-1 text-xs">
+                  <p className="text-ink/60 mt-1 text-xs">
                     {EVIDENCE_SOURCE_TYPE_LABELS[e.sourceType]} — {e.sourceLabel} ·{' '}
                     {formatDate(e.date)}
                   </p>
@@ -260,7 +260,7 @@ export function EvidenceMatrix({
                 <button
                   type="button"
                   onClick={() => handleDelete(e.id)}
-                  className="text-ink/30 shrink-0 text-xs hover:text-red-700"
+                  className="text-ink/60 shrink-0 text-xs hover:text-red-700"
                 >
                   Remove
                 </button>

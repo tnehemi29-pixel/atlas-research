@@ -6,9 +6,9 @@ const ROWS: Array<{
   label: string;
   format: (v: number) => string;
 }> = [
-  { key: 'revenueGrowth', label: 'Weighted Revenue Growth', format: formatRatioAsPercent },
-  { key: 'operatingMargin', label: 'Weighted Operating Margin', format: formatRatioAsPercent },
-  { key: 'fcfMargin', label: 'Weighted FCF Margin', format: formatRatioAsPercent },
+  { key: 'revenueGrowth', label: 'Weighted revenue growth', format: formatRatioAsPercent },
+  { key: 'operatingMargin', label: 'Weighted operating margin', format: formatRatioAsPercent },
+  { key: 'fcfMargin', label: 'Weighted FCF margin', format: formatRatioAsPercent },
   { key: 'evToEbitda', label: 'Weighted EV/EBITDA', format: formatMultiple },
   { key: 'peRatio', label: 'Weighted P/E', format: formatMultiple },
 ];
@@ -24,8 +24,8 @@ export function FundamentalsSection({
 }) {
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg font-medium">Portfolio Fundamentals</h2>
-      <p className="text-ink/50 mt-1 max-w-2xl text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Portfolio fundamentals</h2>
+      <p className="text-ink/60 mt-1 max-w-2xl text-xs">
         Each metric is weighted by current market value across holdings. A holding missing the
         underlying figure (or with a not-meaningful multiple) is excluded from that average, not
         counted as zero.
@@ -35,9 +35,7 @@ export function FundamentalsSection({
           const value = fundamentals[row.key];
           return (
             <div key={row.key}>
-              <dt className="text-ink/40 text-[10px] font-medium uppercase tracking-wide">
-                {row.label}
-              </dt>
+              <dt className="text-ink/60 text-xs font-medium">{row.label}</dt>
               <dd className="text-ink text-lg font-medium">
                 {value !== null ? row.format(value) : '—'}
               </dd>

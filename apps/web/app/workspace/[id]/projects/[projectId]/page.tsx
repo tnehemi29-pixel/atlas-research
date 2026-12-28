@@ -16,7 +16,7 @@ import { ProjectDetailWorkspace } from '@/components/workspace/ProjectDetailWork
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Project · Atlas Research' };
+export const metadata: Metadata = { title: 'Research project · Atlas Research' };
 
 export default async function ProjectDetailPage({
   params,
@@ -57,8 +57,10 @@ export default async function ProjectDetailPage({
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="projects" />
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-4">
+        <WorkspaceNav workspaceId={params.id} active="projects" />
+      </div>
       <ProjectDetailWorkspace
         workspaceId={params.id}
         initialProject={serialized}

@@ -108,7 +108,7 @@ export function MeetingDetailWorkspace({
     <div>
       <header className="border-ink/10 border-b pb-6">
         <h1 className="text-ink font-serif text-2xl font-semibold">{meeting.title}</h1>
-        <p className="text-ink/40 mt-1 text-xs">
+        <p className="text-ink/60 mt-1 text-xs">
           {formatDate(meeting.date)} · Organized by{' '}
           {meeting.createdBy.name ?? meeting.createdBy.email}
           {meeting.companies.length > 0 && (
@@ -133,9 +133,9 @@ export function MeetingDetailWorkspace({
       {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Decisions</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Decisions</h2>
         {meeting.decisions.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">No decisions recorded yet.</p>
+          <p className="text-ink/60 mt-2 text-sm">No decisions recorded yet.</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {meeting.decisions.map((d, i) => (
@@ -165,9 +165,9 @@ export function MeetingDetailWorkspace({
       </section>
 
       <section className="mt-6">
-        <h2 className="text-ink font-serif text-lg">Action Items</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Action items</h2>
         {meeting.actionItems.length === 0 ? (
-          <p className="text-ink/40 mt-2 text-sm">No action items yet.</p>
+          <p className="text-ink/60 mt-2 text-sm">No action items yet.</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {meeting.actionItems.map((item) => (
@@ -177,7 +177,7 @@ export function MeetingDetailWorkspace({
               >
                 <div>
                   <p className="text-ink">{item.description}</p>
-                  <p className="text-ink/40 mt-0.5 text-xs">
+                  <p className="text-ink/60 mt-0.5 text-xs">
                     {item.assignedUser
                       ? (item.assignedUser.name ?? item.assignedUser.email)
                       : 'Unassigned'}
@@ -243,7 +243,7 @@ export function MeetingDetailWorkspace({
                 disabled={posting || !actionDescription.trim()}
                 className="border-ink/15 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
               >
-                {posting ? 'Adding…' : 'Add Action Item'}
+                {posting ? 'Adding…' : 'Add action item'}
               </button>
             </div>
           </form>

@@ -107,7 +107,7 @@ export function SavedModelsPanel({
   if (!signedIn) {
     return (
       <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-5">
-        <h2 className="text-ink font-serif text-lg font-semibold">Saved models</h2>
+        <h2 className="text-ink font-serif text-xl font-semibold">Saved models</h2>
         <p className="text-ink/60 mt-1 text-sm">
           <a href="/login" className="text-accent hover:underline">
             Sign in
@@ -123,8 +123,8 @@ export function SavedModelsPanel({
 
   return (
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-5">
-      <h2 className="text-ink font-serif text-lg font-semibold">Saved models</h2>
-      <p className="text-ink/50 mt-1 text-xs">
+      <h2 className="text-ink font-serif text-xl font-semibold">Saved models</h2>
+      <p className="text-ink/60 mt-1 text-xs">
         Each save is a new version; earlier versions never change. Values are recalculated on the
         server from the same financial data when you save.
       </p>
@@ -240,7 +240,7 @@ export function SavedModelsPanel({
             )}
           </div>
           {selected && !canWrite && (
-            <p className="text-ink/50 mt-2 text-xs">
+            <p className="text-ink/60 mt-2 text-xs">
               You can view this shared model but your workspace role can&apos;t save versions.
             </p>
           )}
@@ -263,8 +263,8 @@ export function SavedModelsPanel({
                       <span className="text-ink/60">
                         {formatPrice(v.outputsSnapshot.impliedSharePrice)}/share
                       </span>
-                      {v.note && <span className="text-ink/50 block text-xs">{v.note}</span>}
-                      <span className="text-ink/40 block text-xs">
+                      {v.note && <span className="text-ink/60 block text-xs">{v.note}</span>}
+                      <span className="text-ink/60 block text-xs">
                         {new Date(v.createdAt).toLocaleString()} · {v.createdByEmail}
                       </span>
                     </span>
@@ -319,16 +319,16 @@ export function SavedModelsPanel({
                   Changes from v{diff.from} to v{diff.to}
                 </h4>
                 {diff.assumptionChanges.length === 0 ? (
-                  <p className="text-ink/50 mt-1 text-xs">No assumptions changed.</p>
+                  <p className="text-ink/60 mt-1 text-xs">No assumptions changed.</p>
                 ) : (
                   <table className="mt-1 w-full text-xs">
                     <tbody>
                       {diff.assumptionChanges.map((c) => (
                         <tr key={c.path}>
-                          <td className="text-ink/70 py-0.5 pr-2 font-mono">
+                          <td className="text-ink/70 py-0.5 pr-2">
                             {c.path.replace(/^assumptions\./, '')}
                           </td>
-                          <td className="text-ink/50 pr-2">{formatChangeValue(c.before)}</td>
+                          <td className="text-ink/60 pr-2">{formatChangeValue(c.before)}</td>
                           <td className="text-ink">→ {formatChangeValue(c.after)}</td>
                         </tr>
                       ))}

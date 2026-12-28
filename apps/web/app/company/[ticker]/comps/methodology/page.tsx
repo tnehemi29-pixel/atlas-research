@@ -24,12 +24,12 @@ export default function CompsMethodologyPage({ params }: MethodologyPageProps) {
   const ticker = params.ticker.toUpperCase();
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 pb-16 pt-8">
       <Link href={`/company/${ticker}/comps`} className="text-accent text-sm hover:underline">
         ← Back to {ticker} comparable companies
       </Link>
       <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        Comparable Company Analysis Methodology
+        Comparable company analysis methodology
       </h1>
       <p className="text-ink/60 mt-2 text-sm">
         A concise reference for exactly how Atlas Research&apos;s comps engine (
@@ -38,7 +38,7 @@ export default function CompsMethodologyPage({ params }: MethodologyPageProps) {
         the comps page traces back to something on this page.
       </p>
 
-      <Section title="What is Comparable Company Analysis?">
+      <Section title="What is comparable company analysis?">
         <p>
           CCA values a company by looking at what the market currently pays for similar public
           companies — expressed as valuation multiples (e.g. Enterprise Value / EBITDA) — and

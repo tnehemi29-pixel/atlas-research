@@ -30,8 +30,8 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
   if (monitor === undefined) {
     return (
       <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
-        <h2 className="text-ink font-serif text-lg font-medium">Research Thesis Monitor</h2>
-        <p className="text-ink/40 mt-2 text-sm">Loading…</p>
+        <h2 className="text-ink font-serif text-xl font-semibold">Research thesis monitor</h2>
+        <p className="text-ink/60 mt-2 text-sm">Loading…</p>
       </section>
     );
   }
@@ -40,8 +40,8 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
 
   return (
     <section className="border-ink/10 bg-paper mt-8 rounded-xl border p-4 print:hidden">
-      <h2 className="text-ink font-serif text-lg font-medium">Research Thesis Monitor</h2>
-      <p className="text-ink/50 mt-1 text-sm">
+      <h2 className="text-ink font-serif text-xl font-semibold">Research thesis monitor</h2>
+      <p className="text-ink/60 mt-1 text-sm">
         Key assumptions extracted from report version {monitor.reportVersion}, compared against the
         best currently-available live data. A flag means a live observation has drifted from what
         this report originally assumed — it is a prompt to re-examine the thesis, not a verdict on
@@ -55,10 +55,10 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
               <p className="text-ink text-sm font-medium">{assumption.label}</p>
               {assumption.latestComparison && (
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${
                     assumption.latestComparison.flagged
                       ? 'border-orange-300 bg-orange-50 text-orange-800'
-                      : 'border-ink/15 bg-ink/5 text-ink/50'
+                      : 'border-ink/15 bg-ink/5 text-ink/60'
                   }`}
                 >
                   {assumption.latestComparison.flagged ? 'Flagged' : 'Consistent'}
@@ -75,7 +75,7 @@ export function ThesisMonitorPanel({ ticker }: { ticker: string }) {
                 {formatResearchEventValue(assumption.unit, assumption.latestComparison.newValue)})
               </p>
             ) : (
-              <p className="text-ink/40 mt-1 text-sm">No comparable live data available yet.</p>
+              <p className="text-ink/60 mt-1 text-sm">No comparable live data available yet.</p>
             )}
           </li>
         ))}

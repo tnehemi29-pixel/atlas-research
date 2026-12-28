@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const dynamic = 'force-static';
 
-export const metadata: Metadata = { title: 'Historical Backtesting Methodology · Atlas Research' };
+export const metadata: Metadata = { title: 'Historical backtesting methodology · Atlas Research' };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -17,18 +17,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function ResearchBacktestMethodologyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/research-backtest" className="text-accent text-sm hover:underline">
-        ← Back to Historical Backtesting
-      </Link>
-      <h1 className="text-ink mt-3 font-serif text-2xl font-semibold">
-        How Historical Backtesting Works
-      </h1>
-      <p className="text-ink/60 mt-2 text-sm">
-        This is a RESEARCH AND VALIDATION system, not an automated trading system. It tests whether
-        Atlas&apos;s financial signals, valuation methodologies, and research indicators would have
-        been useful historically — it never recommends a trade, and no historical relationship shown
-        here is a guarantee of future performance.
-      </p>
+      <div className="page-band -mt-12 mb-8 pb-8 pt-9">
+        <Link href="/research-backtest" className="text-accent text-sm hover:underline">
+          ← Back to Historical Backtesting
+        </Link>
+        <h1 className="text-ink mt-3 text-balance font-serif text-3xl font-semibold sm:text-4xl">
+          How historical backtesting works
+        </h1>
+        <p className="text-ink/75 mt-2 text-[15px] leading-relaxed">
+          This is a RESEARCH AND VALIDATION system, not an automated trading system. It tests
+          whether Atlas&apos;s financial signals, valuation methodologies, and research indicators
+          would have been useful historically — it never recommends a trade, and no historical
+          relationship shown here is a guarantee of future performance.
+        </p>
+      </div>
 
       <Section title="Preventing look-ahead bias — the core requirement">
         <p>
@@ -83,20 +85,20 @@ export default function ResearchBacktestMethodologyPage() {
           The Financial Signals tab investigates whether historical relationships exist between
           financial changes (revenue acceleration/deceleration, margin expansion/contraction, FCF
           growth, debt reduction, guidance changes) and subsequent returns — a signal only fires
-          once the underlying change clears the same centralized materiality thresholds Milestone 11
-          uses, and its date is the date the underlying filing or event actually happened, never
-          when Atlas detected it.
+          once the underlying change clears the same centralized materiality thresholds the research
+          feed uses, and its date is the date the underlying filing or event actually happened,
+          never when Atlas detected it.
         </p>
         <p>
           The Events tab runs a simple market-adjusted event study (Abnormal Return = Stock Return −
-          Benchmark Return over the same trading-day window) around earnings calls or any Milestone
-          11 research event type, using windows of [-1,+1], [-3,+3], and [-5,+5] trading days.
+          Benchmark Return over the same trading-day window) around earnings calls or any research
+          event type, using windows of [-1,+1], [-3,+3], and [-5,+5] trading days.
         </p>
         <p>
-          The Research Events tab connects Milestone 11&apos;s detected research events directly to
-          subsequent market outcomes. This module never implies causality — results are always
-          phrased as &ldquo;companies experiencing this event had an average subsequent return of X%
-          across N observations,&rdquo; never &ldquo;this event causes stocks to move.&rdquo;
+          The Research Events tab connects detected research events directly to subsequent market
+          outcomes. This module never implies causality — results are always phrased as
+          &ldquo;companies experiencing this event had an average subsequent return of X% across N
+          observations,&rdquo; never &ldquo;this event causes stocks to move.&rdquo;
         </p>
       </Section>
 

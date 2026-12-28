@@ -1,3 +1,4 @@
+import { EmptyPanel, PageHeader } from '@/components/enterprise/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -7,7 +8,7 @@ import { formatUpdatedAt } from '@/lib/utils/format';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'SEC Filings · Atlas Research' };
+export const metadata: Metadata = { title: 'SEC filings · Atlas Research' };
 
 export default async function FilingsMonitorPage() {
   const user = await getCurrentUser();
@@ -16,20 +17,22 @@ export default async function FilingsMonitorPage() {
   const monitor = await getFilingMonitor(user.id);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="text-ink font-serif text-2xl">SEC Filing Monitor</h1>
-      <p className="text-ink/50 mt-1 text-sm">
-        Recent filings for every company in your watchlists and portfolio. Reuses Atlas&apos;s
-        existing SEC Filing Intelligence (Milestone 7) — click through for the full filing analysis.
-      </p>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <PageHeader title="SEC filings">
+        Recent filings from every company in your watchlists and portfolio. Open one to read
+        Atlas&apos;s analysis of it.
+      </PageHeader>
 
       {monitor.length === 0 ? (
-        <p className="text-ink/50 mt-8 text-sm">
-          No filings yet — follow a company via a watchlist or your portfolio to see its filings
-          here.
-        </p>
+        <EmptyPanel
+          title="No filings to show yet"
+          action={{ href: '/watchlists', label: 'Create a watchlist' }}
+          secondary={{ href: '/portfolio', label: 'Add portfolio holdings' }}
+        >
+          Follow a company and its 10-Ks, 10-Qs and 8-Ks are listed here, newest first.
+        </EmptyPanel>
       ) : (
-        <ul className="mt-6 divide-y divide-black/5">
+        <ul className="border-ink/10 bg-paper divide-ink/10 divide-y rounded-xl border px-5">
           {monitor.map((entry) => (
             <li key={entry.filingId} className="flex items-center justify-between py-3">
               <div>
@@ -40,13 +43,13 @@ export default async function FilingsMonitorPage() {
                   {entry.ticker}
                 </Link>
                 <span className="text-ink/60 ml-2 text-sm">{entry.formType}</span>
-                <span className="text-ink/40 ml-2 text-xs">
+                <span className="text-ink/60 ml-2 text-xs">
                   {formatUpdatedAt(entry.filingDate)}
                 </span>
               </div>
               {entry.isNew && (
                 <span className="text-accent bg-accent-soft rounded px-2 py-0.5 text-xs font-medium">
-                  New Filing
+                  New filing
                 </span>
               )}
             </li>

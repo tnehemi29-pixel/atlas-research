@@ -45,7 +45,7 @@ function QuickFeedback({ page, ticker }: { page: string; ticker: string | null }
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 print:hidden">
+    <div className="mx-auto flex w-full max-w-6xl justify-end px-4 pb-6 sm:px-6 md:fixed md:bottom-4 md:right-4 md:z-50 md:w-auto md:p-0 print:hidden">
       {open ? (
         <div
           role="dialog"
@@ -58,7 +58,7 @@ function QuickFeedback({ page, ticker }: { page: string; ticker: string | null }
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="text-slate-400 hover:text-slate-700"
+              className="text-slate-500 hover:text-slate-700"
             >
               ×
             </button>
@@ -82,7 +82,7 @@ function QuickFeedback({ page, ticker }: { page: string; ticker: string | null }
                     onClick={() => setClarity(c)}
                     className={`rounded-full border px-2 py-1.5 text-xs font-medium capitalize ${
                       clarity === c
-                        ? 'border-slate-900 bg-slate-900 text-white'
+                        ? 'border-emerald-800 bg-emerald-800 text-white'
                         : 'border-slate-300 text-slate-700 hover:border-slate-500'
                     }`}
                   >
@@ -99,14 +99,14 @@ function QuickFeedback({ page, ticker }: { page: string; ticker: string | null }
                 placeholder="What was confusing or missing? (optional)"
                 className="mt-3 w-full resize-none rounded-xl border border-slate-300 p-2 text-sm outline-none focus:border-emerald-600"
               />
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Please don&apos;t include personal details.
               </p>
               <button
                 type="button"
                 onClick={send}
                 disabled={!clarity || status === 'sending'}
-                className="mt-2 w-full rounded-full bg-slate-900 py-2 text-sm font-medium text-white disabled:opacity-40"
+                className="mt-2 w-full rounded-full bg-emerald-800 py-2 text-sm font-medium text-white disabled:opacity-40"
               >
                 {status === 'sending' ? 'Sending…' : 'Send'}
               </button>
@@ -120,7 +120,7 @@ function QuickFeedback({ page, ticker }: { page: string; ticker: string | null }
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-slate-700"
+          className="rounded-full bg-emerald-800 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-emerald-900"
         >
           Feedback
         </button>

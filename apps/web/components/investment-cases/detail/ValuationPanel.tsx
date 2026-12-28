@@ -24,18 +24,14 @@ function ScenarioCard({ scenario }: { scenario: DcfScenarioDisplay | null }) {
   if (!scenario || !scenario.isValid) {
     return (
       <div className="border-ink/10 rounded-lg border p-4">
-        <div className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-          {scenario?.label ?? '—'}
-        </div>
-        <p className="text-ink/30 mt-2 text-sm">Not available.</p>
+        <div className="text-ink/60 text-xs font-medium">{scenario?.label ?? '—'}</div>
+        <p className="text-ink/60 mt-2 text-sm">Not available.</p>
       </div>
     );
   }
   return (
     <div className="border-ink/10 rounded-lg border p-4">
-      <div className="text-ink/40 text-xs font-medium uppercase tracking-wide">
-        {scenario.label}
-      </div>
+      <div className="text-ink/60 text-xs font-medium">{scenario.label}</div>
       <div className="text-ink mt-1 font-serif text-xl">
         {formatPrice(scenario.impliedSharePrice)}
       </div>
@@ -46,7 +42,7 @@ function ScenarioCard({ scenario }: { scenario: DcfScenarioDisplay | null }) {
           ? `${scenario.upsideDownside >= 0 ? '+' : ''}${(scenario.upsideDownside * 100).toFixed(1)}% vs. current`
           : '—'}
       </div>
-      <div className="text-ink/40 mt-2 text-xs">
+      <div className="text-ink/60 mt-2 text-xs">
         WACC {formatRatioAsPercent(scenario.wacc)} · Terminal g{' '}
         {formatRatioAsPercent(scenario.terminalGrowthRate)}
       </div>
@@ -61,8 +57,8 @@ function ScenarioCard({ scenario }: { scenario: DcfScenarioDisplay | null }) {
 export function ValuationPanel({ valuation }: { valuation: ValuationDisplayData }) {
   return (
     <section>
-      <h2 className="text-ink font-serif text-lg">Valuation Summary</h2>
-      <p className="text-ink/50 mt-1 text-sm">
+      <h2 className="text-ink font-serif text-xl font-semibold">Valuation summary</h2>
+      <p className="text-ink/60 mt-1 text-sm">
         Always a live recomputation from Atlas&apos;s DCF and comps engines — never hand-entered or
         stored on the case.
       </p>

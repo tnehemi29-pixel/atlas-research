@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CompanyFinancialsResponse, CompanyOverview } from '@erp/types';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
+import { EmptyPanel } from '@/components/enterprise/ui';
 import { buildMarketData } from '@/lib/valuation/marketData';
 import { computeHistoricalAverages } from '@/lib/valuation/historicalAverages';
 import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
@@ -30,7 +31,6 @@ import { ScenarioPanel } from './ScenarioPanel';
 import { SensitivityTable } from './SensitivityTable';
 import { ValuationCharts } from './charts/ValuationCharts';
 import { SavedModelsPanel } from './SavedModelsPanel';
-import { CompanyNav } from '../CompanyNav';
 
 interface DcfWorkspaceProps {
   ticker: string;
@@ -150,18 +150,10 @@ export function DcfWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [historicals, marketData, assumptions, baseWacc, isExitMultiple]);
 
-  return (
-    <main className="mx-auto max-w-6xl px-6 py-12">
-      <div className="mb-2 flex items-center justify-between">
-        <CompanyNav ticker={ticker} active="valuation" />
-        <Link
-          href={`/company/${ticker}/valuation/methodology`}
-          className="text-accent text-sm hover:underline"
-        >
-          Methodology →
-        </Link>
-      </div>
+  const hasValue = [bearResult, result, bullResult].some((r) => r.impliedSharePrice !== null);
 
+  return (
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8">
       <ValuationHeader overview={overview} result={result} />
       <ValidationIssues issues={[...fitIssues, ...result.issues]} />
       <StaleFinancialDataWarning stale={financials.stale} dataAsOf={financials.dataAsOf} />
@@ -209,47 +201,61 @@ export function DcfWorkspace({
         onLoadAssumptions={setAssumptions}
       />
 
-      <ScenarioPanel
-        base={result}
-        bear={bearResult}
-        bull={bullResult}
-        bearDeltas={bearDeltas}
-        bullDeltas={bullDeltas}
-        onChangeBearDeltas={setBearDeltas}
-        onChangeBullDeltas={setBullDeltas}
-      />
+      {!hasValue ? (
+        <div className="mt-8">
+          <EmptyPanel title="Scenarios, sensitivity and charts are waiting on a value">
+            The model needs the inputs listed at the top of this page. Fill them in above and the
+            bear, base and bull cases appear here.
+          </EmptyPanel>
+        </div>
+      ) : (
+        <>
+          <ScenarioPanel
+            base={result}
+            bear={bearResult}
+            bull={bullResult}
+            bearDeltas={bearDeltas}
+            bullDeltas={bullDeltas}
+            onChangeBearDeltas={setBearDeltas}
+            onChangeBullDeltas={setBullDeltas}
+          />
 
-      <section className="mt-8">
-        <h2 className="text-ink font-serif text-lg font-semibold">Sensitivity Analysis</h2>
-        <p className="text-ink/50 mt-1 text-xs">
-          Implied share price at each combination of WACC and{' '}
-          {isExitMultiple ? 'the exit EV/EBITDA multiple' : 'the long-term (terminal) growth rate'},
-          holding every other assumption at its current value. The range is centered on the current
-          base case, not a fixed absolute range, and the base-case cell is outlined.
-        </p>
-        {sensitivityGrid ? (
-          <div className="mt-3">
-            <SensitivityTable
-              grid={sensitivityGrid}
-              currentPrice={result.currentSharePrice}
-              formatRowValue={isExitMultiple ? formatMultiple : formatRatioAsPercent}
-              formatColumnValue={formatRatioAsPercent}
-            />
-          </div>
-        ) : (
-          <div className="border-ink/10 bg-paper text-ink/50 mt-3 rounded-xl border p-6 text-center text-sm">
-            WACC couldn&apos;t be resolved — sensitivity analysis needs a valid discount rate first.
-          </div>
-        )}
-      </section>
+          <section className="mt-8">
+            <h2 className="text-ink font-serif text-xl font-semibold">Sensitivity analysis</h2>
+            <p className="text-ink/60 mt-1 text-xs">
+              Implied share price at each combination of WACC and{' '}
+              {isExitMultiple
+                ? 'the exit EV/EBITDA multiple'
+                : 'the long-term (terminal) growth rate'}
+              , holding every other assumption at its current value. The range is centered on the
+              current base case, not a fixed absolute range, and the base-case cell is outlined.
+            </p>
+            {sensitivityGrid ? (
+              <div className="mt-3">
+                <SensitivityTable
+                  grid={sensitivityGrid}
+                  currentPrice={result.currentSharePrice}
+                  formatRowValue={isExitMultiple ? formatMultiple : formatRatioAsPercent}
+                  formatColumnValue={formatRatioAsPercent}
+                />
+              </div>
+            ) : (
+              <div className="border-ink/10 bg-paper text-ink/60 mt-3 rounded-xl border p-6 text-center text-sm">
+                WACC couldn&apos;t be resolved — sensitivity analysis needs a valid discount rate
+                first.
+              </div>
+            )}
+          </section>
 
-      <ValuationCharts
-        historicals={historicals}
-        forecast={result.forecast}
-        sensitivityGrid={sensitivityGrid}
-        currentPrice={result.currentSharePrice}
-        scenarios={{ bear: bearResult, base: result, bull: bullResult }}
-      />
+          <ValuationCharts
+            historicals={historicals}
+            forecast={result.forecast}
+            sensitivityGrid={sensitivityGrid}
+            currentPrice={result.currentSharePrice}
+            scenarios={{ bear: bearResult, base: result, bull: bullResult }}
+          />
+        </>
+      )}
     </main>
   );
 }

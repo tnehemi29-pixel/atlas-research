@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { generateReport, type ResearchReportResponse } from '@/lib/api/reports';
 import { saveReport, unsaveReport } from '@/lib/api/savedReports';
 import { ApiError } from '@/lib/api/companies';
-import { CompanyNav } from '@/components/company/CompanyNav';
 import { ReportDetail } from './ReportDetail';
 import { ThesisMonitorPanel } from './ThesisMonitorPanel';
 
@@ -78,15 +77,11 @@ export function ReportWorkspace({
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12 print:max-w-none print:px-0 print:py-0">
-      <div className="print:hidden">
-        <CompanyNav ticker={ticker} active="report" />
-      </div>
-
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-8 print:max-w-none print:px-0 print:py-0">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
-          <h1 className="text-ink font-serif text-2xl">{ticker} Research Report</h1>
-          <p className="text-ink/50 mt-1 max-w-xl text-sm">
+          <h2 className="text-ink font-serif text-2xl font-semibold">Research report</h2>
+          <p className="text-ink/60 mt-1 max-w-xl text-sm">
             Synthesizes Atlas&apos;s existing fundamentals, DCF, comparable-company, SEC filing, and
             earnings-call data into one structured report. Every figure is computed by Atlas&apos;s
             own engines — the AI only organizes and explains them.{' '}
@@ -120,7 +115,7 @@ export function ReportWorkspace({
               onClick={() => window.print()}
               className="border-ink/15 text-ink rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-black/5"
             >
-              Print / Export
+              Print / export
             </button>
           )}
           {loggedIn && selected && selected.status === 'SUCCESS' && (
@@ -130,7 +125,7 @@ export function ReportWorkspace({
               disabled={savingBookmark}
               className="border-ink/15 text-ink rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-black/5 disabled:opacity-50"
             >
-              {savedIds.has(selected.id) ? 'Saved ✓' : 'Save Report'}
+              {savedIds.has(selected.id) ? 'Saved ✓' : 'Save report'}
             </button>
           )}
           {aiConfigured && (
@@ -144,7 +139,7 @@ export function ReportWorkspace({
                 ? 'Generating…'
                 : reports.length > 0
                   ? 'Regenerate Report'
-                  : 'Generate Research Report'}
+                  : 'Generate research report'}
             </button>
           )}
         </div>
@@ -158,7 +153,7 @@ export function ReportWorkspace({
             No research report has been generated for {ticker} yet.
           </p>
           {!aiConfigured && (
-            <p className="text-ink/50 mt-2 text-sm">
+            <p className="text-ink/60 mt-2 text-sm">
               AI-generated report analysis isn&apos;t enabled in this environment.
             </p>
           )}

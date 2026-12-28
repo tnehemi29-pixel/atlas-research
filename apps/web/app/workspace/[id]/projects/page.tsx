@@ -9,7 +9,7 @@ import { ProjectsWorkspace } from '@/components/workspace/ProjectsWorkspace';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Research Projects · Atlas Research' };
+export const metadata: Metadata = { title: 'Research projects · Atlas Research' };
 
 /** Spec section 3 — Research Projects. */
 export default async function ProjectsPage({ params }: { params: { id: string } }) {
@@ -32,11 +32,15 @@ export default async function ProjectsPage({ params }: { params: { id: string } 
   }));
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <WorkspaceNav workspaceId={params.id} active="projects" />
-      <header className="border-ink/10 border-b pb-6">
-        <h1 className="text-ink font-serif text-2xl font-semibold">Research Projects</h1>
-      </header>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page-band -mt-12 mb-8 pt-9">
+        <header>
+          <h1 className="text-ink text-balance font-serif text-3xl font-semibold sm:text-4xl">
+            Research projects
+          </h1>
+        </header>
+        <WorkspaceNav workspaceId={params.id} active="projects" />
+      </div>
       <ProjectsWorkspace
         workspaceId={params.id}
         initialProjects={serialized}

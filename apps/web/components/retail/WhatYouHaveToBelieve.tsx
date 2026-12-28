@@ -1,6 +1,11 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import { BorrowingRateEntry } from './BorrowingRateEntry';
+import { needsCostOfDebtAssumption } from '@/lib/valuation/costOfDebtAssumption';
+import { usePublishEnteredPrice } from '@/lib/retail/enteredPrice';
+import { PriceEntry } from './PriceEntry';
+import { runDcf } from '@/lib/valuation/engine';
 import { track } from '@/lib/retail/track';
 import type { DcfAssumptions, DcfMarketData, HistoricalYear } from '@/lib/valuation/types';
 import {
@@ -77,14 +82,15 @@ export function WhatYouHaveToBelieve({
 }: WhatYouHaveToBelieveProps) {
   const quoteMissing = marketData.currentSharePrice === null;
   const [priceText, setPriceText] = useState('');
+  const [costOfDebt, setCostOfDebt] = useState<number | null>(null);
   const priceTracked = useRef(false);
   const typedPrice = Number(priceText);
   const sharePrice =
     priceText.trim() && Number.isFinite(typedPrice) && typedPrice > 0 ? typedPrice : null;
 
   const inputs = useMemo(
-    () => applyRetailInputs(assumptions, marketData, historicals, { sharePrice }),
-    [assumptions, marketData, historicals, sharePrice],
+    () => applyRetailInputs(assumptions, marketData, historicals, { sharePrice, costOfDebt }),
+    [assumptions, marketData, historicals, sharePrice, costOfDebt],
   );
   const result = useMemo(
     () =>
@@ -95,40 +101,50 @@ export function WhatYouHaveToBelieve({
       }),
     [historicals, inputs],
   );
+  usePublishEnteredPrice(quoteMissing ? sharePrice : null);
+  const waitingForPrice = quoteMissing && sharePrice === null;
+  const waitingForRate = useMemo(
+    () =>
+      !waitingForPrice &&
+      needsCostOfDebtAssumption(
+        runDcf({
+          historicals,
+          marketData: inputs.marketData,
+          assumptions: inputs.assumptions,
+        }).issues,
+      ),
+    [waitingForPrice, historicals, inputs],
+  );
+  const [askedRate, setAskedRate] = useState(false);
+  if (waitingForRate && !askedRate) setAskedRate(true);
   const maxSwing = Math.max(...result.sensitivities.map((s) => s.swing ?? 0), 0);
 
   return (
     <div className="space-y-6">
+      {quoteMissing && (
+        <PriceEntry
+          title="What is the share price today?"
+          value={priceText}
+          onChange={(text) => {
+            setPriceText(text);
+            if (!priceTracked.current && Number(text) > 0) {
+              priceTracked.current = true;
+              track('believe_price_entered', ticker);
+            }
+          }}
+        >
+          No market-data source is connected, so copy it from your broker. Atlas then works out what
+          growth, margin and return that price already assumes.
+        </PriceEntry>
+      )}
+      {askedRate && <BorrowingRateEntry ticker={ticker} onChange={setCostOfDebt} />}
       <Card>
         <CardTitle tip="reverseDcf">What you have to believe</CardTitle>
-        <p className="max-w-3xl text-slate-700">
+        <p className="max-w-3xl leading-relaxed text-slate-700">
           Instead of asking what {ticker} is worth, this works backwards from the share price. For
           each key assumption, Atlas finds the value that makes the model land exactly on
           today&apos;s price, holding everything else at the base case.
         </p>
-        {quoteMissing && (
-          <label className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium">Today&apos;s share price</span>
-            <span className="text-slate-500">$</span>
-            <input
-              inputMode="decimal"
-              value={priceText}
-              onChange={(e) => {
-                setPriceText(e.target.value);
-                if (!priceTracked.current && Number(e.target.value) > 0) {
-                  priceTracked.current = true;
-                  track('believe_price_entered', ticker);
-                }
-              }}
-              placeholder="from your broker"
-              aria-label="Today's share price"
-              className="w-36 rounded-lg border border-slate-300 px-3 py-2 tabular-nums outline-none focus:border-emerald-600"
-            />
-            <span className="text-xs text-slate-500">
-              No market-data source is connected, so enter it yourself.
-            </span>
-          </label>
-        )}
         {result.marketPrice !== null && result.baseImpliedPrice !== null && (
           <p className="mt-4 text-sm text-slate-600">
             Today&apos;s price:{' '}
@@ -142,28 +158,24 @@ export function WhatYouHaveToBelieve({
       </Card>
 
       {result.blockedReason ? (
-        <Card>
-          <p className="font-medium">
-            {quoteMissing && sharePrice === null
-              ? 'Enter a share price above to start.'
-              : result.blockedReason}
-          </p>
-        </Card>
+        !waitingForPrice &&
+        !waitingForRate && (
+          <Card>
+            <p className="font-medium">{result.blockedReason}</p>
+          </Card>
+        )
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {result.implied.map((i) => (
               <Card key={i.driver}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                  The price assumes…
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                <p className="flex items-center gap-1.5 text-base font-semibold text-slate-900">
                   {LABEL[i.driver]}
                   <InfoTip term={DRIVER_LESSON[i.driver]} />
                 </p>
                 {i.impliedValue !== null ? (
                   <>
-                    <p className="mt-2 text-3xl font-semibold tabular-nums">
+                    <p className="mt-2 text-5xl font-semibold tabular-nums tracking-tight text-emerald-800">
                       {formatPct(i.impliedValue)}
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-slate-700">
@@ -188,7 +200,7 @@ export function WhatYouHaveToBelieve({
                   )}
                 </dl>
                 {i.impliedValue !== null && i.residual !== null && result.marketPrice !== null && (
-                  <p className="mt-3 text-[11px] text-slate-400">
+                  <p className="mt-3 text-xs text-slate-500">
                     Check: the model at {formatPct(i.impliedValue, { digits: 2 })} gives{' '}
                     {formatPrice(result.marketPrice + i.residual)} vs. the{' '}
                     {formatPrice(result.marketPrice)} price. Searched {formatPct(i.searchRange[0])}{' '}

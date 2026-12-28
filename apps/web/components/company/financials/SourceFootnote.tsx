@@ -9,12 +9,12 @@ interface SourceFootnoteProps {
 
 export function SourceFootnote({ dataAsOf, stale, note }: SourceFootnoteProps) {
   return (
-    <div className="text-ink/40 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    <div className="text-ink/60 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       <span>
         Source: SEC EDGAR filings · synced {formatUpdatedAt(dataAsOf)}
         {stale && ' (refresh failed — showing last known data)'}
       </span>
-      {note && <span className="text-ink/40">· {note}</span>}
+      {note && <span className="text-ink/60">· {note}</span>}
     </div>
   );
 }
