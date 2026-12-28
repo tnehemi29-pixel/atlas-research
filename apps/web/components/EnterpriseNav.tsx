@@ -50,7 +50,7 @@ export function EnterpriseNav({ userLabel }: { userLabel: string }) {
   }, []);
 
   const link = (active: boolean) =>
-    `shrink-0 rounded-md px-2.5 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+    `shrink-0 rounded-md px-2 py-1.5 text-sm max-[374px]:px-1 xl:px-2.5 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
       active ? 'bg-accent-soft text-accent' : 'text-ink/70 hover:text-ink hover:bg-ink/5'
     }`;
 
@@ -64,9 +64,9 @@ export function EnterpriseNav({ userLabel }: { userLabel: string }) {
 
         <nav
           aria-label="Primary"
-          className="order-3 -mx-2 flex w-full min-w-0 items-center gap-0.5 lg:order-none lg:mx-0 lg:w-auto lg:flex-1"
+          className="order-3 -mx-2 flex w-full min-w-0 items-center gap-0.5 lg:order-none lg:mx-0 lg:w-auto lg:shrink-0"
         >
-          <div className="flex min-w-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5">
             {PRIMARY.map((l) => {
               const active = isActive(pathname, l.href);
               return (
@@ -90,7 +90,10 @@ export function EnterpriseNav({ userLabel }: { userLabel: string }) {
                 <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
               </svg>
             </summary>
-            <div className="border-ink/10 bg-paper absolute left-0 top-full z-50 mt-1.5 w-56 rounded-lg border p-1.5 shadow-[0_16px_40px_-16px_rgba(20,24,28,0.35)]">
+            <div className="border-ink/10 bg-paper absolute right-0 top-full z-50 mt-1.5 w-56 rounded-lg border p-1.5 shadow-[0_16px_40px_-16px_rgba(20,24,28,0.35)] sm:left-0 sm:right-auto">
+              <p className="border-ink/10 text-ink/60 mb-1.5 truncate border-b px-2.5 pb-2 pt-1 text-xs">
+                Signed in as {userLabel}
+              </p>
               {PRIMARY.filter((l) => l.wide).map((l) => {
                 const active = isActive(pathname, l.href);
                 return (
@@ -128,7 +131,6 @@ export function EnterpriseNav({ userLabel }: { userLabel: string }) {
           >
             Atlas Retail
           </Link>
-          <span className="text-ink/60 hidden max-w-[12rem] truncate xl:inline">{userLabel}</span>
           <LogoutButton />
         </div>
       </div>
