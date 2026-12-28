@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "app-page-tsx"
-primary_target: "app/page.tsx"
-related_targets: ["components/home/HomeSearch.tsx"]
+slug: 'app-page-tsx'
+primary_target: 'app/page.tsx'
+related_targets: ['components/home/HomeSearch.tsx']
 ---
 
 # Surface: Homepage (/)

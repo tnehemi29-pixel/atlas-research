@@ -5,6 +5,7 @@
 **Deciders:** Project owner (approves any paid provider)
 
 ## Context
+
 Every AI feature (Retail assistant, filing and earnings analysis, research
 reports, Enterprise assistants) called Anthropic through one function,
 `requestStructuredCompletion`. The private beta needs to run on free tiers
@@ -15,6 +16,7 @@ message when a quota runs out. Auth, rate limits and zod validation of every
 answer must stay as they are.
 
 ## Decision
+
 - `lib/ai/aiClient.ts` is the only entry point. It reads `AI_PROVIDER`
   (`groq`, `gemini` or `anthropic`), checks an app-wide rolling 24-hour
   budget, calls one adapter, and records the call in `ai_usage`.
@@ -31,25 +33,29 @@ answer must stay as they are.
 ## Options considered
 
 ### A: Adapters behind one function (chosen)
-| Dimension | Assessment |
-|---|---|
-| Complexity | Low: one seam already existed |
-| Cost | Free tiers by default; paid needs two settings |
-| Scalability | Budget counted in Postgres, shared across instances |
-| Team familiarity | Same call shape as before |
+
+| Dimension        | Assessment                                          |
+| ---------------- | --------------------------------------------------- |
+| Complexity       | Low: one seam already existed                       |
+| Cost             | Free tiers by default; paid needs two settings      |
+| Scalability      | Budget counted in Postgres, shared across instances |
+| Team familiarity | Same call shape as before                           |
 
 Pros: feature code unchanged; switching provider is one variable.
 Cons: each SDK's JSON-schema support differs slightly; zod covers the gap.
 
 ### B: OpenAI-compatible endpoint for every provider
+
 Pros: one client. Cons: Gemini's compatibility layer is a second-class API,
 and Anthropic's is not the official SDK. Rejected.
 
 ### C: Router library (LangChain, Vercel AI SDK)
+
 Pros: many providers. Cons: new dependency surface for three providers;
 less control over error text and usage records. Rejected.
 
 ## Consequences
+
 - Easier: comparing providers, cost tracking per user and feature, admin view.
 - Harder: Groq's free plan (8,000 tokens a minute) cannot run Enterprise
   long-filing analyses; those need a larger plan or Gemini. Retail questions
@@ -59,6 +65,7 @@ less control over error text and usage records. Rejected.
 - Revisit: free-tier limits change often; check them before launch.
 
 ## Action items
+
 1. [x] Adapters, budget, usage table, admin view, tests (mocked SDKs).
 2. [ ] Live comparison once keys are added to the environment (M2).
 3. [ ] Confirm each provider's current free limits in its console before launch.
