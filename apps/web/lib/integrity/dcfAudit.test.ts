@@ -178,7 +178,7 @@ describe('checkDcfOwnValidation', () => {
     expect(waccFinding?.severity).toBe('MEDIUM');
   });
 
-  it('still maps a genuine missing-input wacc issue (no assumptionRequired flag) to CRITICAL', () => {
+  it('maps a market cap that has not been loaded to MEDIUM: the filed data is not broken', () => {
     const result = makeResult({
       isValid: false,
       wacc: {
@@ -191,6 +191,28 @@ describe('checkDcfOwnValidation', () => {
           severity: 'ERROR',
           field: 'wacc',
           message: 'WACC could not be calculated — market capitalization is unavailable.',
+        },
+      ],
+    });
+    const findings = checkDcfOwnValidation(result);
+    const waccFinding = findings.find((f) => f.check === 'DCF validation: wacc');
+    expect(waccFinding?.passed).toBe(false);
+    expect(waccFinding?.severity).toBe('MEDIUM');
+  });
+
+  it('still maps a genuine missing-input wacc issue (no assumptionRequired flag) to CRITICAL', () => {
+    const result = makeResult({
+      isValid: false,
+      wacc: {
+        ...makeResult().wacc,
+        totalDebt: tag(null, 'actual'),
+        wacc: tag(null, 'calculated'),
+      },
+      issues: [
+        {
+          severity: 'ERROR',
+          field: 'wacc',
+          message: 'WACC could not be calculated — total debt is unavailable.',
         },
       ],
     });

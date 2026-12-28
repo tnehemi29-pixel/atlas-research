@@ -117,14 +117,21 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
     .filter((issue) => issue.severity === 'ERROR')
     .map((issue) => ({
       check: `DCF validation: ${issue.field}`,
-      // A genuinely missing/broken input (no market cap, no total debt, no
-      // cost of equity) is CRITICAL — the platform is missing something it
-      // should have. An analyst-assumption gap (a real company whose latest
+      // A genuinely missing/broken input (no total debt, no cost of equity)
+      // is CRITICAL — the platform is missing something it should have. A
+      // market cap that simply hasn't been loaded is MEDIUM: Atlas runs
+      // without a price feed for many companies, the user can enter a value,
+      // and it says nothing about the filed data being wrong. Likewise, an
+      // analyst-assumption gap (a real company whose latest
       // filing just doesn't disclose interest expense) is a real, expected,
       // and common situation, not a data-quality failure — MEDIUM keeps it
       // visible without misrepresenting a normal case as the model being
       // broken. See ValidationIssue.assumptionRequired's doc comment.
-      severity: issue.assumptionRequired ? ('MEDIUM' as const) : ('CRITICAL' as const),
+      severity:
+        issue.assumptionRequired ||
+        (issue.field === 'wacc' && result.wacc.marketCapitalization.value === null)
+          ? ('MEDIUM' as const)
+          : ('CRITICAL' as const),
       passed: false,
       message: issue.message,
     }));

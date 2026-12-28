@@ -277,7 +277,7 @@ describe('modelAuditService', () => {
       expect(outcome!.passed).toBe(false);
     });
 
-    it('reports a genuinely missing input (e.g. no market cap) as CRITICAL, not MEDIUM — the analyst-assumption downgrade is specific to the cost-of-debt case only', async () => {
+    it('reports a market cap that has not been loaded as MEDIUM: still failing, but not a sign the filed data is wrong', async () => {
       const company = await db.company.create({
         data: { ticker: TICKER, name: 'No Market Cap Co.' },
       });
@@ -312,7 +312,7 @@ describe('modelAuditService', () => {
       const outcome = await runDcfModelAudit(company.id);
       const waccFinding = outcome!.findings.find((f) => f.check === 'DCF validation: wacc');
       expect(waccFinding?.passed).toBe(false);
-      expect(waccFinding?.severity).toBe('CRITICAL');
+      expect(waccFinding?.severity).toBe('MEDIUM');
     });
 
     it('uses a saved company-level cost-of-debt override so WACC calculates and the DCF validation: wacc finding no longer fails', async () => {
