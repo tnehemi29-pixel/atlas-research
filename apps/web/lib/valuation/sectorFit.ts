@@ -59,7 +59,16 @@ function latestAnnual(periods: FinancialPeriodData[]): FinancialPeriodData | nul
   return annual.reduce((a, b) => (b.fiscalYear > a.fiscalYear ? b : a));
 }
 
-function looksLikeFinancialCompany(period: FinancialPeriodData): boolean {
+function looksLikeFinancialCompany(period: {
+  balanceSheet: Pick<
+    FinancialPeriodData['balanceSheet'],
+    'totalAssets' | 'totalCurrentAssets' | 'totalCurrentLiabilities'
+  >;
+  incomeStatement: Pick<
+    FinancialPeriodData['incomeStatement'],
+    'costOfRevenue' | 'operatingIncome'
+  >;
+}): boolean {
   const { balanceSheet, incomeStatement } = period;
   const unclassifiedBalanceSheet =
     balanceSheet.totalAssets !== null &&
@@ -68,6 +77,27 @@ function looksLikeFinancialCompany(period: FinancialPeriodData): boolean {
   const noOperatingLines =
     incomeStatement.costOfRevenue === null && incomeStatement.operatingIncome === null;
   return unclassifiedBalanceSheet && noOperatingLines;
+}
+
+/** Banks, brokers and insurers: they don't report operating income or capital
+ * spending the way other companies do, and a DCF doesn't suit them. */
+export function isFinancialCompany(
+  overview: Pick<CompanyOverview, 'sector' | 'industry'>,
+  statements: {
+    totalAssets: number | null;
+    totalCurrentAssets: number | null;
+    totalCurrentLiabilities: number | null;
+    costOfRevenue: number | null;
+    operatingIncome: number | null;
+  } | null,
+): boolean {
+  const byProfile = classifyByProfile(overview);
+  if (byProfile) return byProfile !== 'reit';
+  if (overview.sector || overview.industry || !statements) return false;
+  return looksLikeFinancialCompany({
+    balanceSheet: statements,
+    incomeStatement: statements,
+  });
 }
 
 const MESSAGES: Record<Exclude<DcfFitCategory, 'shortHistory'>, string> = {

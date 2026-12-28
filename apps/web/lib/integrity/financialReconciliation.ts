@@ -88,15 +88,25 @@ export function buildCheck(
   };
 }
 
-/** Assets ≈ Liabilities + Equity. */
+/** Assets ≈ Liabilities + Equity, where equity is everything the balance
+ * sheet shows between liabilities and the total: noncontrolling interests and
+ * redeemable (temporary) equity as well as the shareholders' own. */
 export function checkBalanceSheetReconciliation(input: {
   totalAssets: number | null;
   totalLiabilities: number | null;
   stockholdersEquity: number | null;
+  totalEquityIncludingNoncontrolling?: number | null;
+  noncontrollingInterest?: number | null;
+  temporaryEquity?: number | null;
 }): ReconciliationCheck {
+  const equity =
+    input.totalEquityIncludingNoncontrolling ??
+    (input.stockholdersEquity !== null
+      ? input.stockholdersEquity + (input.noncontrollingInterest ?? 0)
+      : null);
   const expected =
-    input.totalLiabilities !== null && input.stockholdersEquity !== null
-      ? input.totalLiabilities + input.stockholdersEquity
+    input.totalLiabilities !== null && equity !== null
+      ? input.totalLiabilities + equity + (input.temporaryEquity ?? 0)
       : null;
   return buildCheck('Balance sheet (Assets = Liabilities + Equity)', input.totalAssets, expected);
 }
@@ -141,27 +151,36 @@ export function checkFreeCashFlowReconciliation(input: {
 
 /** Ending Cash ≈ Beginning Cash + Net Change in Cash, where beginning cash
  * is the PRIOR period's own ending cash balance and net change is the sum
- * of the three cash-flow-statement sections for the CURRENT period. */
+ * of the three cash-flow-statement sections for the CURRENT period plus the
+ * effect of exchange rates. The statement explains the change in cash
+ * INCLUDING restricted cash, so those totals are used when both years report
+ * them; otherwise the balance sheet's own cash line. */
 export function checkCashRollForwardReconciliation(input: {
   priorPeriodCash: number | null;
   currentPeriodCash: number | null;
   operatingCashFlow: number | null;
   investingCashFlow: number | null;
   financingCashFlow: number | null;
+  priorPeriodCashIncludingRestricted?: number | null;
+  currentPeriodCashIncludingRestricted?: number | null;
+  exchangeRateEffect?: number | null;
 }): ReconciliationCheck {
+  const prior = input.priorPeriodCashIncludingRestricted ?? null;
+  const current = input.currentPeriodCashIncludingRestricted ?? null;
+  const useTotals = prior !== null && current !== null;
+  const beginningCash = useTotals ? prior : input.priorPeriodCash;
+  const endingCash = useTotals ? current : input.currentPeriodCash;
   const netChange =
     input.operatingCashFlow !== null &&
     input.investingCashFlow !== null &&
     input.financingCashFlow !== null
-      ? input.operatingCashFlow + input.investingCashFlow + input.financingCashFlow
+      ? input.operatingCashFlow +
+        input.investingCashFlow +
+        input.financingCashFlow +
+        (input.exchangeRateEffect ?? 0)
       : null;
-  const expected =
-    input.priorPeriodCash !== null && netChange !== null ? input.priorPeriodCash + netChange : null;
-  return buildCheck(
-    'Cash roll-forward (Beginning Cash + Net Change)',
-    input.currentPeriodCash,
-    expected,
-  );
+  const expected = beginningCash !== null && netChange !== null ? beginningCash + netChange : null;
+  return buildCheck('Cash roll-forward (Beginning Cash + Net Change)', endingCash, expected);
 }
 
 /** Runs every statement-level check this module supports for one financial
@@ -185,6 +204,12 @@ export interface FinancialPeriodReconciliationInput {
   financingCashFlow: number | null;
   cashAndEquivalents: number | null;
   priorPeriodCashAndEquivalents: number | null;
+  totalEquityIncludingNoncontrolling?: number | null;
+  noncontrollingInterest?: number | null;
+  temporaryEquity?: number | null;
+  priorPeriodCashIncludingRestricted?: number | null;
+  currentPeriodCashIncludingRestricted?: number | null;
+  exchangeRateEffect?: number | null;
 }
 
 export function runFinancialReconciliation(
@@ -201,6 +226,9 @@ export function runFinancialReconciliation(
       operatingCashFlow: input.operatingCashFlow,
       investingCashFlow: input.investingCashFlow,
       financingCashFlow: input.financingCashFlow,
+      priorPeriodCashIncludingRestricted: input.priorPeriodCashIncludingRestricted,
+      currentPeriodCashIncludingRestricted: input.currentPeriodCashIncludingRestricted,
+      exchangeRateEffect: input.exchangeRateEffect,
     }),
   ];
 }

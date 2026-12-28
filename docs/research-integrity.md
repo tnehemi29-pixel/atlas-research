@@ -227,3 +227,16 @@ would itself be "rewriting Milestones 1-13 unnecessarily."
   configurable policy — this matches the spec's own explicit list of what must never auto-resolve
   (financial discrepancies, model errors, contradictions, thesis conflicts), but a category outside
   that allowlist can never be made auto-resolvable without a code change.
+
+## What does not count as a problem
+
+These rules came from checking real companies whose flags turned out to be gaps in the checks:
+
+- Statements are loaded before any check runs, so a company's first check never reads an empty database.
+- The cash roll-forward uses cash including restricted cash, plus the effect of exchange rates. The
+  balance-sheet check counts noncontrolling interests and redeemable equity. Both come from raw facts.
+- Banks and insurers are not asked for operating income, free cash flow or total debt, and get no DCF
+  audit (`isFinancialCompany`).
+- Funds are never peers (`lib/comps/funds.ts`), and peers are asked only for figures the target reports.
+- A missing market cap, or debt the filing does not mention, is MEDIUM: it needs a value from the user.
+- Filings and earnings calls that nobody has opened yet are "not checked", not failed.

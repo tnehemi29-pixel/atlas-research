@@ -85,6 +85,11 @@ export const AUTO_CLOSE_WHEN_UNVERIFIABLE_CATEGORIES: ReadonlySet<IntegrityIssue
  */
 export const AUTO_RESOLVABLE_FINDING_KEYS: ReadonlySet<string> = new Set<string>([
   'dcf:DCF validation: wacc',
+  // Arithmetic over one filing's own figures, and whether peers have figures:
+  // a pass is a fact, with nothing left for a person to judge.
+  'dq:FINANCIAL_STATEMENTS:CALCULATION_INTEGRITY:Balance sheet (Assets = Liabilities + Equity)',
+  'dq:FINANCIAL_STATEMENTS:CALCULATION_INTEGRITY:Cash roll-forward (Beginning Cash + Net Change)',
+  'comps:Peer data completeness',
 ]);
 
 export interface FindingForIssueSync {

@@ -117,8 +117,10 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
     .filter((issue) => issue.severity === 'ERROR')
     .map((issue) => ({
       check: `DCF validation: ${issue.field}`,
-      // A genuinely missing/broken input (no total debt, no cost of equity)
-      // is CRITICAL — the platform is missing something it should have. A
+      // A genuinely missing/broken input (no revenue, no cost of equity) is
+      // CRITICAL — the platform is missing something it should have. Debt that
+      // isn't in the filing is MEDIUM: a debt-free company (Palantir) reports
+      // no debt line at all, so it needs confirming, not fixing. A
       // market cap that simply hasn't been loaded is MEDIUM: Atlas runs
       // without a price feed for many companies, the user can enter a value,
       // and it says nothing about the filed data being wrong. Likewise, an
@@ -129,7 +131,9 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
       // broken. See ValidationIssue.assumptionRequired's doc comment.
       severity:
         issue.assumptionRequired ||
-        (issue.field === 'wacc' && result.wacc.marketCapitalization.value === null)
+        issue.field === 'totalDebt' ||
+        (issue.field === 'wacc' &&
+          (result.wacc.marketCapitalization.value === null || result.wacc.totalDebt.value === null))
           ? ('MEDIUM' as const)
           : ('CRITICAL' as const),
       passed: false,

@@ -25,6 +25,8 @@ export const INCOME_STATEMENT_FIELDS: ConceptFieldDef[] = [
       'Revenues',
       'SalesRevenueNet',
       'SalesRevenueGoodsNet',
+      // Banks and brokers (e.g. Morgan Stanley) report only this total.
+      'RevenuesNetOfInterestExpense',
     ],
   },
   {
@@ -55,7 +57,9 @@ export const INCOME_STATEMENT_FIELDS: ConceptFieldDef[] = [
     field: 'interestExpense',
     statementType: 'income',
     unit: 'USD',
-    candidates: ['InterestExpense', 'InterestExpenseDebt'],
+    // Many large filers (Alphabet, NVIDIA, Tesla, Micron) moved to the
+    // nonoperating tag; it is the same income-statement line.
+    candidates: ['InterestExpense', 'InterestExpenseDebt', 'InterestExpenseNonoperating'],
   },
   {
     field: 'pretaxIncome',
@@ -217,9 +221,9 @@ export const BALANCE_SHEET_FIELDS: ConceptFieldDef[] = [
 ];
 
 /**
- * Components that are only used to derive a total when the filer doesn't tag
- * the total itself (many filers tag only the current and noncurrent lease
- * liability). Kept for source lineage; not persisted as their own columns.
+ * Fields without a column of their own: parts of a total the filer doesn't tag
+ * (many filers tag only the current and noncurrent lease liability), and
+ * figures only the reconciliation checks read. Stored as raw facts.
  */
 export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
   {
@@ -245,6 +249,43 @@ export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
     statementType: 'balance',
     unit: 'USD',
     candidates: ['FinanceLeaseLiabilityNoncurrent'],
+  },
+  // The cash-flow statement explains the change in this total, restricted
+  // cash included, not in the balance sheet's cash line.
+  {
+    field: 'cashIncludingRestricted',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: [
+      'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents',
+      'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations',
+    ],
+  },
+  {
+    field: 'exchangeRateEffectOnCash',
+    statementType: 'cashflow',
+    unit: 'USD',
+    candidates: [
+      'EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents',
+      'EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations',
+      'EffectOfExchangeRateOnCashAndCashEquivalents',
+    ],
+  },
+  {
+    field: 'totalEquityIncludingNoncontrolling',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'],
+  },
+  {
+    field: 'temporaryEquity',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: [
+      'TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests',
+      'RedeemableNoncontrollingInterestEquityCarryingAmount',
+      'TemporaryEquityCarryingAmountAttributableToParent',
+    ],
   },
 ];
 

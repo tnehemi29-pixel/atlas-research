@@ -200,7 +200,7 @@ describe('checkDcfOwnValidation', () => {
     expect(waccFinding?.severity).toBe('MEDIUM');
   });
 
-  it('still maps a genuine missing-input wacc issue (no assumptionRequired flag) to CRITICAL', () => {
+  it('maps debt the filing does not mention to MEDIUM: debt-free companies report no debt line', () => {
     const result = makeResult({
       isValid: false,
       wacc: {
@@ -219,7 +219,17 @@ describe('checkDcfOwnValidation', () => {
     const findings = checkDcfOwnValidation(result);
     const waccFinding = findings.find((f) => f.check === 'DCF validation: wacc');
     expect(waccFinding?.passed).toBe(false);
-    expect(waccFinding?.severity).toBe('CRITICAL');
+    expect(waccFinding?.severity).toBe('MEDIUM');
+  });
+
+  it('keeps a company with no revenue at CRITICAL', () => {
+    const findings = checkDcfOwnValidation(
+      makeResult({
+        isValid: false,
+        issues: [{ severity: 'ERROR', field: 'historicals', message: 'No revenue.' }],
+      }),
+    );
+    expect(findings.find((f) => !f.passed)?.severity).toBe('CRITICAL');
   });
 
   it('never emits both a passing and a failing wacc finding at once', () => {

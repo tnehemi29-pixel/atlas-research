@@ -15,6 +15,7 @@ import {
   syncIssuesFromFindings,
   type FindingForIssueSync,
 } from '@/lib/services/integrityIssueService';
+import { getFinancials } from '@/lib/services/financialDataService';
 import { writeAuditLogEntry } from '@/lib/services/auditLogService';
 import {
   computeIntegrityStatus,
@@ -63,7 +64,17 @@ function dataQualityIssueCategory(outcome: DataQualityCheckOutcome): IntegrityIs
     : 'FINANCIAL_RECONCILIATION';
 }
 
+/** Filings and earnings calls load when someone opens those tabs. Until then
+ * there is nothing to judge, which is not a problem with the company. */
+function isNotLoadedYet(outcome: DataQualityCheckOutcome): boolean {
+  return (
+    outcome.freshnessStatus === 'UNKNOWN' &&
+    (outcome.datasetType === 'SEC_FILINGS' || outcome.datasetType === 'EARNINGS')
+  );
+}
+
 function dataQualityIssueSeverity(outcome: DataQualityCheckOutcome): IntegrityIssueSeverity {
+  if (outcome.metadata?.fund === true) return 'LOW';
   if (outcome.dimension === 'FRESHNESS')
     return outcome.freshnessStatus === 'UNKNOWN' ? 'LOW' : 'MEDIUM';
   if (outcome.dimension === 'COMPLETENESS') return 'MEDIUM';
@@ -97,7 +108,7 @@ function dimensionFromOutcomes(
   datasetType: IntegrityDatasetType,
   outcomes: DataQualityCheckOutcome[],
 ): DimensionSummary {
-  const relevant = outcomes.filter((o) => o.datasetType === datasetType);
+  const relevant = outcomes.filter((o) => o.datasetType === datasetType && !isNotLoadedYet(o));
   if (relevant.length === 0)
     return { status: 'UNKNOWN', detail: 'No checks have been run for this dataset yet.' };
 
@@ -114,7 +125,10 @@ function dimensionFromOutcomes(
 
 function dimensionFromModelFindings(findings: IntegrityFinding[] | null): DimensionSummary {
   if (findings === null)
-    return { status: 'UNKNOWN', detail: 'Not enough data was available to audit this model.' };
+    return {
+      status: 'UNKNOWN',
+      detail: 'Not checked: there was not enough data, or this model does not suit the company.',
+    };
   const failing = findings.filter((f) => !f.passed);
   if (failing.length === 0) return { status: 'OK', detail: 'No issues detected.' };
   const hasCriticalOrHigh = failing.some((f) => f.severity === 'CRITICAL' || f.severity === 'HIGH');
@@ -133,12 +147,25 @@ export interface ComputeSnapshotResult {
 }
 
 export async function computeIntegritySnapshot(companyId: string): Promise<ComputeSnapshotResult> {
-  const [dataQualityOutcomes, dcfAudit, compsAudit, investmentCaseCount] = await Promise.all([
+  // Load the statements before anything reads them. The checks below run side
+  // by side, and the first look at a company used to find an empty database.
+  const company = await db.company.findUnique({ where: { id: companyId } });
+  if (company) {
+    try {
+      await getFinancials(company.ticker, 'annual');
+    } catch {
+      // No SEC filer, or SEC is unreachable: the checks report what is missing.
+    }
+  }
+
+  const [allDataQualityOutcomes, dcfAudit, compsAudit, investmentCaseCount] = await Promise.all([
     runDataQualityChecks(companyId),
     runDcfModelAudit(companyId),
     runCompsModelAudit(companyId),
     db.investmentCase.count({ where: { companyId } }),
   ]);
+
+  const dataQualityOutcomes = allDataQualityOutcomes.filter((o) => !isNotLoadedYet(o));
 
   const findings: FindingForIssueSync[] = [
     ...dataQualityOutcomes.map(

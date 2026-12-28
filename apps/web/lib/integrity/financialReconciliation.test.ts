@@ -147,3 +147,51 @@ describe('runFinancialReconciliation', () => {
     expect(results.every((r) => r.passed)).toBe(true);
   });
 });
+
+describe('figures the statements report outside the main lines (real FY2025 filings, $M)', () => {
+  it("reconciles Meta's cash once restricted cash and exchange rates are counted", () => {
+    const flows = {
+      priorPeriodCash: 43_889e6,
+      currentPeriodCash: 35_873e6,
+      operatingCashFlow: 115_800e6,
+      investingCashFlow: -102_003e6,
+      financingCashFlow: -20_370e6,
+    };
+    expect(checkCashRollForwardReconciliation(flows).passed).toBe(false);
+    const full = checkCashRollForwardReconciliation({
+      ...flows,
+      priorPeriodCashIncludingRestricted: 45_438e6,
+      currentPeriodCashIncludingRestricted: 39_100e6,
+      exchangeRateEffect: 235e6,
+    });
+    expect(full.differenceAbsolute).toBe(0);
+  });
+
+  it('still fails when the full totals do not add up', () => {
+    const check = checkCashRollForwardReconciliation({
+      priorPeriodCash: 1e9,
+      currentPeriodCash: 1e9,
+      operatingCashFlow: 1e9,
+      investingCashFlow: 0,
+      financingCashFlow: 0,
+      priorPeriodCashIncludingRestricted: 1e9,
+      currentPeriodCashIncludingRestricted: 1.2e9,
+      exchangeRateEffect: 1e6,
+    });
+    expect(check.checkable).toBe(true);
+    expect(check.passed).toBe(false);
+  });
+
+  it("reconciles Boqii's balance sheet using equity that includes noncontrolling interests", () => {
+    const base = {
+      totalAssets: 35_049_000,
+      totalLiabilities: 8_987_000,
+      stockholdersEquity: 27_253_000,
+    };
+    expect(checkBalanceSheetReconciliation(base).passed).toBe(false);
+    expect(
+      checkBalanceSheetReconciliation({ ...base, totalEquityIncludingNoncontrolling: 26_062_000 })
+        .differenceAbsolute,
+    ).toBe(0);
+  });
+});

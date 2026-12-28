@@ -5,6 +5,7 @@ import { getFinancials } from '@/lib/services/financialDataService';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
 import { buildMarketData } from '@/lib/valuation/marketData';
 import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
+import { isFinancialCompany } from '@/lib/valuation/sectorFit';
 import type { DcfAssumptions } from '@/lib/valuation/types';
 import { getPeerCandidates, fetchTargetAndPeers } from '@/lib/services/compsDataService';
 import { runComps } from '@/lib/comps/engine';
@@ -50,7 +51,8 @@ async function persistModelAudit(
 }
 
 /** Returns null when there isn't enough data to even attempt a DCF (no
- * overview or no financial periods) — never audits a model that couldn't
+ * overview or no financial periods), or when the company is a bank or insurer
+ * that a DCF doesn't suit (see lib/valuation/sectorFit.ts) — never audits a model that couldn't
  * actually be built. */
 export async function runDcfModelAudit(companyId: string): Promise<ModelAuditOutcome | null> {
   const company = await withRetry(() => db.company.findUnique({ where: { id: companyId } }));
@@ -75,6 +77,9 @@ export async function runDcfModelAudit(companyId: string): Promise<ModelAuditOut
     return null;
   }
   if (periods.length === 0) return null;
+  const latest = periods[0]!;
+  if (isFinancialCompany(overview, { ...latest.balanceSheet, ...latest.incomeStatement }))
+    return null;
 
   const historicals = deriveHistoricalYears(periods);
   const marketData = buildMarketData(overview, periods);

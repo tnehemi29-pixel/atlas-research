@@ -9,6 +9,8 @@ import {
 } from '@/lib/providers/fmp';
 import { buildValuationMetrics } from '@/lib/comps/metrics';
 import { scorePeerCandidate } from '@/lib/comps/peerScoring';
+import { isFund } from '@/lib/comps/funds';
+import { hasComparableData } from '@/lib/integrity/compsAudit';
 import type { CompanyValuationMetrics, PeerCandidate } from '@/lib/comps/types';
 
 /**
@@ -81,15 +83,8 @@ async function discoverCandidateTickers(
   if (target.industry) orConditions.push({ industry: target.industry });
   if (target.sector) orConditions.push({ sector: target.sector });
 
-  if (orConditions.length > 0) {
-    const dbMatches = await db.company.findMany({
-      where: { ticker: { not: ticker }, OR: orConditions },
-      select: { ticker: true },
-      take: MAX_CANDIDATE_UNIVERSE,
-    });
-    dbMatches.forEach((row) => candidates.add(row.ticker));
-  }
-
+  // The provider's peers come first: the universe is capped, and they are
+  // chosen for this company rather than sharing only a sector label with it.
   try {
     const fmpPeers = await getPeerTickersFmp(ticker);
     fmpPeers.forEach((peerTicker) => candidates.add(peerTicker));
@@ -101,13 +96,28 @@ async function discoverCandidateTickers(
       throw error;
   }
 
+  if (orConditions.length > 0) {
+    const dbMatches = (
+      await db.company.findMany({
+        where: { ticker: { not: ticker }, OR: orConditions },
+        select: { ticker: true, name: true, industry: true },
+        orderBy: { ticker: 'asc' },
+        take: 200,
+      })
+    ).filter((row) => !isFund(row));
+    const sameIndustry = dbMatches.filter(
+      (row) => target.industry !== null && row.industry === target.industry,
+    );
+    [...sameIndustry, ...dbMatches].forEach((row) => candidates.add(row.ticker));
+  }
+
   candidates.delete(ticker);
   return candidates;
 }
 
 /**
  * Discovers, fetches, and scores potential peers for a target company.
- * Ranked descending by similarity score. Throws CompsTargetNotFoundError if
+ * Ranked by similarity score, those with comparable figures first. Throws CompsTargetNotFoundError if
  * the target ticker itself doesn't exist.
  */
 export async function getPeerCandidates(rawTicker: string): Promise<PeerCandidate[]> {
@@ -135,10 +145,16 @@ export async function getPeerCandidates(rawTicker: string): Promise<PeerCandidat
   );
 
   const scored: PeerCandidate[] = fetched
-    .filter((metrics): metrics is CompanyValuationMetrics => metrics !== null)
+    .filter((metrics): metrics is CompanyValuationMetrics => metrics !== null && !isFund(metrics))
     .map((metrics) => ({ metrics, score: scorePeerCandidate(target, metrics) }));
 
-  scored.sort((a, b) => b.score.totalScore - a.score.totalScore);
+  // A candidate missing its figures skips most of the score, so it can outrank
+  // a real match. Those with comparable data go first; score decides the rest.
+  scored.sort(
+    (a, b) =>
+      Number(hasComparableData(target, b.metrics)) - Number(hasComparableData(target, a.metrics)) ||
+      b.score.totalScore - a.score.totalScore,
+  );
 
   return scored.slice(0, MAX_RANKED_CANDIDATES);
 }

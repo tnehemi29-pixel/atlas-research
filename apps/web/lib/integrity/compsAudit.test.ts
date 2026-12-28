@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { CompanyValuationMetrics, CompsResult, SelectedPeer } from '@/lib/comps/types';
-import { auditComps, checkMinimumPeerCount, checkPeerDataCompleteness } from './compsAudit';
+import {
+  auditComps,
+  checkMinimumPeerCount,
+  checkPeerDataCompleteness,
+  hasComparableData,
+} from './compsAudit';
 
 function makeMetrics(overrides: Partial<CompanyValuationMetrics> = {}): CompanyValuationMetrics {
   return {
@@ -139,5 +144,16 @@ describe('auditComps', () => {
     peer.multiples.evToEbitda = { value: null, status: 'notMeaningful' };
     const findings = auditComps(makeCompsResult([makePeer('AAA'), makePeer('BBB'), peer]));
     expect(findings.filter((f) => f.severity === 'CRITICAL')).toHaveLength(0);
+  });
+});
+
+describe('hasComparableData', () => {
+  it('only asks peers for figures the target reports itself', () => {
+    const bank = { revenue: 70e9, ebit: null, ebitda: null };
+    expect(hasComparableData(bank, { revenue: 85e9, ebit: null, ebitda: null })).toBe(true);
+    expect(hasComparableData(bank, { revenue: null, ebit: null, ebitda: null })).toBe(false);
+    expect(
+      hasComparableData({ revenue: 1, ebit: 1, ebitda: 1 }, { revenue: 1, ebit: null, ebitda: 1 }),
+    ).toBe(false);
   });
 });

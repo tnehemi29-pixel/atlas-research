@@ -8,6 +8,8 @@ import { db } from '@/lib/db';
 import { classifyDatasetFreshness } from '@/lib/integrity/freshness';
 import { runFinancialReconciliation } from '@/lib/integrity/financialReconciliation';
 import { checkMarketCapReconciliation } from '@/lib/integrity/marketDataValidation';
+import { isFund } from '@/lib/comps/funds';
+import { isFinancialCompany } from '@/lib/valuation/sectorFit';
 
 /**
  * Milestone 14 spec sections 2-3, 5-8 — the data-quality layer: freshness,
@@ -18,6 +20,10 @@ import { checkMarketCapReconciliation } from '@/lib/integrity/marketDataValidati
  * never mutates a financial statement, and a missing figure is always
  * reported as "Data unavailable," never filled with an estimate.
  */
+
+/** The share count on file is an average over the year, so ordinary buybacks
+ * put it a few percent away from the count behind today's market cap. */
+const MARKET_CAP_TOLERANCE_PERCENT = 0.05;
 
 export interface DataQualityCheckOutcome {
   datasetType: IntegrityDatasetType;
@@ -98,27 +104,34 @@ function checkFinancialStatementCompleteness(
     } | null;
     cashFlowStatement: { freeCashFlow: number | null } | null;
   } | null,
+  kind: { fund: boolean; financial: boolean },
 ): DataQualityCheckOutcome {
   if (!period) {
     return {
       datasetType: 'FINANCIAL_STATEMENTS',
       dimension: 'COMPLETENESS',
       passed: false,
-      detail: 'Data unavailable — no financial period is on record for this company.',
+      detail: kind.fund
+        ? 'This is a fund, so there are no company financial statements to check.'
+        : 'Data unavailable — no financial period is on record for this company.',
+      metadata: kind.fund ? { fund: true } : undefined,
     };
   }
 
   const missing: string[] = [];
   if (period.incomeStatement?.revenue === null || period.incomeStatement?.revenue === undefined)
     missing.push('revenue');
+  // Banks and insurers don't report these three; their absence is normal.
   if (
-    period.incomeStatement?.operatingIncome === null ||
-    period.incomeStatement?.operatingIncome === undefined
+    !kind.financial &&
+    (period.incomeStatement?.operatingIncome === null ||
+      period.incomeStatement?.operatingIncome === undefined)
   )
     missing.push('operating income');
   if (
-    period.cashFlowStatement?.freeCashFlow === null ||
-    period.cashFlowStatement?.freeCashFlow === undefined
+    !kind.financial &&
+    (period.cashFlowStatement?.freeCashFlow === null ||
+      period.cashFlowStatement?.freeCashFlow === undefined)
   )
     missing.push('free cash flow');
   if (
@@ -126,7 +139,7 @@ function checkFinancialStatementCompleteness(
     period.incomeStatement?.dilutedSharesOutstanding === undefined
   )
     missing.push('diluted shares outstanding');
-  if (debtOf(period.balanceSheet) === null) missing.push('total debt');
+  if (!kind.financial && debtOf(period.balanceSheet) === null) missing.push('total debt');
   if (
     period.balanceSheet?.cashAndEquivalents === null ||
     period.balanceSheet?.cashAndEquivalents === undefined
@@ -157,15 +170,48 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
   ]);
 
   const [latest, prior] = periods;
+  const latestReport = await db.financialPeriod.findFirst({
+    where: { companyId, filingDate: { not: null } },
+    orderBy: { filingDate: 'desc' },
+    select: { filingDate: true },
+  });
+  const facts = await db.rawFinancialFact.findMany({
+    where: { periodId: { in: periods.map((p) => p.id) } },
+    select: { periodId: true, standardizedField: true, value: true },
+  });
+  const fact = (periodId: string | undefined, field: string): number | null =>
+    facts.find((f) => f.periodId === periodId && f.standardizedField === field)?.value ?? null;
+  const kind = {
+    fund: isFund(company),
+    financial: isFinancialCompany(
+      company,
+      latest?.balanceSheet && latest.incomeStatement
+        ? { ...latest.balanceSheet, ...latest.incomeStatement }
+        : null,
+    ),
+  };
   const outcomes: DataQualityCheckOutcome[] = [];
 
   // Freshness (spec section 3).
   outcomes.push(withCheckName(checkFreshness('MARKET_DATA', company.quoteUpdatedAt), 'freshness'));
-  outcomes.push(
-    withCheckName(checkFreshness('FINANCIAL_STATEMENTS', latest?.filingDate ?? null), 'freshness'),
+  // Without a period, the completeness check below already says so.
+  if (latest)
+    outcomes.push(
+      withCheckName(checkFreshness('FINANCIAL_STATEMENTS', latest.filingDate), 'freshness'),
+    );
+  // The filing list loads when its tab is opened, but the statements come from
+  // SEC reports too and carry their filing dates.
+  const filingDates = [latestFiling?.filingDate, latestReport?.filingDate].filter(
+    (d): d is Date => d instanceof Date,
   );
   outcomes.push(
-    withCheckName(checkFreshness('SEC_FILINGS', latestFiling?.filingDate ?? null), 'freshness'),
+    withCheckName(
+      checkFreshness(
+        'SEC_FILINGS',
+        filingDates.length > 0 ? new Date(Math.max(...filingDates.map((d) => d.getTime()))) : null,
+      ),
+      'freshness',
+    ),
   );
   outcomes.push(
     withCheckName(
@@ -178,7 +224,9 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
   );
 
   // Completeness (spec section 5).
-  outcomes.push(withCheckName(checkFinancialStatementCompleteness(latest ?? null), 'completeness'));
+  outcomes.push(
+    withCheckName(checkFinancialStatementCompleteness(latest ?? null, kind), 'completeness'),
+  );
 
   // Financial-statement reconciliation (spec section 6, calculation integrity).
   if (latest) {
@@ -198,6 +246,12 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
       financingCashFlow: latest.cashFlowStatement?.financingCashFlow ?? null,
       cashAndEquivalents: latest.balanceSheet?.cashAndEquivalents ?? null,
       priorPeriodCashAndEquivalents: prior?.balanceSheet?.cashAndEquivalents ?? null,
+      noncontrollingInterest: latest.balanceSheet?.noncontrollingInterest ?? null,
+      totalEquityIncludingNoncontrolling: fact(latest.id, 'totalEquityIncludingNoncontrolling'),
+      temporaryEquity: fact(latest.id, 'temporaryEquity'),
+      currentPeriodCashIncludingRestricted: fact(latest.id, 'cashIncludingRestricted'),
+      priorPeriodCashIncludingRestricted: fact(prior?.id, 'cashIncludingRestricted'),
+      exchangeRateEffect: fact(latest.id, 'exchangeRateEffectOnCash'),
     });
     for (const check of reconciliation) {
       if (!check.checkable) continue; // missing-data is already reflected by the completeness check above
@@ -226,13 +280,16 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
   // just the wrong one for this comparison. Basic shares outstanding is the
   // actual share count and the correct basis for this check.
   const marketCapSharesOutstanding = latest?.incomeStatement?.basicSharesOutstanding ?? null;
-  const marketCapCheck = checkMarketCapReconciliation({
-    sharePrice: company.price,
-    sharesOutstanding: marketCapSharesOutstanding,
-    marketCap: company.marketCap,
-    quoteUpdatedAt: company.quoteUpdatedAt,
-    filingDate: latest?.filingDate ?? null,
-  });
+  const marketCapCheck = checkMarketCapReconciliation(
+    {
+      sharePrice: company.price,
+      sharesOutstanding: marketCapSharesOutstanding,
+      marketCap: company.marketCap,
+      quoteUpdatedAt: company.quoteUpdatedAt,
+      filingDate: latest?.filingDate ?? null,
+    },
+    MARKET_CAP_TOLERANCE_PERCENT,
+  );
   if (marketCapCheck.checkable) {
     // Diagnostic-only fields for the still-unresolved basic/diluted
     // substitution investigation (never observed a runtime value at the
