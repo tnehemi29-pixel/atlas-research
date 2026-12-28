@@ -5,7 +5,10 @@ import {
   type IntegrityDatasetType,
 } from '@prisma/client';
 import { db } from '@/lib/db';
-import { classifyDatasetFreshness } from '@/lib/integrity/freshness';
+import {
+  classifyDatasetFreshness,
+  ANNUAL_ONLY_REFRESH_FREQUENCY_DAYS,
+} from '@/lib/integrity/freshness';
 import { runFinancialReconciliation } from '@/lib/integrity/financialReconciliation';
 import { checkMarketCapReconciliation } from '@/lib/integrity/marketDataValidation';
 import { isFund } from '@/lib/comps/funds';
@@ -74,8 +77,14 @@ function withCheckName(
 function checkFreshness(
   datasetType: IntegrityDatasetType,
   timestamp: Date | null,
+  refreshFrequencyDays?: number,
 ): DataQualityCheckOutcome {
-  const freshnessStatus = classifyDatasetFreshness(datasetType, timestamp);
+  const freshnessStatus = classifyDatasetFreshness(
+    datasetType,
+    timestamp,
+    undefined,
+    refreshFrequencyDays,
+  );
   const passed = freshnessStatus === 'CURRENT' || freshnessStatus === 'AGING';
   return {
     datasetType,
@@ -89,11 +98,34 @@ function checkFreshness(
   };
 }
 
+/** Many foreign companies stopped filing in US accounting format years ago, or
+ * report in another currency. Either way there is nothing current to check. */
+const MAX_ANNUAL_PERIOD_AGE_DAYS = 640;
+
+export function unreadableStatements(period: {
+  fiscalYear: number;
+  periodEnd: Date;
+  incomeStatement: { revenue: number | null } | null;
+  balanceSheet: { cashAndEquivalents: number | null } | null;
+}): string | null {
+  const ageDays = (Date.now() - period.periodEnd.getTime()) / 86_400_000;
+  if (ageDays > MAX_ANNUAL_PERIOD_AGE_DAYS)
+    return `The newest annual statements Atlas can read are from FY${period.fiscalYear}. Later ones may use international accounting rules, which Atlas does not support yet.`;
+  if (
+    (period.incomeStatement?.revenue ?? null) === null &&
+    (period.balanceSheet?.cashAndEquivalents ?? null) === null
+  )
+    return `No US dollar figures were found for FY${period.fiscalYear}. The company may report in another currency, which Atlas does not support yet.`;
+  return null;
+}
+
 function checkFinancialStatementCompleteness(
   period: {
     fiscalYear: number;
+    periodEnd: Date;
     incomeStatement: {
       revenue: number | null;
+      interestExpense: number | null;
       operatingIncome: number | null;
       dilutedSharesOutstanding: number | null;
     } | null;
@@ -118,6 +150,16 @@ function checkFinancialStatementCompleteness(
     };
   }
 
+  const unreadable = unreadableStatements(period);
+  if (unreadable)
+    return {
+      datasetType: 'FINANCIAL_STATEMENTS',
+      dimension: 'COMPLETENESS',
+      passed: false,
+      detail: unreadable,
+      metadata: { fiscalYear: period.fiscalYear },
+    };
+
   const missing: string[] = [];
   if (period.incomeStatement?.revenue === null || period.incomeStatement?.revenue === undefined)
     missing.push('revenue');
@@ -139,7 +181,13 @@ function checkFinancialStatementCompleteness(
     period.incomeStatement?.dilutedSharesOutstanding === undefined
   )
     missing.push('diluted shares outstanding');
-  if (!kind.financial && debtOf(period.balanceSheet) === null) missing.push('total debt');
+  const debt = debtOf(period.balanceSheet);
+  const interest = period.incomeStatement?.interestExpense ?? null;
+  if (!kind.financial && debt === null) missing.push('total debt');
+  // Interest worth over a quarter of the debt means most of the debt is
+  // missing (Realty Income tags its bonds in a way no total covers).
+  else if (!kind.financial && debt !== null && interest !== null && interest > debt * 0.25)
+    missing.push('part of total debt');
   if (
     period.balanceSheet?.cashAndEquivalents === null ||
     period.balanceSheet?.cashAndEquivalents === undefined
@@ -194,10 +242,16 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
 
   // Freshness (spec section 3).
   outcomes.push(withCheckName(checkFreshness('MARKET_DATA', company.quoteUpdatedAt), 'freshness'));
+  const reportFrequency = /^(20|40)-F/i.test(latest?.filingType ?? '')
+    ? ANNUAL_ONLY_REFRESH_FREQUENCY_DAYS
+    : undefined;
   // Without a period, the completeness check below already says so.
   if (latest)
     outcomes.push(
-      withCheckName(checkFreshness('FINANCIAL_STATEMENTS', latest.filingDate), 'freshness'),
+      withCheckName(
+        checkFreshness('FINANCIAL_STATEMENTS', latest.filingDate, reportFrequency),
+        'freshness',
+      ),
     );
   // The filing list loads when its tab is opened, but the statements come from
   // SEC reports too and carry their filing dates.
@@ -209,6 +263,7 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
       checkFreshness(
         'SEC_FILINGS',
         filingDates.length > 0 ? new Date(Math.max(...filingDates.map((d) => d.getTime()))) : null,
+        reportFrequency,
       ),
       'freshness',
     ),
@@ -252,6 +307,7 @@ export async function runDataQualityChecks(companyId: string): Promise<DataQuali
       currentPeriodCashIncludingRestricted: fact(latest.id, 'cashIncludingRestricted'),
       priorPeriodCashIncludingRestricted: fact(prior?.id, 'cashIncludingRestricted'),
       exchangeRateEffect: fact(latest.id, 'exchangeRateEffectOnCash'),
+      discontinuedCashFlow: fact(latest.id, 'discontinuedCashFlow'),
     });
     for (const check of reconciliation) {
       if (!check.checkable) continue; // missing-data is already reflected by the completeness check above

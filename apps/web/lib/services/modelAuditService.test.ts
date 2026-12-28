@@ -21,6 +21,15 @@ import { getPeerCandidates, fetchTargetAndPeers } from '@/lib/services/compsData
 import type { CompanyValuationMetrics } from '@/lib/comps/types';
 import { getLatestModelAudit, runCompsModelAudit, runDcfModelAudit } from './modelAuditService';
 
+// The fixtures are real filings from fixed years, so "too old" is judged from
+// a fixed date as well.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-06-30') });
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
+
 const TICKER = 'ZZMAS1';
 
 async function cleanup() {

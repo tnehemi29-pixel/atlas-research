@@ -7,7 +7,8 @@ export function needsAttention(status: DimensionStatusValue): boolean {
   return status === 'NEEDS_REVIEW' || status === 'ERROR';
 }
 
-const NO_DEBT = 'No debt is reported in its filings. Enter 0 if it has none.';
+const NO_DEBT =
+  'No total debt found in its SEC data. Enter it from the filing, or 0 if it has none.';
 
 /** Stored wording → list wording, where the category is already shown. */
 const REWORDINGS: [RegExp, string | ((...groups: string[]) => string)][] = [
@@ -32,11 +33,20 @@ const REWORDINGS: [RegExp, string | ((...groups: string[]) => string)][] = [
   ],
   [
     /Data unavailable — no financial period is on record for this company\./g,
-    'No financial statements found at the SEC.',
+    'No annual statements in US format found at the SEC. Foreign and newly listed companies often have none.',
   ],
   [
     /Data unavailable for (FY\d{4}): ([^.]*)\./g,
-    (year, items) => `Not reported in ${year}: ${items}.`,
+    (year, items) => `Not found in the SEC data for ${year}: ${items}.`,
+  ],
+  [
+    /Diluted shares outstanding is unavailable — provide a value to compute an implied share price\./g,
+    'No diluted share count found in its SEC data. Enter it from the filing.',
+  ],
+  [
+    /Only (\d+) peer\(s\) included \(minimum recommended: (\d+)\)[^.]*\./g,
+    (n, min) =>
+      `Only ${n} comparable ${n === '1' ? 'company' : 'companies'} found; ${min} or more is better.`,
   ],
   [
     /(\d+) peer\(s\) are missing core comps data and will show partial or Not Meaningful multiples: ([^.]*)\./g,

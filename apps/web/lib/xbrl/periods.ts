@@ -40,6 +40,10 @@ export function classifyDuration(startIso: string, endIso: string): 'ANNUAL' | '
   return null;
 }
 
+export function isQuarterlyReportForm(form: string | null | undefined): boolean {
+  return form?.toUpperCase().startsWith('10-Q') ?? false;
+}
+
 interface Span {
   start: string;
   end: string;
@@ -71,7 +75,13 @@ export function buildPeriodCalendar(usGaap: Record<string, SecXbrlConcept>): Per
     for (const facts of Object.values(concept.units)) {
       for (const fact of facts) {
         if (!fact.start) continue;
+        // A period that ends after the filing is a forecast or a typing error
+        // (one 2011 Nucor fact is dated 2027), never reported results.
+        if (fact.filed && fact.end > fact.filed) continue;
         const kind = classifyDuration(fact.start, fact.end);
+        // Some companies (Amazon) also report trailing-twelve-month figures in
+        // their quarterly reports. Those are a year long but not a fiscal year.
+        if (kind === 'ANNUAL' && isQuarterlyReportForm(fact.form)) continue;
         if (kind === 'ANNUAL') annualSpans.set(fact.end, { start: fact.start, end: fact.end });
         if (kind === 'QUARTERLY')
           quarterlySpans.set(fact.end, { start: fact.start, end: fact.end });

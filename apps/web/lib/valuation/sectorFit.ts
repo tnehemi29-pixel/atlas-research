@@ -21,7 +21,8 @@ export type DcfFitCategory =
   | 'insurer'
   | 'reit'
   | 'financialByStatementShape'
-  | 'shortHistory';
+  | 'shortHistory'
+  | 'oldStatements';
 
 export interface DcfFitIssue extends ValidationIssue {
   category: DcfFitCategory;
@@ -100,7 +101,7 @@ export function isFinancialCompany(
   });
 }
 
-const MESSAGES: Record<Exclude<DcfFitCategory, 'shortHistory'>, string> = {
+const MESSAGES: Record<Exclude<DcfFitCategory, 'shortHistory' | 'oldStatements'>, string> = {
   bank:
     'This looks like a bank or lender. Debt is its raw material, not financing, so free cash ' +
     'flow to the firm and WACC say little about its value. Analysts usually use price-to-' +
@@ -138,7 +139,19 @@ export function assessDcfFit(
       severity: 'WARNING',
       field: 'methodology',
       category,
-      message: MESSAGES[category as Exclude<DcfFitCategory, 'shortHistory'>],
+      message: MESSAGES[category as Exclude<DcfFitCategory, 'shortHistory' | 'oldStatements'>],
+    });
+  }
+
+  const ageDays = latest ? (Date.now() - new Date(latest.periodEnd).getTime()) / 86_400_000 : 0;
+  if (latest && ageDays > 640) {
+    issues.push({
+      severity: 'WARNING',
+      field: 'historicals',
+      category: 'oldStatements',
+      message:
+        `The newest annual figures Atlas can read are from ${latest.fiscalYear}. The company may ` +
+        'have moved to international accounting rules since. Do not rely on this valuation.',
     });
   }
 

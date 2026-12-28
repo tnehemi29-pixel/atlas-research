@@ -88,6 +88,15 @@ export function buildCheck(
   };
 }
 
+/** Filers place a few items differently (operating expenses with or without cost
+ * of sales, discontinued operations inside or beside the cash-flow sections).
+ * Each option is a complete, valid reading; the one the filer used is compared. */
+function closest(actual: number | null, options: number[]): number | null {
+  if (options.length === 0) return null;
+  if (actual === null) return options[0]!;
+  return options.reduce((a, b) => (Math.abs(b - actual) < Math.abs(a - actual) ? b : a));
+}
+
 /** Assets ≈ Liabilities + Equity, where equity is everything the balance
  * sheet shows between liabilities and the total: noncontrolling interests and
  * redeemable (temporary) equity as well as the shareholders' own. */
@@ -99,15 +108,20 @@ export function checkBalanceSheetReconciliation(input: {
   noncontrollingInterest?: number | null;
   temporaryEquity?: number | null;
 }): ReconciliationCheck {
-  const equity =
-    input.totalEquityIncludingNoncontrolling ??
-    (input.stockholdersEquity !== null
+  const equities = [
+    input.totalEquityIncludingNoncontrolling ?? null,
+    // Agilent tags one component of equity as the total, so the
+    // shareholders' figure gets a say as well.
+    input.stockholdersEquity !== null
       ? input.stockholdersEquity + (input.noncontrollingInterest ?? 0)
-      : null);
-  const expected =
-    input.totalLiabilities !== null && equity !== null
-      ? input.totalLiabilities + equity + (input.temporaryEquity ?? 0)
-      : null;
+      : null,
+  ].filter((equity): equity is number => equity !== null);
+  const expected = closest(
+    input.totalAssets,
+    input.totalLiabilities === null
+      ? []
+      : equities.map((equity) => input.totalLiabilities! + equity + (input.temporaryEquity ?? 0)),
+  );
   return buildCheck('Balance sheet (Assets = Liabilities + Equity)', input.totalAssets, expected);
 }
 
@@ -129,10 +143,18 @@ export function checkOperatingIncomeReconciliation(input: {
   grossProfit: number | null;
   operatingExpenses: number | null;
   operatingIncome: number | null;
+  revenue?: number | null;
 }): ReconciliationCheck {
+  const expenses = input.operatingExpenses;
   const expected =
-    input.grossProfit !== null && input.operatingExpenses !== null
-      ? input.grossProfit - input.operatingExpenses
+    input.grossProfit !== null && expenses !== null
+      ? closest(input.operatingIncome, [
+          input.grossProfit - expenses,
+          // Operating expenses that already include the cost of sales.
+          ...(input.revenue !== null && input.revenue !== undefined
+            ? [input.revenue - expenses]
+            : []),
+        ])
       : null;
   return buildCheck('Operating income (Gross Profit - OpEx)', input.operatingIncome, expected);
 }
@@ -164,6 +186,7 @@ export function checkCashRollForwardReconciliation(input: {
   priorPeriodCashIncludingRestricted?: number | null;
   currentPeriodCashIncludingRestricted?: number | null;
   exchangeRateEffect?: number | null;
+  discontinuedCashFlow?: number | null;
 }): ReconciliationCheck {
   const prior = input.priorPeriodCashIncludingRestricted ?? null;
   const current = input.currentPeriodCashIncludingRestricted ?? null;
@@ -179,7 +202,15 @@ export function checkCashRollForwardReconciliation(input: {
         input.financingCashFlow +
         (input.exchangeRateEffect ?? 0)
       : null;
-  const expected = beginningCash !== null && netChange !== null ? beginningCash + netChange : null;
+  const expected =
+    beginningCash !== null && netChange !== null
+      ? closest(endingCash, [
+          beginningCash + netChange,
+          ...(input.discontinuedCashFlow
+            ? [beginningCash + netChange + input.discontinuedCashFlow]
+            : []),
+        ])
+      : null;
   return buildCheck('Cash roll-forward (Beginning Cash + Net Change)', endingCash, expected);
 }
 
@@ -210,6 +241,7 @@ export interface FinancialPeriodReconciliationInput {
   priorPeriodCashIncludingRestricted?: number | null;
   currentPeriodCashIncludingRestricted?: number | null;
   exchangeRateEffect?: number | null;
+  discontinuedCashFlow?: number | null;
 }
 
 export function runFinancialReconciliation(
@@ -229,6 +261,7 @@ export function runFinancialReconciliation(
       priorPeriodCashIncludingRestricted: input.priorPeriodCashIncludingRestricted,
       currentPeriodCashIncludingRestricted: input.currentPeriodCashIncludingRestricted,
       exchangeRateEffect: input.exchangeRateEffect,
+      discontinuedCashFlow: input.discontinuedCashFlow,
     }),
   ];
 }

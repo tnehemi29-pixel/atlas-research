@@ -22,11 +22,11 @@ export const INCOME_STATEMENT_FIELDS: ConceptFieldDef[] = [
     candidates: [
       'RevenueFromContractWithCustomerExcludingAssessedTax',
       'RevenueFromContractWithCustomerIncludingAssessedTax',
-      'Revenues',
+      // deriveRevenue replaces this with the reported total when it is only a
+      // part, and fills it in when a company tags no contract revenue.
       'SalesRevenueNet',
       'SalesRevenueGoodsNet',
-      // Banks and brokers (e.g. Morgan Stanley) report only this total.
-      'RevenuesNetOfInterestExpense',
+      'RegulatedAndUnregulatedOperatingRevenue',
     ],
   },
   {
@@ -59,7 +59,16 @@ export const INCOME_STATEMENT_FIELDS: ConceptFieldDef[] = [
     unit: 'USD',
     // Many large filers (Alphabet, NVIDIA, Tesla, Micron) moved to the
     // nonoperating tag; it is the same income-statement line.
-    candidates: ['InterestExpense', 'InterestExpenseDebt', 'InterestExpenseNonoperating'],
+    candidates: [
+      'InterestExpense',
+      'InterestExpenseDebt',
+      'InterestExpenseNonoperating',
+      'InterestAndDebtExpense',
+      'InterestExpenseOperating',
+      'InterestExpenseBorrowings',
+      'InterestExpenseLongTermDebt',
+      'InterestCostsIncurred',
+    ],
   },
   {
     field: 'pretaxIncome',
@@ -99,13 +108,22 @@ export const INCOME_STATEMENT_FIELDS: ConceptFieldDef[] = [
     field: 'basicSharesOutstanding',
     statementType: 'income',
     unit: 'shares',
-    candidates: ['WeightedAverageNumberOfSharesOutstandingBasic'],
+    candidates: [
+      'WeightedAverageNumberOfSharesOutstandingBasic',
+      'WeightedAverageNumberOfSharesIssuedBasic',
+      'WeightedAverageNumberOfShareOutstandingBasicAndDiluted',
+      'WeightedAverageLimitedPartnershipUnitsOutstanding',
+    ],
   },
   {
     field: 'dilutedSharesOutstanding',
     statementType: 'income',
     unit: 'shares',
-    candidates: ['WeightedAverageNumberOfDilutedSharesOutstanding'],
+    candidates: [
+      'WeightedAverageNumberOfDilutedSharesOutstanding',
+      'WeightedAverageNumberOfShareOutstandingBasicAndDiluted',
+      'WeightedAverageLimitedPartnershipUnitsOutstandingDiluted',
+    ],
   },
 ];
 
@@ -117,6 +135,7 @@ export const BALANCE_SHEET_FIELDS: ConceptFieldDef[] = [
     candidates: [
       'CashAndCashEquivalentsAtCarryingValue',
       'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents',
+      'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations',
     ],
   },
   {
@@ -162,13 +181,14 @@ export const BALANCE_SHEET_FIELDS: ConceptFieldDef[] = [
     field: 'shortTermDebt',
     statementType: 'balance',
     unit: 'USD',
-    candidates: ['ShortTermBorrowings', 'DebtCurrent', 'LongTermDebtCurrent'],
+    // Built from its parts when there is no total: see deriveDebt.
+    candidates: ['DebtCurrent'],
   },
   {
     field: 'longTermDebt',
     statementType: 'balance',
     unit: 'USD',
-    candidates: ['LongTermDebtNoncurrent', 'LongTermDebt'],
+    candidates: ['LongTermDebtNoncurrent'],
   },
   {
     field: 'totalCurrentLiabilities',
@@ -256,10 +276,115 @@ export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
     field: 'cashIncludingRestricted',
     statementType: 'balance',
     unit: 'USD',
+    candidates: ['CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],
+  },
+  {
+    field: 'cashIncludingRestrictedAndHeldForSale',
+    statementType: 'balance',
+    unit: 'USD',
     candidates: [
-      'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents',
       'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations',
     ],
+  },
+  {
+    field: 'discontinuedCashFlow',
+    statementType: 'cashflow',
+    unit: 'USD',
+    candidates: [
+      'NetCashProvidedByUsedInDiscontinuedOperations',
+      'CashProvidedByUsedInDiscontinuedOperations',
+    ],
+  },
+  // Read by lib/xbrl/derive.ts.
+  {
+    field: 'totalRevenues',
+    statementType: 'income',
+    unit: 'USD',
+    candidates: ['Revenues'],
+  },
+  {
+    field: 'revenuesNetOfInterest',
+    statementType: 'income',
+    unit: 'USD',
+    candidates: ['RevenuesNetOfInterestExpense'],
+  },
+  {
+    field: 'netInterestIncome',
+    statementType: 'income',
+    unit: 'USD',
+    candidates: ['InterestIncomeExpenseNet'],
+  },
+  {
+    field: 'noninterestIncome',
+    statementType: 'income',
+    unit: 'USD',
+    candidates: ['NoninterestIncome'],
+  },
+  {
+    field: 'costsAndExpenses',
+    statementType: 'income',
+    unit: 'USD',
+    candidates: ['CostsAndExpenses'],
+  },
+  {
+    field: 'shortTermBorrowings',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['ShortTermBorrowings'],
+  },
+  {
+    field: 'commercialPaper',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['CommercialPaper'],
+  },
+  {
+    field: 'longTermDebtCurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['LongTermDebtCurrent'],
+  },
+  {
+    field: 'longTermDebtAndLeasesCurrent',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['LongTermDebtAndCapitalLeaseObligationsCurrent'],
+  },
+  {
+    field: 'longTermDebtAndLeases',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['LongTermDebtAndCapitalLeaseObligations'],
+  },
+  {
+    field: 'longTermDebtTotal',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['LongTermDebt'],
+  },
+  {
+    field: 'longTermDebtAndLeasesTotal',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities'],
+  },
+  {
+    field: 'longTermNotes',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: [
+      'SeniorLongTermNotes',
+      'LongTermNotesPayable',
+      'LongTermNotesAndLoans',
+      'ConvertibleDebtNoncurrent',
+      'ConvertibleNotesPayableNoncurrent',
+    ],
+  },
+  {
+    field: 'allDebt',
+    statementType: 'balance',
+    unit: 'USD',
+    candidates: ['DebtLongtermAndShorttermCombinedAmount', 'DebtAndCapitalLeaseObligations'],
   },
   {
     field: 'exchangeRateEffectOnCash',
@@ -268,6 +393,7 @@ export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
     candidates: [
       'EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents',
       'EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations',
+      'EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsDisposalGroupIncludingDiscontinuedOperations',
       'EffectOfExchangeRateOnCashAndCashEquivalents',
     ],
   },
@@ -284,6 +410,7 @@ export const DERIVATION_COMPONENT_FIELDS: ConceptFieldDef[] = [
     candidates: [
       'TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests',
       'RedeemableNoncontrollingInterestEquityCarryingAmount',
+      'RedeemableNoncontrollingInterestEquityPreferredCarryingAmount',
       'TemporaryEquityCarryingAmountAttributableToParent',
     ],
   },
@@ -307,6 +434,13 @@ export const CASH_FLOW_FIELDS: ConceptFieldDef[] = [
       'PaymentsToAcquirePropertyPlantAndEquipment',
       'PaymentsForCapitalImprovements',
       'PaymentsToAcquireProductiveAssets',
+      // Verizon, Dominion, EOG, Diamondback, Con Edison, Eli Lilly.
+      'PaymentsToAcquireOtherProductiveAssets',
+      'PaymentsForProceedsFromProductiveAssets',
+      'PaymentsToAcquireOilAndGasPropertyAndEquipment',
+      'PaymentsToExploreAndDevelopOilAndGasProperties',
+      'PaymentsForConstructionInProcess',
+      'PaymentsToAcquireOtherPropertyPlantAndEquipment',
     ],
   },
   {

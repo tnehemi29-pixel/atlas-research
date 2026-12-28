@@ -30,6 +30,9 @@ export const DEFAULT_REFRESH_FREQUENCY_DAYS: Record<IntegrityDatasetType, number
   INVESTMENT_CASE: 100,
 };
 
+/** Foreign companies filing a 20-F or 40-F report to the SEC once a year. */
+export const ANNUAL_ONLY_REFRESH_FREQUENCY_DAYS = 400;
+
 /** A dataset is AGING once it's past its own expected window, and STALE once
  * it's past `agingMultiplier` times that window — e.g. financial statements
  * (100-day expectation) become AGING at 100 days and STALE at 200. */
@@ -59,8 +62,9 @@ export function classifyDatasetFreshness(
   datasetType: IntegrityDatasetType,
   dataTimestamp: Date | string | null,
   now: Date = new Date(),
+  refreshFrequencyDays: number = DEFAULT_REFRESH_FREQUENCY_DAYS[datasetType],
 ): FreshnessStatus {
-  return classifyFreshness(dataTimestamp, DEFAULT_REFRESH_FREQUENCY_DAYS[datasetType], now);
+  return classifyFreshness(dataTimestamp, refreshFrequencyDays, now);
 }
 
 export const FRESHNESS_LABELS: Record<FreshnessStatus, string> = {

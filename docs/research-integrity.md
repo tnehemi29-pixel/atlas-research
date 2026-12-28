@@ -238,5 +238,15 @@ These rules came from checking real companies whose flags turned out to be gaps 
 - Banks and insurers are not asked for operating income, free cash flow or total debt, and get no DCF
   audit (`isFinancialCompany`).
 - Funds are never peers (`lib/comps/funds.ts`), and peers are asked only for figures the target reports.
-- A missing market cap, or debt the filing does not mention, is MEDIUM: it needs a value from the user.
+- A missing market cap, or debt or diluted shares the filing does not tag, is MEDIUM: it needs a value from the user.
 - Filings and earnings calls that nobody has opened yet are "not checked", not failed.
+- Companies that file with the SEC once a year (20-F, 40-F) get 400 days before their data counts as old.
+
+## Reading the right number from a filing
+
+`lib/xbrl/derive.ts` builds revenue and debt from several tags, because the obvious tag is often only
+part of the figure. The rules were checked against 400 large filers. Quarterly reports never set annual
+figures, and periods dated after their own filing are ignored.
+
+Known gaps: statements under international rules (IFRS) or in other currencies are not read, and debt
+tagged only by bond type (Realty Income, Ford) is reported as missing or incomplete.

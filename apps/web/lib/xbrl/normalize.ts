@@ -1,6 +1,13 @@
 import type { SecCompanyFacts, SecXbrlConcept, SecXbrlFact } from '@/lib/providers/secEdgar';
 import { calculateFreeCashFlow } from '@/lib/analytics/ratios';
-import { buildPeriodCalendar, classifyDuration, findPeriodByEndDate, periodKeyOf } from './periods';
+import { deriveCashTotal, deriveDebt, deriveInterestExpense, deriveRevenue } from './derive';
+import {
+  buildPeriodCalendar,
+  classifyDuration,
+  findPeriodByEndDate,
+  isQuarterlyReportForm,
+  periodKeyOf,
+} from './periods';
 import {
   ALL_CONCEPT_FIELDS,
   BALANCE_SHEET_FIELDS,
@@ -36,6 +43,10 @@ function matchPeriodForFact(
   if (!fact.start) return undefined;
   const kind = classifyDuration(fact.start, fact.end);
   if (!kind) return undefined;
+  // Quarterly reports carry no full-year results. What looks like one is a
+  // trailing-twelve-month figure (Amazon) or a quarter with the wrong dates
+  // (Comfort Systems), and it would replace the 10-K's number.
+  if (kind === 'ANNUAL' && isQuarterlyReportForm(fact.form)) return undefined;
 
   return findPeriodByEndDate(calendar, fact.end, kind === 'ANNUAL' ? 'annual' : 'quarterly');
 }
@@ -184,6 +195,13 @@ export function normalizeCompanyFacts(secFacts: SecCompanyFacts): NormalizedPeri
     for (const fieldDef of CASH_FLOW_FIELDS) {
       if (!(fieldDef.field in period.cashFlow)) period.cashFlow[fieldDef.field] = null;
     }
+  }
+
+  for (const period of periods.values()) {
+    deriveRevenue(period, Number(secFacts.cik));
+    deriveInterestExpense(period);
+    deriveDebt(period);
+    deriveCashTotal(period);
   }
 
   // Free cash flow is derived (OCF - capex), never a raw XBRL concept — see

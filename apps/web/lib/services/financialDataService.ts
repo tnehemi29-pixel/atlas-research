@@ -222,6 +222,18 @@ export async function persistPeriods(
     allRawRows.push(...batchRawRows);
   }
 
+  // Periods an earlier version stored that the filings don't support (a
+  // trailing-twelve-month figure saved as a fiscal year) would otherwise stay
+  // the "latest" one forever.
+  if (periods.length > 0) {
+    await db.financialPeriod.deleteMany({
+      where: {
+        companyId,
+        NOT: periods.map(({ fiscalYear, fiscalPeriod }) => ({ fiscalYear, fiscalPeriod })),
+      },
+    });
+  }
+
   await db.company.update({ where: { id: companyId }, data: { financialsSyncedAt: new Date() } });
 
   // Raw facts are a derived provenance trail, not user-owned data — fully

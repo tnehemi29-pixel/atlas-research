@@ -222,6 +222,16 @@ describe('checkDcfOwnValidation', () => {
     expect(waccFinding?.severity).toBe('MEDIUM');
   });
 
+  it('maps a share count the filing does not tag to MEDIUM', () => {
+    const findings = checkDcfOwnValidation(
+      makeResult({
+        isValid: false,
+        issues: [{ severity: 'ERROR', field: 'dilutedSharesOutstanding', message: 'No shares.' }],
+      }),
+    );
+    expect(findings.find((f) => !f.passed)?.severity).toBe('MEDIUM');
+  });
+
   it('keeps a company with no revenue at CRITICAL', () => {
     const findings = checkDcfOwnValidation(
       makeResult({

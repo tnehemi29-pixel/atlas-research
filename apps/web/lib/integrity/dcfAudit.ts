@@ -132,6 +132,8 @@ export function checkDcfOwnValidation(result: DcfResult): IntegrityFinding[] {
       severity:
         issue.assumptionRequired ||
         issue.field === 'totalDebt' ||
+        // Not tagged by about 1 in 13 large filers (ExxonMobil, Visa).
+        issue.field === 'dilutedSharesOutstanding' ||
         (issue.field === 'wacc' &&
           (result.wacc.marketCapitalization.value === null || result.wacc.totalDebt.value === null))
           ? ('MEDIUM' as const)

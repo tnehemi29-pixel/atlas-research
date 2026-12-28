@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FinancialPeriodData } from '@erp/types';
 import { normalizeCompanyFacts } from './normalize';
 import { toBalanceSheetInput, toCashFlowInput, toIncomeStatementInput } from './persist';
@@ -6,6 +6,15 @@ import { validatePeriod } from './validate';
 import { buildFacts } from './__fixtures__/buildFacts';
 import { assessDcfFit } from '@/lib/valuation/sectorFit';
 import type { NormalizedPeriod } from './types';
+
+// The fixtures are real filings from fixed years, so "too old" is judged from
+// a fixed date as well.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-06-30') });
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 /** NormalizedPeriod -> the API shape the valuation code reads. */
 function toApi(period: NormalizedPeriod): FinancialPeriodData {

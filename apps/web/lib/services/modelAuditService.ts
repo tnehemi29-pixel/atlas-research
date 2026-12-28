@@ -5,6 +5,7 @@ import { getFinancials } from '@/lib/services/financialDataService';
 import { deriveHistoricalYears } from '@/lib/valuation/historicals';
 import { buildMarketData } from '@/lib/valuation/marketData';
 import { buildDefaultAssumptions, runDcf } from '@/lib/valuation/engine';
+import { unreadableStatements } from '@/lib/services/dataQualityService';
 import { isFinancialCompany } from '@/lib/valuation/sectorFit';
 import type { DcfAssumptions } from '@/lib/valuation/types';
 import { getPeerCandidates, fetchTargetAndPeers } from '@/lib/services/compsDataService';
@@ -78,6 +79,7 @@ export async function runDcfModelAudit(companyId: string): Promise<ModelAuditOut
   }
   if (periods.length === 0) return null;
   const latest = periods[0]!;
+  if (unreadableStatements({ ...latest, periodEnd: new Date(latest.periodEnd) })) return null;
   if (isFinancialCompany(overview, { ...latest.balanceSheet, ...latest.incomeStatement }))
     return null;
 

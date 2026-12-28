@@ -1,6 +1,10 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
-import { getLatestDataQualityChecks, runDataQualityChecks } from './dataQualityService';
+import {
+  getLatestDataQualityChecks,
+  runDataQualityChecks,
+  unreadableStatements,
+} from './dataQualityService';
 
 const TICKER = 'ZZDQS1';
 
@@ -291,5 +295,22 @@ describe('dataQualityService', () => {
     const latest = await getLatestDataQualityChecks(company.id);
     const allRows = await db.dataQualityCheck.findMany({ where: { companyId: company.id } });
     expect(allRows.length).toBe(latest.length * 2);
+  });
+});
+
+describe('unreadableStatements', () => {
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+  const period = (days: number, revenue: number | null) => ({
+    fiscalYear: 2025,
+    periodEnd: daysAgo(days),
+    incomeStatement: { revenue },
+    balanceSheet: { cashAndEquivalents: revenue },
+  });
+  it('accepts current dollar statements', () => {
+    expect(unreadableStatements(period(300, 1e9))).toBeNull();
+  });
+  it('explains statements from years ago and in other currencies', () => {
+    expect(unreadableStatements(period(2000, 1e9))).toMatch(/international accounting rules/);
+    expect(unreadableStatements(period(300, null))).toMatch(/another currency/);
   });
 });

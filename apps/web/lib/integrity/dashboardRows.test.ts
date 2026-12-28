@@ -31,7 +31,7 @@ describe('plainDetail', () => {
       plainDetail(
         'Total debt is unavailable — provide a value (0 if the company is genuinely debt-free) to compute equity value. WACC could not be calculated — total debt is unavailable; provide a value (0 if the company is genuinely debt-free) to continue.',
       ),
-    ).toBe('No debt is reported in its filings. Enter 0 if it has none.');
+    ).toBe('No total debt found in its SEC data. Enter it from the filing, or 0 if it has none.');
   });
   it('rewords missing borrowing rates and peers', () => {
     expect(
@@ -44,6 +44,15 @@ describe('plainDetail', () => {
         '2 peer(s) are missing core comps data and will show partial or Not Meaningful multiples: SAP, SONY.',
       ),
     ).toBe('2 peers lack full figures: SAP, SONY.');
+  });
+  it('rewords a missing share count and a short peer list', () => {
+    expect(
+      plainDetail(
+        'Diluted shares outstanding is unavailable — provide a value to compute an implied share price. Only 2 peer(s) included (minimum recommended: 3) — implied valuation from this peer set carries elevated uncertainty.',
+      ),
+    ).toBe(
+      'No diluted share count found in its SEC data. Enter it from the filing. Only 2 comparable companies found; 3 or more is better.',
+    );
   });
   it('shortens large figures and leaves other text as stored', () => {
     expect(plainDetail('X does not reconcile: reported 111,695,000,000 vs. expected 5.')).toBe(

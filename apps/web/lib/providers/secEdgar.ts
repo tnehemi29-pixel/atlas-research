@@ -217,7 +217,32 @@ export interface SecCompanyFacts {
 
 /** Fetches the full XBRL company-facts payload for a 10-digit zero-padded CIK. */
 export async function getCompanyFacts(cik10: string): Promise<SecCompanyFacts> {
-  return fetchSec<SecCompanyFacts>(COMPANY_FACTS_URL(cik10));
+  const facts = await fetchSec<SecCompanyFacts>(COMPANY_FACTS_URL(cik10));
+  const predecessor = PREDECESSOR_CIKS[cik10];
+  if (!predecessor) return facts;
+  return mergeCompanyFacts(facts, await fetchSec<SecCompanyFacts>(COMPANY_FACTS_URL(predecessor)));
+}
+
+/** Companies that moved under a new parent in 2026. The ticker now points at
+ * the new SEC filer, but every earlier annual report is under the old one. */
+const PREDECESSOR_CIKS: Record<string, string> = {
+  '0002115436': '0000034088', // ExxonMobil
+  '0002134688': '0000096021', // Sysco
+};
+
+/** The same company's facts from two SEC filer records, as one. */
+export function mergeCompanyFacts(
+  current: SecCompanyFacts,
+  earlier: SecCompanyFacts,
+): SecCompanyFacts {
+  const merged: Record<string, SecXbrlConcept> = { ...earlier.facts['us-gaap'] };
+  for (const [tag, concept] of Object.entries(current.facts['us-gaap'] ?? {})) {
+    const units: Record<string, SecXbrlFact[]> = { ...merged[tag]?.units };
+    for (const [unit, facts] of Object.entries(concept.units))
+      units[unit] = [...(units[unit] ?? []), ...facts];
+    merged[tag] = { ...concept, units };
+  }
+  return { ...current, facts: { ...current.facts, 'us-gaap': merged } };
 }
 
 // ---------------------------------------------------------------------------
