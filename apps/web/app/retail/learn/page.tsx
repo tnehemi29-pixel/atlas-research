@@ -13,7 +13,7 @@ export default function LearnPage() {
       <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav
           aria-label="Lessons"
-          className="self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+          className="self-start lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto"
         >
           <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:block lg:space-y-5">
             {LESSON_GROUPS.map((g) => (
@@ -46,7 +46,7 @@ export default function LearnPage() {
               <div>
                 <h2
                   id={slug(group.title)}
-                  className="scroll-mt-24 text-2xl font-semibold tracking-tight"
+                  className="scroll-mt-32 text-2xl font-semibold tracking-tight"
                 >
                   {group.title}
                 </h2>
@@ -56,7 +56,7 @@ export default function LearnPage() {
                 {group.keys.map((key) => {
                   const entry: GlossaryEntry = GLOSSARY[key];
                   return (
-                    <article key={key} id={key} className="scroll-mt-24 py-6 target:bg-emerald-50">
+                    <article key={key} id={key} className="scroll-mt-32 py-6 target:bg-emerald-50">
                       <h3 className="text-lg font-semibold tracking-tight">{entry.term}</h3>
                       <p className="mt-1 leading-relaxed text-slate-800">{entry.short}</p>
                       {entry.more && (

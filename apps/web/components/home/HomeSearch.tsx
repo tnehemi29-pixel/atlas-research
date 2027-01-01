@@ -8,8 +8,7 @@ const retailHref = (ticker: string) => `/retail/company/${encodeURIComponent(tic
 
 const EXAMPLES = ['COST', 'AAPL', 'NVDA', 'JPM', 'KO'];
 
-/** The homepage search. Anyone can search; opening a result needs an
- * account (middleware sends signed-out visitors to /login and back). */
+/** The homepage search. Results open without an account. */
 export function HomeSearch() {
   const [prefill, setPrefill] = useState<{ text: string; key: number }>();
   return (

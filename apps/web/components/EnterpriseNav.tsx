@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { CompanySearch } from '@/components/company-search/CompanySearch';
+import { displayCompanyName } from '@/lib/retail/displayName';
 import { LogoutButton } from './LogoutButton';
 
 /* `wide`: shown in the bar only on large screens; on phones these move into
@@ -28,8 +30,8 @@ const MORE = [
 const isActive = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** Signed-in Enterprise header: the main sections, the rest under "More",
- * and a switch to Atlas Retail. */
+/** Signed-in Enterprise header: company search and a switch to Atlas Retail,
+ * then the main sections with the rest under "More". */
 export function EnterpriseNav({ userLabel }: { userLabel: string }) {
   const pathname = usePathname() ?? '';
   const moreRef = useRef<HTMLDetailsElement>(null);
@@ -62,9 +64,16 @@ export function EnterpriseNav({ userLabel }: { userLabel: string }) {
           <span className="text-ink/60 font-serif text-lg">Enterprise</span>
         </Link>
 
+        <div className="hidden min-w-0 max-w-lg flex-1 md:block lg:ml-4 [&_input]:py-2 [&_input]:text-sm">
+          <CompanySearch
+            placeholder="Search a company or ticker…"
+            formatName={displayCompanyName}
+          />
+        </div>
+
         <nav
           aria-label="Primary"
-          className="order-3 -mx-2 flex w-full min-w-0 items-center gap-0.5 lg:order-none lg:mx-0 lg:w-auto lg:shrink-0"
+          className="order-3 -mx-2 flex w-full min-w-0 items-center gap-0.5"
         >
           <div className="flex shrink-0 items-center gap-0.5">
             {PRIMARY.map((l) => {

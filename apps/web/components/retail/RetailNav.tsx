@@ -24,6 +24,7 @@ export function retailCompanyHref(ticker: string): string {
 export function RetailNav({ userName }: { userName: string | null }) {
   const pathname = usePathname() ?? '';
   const router = useRouter();
+  const ticker = pathname.match(/^\/retail\/company\/([^/]+)/)?.[1];
 
   async function logout() {
     await logoutUser();
@@ -43,10 +44,7 @@ export function RetailNav({ userName }: { userName: string | null }) {
           </span>
         </Link>
 
-        <nav
-          aria-label="Retail"
-          className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto"
-        >
+        <nav aria-label="Retail" className="order-3 flex w-full gap-1 overflow-x-auto md:-mx-3">
           {LINKS.map((link) => {
             const active = link.exact ? pathname === link.href : pathname.startsWith(link.href);
             return (
@@ -66,10 +64,10 @@ export function RetailNav({ userName }: { userName: string | null }) {
           })}
         </nav>
 
-        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 sm:max-w-sm">
-          <div className="hidden min-w-0 flex-1 md:block [&_input]:rounded-full [&_input]:py-2 [&_input]:text-sm">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
+          <div className="mr-auto hidden min-w-0 max-w-lg flex-1 md:block lg:ml-4 [&_input]:rounded-full [&_input]:py-2 [&_input]:text-sm">
             <CompanySearch
-              placeholder="Search a company…"
+              placeholder="Search a company or ticker…"
               hrefFor={retailCompanyHref}
               formatName={displayCompanyName}
             />
@@ -97,12 +95,20 @@ export function RetailNav({ userName }: { userName: string | null }) {
               </button>
             </div>
           ) : (
-            <Link
-              href={`/login?next=${encodeURIComponent(pathname || '/retail')}`}
-              className="shrink-0 rounded-full bg-emerald-800 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-900"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link
+                href={`/company/${ticker ?? 'AAPL'}`}
+                className="text-accent hidden shrink-0 font-serif text-sm font-semibold hover:underline lg:inline"
+              >
+                Atlas Enterprise
+              </Link>
+              <Link
+                href={`/login?next=${encodeURIComponent(pathname || '/retail')}`}
+                className="shrink-0 rounded-full bg-emerald-800 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-900"
+              >
+                Sign in
+              </Link>
+            </>
           )}
         </div>
       </div>

@@ -6,8 +6,8 @@ import { isPublicPath } from '@/lib/auth/publicPaths';
 const SESSION_COOKIE = 'atlas_session';
 
 /**
- * Everything except the homepage, company search and the auth pages needs an
- * account. This only checks that a session cookie is present; each page and
+ * Personal areas (dashboard, portfolio, workspaces...) need an account;
+ * company research is open, see isPublicPath. This only checks that a session cookie is present; each page and
  * API route still validates the session itself before reading user data.
  */
 export function middleware(request: NextRequest) {

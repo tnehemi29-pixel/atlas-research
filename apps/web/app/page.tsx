@@ -36,13 +36,18 @@ const ENTERPRISE_FEATURES = [
 function Actions({
   signedIn,
   href,
+  guestHref,
   openLabel,
+  guestLabel,
   primary,
   secondary,
 }: {
   signedIn: boolean;
   href: string;
+  /** Where visitors without an account can look around. */
+  guestHref: string;
   openLabel: string;
+  guestLabel: string;
   primary: string;
   secondary: string;
 }) {
@@ -56,11 +61,11 @@ function Actions({
   }
   return (
     <>
-      <Link href={`/register?next=${next}`} className={primary}>
-        Create a free account
+      <Link href={guestHref} className={primary}>
+        {guestLabel}
       </Link>
-      <Link href={`/login?next=${next}`} className={secondary}>
-        Log in
+      <Link href={`/register?next=${next}`} className={secondary}>
+        Create a free account
       </Link>
     </>
   );
@@ -89,7 +94,8 @@ export default async function HomePage() {
             <HomeSearch />
             {!signedIn && (
               <p className="text-ink/60 mt-2 text-sm">
-                Search is open to everyone. Opening a company needs a free account.
+                No account needed to look around. A free one lets you save work and use the AI
+                tools.
               </p>
             )}
             <nav aria-label="Products" className="mt-6 flex gap-6 text-sm font-semibold md:hidden">
@@ -138,7 +144,9 @@ export default async function HomePage() {
               <Actions
                 signedIn={signedIn}
                 href="/retail"
+                guestHref="/retail"
                 openLabel="Open Atlas Retail"
+                guestLabel="Open Atlas Retail"
                 primary="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 secondary="text-sm font-medium text-emerald-100 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               />
@@ -194,7 +202,9 @@ export default async function HomePage() {
               <Actions
                 signedIn={signedIn}
                 href="/dashboard"
+                guestHref="/company/AAPL"
                 openLabel="Open Atlas Enterprise"
+                guestLabel="See Apple in Atlas Enterprise"
                 primary="bg-accent hover:bg-ink focus-visible:outline-accent rounded-lg px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 secondary="text-ink/70 hover:text-ink focus-visible:outline-accent text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               />

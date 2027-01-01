@@ -23,6 +23,8 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-export function unauthorizedResponse(message = 'Not authenticated.'): NextResponse {
+export function unauthorizedResponse(
+  message = 'Log in or create a free account to do this.',
+): NextResponse {
   return NextResponse.json({ error: message }, { status: 401 });
 }

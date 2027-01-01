@@ -26,7 +26,7 @@ Company research built on SEC filings. Retail guides a person from "what does th
 
 ## Operating Context
 
-Visitors arrive at the homepage, often signed out. Company search is open to everyone; opening a company or any other feature needs a free account. Retail (`/retail`) and Enterprise (`/dashboard` and the tools around it) share one login and one deployment.
+Visitors arrive at the homepage, often signed out. Company research is open to everyone in both products; saving work, AI tools and personal areas need a free account. Retail (`/retail`) and Enterprise (`/dashboard` and the tools around it) share one login and one deployment.
 
 ## Capabilities and Constraints
 

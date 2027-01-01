@@ -73,7 +73,11 @@ export async function guardAiRoute(
   try {
     user = await requireUser();
   } catch (error) {
-    if (error instanceof UnauthorizedError) return { ok: false, response: unauthorizedResponse() };
+    if (error instanceof UnauthorizedError)
+      return {
+        ok: false,
+        response: unauthorizedResponse('Log in or create a free account to use AI features.'),
+      };
     throw error;
   }
 
